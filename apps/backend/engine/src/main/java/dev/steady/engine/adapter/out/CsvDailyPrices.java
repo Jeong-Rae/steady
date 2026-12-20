@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 class CsvDailyPrices implements DailyPrices {
     private final List<Candle> prices;
 
-    CsvDailyPrices(@Value("${prices.file:../data/005930.csv}") Path file) throws IOException {
-        try (var rows = Files.lines(file)) {
+    CsvDailyPrices(@Value("${prices.file:../data/005930.csv}") String file) throws IOException {
+        try (var rows = Files.lines(Path.of(file))) {
             prices = rows.skip(1).map(CsvDailyPrices::parse).toList();
         }
         if (prices.isEmpty()) {
