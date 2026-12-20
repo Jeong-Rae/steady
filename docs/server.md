@@ -38,6 +38,12 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다. 오류 응답의 `status`와 `detail`로 원인을 구분합니다.
 
+## 매매 전략 추가
+
+엔진에서 `TradingStrategy.signalAtOpen`을 구현합니다. 첫 거래일의 인덱스는 0입니다. 전략은 시가에 적용할 매수, 매도 또는 보유 신호를 반환합니다. 종가를 이용하는 전략은 직전 거래일까지 확정된 정보로 신호를 계산합니다.
+
+공유 계약의 `Strategy`에 전략 코드를 추가하고 엔진의 `StrategyConfiguration`에 생성 방법을 등록합니다. 새 입력이 필요하면 요청과 `StrategySelection`에 추가하고 전략별 검증 조건을 정의합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 원화 금액은 `Won`으로 계산하며 주식 수량은 정수입니다.
+
 ## 데이터 갱신과 검증
 
 [금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do)의 `getStockPriceInfo_V3`에서 서울 기준 오늘까지 최근 5년을 조회합니다. 수집기는 `basDt, mkp, hipr, lopr, clpr, trqu`를 날짜와 시가, 고가, 저가, 종가, 거래량 순으로 저장합니다. 자체 수정주가 보정은 하지 않았습니다. 공급처의 과거 가격 소급 조정 여부는 확인하지 못했습니다.

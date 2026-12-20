@@ -17,12 +17,7 @@ class BacktestController {
 
     @PostMapping("/api/backtests")
     BacktestResponse run(@RequestBody BacktestRequest request) {
-        var backtest = request.toBacktest();
-        var result = switch (request.strategy()) {
-            case BUY_AND_HOLD -> backtests.buyAndHold(backtest);
-            case SMA_CROSSOVER -> backtests.smaCrossover(backtest, request.toMovingAveragePeriods());
-        };
-
+        var result = backtests.run(request.toBacktest());
         return BacktestResponse.from(result);
     }
 }

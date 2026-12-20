@@ -2,21 +2,10 @@ package dev.steady.engine.application.port.in;
 
 import dev.steady.contract.Backtest;
 import dev.steady.contract.BacktestResult;
-import dev.steady.contract.MovingAveragePeriods;
 
 public interface RunBacktestUsecase {
     /**
-     * 첫 거래일 시가에 매수하고 요청 기간 동안 보유한 결과를 계산합니다.
-     *
-     * <ul>
-     *   <li>{@code throw UnavailableTradingPeriodException:} 수집 범위를 벗어난 기간</li>
-     *   <li>{@code throw UnavailableTradingPeriodException:} 요청 기간에 거래일 없음</li>
-     * </ul>
-     */
-    BacktestResult buyAndHold(Backtest backtest);
-
-    /**
-     * 단기·장기 이동평균선 교차 다음 거래일 시가에 거래한 결과를 계산합니다.
+     * 선택한 전략을 실행하고 체결 내역과 종가 기준 성과를 반환합니다.
      *
      * <ul>
      *   <li>{@code throw UnavailableTradingPeriodException:} 수집 범위를 벗어난 기간</li>
@@ -24,5 +13,5 @@ public interface RunBacktestUsecase {
      *   <li>{@code throw UnavailableTradingPeriodException:} 장기 이동평균 계산에 필요한 선행 거래일 부족</li>
      * </ul>
      */
-    BacktestResult smaCrossover(Backtest backtest, MovingAveragePeriods periods);
+    BacktestResult run(Backtest backtest);
 }

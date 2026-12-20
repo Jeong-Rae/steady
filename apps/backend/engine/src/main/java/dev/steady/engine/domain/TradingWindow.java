@@ -10,12 +10,17 @@ public final class TradingWindow {
     private final int startIndex;
 
     TradingWindow(List<Candle> historyThroughEnd, int startIndex) {
-        this.historyThroughEnd = historyThroughEnd;
+        this.historyThroughEnd = List.copyOf(historyThroughEnd);
         this.startIndex = startIndex;
     }
 
-    public List<Candle> tradingDays() {
-        return historyThroughEnd.subList(startIndex, historyThroughEnd.size());
+    public void replay(TradingStrategy strategy, Portfolio portfolio) {
+        var days = historyThroughEnd.subList(startIndex, historyThroughEnd.size());
+
+        for (int index = 0; index < days.size(); index++) {
+            var signal = strategy.signalAtOpen(index);
+            portfolio.tradeDay(days.get(index), signal);
+        }
     }
 
     public int firstTradingDayIndex() {

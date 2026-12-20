@@ -1,5 +1,6 @@
 package dev.steady.engine.domain;
 
+import dev.steady.contract.BacktestResult;
 import dev.steady.contract.Candle;
 import dev.steady.contract.EquityPoint;
 import dev.steady.contract.Fill;
@@ -8,104 +9,98 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Portfolio {
-    private final long initialCash;
+    private final Position position;
+    private final Won initialCash;
     private final List<Fill> fills = new ArrayList<>();
     private final List<EquityPoint> series = new ArrayList<>();
 
-    private long cash;
-    private long shares;
-    private long peak;
+    private Won cash;
+    private Won equity;
+    private Won peak;
     private double maxDrawdown;
 
-    public Portfolio(long initialCash) {
-        boolean hasInitialCash = initialCash > 0;
-        if (!hasInitialCash) {
+    public Portfolio(String symbol, Won initialCash) {
+        boolean hasCapital = initialCash.amount() > 0;
+        if (!hasCapital) {
             throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
         }
 
+        position = new Position(symbol);
         this.initialCash = initialCash;
         cash = initialCash;
+        equity = initialCash;
         peak = initialCash;
     }
 
-    public void tradeAtOpen(TradeSignal signal, Candle day) {
+    /**
+     * 시가에 신호를 실행하고 종가로 자산을 평가합니다.
+     *
+     * <ul>
+     *   <li>{@code throw IllegalArgumentException:} 마지막 평가일과 같거나 앞선 거래일</li>
+     * </ul>
+     */
+    public void tradeDay(Candle day, TradeSignal signal) {
+        requireNextTradingDay(day);
+        executeAtOpen(day, signal);
+        markClose(day);
+    }
+
+    /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
+    public BacktestResult result() {
+        return new BacktestResult(position.symbol(), equity.currency(), equity.amount(),
+                equity.returnSince(initialCash), maxDrawdown, List.copyOf(series), List.copyOf(fills));
+    }
+
+    private void requireNextTradingDay(Candle day) {
+        boolean hasPreviousDay = !series.isEmpty();
+        boolean isOutOfOrder = hasPreviousDay && !series.getLast().precedes(day);
+        if (isOutOfOrder) {
+            throw new IllegalArgumentException("이미 평가한 거래일 이후의 일봉이 필요합니다.");
+        }
+    }
+
+    private void executeAtOpen(Candle day, TradeSignal signal) {
         switch (signal) {
-            case BUY -> buy(day);
-            case SELL -> sell(day);
+            case BUY -> buyAtOpen(day);
+            case SELL -> sellAtOpen(day);
             case HOLD -> { }
         }
     }
 
-    public void buy(Candle day) {
-        boolean hasPosition = shares > 0;
-        boolean canBuyOneShare = cash >= day.open();
-        boolean canOpenPosition = !hasPosition && canBuyOneShare;
+    private void markClose(Candle day) {
+        equity = cash.plus(position.valueAt(new Won(day.close())));
+        peak = peak.higherOf(equity);
+        maxDrawdown = Math.max(maxDrawdown, -equity.returnSince(peak));
 
-        if (!canOpenPosition) {
+        series.add(new EquityPoint(day, equity.amount()));
+    }
+
+    private void buyAtOpen(Candle day) {
+        boolean hasPosition = position.isOpen();
+        if (hasPosition) {
             return;
         }
 
-        long quantity = cash / day.open();
-        shares = quantity;
-        cash -= quantity * day.open();
+        var price = new Won(day.open());
+        long quantity = cash.affordableSharesAt(price);
+        boolean canBuy = quantity > 0;
+        if (!canBuy) {
+            return;
+        }
+
+        position.open(quantity);
+        cash = cash.minus(position.valueAt(price));
         fills.add(new Fill(day.date(), Side.BUY, day.open(), quantity));
     }
 
-    public void sell(Candle day) {
-        boolean hasPosition = shares > 0;
-        if (!hasPosition) {
+    private void sellAtOpen(Candle day) {
+        boolean canSell = position.isOpen();
+        if (!canSell) {
             return;
         }
 
-        cash += shares * day.open();
-        fills.add(new Fill(day.date(), Side.SELL, day.open(), shares));
-        shares = 0;
-    }
-
-    public void markClose(Candle day) {
-        long equity = cash + day.close() * shares;
-        series.add(new EquityPoint(day, equity));
-
-        peak = Math.max(peak, equity);
-        maxDrawdown = Math.max(maxDrawdown, (double) (peak - equity) / peak);
-    }
-
-    /**
-     * 마지막 거래일의 종가 기준 자산을 반환합니다.
-     *
-     * <ul>
-     *   <li>{@code throw IllegalStateException:} 종가로 평가한 거래일 없음</li>
-     * </ul>
-     */
-    public long finalEquity() {
-        boolean hasClosingValuations = !series.isEmpty();
-        if (!hasClosingValuations) {
-            throw new IllegalStateException("종가로 평가한 거래일이 없습니다.");
-        }
-
-        return series.getLast().equity();
-    }
-
-    /**
-     * 마지막 거래일 기준 누적 수익률을 반환합니다.
-     *
-     * <ul>
-     *   <li>{@code throw IllegalStateException:} 종가로 평가한 거래일 없음</li>
-     * </ul>
-     */
-    public double cumulativeReturn() {
-        return (double) (finalEquity() - initialCash) / initialCash;
-    }
-
-    public double maxDrawdown() {
-        return maxDrawdown;
-    }
-
-    public List<EquityPoint> series() {
-        return List.copyOf(series);
-    }
-
-    public List<Fill> fills() {
-        return List.copyOf(fills);
+        cash = cash.plus(position.valueAt(new Won(day.open())));
+        fills.add(new Fill(day.date(), Side.SELL, day.open(), position.shares()));
+        position.close();
     }
 }

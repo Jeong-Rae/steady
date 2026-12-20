@@ -4,11 +4,10 @@ import dev.steady.contract.Candle;
 import dev.steady.contract.MovingAveragePeriods;
 import dev.steady.engine.application.port.out.CrossoverSignals;
 import dev.steady.engine.domain.TradeSignal;
-import dev.steady.engine.domain.TradingWindow;
 import java.time.Duration;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 import org.springframework.stereotype.Component;
 import org.ta4j.core.BarSeries;
 import org.ta4j.core.BaseBarSeriesBuilder;
@@ -24,18 +23,9 @@ class Ta4jCrossoverSignals implements CrossoverSignals {
     private static final ZoneId EXCHANGE_ZONE = ZoneId.of("Asia/Seoul");
 
     @Override
-    public List<TradeSignal> atOpen(TradingWindow window, MovingAveragePeriods periods) {
-        var history = window.historyThroughEnd();
+    public IntFunction<TradeSignal> atClose(List<Candle> history, MovingAveragePeriods periods) {
         var strategy = crossoverStrategy(history, periods);
-        int firstTradingDay = window.firstTradingDayIndex();
-
-        var signals = new ArrayList<TradeSignal>();
-        signals.add(TradeSignal.HOLD);
-        for (int previousDay = firstTradingDay; previousDay < history.size() - 1; previousDay++) {
-            signals.add(signalAtClose(strategy, previousDay));
-        }
-
-        return List.copyOf(signals);
+        return index -> signalAtClose(strategy, index);
     }
 
     private Strategy crossoverStrategy(List<Candle> history, MovingAveragePeriods periods) {
