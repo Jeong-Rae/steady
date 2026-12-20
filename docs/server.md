@@ -17,7 +17,7 @@ curl http://127.0.0.1:8080/api/backtests \
 
 ## HTTP 계약
 
-Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 [요청](../apps/backend/contract/src/main/java/dev/steady/contract/Backtest.java)과 [결과](../apps/backend/contract/src/main/java/dev/steady/contract/Result.java)의 JSON 형식을 공유합니다. 엔진은 Compose 내부에서만 접근할 수 있습니다.
+Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 [요청](../apps/backend/contract/src/main/java/dev/steady/contract/BacktestRequest.java)과 [결과](../apps/backend/contract/src/main/java/dev/steady/contract/BacktestResponse.java)의 JSON 형식을 공유합니다. 엔진은 Compose 내부에서만 접근할 수 있습니다.
 
 - `symbol`은 문자열 `005930`입니다. `initialCash`는 1원부터 1조 원까지 정수로 받습니다. 원화 계산에서 정수 범위를 넘지 않도록 이 표본에 적용한 상한입니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
@@ -49,10 +49,10 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 docker compose restart engine
 ```
 
-Java 25와 Maven으로 단위, HTTP 계약, CSV 인수 테스트를 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
+Java 25에서 `make backend-build`를 실행하면 Gradle Wrapper로 두 서버를 빌드하고 단위 테스트와 HTTP 계약 테스트, CSV 인수 테스트를 실행합니다. 로컬에서는 `make backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
 
 ```sh
-mvn -f apps/backend/pom.xml test
+make backend-build
 python3 apps/backend/verify.py
 docker compose down
 ```

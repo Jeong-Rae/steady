@@ -1,8 +1,7 @@
 package dev.steady.engine.application.port.out;
 
-import dev.steady.contract.Result.Candle;
-import java.util.List;
+import dev.steady.engine.domain.PriceHistory;
 
 public interface DailyPrices {
-    List<Candle> load();
+    PriceHistory load();
 }

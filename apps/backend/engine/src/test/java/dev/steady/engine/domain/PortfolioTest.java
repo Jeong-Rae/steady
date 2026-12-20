@@ -1,8 +1,8 @@
 package dev.steady.engine.domain;
 
-import dev.steady.contract.Result.Candle;
-import dev.steady.contract.Result.Fill;
-import dev.steady.contract.Result.Side;
+import dev.steady.contract.Candle;
+import dev.steady.contract.Fill;
+import dev.steady.contract.Fill.Side;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,12 +26,11 @@ class PortfolioTest {
         investor.markClose(exit);
 
 
-        var result = investor.result("005930");
-        assertThat(result.fills()).containsExactly(new Fill(start, Side.BUY, 10, 10),
+        assertThat(investor.fills()).containsExactly(new Fill(start, Side.BUY, 10, 10),
                 new Fill(exit.date(), Side.SELL, 9, 10));
-        assertThat(result.finalEquity()).isEqualTo(95);
-        assertThat(result.maxDrawdown()).isEqualTo(30.0 / 125);
-        assertThat(result.cumulativeReturn()).isEqualTo(-10.0 / 105);
+        assertThat(investor.finalEquity()).isEqualTo(95);
+        assertThat(investor.maxDrawdown()).isEqualTo(30.0 / 125);
+        assertThat(investor.cumulativeReturn()).isEqualTo(-10.0 / 105);
     }
 
     @Test
@@ -44,7 +43,7 @@ class PortfolioTest {
         investor.markClose(day);
 
 
-        assertThat(investor.result("005930").fills()).isEmpty();
-        assertThat(investor.result("005930").finalEquity()).isEqualTo(9);
+        assertThat(investor.fills()).isEmpty();
+        assertThat(investor.finalEquity()).isEqualTo(9);
     }
 }

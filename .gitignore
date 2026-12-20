@@ -1,3 +1,5 @@
 /.worktree/
 .env
 target/
+.gradle/
+build/

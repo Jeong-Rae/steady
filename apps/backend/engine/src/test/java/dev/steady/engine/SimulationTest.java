@@ -1,7 +1,8 @@
 package dev.steady.engine;
 
 import dev.steady.contract.Backtest;
-import dev.steady.contract.Backtest.Strategy;
+import dev.steady.contract.MovingAveragePeriods;
+import dev.steady.contract.UnavailableTradingPeriodException;
 import dev.steady.engine.application.port.in.RunBacktest;
 import dev.steady.engine.application.port.out.DailyPrices;
 import org.junit.jupiter.api.DisplayName;
@@ -10,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @DisplayName("CSV 일봉으로 백테스트 실행")
@@ -23,11 +24,11 @@ class SimulationTest {
 
     @Test
     void 투자자는_첫날_시가로_매수하고_종가로_평가한다() {
-        var first = prices.load().getFirst().date();
-        var request = new Backtest("005930", Strategy.BUY_AND_HOLD, first, first, prices.load().getFirst().open(), null, null);
+        var first = prices.load().firstTradingDay();
+        var request = new Backtest("005930", first.date(), first.date(), first.open());
 
 
-        var result = investor.run(request);
+        var result = investor.buyAndHold(request);
 
 
         var day = result.series().getFirst().candle();
@@ -37,10 +38,11 @@ class SimulationTest {
 
     @Test
     void 선행_일봉이_부족하면_교차_전략을_거부한다() {
-        var first = prices.load().getFirst().date();
-        var request = new Backtest("005930", Strategy.SMA_CROSSOVER, first, first, 100_000, 5, 100_000);
+        var first = prices.load().firstTradingDay();
+        var request = new Backtest("005930", first.date(), first.date(), 100_000);
 
 
-        assertThatIllegalArgumentException().isThrownBy(() -> investor.run(request));
+        assertThatExceptionOfType(UnavailableTradingPeriodException.class)
+                .isThrownBy(() -> investor.smaCrossover(request, new MovingAveragePeriods(5, 20)));
     }
 }

@@ -1,0 +1,64 @@
+package dev.steady.engine.domain;
+
+import dev.steady.contract.Backtest;
+import dev.steady.contract.Candle;
+import dev.steady.contract.UnavailableTradingPeriodException;
+import java.util.List;
+
+public final class PriceHistory {
+    private final List<Candle> candles;
+
+    public PriceHistory(List<Candle> candles) {
+        this.candles = List.copyOf(candles);
+        validatePrices();
+    }
+
+    public Candle firstTradingDay() {
+        return candles.getFirst();
+    }
+
+    /**
+     * 요청한 거래 기간과 이동평균 계산에 사용할 선행 일봉을 반환합니다.
+     *
+     * <ul>
+     *   <li>{@code throw UnavailableTradingPeriodException:} 수집 범위를 벗어난 기간</li>
+     *   <li>{@code throw UnavailableTradingPeriodException:} 요청 기간에 거래일 없음</li>
+     * </ul>
+     */
+    public TradingWindow windowFor(Backtest backtest) {
+        validateRange(backtest);
+        var history = candles.stream().takeWhile(day -> !day.date().isAfter(backtest.end())).toList();
+        int startIndex = (int) history.stream().takeWhile(day -> day.date().isBefore(backtest.start())).count();
+
+        boolean hasTradingDays = startIndex < history.size();
+        if (!hasTradingDays) {
+            throw new UnavailableTradingPeriodException("실행 기간에 거래일이 없습니다.");
+        }
+
+        return new TradingWindow(history, startIndex);
+    }
+
+    private void validatePrices() {
+        boolean hasNoPrices = candles.isEmpty();
+        if (hasNoPrices) {
+            throw new IllegalArgumentException("일봉이 없습니다.");
+        }
+
+        for (int index = 1; index < candles.size(); index++) {
+            boolean isInOrder = candles.get(index).date().isAfter(candles.get(index - 1).date());
+            if (!isInOrder) {
+                throw new IllegalArgumentException("거래일 순서가 잘못되었습니다.");
+            }
+        }
+    }
+
+    private void validateRange(Backtest backtest) {
+        boolean startsBeforeHistory = backtest.start().isBefore(candles.getFirst().date());
+        boolean endsAfterHistory = backtest.end().isAfter(candles.getLast().date());
+        boolean isOutsideHistory = startsBeforeHistory || endsAfterHistory;
+
+        if (isOutsideHistory) {
+            throw new UnavailableTradingPeriodException("실행 기간이 일봉 수집 범위를 벗어났습니다.");
+        }
+    }
+}

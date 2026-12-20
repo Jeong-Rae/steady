@@ -1,23 +1,32 @@
 package dev.steady.service.adapter.in.web;
 
-import dev.steady.contract.Result;
+import dev.steady.contract.Backtest;
+import dev.steady.contract.BacktestResult;
+import dev.steady.service.application.port.in.RunBacktest;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @DisplayName("/api/backtests 요청과 응답")
 class BacktestControllerTest {
-    private final MockMvc investor = MockMvcBuilders.standaloneSetup(new BacktestController(
-            request -> new Result(request.symbol(), "KRW", request.initialCash(), 0, 0, List.of(), List.of())))
-            .build();
+    private final RunBacktest backtests = mock(RunBacktest.class);
+    private final MockMvc investor = MockMvcBuilders.standaloneSetup(new BacktestController(backtests)).build();
 
     @Test
     void 투자자가_지정한_초기_투자금을_전달한다() throws Exception {
+        when(backtests.buyAndHold(any())).thenAnswer(invocation -> {
+            Backtest input = invocation.getArgument(0);
+            return new BacktestResult(input.symbol(), "KRW", input.initialCash(), 0, 0, List.of(), List.of());
+        });
         var request = """
                 {"symbol":"005930","strategy":"BUY_AND_HOLD","start":"2024-04-22",
                  "end":"2024-04-23","initialCash":500}
