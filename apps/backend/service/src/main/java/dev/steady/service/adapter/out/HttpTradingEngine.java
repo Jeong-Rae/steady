@@ -8,10 +8,6 @@ import dev.steady.contract.MovingAveragePeriods;
 import dev.steady.contract.UnavailableTradingPeriodException;
 import dev.steady.service.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.service.application.port.out.TradingEngine;
-import java.net.http.HttpClient;
-import java.time.Duration;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -20,11 +16,8 @@ import org.springframework.web.client.RestClientException;
 class HttpTradingEngine implements TradingEngine {
     private final RestClient client;
 
-    HttpTradingEngine(@Value("${engine.url:http://localhost:8081}") String url) {
-        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
-        var factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(Duration.ofSeconds(30));
-        client = RestClient.builder().baseUrl(url).requestFactory(factory).build();
+    HttpTradingEngine(RestClient client) {
+        this.client = client;
     }
 
     @Override

@@ -3,7 +3,7 @@ package dev.steady.engine;
 import dev.steady.contract.Backtest;
 import dev.steady.contract.MovingAveragePeriods;
 import dev.steady.contract.UnavailableTradingPeriodException;
-import dev.steady.engine.application.port.in.RunBacktest;
+import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @DisplayName("CSV 일봉으로 백테스트 실행")
 class SimulationTest {
     @Autowired
-    private RunBacktest investor;
+    private RunBacktestUsecase investor;
 
     @Autowired
     private DailyPrices prices;

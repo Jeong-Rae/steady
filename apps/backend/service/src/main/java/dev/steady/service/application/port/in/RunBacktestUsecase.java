@@ -4,7 +4,7 @@ import dev.steady.contract.Backtest;
 import dev.steady.contract.BacktestResult;
 import dev.steady.contract.MovingAveragePeriods;
 
-public interface RunBacktest {
+public interface RunBacktestUsecase {
     /**
      * 첫 거래일 시가에 매수하고 요청 기간 동안 보유한 결과를 계산합니다.
      *

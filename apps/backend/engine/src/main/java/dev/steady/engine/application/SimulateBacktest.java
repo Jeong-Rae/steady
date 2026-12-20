@@ -3,14 +3,14 @@ package dev.steady.engine.application;
 import dev.steady.contract.Backtest;
 import dev.steady.contract.BacktestResult;
 import dev.steady.contract.MovingAveragePeriods;
-import dev.steady.engine.application.port.in.RunBacktest;
+import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import dev.steady.engine.application.port.out.CrossoverSignals;
 import dev.steady.engine.application.port.out.DailyPrices;
 import dev.steady.engine.domain.Portfolio;
 import org.springframework.stereotype.Service;
 
 @Service
-class SimulateBacktest implements RunBacktest {
+class SimulateBacktest implements RunBacktestUsecase {
     private final DailyPrices prices;
     private final CrossoverSignals crossovers;
 

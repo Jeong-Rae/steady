@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 class CsvDailyPrices implements DailyPrices {
     private final PriceHistory history;
 
-    CsvDailyPrices(@Value("${prices.file:../data/005930.csv}") String file) {
+    CsvDailyPrices(@Value("${prices.file}") String file) {
         history = read(Path.of(file));
     }
 

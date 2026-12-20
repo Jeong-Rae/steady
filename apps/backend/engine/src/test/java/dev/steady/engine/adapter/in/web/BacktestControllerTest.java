@@ -2,7 +2,7 @@ package dev.steady.engine.adapter.in.web;
 
 import dev.steady.contract.Backtest;
 import dev.steady.contract.BacktestResult;
-import dev.steady.engine.application.port.in.RunBacktest;
+import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,8 +18,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @DisplayName("/simulations 요청과 응답")
 class BacktestControllerTest {
-    private final RunBacktest backtests = mock(RunBacktest.class);
-    private final MockMvc investor = MockMvcBuilders.standaloneSetup(new BacktestController(backtests)).build();
+    private final RunBacktestUsecase backtests = mock(RunBacktestUsecase.class);
+    private final MockMvc investor = MockMvcBuilders.standaloneSetup(new BacktestController(backtests))
+            .setControllerAdvice(new BacktestExceptionHandler())
+            .build();
 
     @Test
     void 투자자가_지정한_초기_투자금을_전달한다() throws Exception {
