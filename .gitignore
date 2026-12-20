@@ -1,5 +1,7 @@
 /.worktree/
 .env
 target/
+node_modules/
+dist/
 .gradle/
 build/

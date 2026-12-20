@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Button",
+    "category": "atoms",
+    "path": "s3d/Button",
+    "keywords": [
+      "실행",
+      "버튼"
+    ],
+    "priority": "high"
+  },
+  {
+    "name": "Select",
+    "category": "molecules",
+    "path": "s3d/Select",
+    "keywords": [
+      "목록",
+      "선택"
+    ],
+    "priority": "medium"
+  }
+]

@@ -1,0 +1,28 @@
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import type { ComponentMeta } from './meta.types.ts'
+
+const root = import.meta.dirname
+const theme = readFileSync(root + '/theme.css', 'utf8')
+const catalog = []
+for (const file of readdirSync(root).filter((file) => file.endsWith('.meta.ts'))) {
+  const meta: ComponentMeta = (await import('./' + file)).default
+  const { component, variants, relationships, tokens, aiHints } = meta
+  const { name, category, path } = component
+  for (const [axis, options] of Object.entries(variants.axes)) {
+    for (const option of options) {
+      const key = axis + '.' + option
+      if (!variants.purpose[key] && !aiHints.selectionCriteria[key])
+        throw Error(name + ' 용도 누락 ' + key)
+    }
+  }
+  for (const token of Object.keys(tokens.color)) {
+    if (!token.startsWith(name.toLowerCase() + '-') || !theme.includes('--' + token + ':'))
+      throw Error('색상 토큰 오류 ' + token)
+  }
+  if (!relationships.role || !relationships.keyboardSupport || !relationships.screenReader)
+    throw Error(name + ' 접근성 설명 누락')
+  if (aiHints.priority === 'high' && !aiHints.usage.antiPatterns.length)
+    throw Error(name + ' 잘못된 사용 예시 누락')
+  catalog.push({ name, category, path, keywords: aiHints.keywords, priority: aiHints.priority })
+}
+writeFileSync(root + '/index.json', JSON.stringify(catalog, null, 2) + '\n')
