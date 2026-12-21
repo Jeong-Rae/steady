@@ -1,0 +1,43 @@
+package dev.steady.engine.domain;
+
+import dev.steady.contract.Candle;
+import dev.steady.contract.MovingAveragePeriods;
+import dev.steady.contract.UnavailableTradingPeriodException;
+import java.util.List;
+
+public final class TradingWindow {
+    private final List<Candle> historyThroughEnd;
+    private final int startIndex;
+
+    TradingWindow(List<Candle> historyThroughEnd, int startIndex) {
+        this.historyThroughEnd = historyThroughEnd;
+        this.startIndex = startIndex;
+    }
+
+    public List<Candle> tradingDays() {
+        return historyThroughEnd.subList(startIndex, historyThroughEnd.size());
+    }
+
+    public int firstTradingDayIndex() {
+        return startIndex;
+    }
+
+    public List<Candle> historyThroughEnd() {
+        return historyThroughEnd;
+    }
+
+    /**
+     * 이동평균 교차 전략에 필요한 선행 거래일 수를 확인합니다.
+     *
+     * <ul>
+     *   <li>{@code throw UnavailableTradingPeriodException:} 장기 이동평균 계산에 필요한 선행 거래일 부족</li>
+     * </ul>
+     */
+    public void requireWarmup(MovingAveragePeriods periods) {
+        boolean hasInsufficientPrices = startIndex < periods.longPeriod();
+
+        if (hasInsufficientPrices) {
+            throw new UnavailableTradingPeriodException("장기 이동평균 계산에 필요한 선행 일봉이 부족합니다.");
+        }
+    }
+}

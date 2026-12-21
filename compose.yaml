@@ -1,0 +1,17 @@
+services:
+  engine:
+    build:
+      context: ./apps/backend
+      args:
+        MODULE: engine
+    volumes:
+      - ./apps/backend/data:/data:ro
+  service:
+    build:
+      context: ./apps/backend
+      args:
+        MODULE: service
+    environment:
+      ENGINE_URL: http://engine:8080
+    ports:
+      - "127.0.0.1:8080:8080"
