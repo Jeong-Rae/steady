@@ -2,14 +2,16 @@
 
 저장소 루트에서 `docker compose up --build -d`를 실행한 뒤 [백테스트 화면](http://localhost:3000)을 엽니다. 웹 컨테이너가 `/api/backtests` 요청을 Service App으로 전달합니다. 서버가 시작 중이면 잠시 후 **다시 시도**를 누릅니다.
 
-개발할 때는 저장소 루트에서 `docker compose up -d engine service`로 서버를 실행합니다. Node.js 24와 pnpm 12를 사용합니다.
+로컬 개발에는 Node.js 24와 pnpm 12, Java 25를 사용합니다. 저장소 루트에서 프런트엔드 의존성을 설치한 뒤 `make app:dev`로 화면과 두 백엔드 서버를 함께 실행합니다.
 
 ```sh
 pnpm --dir apps/frontend install --frozen-lockfile
-make fe:dev
+make app:dev
 ```
 
-Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make fe:build`는 s3d 컴포넌트 목록을 갱신하고 타입을 검사한 뒤 정적 파일을 생성합니다. `make fe:serve`로 빌드 결과를 미리 볼 수 있습니다.
+Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make app:serve`는 프런트엔드를 빌드한 뒤 화면과 두 서버의 빌드 결과를 함께 실행합니다.
+
+프런트엔드만 개발하려면 `make fe:dev`를 실행합니다. `make fe:build`는 s3d 컴포넌트 목록을 갱신하고 타입을 검사한 뒤 정적 파일을 생성합니다. `make fe:serve`로 빌드 결과를 미리 볼 수 있습니다.
 
 ## 화면 구성
 

@@ -59,8 +59,8 @@ Java 25에서 `make backend-build`를 실행하면 Gradle Wrapper로 두 서버�
 
 | 대상 | 빌드 및 테스트 | 개발 실행 | JAR 실행 |
 | --- | --- | --- | --- |
-| Service App | `make app:build` | `make app:dev` | `make app:serve` |
-| Trading Engine | `make engine:build` | `make engine:dev` | `make engine:serve` |
+| Service App | `make be-app:build` | `make be-app:dev` | `make be-app:serve` |
+| Trading Engine | `make be-engine:build` | `make be-engine:dev` | `make be-engine:serve` |
 
 `serve` 명령은 실행용 JAR를 준비한 뒤 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
 

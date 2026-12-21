@@ -2,7 +2,8 @@ GRADLE := apps/backend/gradlew -p apps/backend
 PNPM := pnpm --dir apps/frontend
 
 .PHONY: backend-build backend-run fe\:build fe\:dev fe\:serve \
-	app\:build app\:dev app\:serve engine\:build engine\:dev engine\:serve
+	be-app\:build be-app\:dev be-app\:serve \
+	be-engine\:build be-engine\:dev be-engine\:serve app\:dev app\:serve
 
 backend-build:
 	$(GRADLE) build
@@ -19,20 +20,26 @@ fe\:dev:
 fe\:serve:
 	$(PNPM) run serve
 
-app\:build:
+be-app\:build:
 	$(GRADLE) :service:build
 
-app\:dev:
+be-app\:dev:
 	$(GRADLE) :service:dev
 
-app\:serve:
+be-app\:serve:
 	$(GRADLE) :service:serve
 
-engine\:build:
+be-engine\:build:
 	$(GRADLE) :engine:build
 
-engine\:dev:
+be-engine\:dev:
 	$(GRADLE) :engine:dev
 
-engine\:serve:
+be-engine\:serve:
 	$(GRADLE) :engine:serve
+
+app\:dev:
+	$(MAKE) -j3 fe:dev be-app:dev be-engine:dev
+
+app\:serve: fe\:build
+	$(MAKE) -j3 fe:serve be-app:serve be-engine:serve
