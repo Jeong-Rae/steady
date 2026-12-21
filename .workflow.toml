@@ -2,3 +2,6 @@ target = "main"
 
 [change]
 prefix = "std-"
+
+[finish]
+command = ["make", "verify"]
