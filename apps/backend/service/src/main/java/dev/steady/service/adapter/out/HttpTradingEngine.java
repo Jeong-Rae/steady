@@ -4,7 +4,6 @@ import dev.steady.contract.Backtest;
 import dev.steady.contract.BacktestRequest;
 import dev.steady.contract.BacktestResponse;
 import dev.steady.contract.BacktestResult;
-import dev.steady.contract.MovingAveragePeriods;
 import dev.steady.contract.UnavailableTradingPeriodException;
 import dev.steady.service.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.service.application.port.out.TradingEngine;
@@ -21,16 +20,8 @@ class HttpTradingEngine implements TradingEngine {
     }
 
     @Override
-    public BacktestResult buyAndHold(Backtest backtest) {
-        return simulate(BacktestRequest.buyAndHold(backtest));
-    }
-
-    @Override
-    public BacktestResult smaCrossover(Backtest backtest, MovingAveragePeriods periods) {
-        return simulate(BacktestRequest.smaCrossover(backtest, periods));
-    }
-
-    private BacktestResult simulate(BacktestRequest request) {
+    public BacktestResult simulate(Backtest backtest) {
+        var request = BacktestRequest.from(backtest);
         try {
             var response = client.post().uri("/simulations").body(request).retrieve()
                     .onStatus(status -> status.value() == 422, (outgoing, incoming) -> {

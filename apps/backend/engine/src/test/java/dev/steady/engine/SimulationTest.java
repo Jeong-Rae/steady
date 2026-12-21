@@ -1,7 +1,7 @@
 package dev.steady.engine;
 
 import dev.steady.contract.Backtest;
-import dev.steady.contract.MovingAveragePeriods;
+import dev.steady.contract.StrategySelection;
 import dev.steady.contract.UnavailableTradingPeriodException;
 import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
@@ -25,10 +25,10 @@ class SimulationTest {
     @Test
     void 투자자는_첫날_시가로_매수하고_종가로_평가한다() {
         var first = prices.load().firstTradingDay();
-        var request = new Backtest("005930", first.date(), first.date(), first.open());
+        var request = new Backtest("005930", first.date(), first.date(), first.open(), StrategySelection.buyAndHold());
 
 
-        var result = investor.buyAndHold(request);
+        var result = investor.run(request);
 
 
         var day = result.series().getFirst().candle();
@@ -39,10 +39,10 @@ class SimulationTest {
     @Test
     void 선행_일봉이_부족하면_교차_전략을_거부한다() {
         var first = prices.load().firstTradingDay();
-        var request = new Backtest("005930", first.date(), first.date(), 100_000);
+        var request = new Backtest("005930", first.date(), first.date(), 100_000, StrategySelection.smaCrossover(5, 20));
 
 
         assertThatExceptionOfType(UnavailableTradingPeriodException.class)
-                .isThrownBy(() -> investor.smaCrossover(request, new MovingAveragePeriods(5, 20)));
+                .isThrownBy(() -> investor.run(request));
     }
 }

@@ -2,8 +2,12 @@ package dev.steady.contract;
 
 import java.time.LocalDate;
 
-public record Backtest(String symbol, LocalDate start, LocalDate end, long initialCash) {
+public record Backtest(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
     public Backtest {
+        if (strategy == null) {
+            throw new InvalidBacktestException("투자 전략을 선택하세요.");
+        }
+
         boolean isSupportedSymbol = "005930".equals(symbol);
         boolean hasDates = start != null && end != null;
         boolean isDateRangeValid = hasDates && !start.isAfter(end);

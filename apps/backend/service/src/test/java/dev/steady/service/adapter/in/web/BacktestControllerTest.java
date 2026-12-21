@@ -25,7 +25,7 @@ class BacktestControllerTest {
 
     @Test
     void 투자자가_지정한_초기_투자금을_전달한다() throws Exception {
-        when(backtests.buyAndHold(any())).thenAnswer(invocation -> {
+        when(backtests.run(any())).thenAnswer(invocation -> {
             Backtest input = invocation.getArgument(0);
             return new BacktestResult(input.symbol(), "KRW", input.initialCash(), 0, 0, List.of(), List.of());
         });
