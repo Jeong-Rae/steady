@@ -1,0 +1,130 @@
+import { useMemo, useState } from 'react'
+import { amount, dateText, type Point } from '../model'
+export function Chart({ series, stock, initial }: { series: Point[]; stock: boolean; initial: number }) {
+  const [cursor, set] = useState<number>()
+  const values = useMemo(() => series.map((p) => (stock ? p.candle.close : p.equity)), [series, stock])
+  const last = values.length - 1
+  const bottom = Math.min(...values, stock ? Infinity : initial)
+  const top = Math.max(...values, stock ? 0 : initial)
+  const raw = (top - bottom || top * 0.15) / 4
+  const scale = 10 ** Math.floor(Math.log10(raw))
+  const step = Math.max(1, (Math.ceil((raw / scale) * 2) * scale) / 2)
+  const min = Math.max(0, Math.floor(bottom / step) * step - (bottom === top ? step * 2 : 0))
+  const ticks = Array.from(
+    { length: Math.max(4, Math.ceil((top - min) / step)) + 1 },
+    (_, i) => min + i * step,
+  )
+  const x = (i: number) => (last ? (i / last) * 100 : 50)
+  const y = (n: number) => 100 - ((n - min) / (ticks.at(-1)! - min)) * 100
+  const line = useMemo(() => values.map((n, i) => x(i) + ',' + y(n)).join(' '), [series, stock, initial])
+  const focus = Math.min(cursor ?? last, last)
+  const tickCount = Math.min(last, 6)
+  const label = stock ? '종가' : '자산'
+  return (
+    <div className="chart">
+      {ticks.map((n) => (
+        <div key={n} className="gridline" style={{ top: y(n) + '%' }}>
+          <span>
+            {n >= 1e12
+              ? amount(n / 1e12) + '조'
+              : n >= 1e8
+                ? amount(n / 1e8) + '억'
+                : n >= 10000 && n % 1000 === 0
+                  ? amount(n / 10000) + '만'
+                  : amount(n)}
+            원
+          </span>
+        </div>
+      ))}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="fade" x2="0" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".26" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".015" />
+          </linearGradient>
+        </defs>
+        {!stock ? (
+          <line
+            x1="0"
+            x2="100"
+            y1={y(initial)}
+            y2={y(initial)}
+            stroke="var(--muted)"
+            strokeDasharray="5 5"
+            vectorEffect="non-scaling-stroke"
+          />
+        ) : null}
+        <polygon points={'0,100 ' + line + ' 100,100'} fill={last ? 'url(#fade)' : 'none'} />
+        <polyline
+          points={line}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      {Array.from({ length: tickCount + 1 }, (_, k) => {
+        const i = tickCount ? Math.round((k * last) / tickCount) : 0
+        const date = dateText(series[i].candle.date)
+        return (
+          <span
+            className="tick"
+            key={k}
+            style={{ left: x(i) + '%', transform: 'translateX(-' + x(i) + '%)' }}
+          >
+            {last > 140 ? date.slice(0, 7) : date.slice(5)}
+          </span>
+        )
+      })}
+      <div
+        className="inspect"
+        tabIndex={0}
+        role="slider"
+        aria-label={label + ' 추이'}
+        aria-valuemin={0}
+        aria-valuemax={last}
+        aria-valuenow={focus}
+        aria-valuetext={series[focus].candle.date + ' ' + amount(values[focus]) + '원'}
+        onKeyDown={(e) => {
+          if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+            e.preventDefault()
+            set(
+              e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? last
+                  : Math.max(0, Math.min(last, focus + (e.key === 'ArrowLeft' ? -1 : 1))),
+            )
+          }
+        }}
+        onFocus={() => set((current) => current ?? last)}
+        onBlur={() => set(undefined)}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') set(undefined)
+        }}
+        onPointerDown={(e) => {
+          const box = e.currentTarget.getBoundingClientRect()
+          set(Math.round(((e.clientX - box.left) / box.width) * last))
+        }}
+        onPointerMove={(e) => {
+          const box = e.currentTarget.getBoundingClientRect()
+          set(Math.max(0, Math.min(last, Math.round(((e.clientX - box.left) / box.width) * last))))
+        }}
+      >
+        <span className="dot" style={{ left: x(focus) + '%', top: y(values[focus]) + '%' }} />
+        {cursor !== undefined ? (
+          <div className="cross" style={{ left: x(focus) + '%' }}>
+            <div className="tip" style={x(focus) > 50 ? { right: 10 } : { left: 10 }}>
+              {dateText(series[focus].candle.date)}
+              <strong>
+                {label} {amount(values[focus])}원
+              </strong>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}

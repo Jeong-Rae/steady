@@ -1,0 +1,36 @@
+import type { ComponentMeta } from './meta.types'
+export default {
+  component: {
+    name: 'Select',
+    category: 'molecules',
+    type: 'input',
+    description: '한 가지 값 선택',
+    path: 's3d/Select',
+  },
+  props: {
+    label: 'string',
+    value: 'string',
+    options: 'Record<string,string>',
+    onChange: '(value:string)=>void',
+  },
+  variants: { axes: {}, purpose: {} },
+  relationships: {
+    role: 'combobox',
+    keyboardSupport: 'Arrow keys, Enter, Esc',
+    screenReader: 'label로 선택 기준 안내',
+    triggers: ['onChange'],
+  },
+  tokens: { color: { 'select-bg': '--paper', 'select-highlight': '--tint' } },
+  aiHints: {
+    priority: 'medium',
+    keywords: ['목록', '선택'],
+    selectionCriteria: { enum: 'Select' },
+    usage: {
+      useCases: ['전략 선택'],
+      commonPatterns: [{ name: '필드', composition: 'Select + options' }],
+      antiPatterns: [
+        { scenario: '자유 입력', reason: '목록 밖의 값은 선택 불가', alternative: 'input' },
+      ],
+    },
+  },
+} satisfies ComponentMeta
