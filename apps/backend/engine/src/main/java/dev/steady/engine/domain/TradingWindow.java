@@ -1,8 +1,5 @@
 package dev.steady.engine.domain;
 
-import dev.steady.contract.Candle;
-import dev.steady.contract.MovingAveragePeriods;
-import dev.steady.contract.UnavailableTradingPeriodException;
 import java.util.List;
 
 public final class TradingWindow {

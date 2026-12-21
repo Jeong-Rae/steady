@@ -1,7 +1,7 @@
 package dev.steady.engine.application;
 
-import dev.steady.contract.Strategy;
-import dev.steady.contract.StrategySelection;
+import dev.steady.engine.domain.Strategy;
+import dev.steady.engine.domain.StrategySelection;
 import dev.steady.engine.domain.TradingStrategy;
 import dev.steady.engine.domain.TradingWindow;
 import java.util.EnumSet;

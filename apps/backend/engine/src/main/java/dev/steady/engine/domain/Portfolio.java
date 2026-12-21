@@ -1,10 +1,6 @@
 package dev.steady.engine.domain;
 
-import dev.steady.contract.BacktestResult;
-import dev.steady.contract.Candle;
-import dev.steady.contract.EquityPoint;
-import dev.steady.contract.Fill;
-import dev.steady.contract.Fill.Side;
+import dev.steady.engine.domain.Fill.Side;
 import java.util.ArrayList;
 import java.util.List;
 

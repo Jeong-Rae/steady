@@ -1,12 +1,12 @@
-GRADLE := apps/backend/gradlew -p apps/backend
+APP_GRADLE := apps/backend/app/gradlew -p apps/backend/app
+ENGINE_GRADLE := apps/backend/engine/gradlew -p apps/backend/engine
 PNPM := pnpm --dir apps/frontend
 
 .PHONY: backend-build backend-run fe\:build fe\:dev fe\:serve \
 	be-app\:build be-app\:dev be-app\:serve \
 	be-engine\:build be-engine\:dev be-engine\:serve app\:dev app\:serve
 
-backend-build:
-	$(GRADLE) build
+backend-build: be-app\:build be-engine\:build
 
 .PHONY: verify
 verify: backend-build
@@ -14,7 +14,7 @@ verify: backend-build
 	pnpm --dir apps/frontend run build
 
 backend-run:
-	$(GRADLE) --parallel --max-workers=2 :engine:dev :service:dev
+	$(MAKE) -j2 be-app:dev be-engine:dev
 
 fe\:build:
 	$(PNPM) run build
@@ -26,22 +26,22 @@ fe\:serve:
 	$(PNPM) run serve
 
 be-app\:build:
-	$(GRADLE) :service:build
+	$(APP_GRADLE) build
 
 be-app\:dev:
-	$(GRADLE) :service:dev
+	$(APP_GRADLE) dev
 
 be-app\:serve:
-	$(GRADLE) :service:serve
+	$(APP_GRADLE) serve
 
 be-engine\:build:
-	$(GRADLE) :engine:build
+	$(ENGINE_GRADLE) build
 
 be-engine\:dev:
-	$(GRADLE) :engine:dev
+	$(ENGINE_GRADLE) dev
 
 be-engine\:serve:
-	$(GRADLE) :engine:serve
+	$(ENGINE_GRADLE) serve
 
 app\:dev:
 	$(MAKE) -j3 fe:dev be-app:dev be-engine:dev

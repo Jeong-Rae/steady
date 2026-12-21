@@ -1,7 +1,7 @@
 package dev.steady.engine.adapter.out;
 
-import dev.steady.contract.Candle;
-import dev.steady.contract.MovingAveragePeriods;
+import dev.steady.engine.domain.Candle;
+import dev.steady.engine.domain.MovingAveragePeriods;
 import dev.steady.engine.application.port.out.CrossoverSignals;
 import dev.steady.engine.domain.TradeSignal;
 import java.time.Duration;

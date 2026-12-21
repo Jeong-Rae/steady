@@ -1,7 +1,7 @@
 package dev.steady.engine.adapter.in.web;
 
-import dev.steady.contract.Backtest;
-import dev.steady.contract.BacktestResult;
+import dev.steady.engine.domain.Backtest;
+import dev.steady.engine.domain.BacktestResult;
 import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

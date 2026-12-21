@@ -1,8 +1,8 @@
 package dev.steady.engine;
 
-import dev.steady.contract.Backtest;
-import dev.steady.contract.StrategySelection;
-import dev.steady.contract.UnavailableTradingPeriodException;
+import dev.steady.engine.domain.Backtest;
+import dev.steady.engine.domain.StrategySelection;
+import dev.steady.engine.domain.UnavailableTradingPeriodException;
 import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
 import org.junit.jupiter.api.DisplayName;
