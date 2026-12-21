@@ -35,14 +35,31 @@ configure([project(':engine'), project(':service')]) {
     bootJar {
         archiveFileName = 'app.jar'
     }
+
+    def localServerArgs = name == 'engine' ? ['--server.port=8081'] : []
+    def bootRunTask = tasks.named('bootRun') {
+        args localServerArgs
+    }
+    def bootJarTask = tasks.named('bootJar')
+    def archiveFile = bootJarTask.flatMap { it.archiveFile }
+    def javaLauncher = javaToolchains.launcherFor(java.toolchain)
+
+    tasks.register('dev') {
+        dependsOn bootRunTask
+    }
+
+    tasks.register('serve', Exec) {
+        dependsOn bootJarTask
+        workingDir projectDir
+        doFirst {
+            commandLine javaLauncher.get().executablePath.asFile, '-jar', archiveFile.get().asFile
+            args localServerArgs
+        }
+    }
 }
 
 project(':engine') {
     dependencies {
         implementation 'org.ta4j:ta4j-core:0.18'
-    }
-
-    bootRun {
-        args '--server.port=8081'
     }
 }
