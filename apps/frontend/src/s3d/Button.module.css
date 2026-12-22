@@ -1,4 +1,5 @@
 .button {
+  transition: background-color 200ms, color 100ms, box-shadow 150ms;
   composes: control from './control.module.css';
 }
 .button:not(.fill):not(:disabled):hover {
@@ -10,10 +11,8 @@
 .fill {
   background: var(--button-fill);
   color: var(--paper);
-  font-size: 17px;
-  font-weight: 700;
-  min-height: 54px;
-  border-radius: 13px;
+  min-height: var(--action-height);
+  border-radius: 9px;
 }
 .button.fill:not(:disabled):hover {
   background: var(--button-fill-hover);

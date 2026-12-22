@@ -5,24 +5,37 @@ import { dateText, amount, strategies, type Conditions, type Result } from '../m
 
 export function Performance({ request, result }: { request: Conditions; result: Result }) {
   const { cumulativeReturn: r, finalEquity, maxDrawdown } = result
+  const profit = finalEquity - request.initialCash
+  const direction = profit > 0 ? 'up' : profit < 0 ? 'down' : 'flat'
+  const largeAmount = Math.max(Math.abs(profit), finalEquity) >= 1e9
   return (
     <section className="panel summary">
       <div className="row">
-        <h2>백테스트 결과</h2>
+        <h2>
+          삼성전자 <small>{request.symbol}</small>
+        </h2>
         <span className="range">
           <CalendarDays size={16} />
           {dateText(request.start)} ~ {dateText(request.end)}
         </span>
       </div>
       <div className="criteria">
-        삼성전자 · {strategies[request.strategy]}{' '}
+        실행 조건 · {strategies[request.strategy]}{' '}
         {request.shortPeriod ? ` ${request.shortPeriod}일 / ${request.longPeriod}일` : ''} ·{' '}
         {amount(request.initialCash)}원
       </div>
-      <dl aria-live="polite" aria-atomic="true">
+      <dl className={largeAmount ? 'large-amount' : undefined} aria-live="polite" aria-atomic="true">
+        <div>
+          <dt>투자 손익</dt>
+          <dd className={direction}>
+            {profit > 0 ? '+' : ''}
+            {amount(profit)}
+            <span>원</span>
+          </dd>
+        </div>
         <div>
           <dt>누적 수익률</dt>
-          <dd className={r > 0 ? 'up' : r < 0 ? 'down' : 'flat'}>
+          <dd className={direction}>
             {r > 0 ? '+' : ''}
             {(r * 100).toFixed(2)}%
           </dd>

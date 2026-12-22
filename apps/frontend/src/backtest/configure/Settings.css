@@ -1,5 +1,9 @@
 .settings {
-  padding: 24px 25px 26px;
+  padding-top: 0;
+  & > .row {
+    min-height: 45px;
+    border-bottom: 1px solid var(--surface);
+  }
   .reset {
     margin-right: -10px;
   }
@@ -18,10 +22,10 @@
   }
   form {
     margin-top: 20px;
-    gap: 22px;
+    gap: 18px;
   }
   .field {
-    gap: 9px;
+    gap: 7px;
     min-width: 0;
     font-size: 14px;
     color: var(--text);
@@ -29,9 +33,9 @@
   }
   .stock,
   .dates input {
-    height: 48px;
+    height: 40px;
     border: 1px solid var(--line);
-    border-radius: 11px;
+    border-radius: 8px;
     padding: 0 13px;
     font-size: 16px;
     font-weight: 600;
@@ -66,20 +70,20 @@
   }
 
   .dates input:focus {
-    outline: 2px solid var(--brand);
-    outline-offset: 0;
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
   }
   .presets {
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
   }
   .presets button {
-    min-height: 37px;
+    font-size: 13px;
     padding: 0;
-    border-radius: 9px;
+    border-radius: 7px;
   }
   .dates input {
-    height: 42px;
+    height: var(--field-height);
     font-weight: 500;
     padding: 0 8px;
     width: 100%;
@@ -121,17 +125,12 @@
   .date input:focus {
     color: var(--ink);
   }
-  @media (max-width: 1120px) {
-    & {
-      padding: 20px;
-    }
-    .dates input {
-      font-size: 13px;
-    }
-  }
   @media (max-width: 960px) {
     & {
-      padding: 14px 24px;
+      padding-block: 4px;
+    }
+    & > .row {
+      border: none;
     }
     .toggle {
       display: flex;
@@ -153,9 +152,6 @@
     }
   }
   @media (max-width: 640px) {
-    & {
-      padding: 12px 16px;
-    }
     .toggle {
       font-size: 13px;
     }

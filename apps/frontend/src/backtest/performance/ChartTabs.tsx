@@ -4,7 +4,7 @@ import type { Point } from '../model'
 
 export function ChartTabs({ series, initial }: { series: Point[]; initial: number }) {
   return (
-    <Tabs.Root defaultValue="equity">
+    <Tabs.Root className="chart-area" defaultValue="equity">
       <div className="row chart-head">
         <Tabs.List aria-label="차트 선택">
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>

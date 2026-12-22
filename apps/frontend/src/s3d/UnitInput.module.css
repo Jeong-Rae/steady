@@ -5,18 +5,18 @@
   border-color: var(--unitinput-border);
   color: var(--text);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 13px;
 }
 .input input {
   flex: 1;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 620;
   outline: none;
 }
 .input:focus-within {
-  outline: 2px solid var(--brand);
-  outline-offset: 0;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 .input input[type='number'] {
   appearance: textfield;

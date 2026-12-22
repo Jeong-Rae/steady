@@ -7,11 +7,15 @@
 }
 .list [role='tab'] {
   padding: 0 17px;
-  height: 34px;
-  border-radius: 9px;
+  height: var(--compact-height);
+  border-radius: 7px;
   font-size: 14px;
-  font-weight: 640;
+  font-weight: 600;
+  transition: color 200ms, background-color 200ms;
   color: var(--muted);
+}
+.list [role='tab']:hover {
+  background: var(--overlay);
 }
 .list [role='tab'][data-state='active'] {
   background: var(--paper);
