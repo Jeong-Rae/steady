@@ -16,7 +16,7 @@ const columns: ColumnDef<Fill>[] = [
   {
     header: '구분',
     cell: ({ row }) => (
-      <span className={'badge ' + (row.original.side === 'BUY' ? 'up' : 'down')}>
+      <span className={'badge ' + (row.original.side === 'BUY' ? 'buy' : 'sell')}>
         {side(row.original)}
       </span>
     ),
