@@ -15,8 +15,10 @@ Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make app:serve`
 
 ## 화면 구성
 
-- `src/app`에서 React Query와 화면 배치를 구성합니다.
-- `src/backtest`에서 서버 계약을 공유합니다. 조건 입력, 성과 분석, 거래 내역은 기능별로 컴포넌트와 스타일을 함께 관리합니다.
-- `src/s3d`에 Radix 기반 공통 컴포넌트와 EPV 색상 토큰, 컴포넌트별 사용 기준을 둡니다.
+앱 진입점인 `src/app/main.tsx`에서 React Query를 설정하고 `@/backtest`의 `BacktestPage`를 렌더링합니다. Vite는 `tsconfig.json`의 경로 설정을 읽습니다. `@/`는 `src/`, `~/`는 `src/s3d/`를 가리킵니다.
+
+- 공통 UI는 `~/Button`, `~/Select`, `~/UnitInput`, `~/Tabs`에서 직접 가져옵니다. 스타일과 사용 기준은 각 컴포넌트 옆의 `*.module.css`와 `*.meta.ts`에 둡니다.
+- 백테스트는 기능별로 나눕니다(VSA). `configure`는 편집 중인 조건을 관리하고 `useBacktest`는 제출한 조건으로 결과를 조회합니다. `results`에서 조회 상태에 따라 재시도 또는 성과와 거래 내역을 표시합니다.
+- 기능 내부에서는 상대 경로를 사용합니다. 여러 파일로 나눈 기능은 `index.ts`에서 외부에 필요한 컴포넌트만 공개합니다. 예를 들어 `configure`는 `Settings`만 공개하고 실행 조건과 표시 문구는 같은 폴더의 `RunBacktestButton`에서 관리합니다.
 
 기본 조건은 삼성전자 2025년 일봉, 초기 투자금 1,000만 원, 5일선과 20일선 교차입니다. 날짜 입력 범위와 이용 가이드는 [엔진에 포함된 CSV](../backend/engine/data/005930.csv)를 기준으로 작성했습니다. CSV 기간이 바뀌면 설정과 이용 가이드의 날짜도 갱신해야 합니다.

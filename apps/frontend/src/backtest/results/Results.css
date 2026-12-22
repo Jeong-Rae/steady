@@ -1,0 +1,26 @@
+.results {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  grid-template-columns: 100%;
+}
+.results .message {
+  justify-content: center;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--text);
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 960px) {
+  .results {
+    gap: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .results {
+    gap: 12px;
+  }
+}

@@ -1,216 +1,189 @@
 .settings {
   padding: 24px 25px 26px;
-}
-.toggle {
-  display: none;
-}
-form,
-.field {
-  display: flex;
-  flex-direction: column;
-}
-form {
-  margin-top: 20px;
-  gap: 22px;
-}
-.field {
-  gap: 9px;
-  min-width: 0;
-  font-size: 14px;
-  color: var(--text);
-  font-weight: 600;
-}
-.select,
-.input,
-.stock,
-.dates input {
-  height: 48px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 0 13px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.select svg,
-.reset svg {
-  color: var(--muted);
-}
-.stock {
-  gap: 8px;
-  background: var(--grey-50);
-  border-color: transparent;
-}
-small {
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-.samsung {
-  display: grid;
-  place-items: center;
-  background: oklch(0.34 0.178 265);
-  color: var(--paper);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 5.8px;
-  letter-spacing: -0.035em;
-  font-weight: 880;
-}
-.pair,
-.dates,
-.presets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.input,
-.dates input {
-  color: var(--text);
-  font-weight: 500;
-  font-size: 15px;
-}
-.input input {
-  flex: 1;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 620;
-  outline: none;
-}
-.input:focus-within,
-.select:focus-visible,
-.dates input:focus {
-  outline: 2px solid var(--brand);
-  outline-offset: 0;
-}
-input[type='number'] {
-  appearance: textfield;
-}
-input::-webkit-inner-spin-button {
-  appearance: none;
-}
-.presets {
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.presets button {
-  background: var(--surface);
-  height: 37px;
-  border-radius: 9px;
-}
-.presets button:hover,
-.presets button[aria-pressed='true'] {
-  color: var(--focus);
-  background: var(--tint);
-}
-.presets button[aria-pressed='true'] {
-  font-weight: 720;
-}
-.dates input {
-  height: 42px;
-  padding: 0 8px;
-  width: 100%;
-  font-size: 14px;
-  color: var(--ink);
-}
-input::-webkit-calendar-picker-indicator {
-  opacity: 0.56;
-  cursor: pointer;
-  padding: 0;
-  margin: 0;
-}
-.fill {
-  margin-top: 5px;
-}
-.date {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.date span {
-  position: absolute;
-  left: 10px;
-  color: var(--ink);
-  pointer-events: none;
-  letter-spacing: 0;
-}
-.date input:not(:focus)::-webkit-datetime-edit {
-  opacity: 0;
-}
-@supports not selector(input::-webkit-datetime-edit) {
-  .date span {
-    display: none;
-  }
-}
-.date input:focus + span {
-  display: none;
-}
-.date input:focus {
-  color: var(--ink);
-}
-@media (max-width: 1120px) {
-  .settings {
-    padding: 20px;
-  }
-  .dates input {
-    font-size: 13px;
-  }
-}
-@media (max-width: 960px) {
-  .settings {
-    padding: 14px 24px;
-  }
-  .toggle {
-    display: flex;
-  }
-  .toggle[aria-expanded='true'] svg {
-    transform: rotate(180deg);
-  }
   .reset {
-    margin: 0 6px 0 auto;
+    margin-right: -10px;
   }
-  .settings[data-open='false'] :is(form, .reset) {
+  .stock {
+    display: flex;
+    align-items: center;
+  }
+
+  .toggle {
     display: none;
+  }
+  form,
+  .field {
+    display: flex;
+    flex-direction: column;
   }
   form {
-    padding-bottom: 8px;
+    margin-top: 20px;
+    gap: 22px;
   }
+  .field {
+    gap: 9px;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .stock,
   .dates input {
+    height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 0 13px;
     font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
   }
-}
-@media (max-width: 640px) {
-  .settings {
-    padding: 12px 16px;
+  .reset svg {
+    color: var(--muted);
   }
-  .toggle {
-    font-size: 13px;
+  .stock {
+    gap: 8px;
+    background: var(--grey-50);
+    border-color: transparent;
   }
-}
-@media (max-width: 380px) {
+  .samsung {
+    display: grid;
+    place-items: center;
+    background: oklch(0.34 0.178 265);
+    color: var(--paper);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 5.8px;
+    letter-spacing: -0.035em;
+    font-weight: 880;
+  }
+  .pair,
   .dates,
-  .pair {
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dates input:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: 0;
+  }
+  .presets {
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
   }
+  .presets button {
+    min-height: 37px;
+    padding: 0;
+    border-radius: 9px;
+  }
   .dates input {
-    font-size: 12px;
-    padding: 0 4px;
+    height: 42px;
+    font-weight: 500;
+    padding: 0 8px;
+    width: 100%;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .date input::-webkit-calendar-picker-indicator {
+    opacity: 0.56;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+  }
+  .run-backtest {
+    margin-top: 5px;
+  }
+  .date {
+    position: relative;
+    display: flex;
+    align-items: center;
   }
   .date span {
-    font-size: 12px;
-    left: 6px;
+    position: absolute;
+    left: 10px;
+    color: var(--ink);
+    pointer-events: none;
+    letter-spacing: 0;
   }
-  .settings .row {
-    gap: 2px;
+  .date input:not(:focus)::-webkit-datetime-edit {
+    opacity: 0;
   }
-  .settings h2 {
-    font-size: 16px;
+  @supports not selector(input::-webkit-datetime-edit) {
+    .date span {
+      display: none;
+    }
   }
-  .settings .button {
-    padding: 0 6px;
+  .date input:focus + span {
+    display: none;
   }
-  .settings .fill {
-    padding: 0 16px;
+  .date input:focus {
+    color: var(--ink);
+  }
+  @media (max-width: 1120px) {
+    & {
+      padding: 20px;
+    }
+    .dates input {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 960px) {
+    & {
+      padding: 14px 24px;
+    }
+    .toggle {
+      display: flex;
+    }
+    .toggle[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+    .reset {
+      margin: 0 6px 0 auto;
+    }
+    &[data-open='false'] :is(form, .reset) {
+      display: none;
+    }
+    form {
+      padding-bottom: 8px;
+    }
+    .dates input {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 640px) {
+    & {
+      padding: 12px 16px;
+    }
+    .toggle {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 380px) {
+    .dates,
+    .pair {
+      gap: 6px;
+    }
+    .dates input {
+      font-size: 12px;
+      padding: 0 4px;
+    }
+    .date span {
+      font-size: 12px;
+      left: 6px;
+    }
+    & .row {
+      gap: 2px;
+    }
+    & h2 {
+      font-size: 16px;
+    }
+    & button {
+      padding: 0 6px;
+    }
+    & .run-backtest {
+      padding: 0 16px;
+    }
   }
 }

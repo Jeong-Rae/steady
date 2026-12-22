@@ -1,0 +1,36 @@
+.option {
+  composes: control from './control.module.css';
+}
+
+.select {
+  composes: control field from './control.module.css';
+}
+.select svg {
+  color: var(--muted);
+}
+.option {
+  cursor: pointer;
+}
+.select,
+.option {
+  justify-content: space-between;
+  width: 100%;
+  color: var(--ink);
+  background: var(--select-bg);
+  font-size: 16px;
+}
+.menu {
+  background: var(--select-bg);
+  width: var(--radix-select-trigger-width);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 5px 24px oklch(0 0 0/0.14);
+  z-index: 2;
+}
+.option[data-highlighted] {
+  background: var(--select-highlight);
+  outline: none;
+}
+.option[data-state='checked'] {
+  color: var(--focus);
+}

@@ -12,14 +12,7 @@ p {
 }
 .row,
 h2,
-.brand,
-.stock,
-.range,
-.input,
-.dates,
-.legend,
-.pages,
-.legend span {
+.brand {
   display: flex;
   align-items: center;
 }
@@ -49,18 +42,7 @@ h1 {
   padding-left: 22px;
   margin: 0 auto 0 22px;
 }
-header .button,
-.trades .button,
-.reset {
-  margin-right: -10px;
-}
-main.wrap {
-  display: grid;
-  grid-template-columns: 336px minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-  padding: 32px 0 64px;
-}
+
 .panel {
   background: var(--paper);
   border-radius: 20px;
@@ -86,64 +68,9 @@ p[role='alert'],
 .down {
   color: var(--negative);
 }
-.results {
-  display: grid;
-  gap: 22px;
-  min-width: 0;
-  grid-template-columns: 100%;
-}
-.pages,
-.message {
-  justify-content: center;
-  gap: 18px;
-  font-size: 14px;
-  color: var(--text);
-  margin-top: 15px;
-}
-.message {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: oklch(0.21 0.02 250/0.38);
-}
-.guide {
-  position: fixed;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  width: min(480px, 92%);
-  max-height: 88dvh;
-  overflow: auto;
-}
-.guide h3 {
-  margin: 20px 0 6px;
-  font-size: 17px;
-}
-dd,
-td,
-.gridline span {
-  overflow-wrap: anywhere;
-}
 @media (max-width: 1120px) {
-  main.wrap {
-    grid-template-columns: 310px minmax(0, 1fr);
-    gap: 16px;
-  }
   .panel {
     padding: 24px;
-  }
-}
-@media (max-width: 960px) {
-  main.wrap {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 800px;
-    padding-top: 18px;
-  }
-  .results {
-    gap: 16px;
   }
 }
 @media (max-width: 640px) {
@@ -166,18 +93,7 @@ td,
     padding-left: 12px;
     margin-left: 12px;
   }
-  header .button,
-  .trades .button {
-    font-size: 13px;
-    gap: 5px;
-  }
-  main.wrap {
-    padding: 12px 0 32px;
-    gap: 12px;
-  }
-  .results {
-    gap: 12px;
-  }
+
   .panel {
     border-radius: 16px;
     padding: 20px 18px;
@@ -186,4 +102,9 @@ td,
     font-size: 18px;
     gap: 7px;
   }
+}
+small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
 }

@@ -1,8 +1,21 @@
 import { useMemo, useState } from 'react'
 import { amount, dateText, type Point } from '../model'
-export function Chart({ series, stock, initial }: { series: Point[]; stock: boolean; initial: number }) {
+
+export function Chart({
+  series,
+  metric,
+  initial,
+}: {
+  series: Point[]
+  metric: 'equity' | 'price'
+  initial: number
+}) {
+  const stock = metric === 'price'
   const [cursor, set] = useState<number>()
-  const values = useMemo(() => series.map((p) => (stock ? p.candle.close : p.equity)), [series, stock])
+  const values = useMemo(
+    () => series.map((p) => (stock ? p.candle.close : p.equity)),
+    [series, stock],
+  )
   const last = values.length - 1
   const bottom = Math.min(...values, stock ? Infinity : initial)
   const top = Math.max(...values, stock ? 0 : initial)
@@ -16,7 +29,10 @@ export function Chart({ series, stock, initial }: { series: Point[]; stock: bool
   )
   const x = (i: number) => (last ? (i / last) * 100 : 50)
   const y = (n: number) => 100 - ((n - min) / (ticks.at(-1)! - min)) * 100
-  const line = useMemo(() => values.map((n, i) => x(i) + ',' + y(n)).join(' '), [series, stock, initial])
+  const line = useMemo(
+    () => values.map((n, i) => x(i) + ',' + y(n)).join(' '),
+    [series, stock, initial],
+  )
   const focus = Math.min(cursor ?? last, last)
   const tickCount = Math.min(last, 6)
   const label = stock ? '종가' : '자산'
