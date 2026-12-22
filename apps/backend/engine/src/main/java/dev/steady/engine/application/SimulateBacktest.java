@@ -1,7 +1,7 @@
 package dev.steady.engine.application;
 
-import dev.steady.contract.Backtest;
-import dev.steady.contract.BacktestResult;
+import dev.steady.engine.domain.Backtest;
+import dev.steady.engine.domain.BacktestResult;
 import dev.steady.engine.application.port.in.RunBacktestUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
 import dev.steady.engine.domain.Portfolio;

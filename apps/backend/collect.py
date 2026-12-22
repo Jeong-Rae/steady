@@ -9,7 +9,7 @@ from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 URL = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3"
-TARGET = Path(__file__).parent / "data/005930.csv"
+TARGET = Path(__file__).parent / "engine/data/005930.csv"
 
 
 def collect(start, end):

@@ -1,6 +1,6 @@
 package dev.steady.engine.application;
 
-import dev.steady.contract.Strategy;
+import dev.steady.engine.domain.Strategy;
 import dev.steady.engine.application.port.out.CrossoverSignals;
 import dev.steady.engine.domain.BuyAndHold;
 import dev.steady.engine.domain.SmaCrossover;

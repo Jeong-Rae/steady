@@ -68,7 +68,7 @@ def rejected(request, status):
     raise AssertionError(request)
 
 
-with (Path(__file__).parent / "data/005930.csv").open() as file:
+with (Path(__file__).parent / "engine/data/005930.csv").open() as file:
     candles = [{k: v if k == "date" else int(v) for k, v in row.items()} for row in csv.DictReader(file)]
 verify(candles, 0, 10_000_000)
 verify(candles, 60, 10_000_000, 5, 20)
