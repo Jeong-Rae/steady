@@ -9,6 +9,8 @@ pnpm --dir apps/frontend install --frozen-lockfile
 make app:dev
 ```
 
+`make app:dev`와 `make app:serve`는 로그 앞에 청록색 `[FE]`, 초록색 `[APP]`, 자홍색 `[ENGINE]`을 표시합니다. 한 프로세스가 종료되면 나머지도 함께 종료합니다. 프런트엔드 의존성을 설치하면 `make backend-run`에도 같은 방식이 적용됩니다.
+
 Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make app:serve`는 프런트엔드를 빌드한 뒤 화면과 두 서버의 빌드 결과를 함께 실행합니다.
 
 프런트엔드만 개발하려면 `make fe:dev`를 실행합니다. `make fe:build`는 s3d 컴포넌트 목록을 갱신하고 타입을 검사한 뒤 정적 파일을 생성합니다. `make fe:serve`로 빌드 결과를 미리 볼 수 있습니다.
