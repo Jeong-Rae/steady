@@ -13,6 +13,16 @@ Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make app:serve`
 
 프런트엔드만 개발하려면 `make fe:dev`를 실행합니다. `make fe:build`는 s3d 컴포넌트 목록을 갱신하고 타입을 검사한 뒤 정적 파일을 생성합니다. `make fe:serve`로 빌드 결과를 미리 볼 수 있습니다.
 
+## 푸시 전 검사
+
+처음 복제한 저장소에서는 루트에서 한 번 실행해 Git 훅을 연결합니다. 기존에 별도 훅 경로를 사용한다면 해당 경로의 `pre-push`에서 `.githooks/pre-push`를 호출합니다.
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `pnpm --dir apps/frontend run lint`를 실행합니다.
+
 ## 화면 구성
 
 앱 진입점인 `src/app/main.tsx`에서 React Query를 설정하고 `@/backtest`의 `BacktestPage`를 렌더링합니다. Vite는 `tsconfig.json`의 경로 설정을 읽습니다. `@/`는 `src/`, `~/`는 `src/s3d/`를 가리킵니다.

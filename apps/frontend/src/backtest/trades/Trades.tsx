@@ -27,6 +27,7 @@ const columns: ColumnDef<Fill>[] = [
 ]
 
 export function Trades({ fills }: { fills: Fill[] }) {
+  // oxlint-disable-next-line react/incompatible-library -- React Compiler를 사용하지 않아 테이블을 자동으로 메모하지 않습니다.
   const table = useReactTable({
     columns,
     data: fills,

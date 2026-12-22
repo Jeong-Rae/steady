@@ -26,9 +26,9 @@ export function Results({ request, data, error, isFetching, refetch }: ResultsPr
           <Trades fills={data.fills} />
         </>
       ) : (
-        <div className="panel message" role="status">
+        <output className="panel message">
           백테스트 결과를 계산하고 있어요.
-        </div>
+        </output>
       )}
     </div>
   )

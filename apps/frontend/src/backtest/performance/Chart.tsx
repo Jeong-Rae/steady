@@ -1,21 +1,8 @@
 import { useMemo, useState } from 'react'
 import { amount, dateText, type Point } from '../model'
 
-export function Chart({
-  series,
-  metric,
-  initial,
-}: {
-  series: Point[]
-  metric: 'equity' | 'price'
-  initial: number
-}) {
-  const stock = metric === 'price'
-  const [cursor, set] = useState<number>()
-  const values = useMemo(
-    () => series.map((p) => (stock ? p.candle.close : p.equity)),
-    [series, stock],
-  )
+function chartGeometry(series: Point[], stock: boolean, initial: number) {
+  const values = series.map((p) => (stock ? p.candle.close : p.equity))
   const last = values.length - 1
   const bottom = Math.min(...values, stock ? Infinity : initial)
   const top = Math.max(...values, stock ? 0 : initial)
@@ -29,8 +16,23 @@ export function Chart({
   )
   const x = (i: number) => (last ? (i / last) * 100 : 50)
   const y = (n: number) => 100 - ((n - min) / (ticks.at(-1)! - min)) * 100
-  const line = useMemo(
-    () => values.map((n, i) => x(i) + ',' + y(n)).join(' '),
+  const line = values.map((n, i) => x(i) + ',' + y(n)).join(' ')
+  return { values, last, ticks, x, y, line }
+}
+
+export function Chart({
+  series,
+  metric,
+  initial,
+}: {
+  series: Point[]
+  metric: 'equity' | 'price'
+  initial: number
+}) {
+  const stock = metric === 'price'
+  const [cursor, set] = useState<number>()
+  const { values, last, ticks, x, y, line } = useMemo(
+    () => chartGeometry(series, stock, initial),
     [series, stock, initial],
   )
   const focus = Math.min(cursor ?? last, last)
@@ -97,6 +99,7 @@ export function Chart({
       <div
         className="inspect"
         tabIndex={0}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 차트 위에 포인터와 키보드로 탐색하는 영역을 겹쳐 표시합니다.
         role="slider"
         aria-label={label + ' 추이'}
         aria-valuemin={0}
