@@ -22,7 +22,7 @@ export function Performance({ request, result }: { request: Conditions; result: 
       <dl aria-live="polite" aria-atomic="true">
         <div>
           <dt>누적 수익률</dt>
-          <dd className={r > 0 ? 'up' : r < 0 ? 'down' : ''}>
+          <dd className={r > 0 ? 'up' : r < 0 ? 'down' : 'flat'}>
             {r > 0 ? '+' : ''}
             {(r * 100).toFixed(2)}%
           </dd>
@@ -36,7 +36,7 @@ export function Performance({ request, result }: { request: Conditions; result: 
         </div>
         <div>
           <dt>최대 낙폭 (MDD)</dt>
-          <dd className={maxDrawdown ? 'down' : ''}>{(-maxDrawdown * 100).toFixed(2)}%</dd>
+          <dd className={maxDrawdown ? 'down' : 'flat'}>{(-maxDrawdown * 100).toFixed(2)}%</dd>
         </div>
       </dl>
       <ChartTabs series={result.series} initial={request.initialCash} />

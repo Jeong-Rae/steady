@@ -70,7 +70,7 @@
     position: relative;
     height: clamp(224px, 19vw, 282px);
     margin: 34px 76px 36px 2px;
-    color: var(--action);
+    color: var(--brand);
   }
   .chart svg,
   .inspect {

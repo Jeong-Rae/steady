@@ -11,6 +11,7 @@
   --epv-700: oklch(0.579 0.23517 279.35);
   --epv-800: oklch(0.53632 0.23759 279.59);
   --epv-900: oklch(0.4911 0.20963 280.09);
+
   --grey-50: oklch(0.98463 0.00171 247.84);
   --grey-100: oklch(0.9662 0.00343 247.86);
   --grey-200: oklch(0.92956 0.00519 247.88);
@@ -21,20 +22,73 @@
   --grey-700: oklch(0.46017 0.02815 256.19);
   --grey-800: oklch(0.35678 0.02783 256.82);
   --grey-900: oklch(0.23744 0.01952 258.35);
+
+  --blue-50: oklch(0.97662 0.01133 252.09);
+  --blue-100: oklch(0.96361 0.01763 253.34);
+  --blue-200: oklch(0.93661 0.02983 251.28);
+  --blue-300: oklch(0.88199 0.05587 253.41);
+  --blue-400: oklch(0.79817 0.09834 255.81);
+  --blue-500: oklch(0.67108 0.17012 255.11);
+  --blue-600: oklch(0.62012 0.19058 258.20);
+  --blue-700: oklch(0.57537 0.19821 259.29);
+  --blue-800: oklch(0.49256 0.18018 260.83);
+  --blue-900: oklch(0.41116 0.11762 257.87);
+
+  --red-50: oklch(0.97792 0.01075 17.34);
+  --red-100: oklch(0.96475 0.01735 17.46);
+  --red-200: oklch(0.93564 0.03090 17.72);
+  --red-300: oklch(0.88542 0.05695 19.62);
+  --red-400: oklch(0.79746 0.10638 20.40);
+  --red-500: oklch(0.69031 0.18295 22.03);
+  --red-600: oklch(0.62249 0.22136 23.20);
+  --red-700: oklch(0.58593 0.21207 23.43);
+  --red-800: oklch(0.50154 0.17267 22.96);
+  --red-900: oklch(0.40892 0.12701 21.92);
+
+  --green-50: oklch(0.96270 0.01570 154.47);
+  --green-100: oklch(0.91388 0.04084 153.09);
+  --green-200: oklch(0.82257 0.08663 154.48);
+  --green-300: oklch(0.75099 0.12125 155.57);
+  --green-400: oklch(0.69797 0.14564 156.28);
+  --green-500: oklch(0.65785 0.15690 156.91);
+  --green-600: oklch(0.61854 0.14568 157.61);
+  --green-700: oklch(0.57840 0.13518 158.05);
+  --green-800: oklch(0.53732 0.12542 158.12);
+  --green-900: oklch(0.49257 0.11413 158.55);
+
   --brand: var(--epv-500);
+  --brand-hover: var(--epv-600);
+  --brand-pressed: var(--epv-700);
   --tint: var(--epv-50);
-  --action: color-mix(in oklch, var(--brand), var(--epv-800) 68%);
+  --brand-weak: var(--epv-100);
+  --brand-border: var(--epv-200);
+  --action: var(--epv-700);
+  --action-hover: var(--epv-800);
+  --action-pressed: var(--epv-900);
+  --focus: var(--epv-900);
+
   --ink: var(--grey-900);
+  --heading: var(--grey-800);
   --text: var(--grey-700);
-  --muted: color-mix(in oklch, var(--grey-600), var(--text) 18%);
+  --secondary: var(--grey-600);
+  --muted: color-mix(in oklch, var(--secondary), var(--text) 18%);
+  --disabled: var(--grey-400);
   --paper: oklch(100% 0 0);
+  --surface-subtle: var(--grey-50);
   --surface: var(--grey-100);
   --line: var(--grey-200);
+  --line-strong: var(--grey-300);
   --overlay: oklch(0% 0 0/0.045);
-  --focus: var(--epv-900);
-  --positive: oklch(0.565 0.204 19);
-  --negative: oklch(0.53 0.184 257);
+  --overlay-pressed: oklch(0% 0 0/0.1);
+
+  --buy: var(--red-800);
+  --sell: var(--blue-800);
+  --danger: var(--red-800);
+  --flat: var(--text);
+
   --button-fill: var(--action);
+  --button-fill-hover: var(--action-hover);
+  --button-fill-pressed: var(--action-pressed);
   --button-soft: var(--surface);
   --button-ghost: transparent;
   --button-hover: var(--overlay);
@@ -44,12 +98,32 @@
   --select-highlight: var(--tint);
   font-family: 'Pretendard Variable', sans-serif;
   color: var(--ink);
-  background: color-mix(in oklch, var(--surface), var(--grey-50) 34%);
+  background: color-mix(in oklch, var(--surface), var(--surface-subtle) 34%);
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   word-break: keep-all;
   color-scheme: light;
 }
+
+:root,
+[data-market="kr"] {
+  --positive: var(--red-800);
+  --negative: var(--blue-800);
+  --positive-fill: var(--red-600);
+  --negative-fill: var(--blue-600);
+  --positive-weak: var(--red-50);
+  --negative-weak: var(--blue-50);
+}
+
+[data-market="us"] {
+  --positive: var(--green-800);
+  --negative: var(--red-800);
+  --positive-fill: var(--green-600);
+  --negative-fill: var(--red-600);
+  --positive-weak: var(--green-50);
+  --negative-weak: var(--red-50);
+}
+
 * {
   box-sizing: border-box;
 }

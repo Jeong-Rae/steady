@@ -61,9 +61,14 @@ p {
   line-height: 1.6;
   font-size: 15px;
 }
-p[role='alert'],
+p[role='alert'] {
+  color: var(--danger);
+}
 .up {
   color: var(--positive);
+}
+.flat {
+  color: var(--flat);
 }
 .down {
   color: var(--negative);
