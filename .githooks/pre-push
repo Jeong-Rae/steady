@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+cd apps/frontend
+echo "Running frontend lint (Oxlint)"
+exec node --run lint

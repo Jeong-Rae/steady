@@ -10,6 +10,7 @@ export default {
   props: {
     appearance: 'fill | soft | ghost',
     children: 'ReactNode',
+    'aria-pressed': 'boolean',
     disabled: 'boolean',
     type: 'button | submit | reset',
   },

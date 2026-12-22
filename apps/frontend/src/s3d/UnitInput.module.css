@@ -1,0 +1,26 @@
+.input {
+  composes: field from './control.module.css';
+  display: flex;
+  align-items: center;
+  border-color: var(--unitinput-border);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 15px;
+}
+.input input {
+  flex: 1;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 620;
+  outline: none;
+}
+.input:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+}
+.input input[type='number'] {
+  appearance: textfield;
+}
+.input input::-webkit-inner-spin-button {
+  appearance: none;
+}
