@@ -1,5 +1,10 @@
+ifeq ($(OS),Windows_NT)
+APP_GRADLE := apps\backend\app\gradlew.bat -p apps/backend/app
+ENGINE_GRADLE := apps\backend\engine\gradlew.bat -p apps/backend/engine
+else
 APP_GRADLE := apps/backend/app/gradlew -p apps/backend/app
 ENGINE_GRADLE := apps/backend/engine/gradlew -p apps/backend/engine
+endif
 PNPM := pnpm --dir apps/frontend
 
 .PHONY: backend-build backend-run fe\:build fe\:dev fe\:serve \
