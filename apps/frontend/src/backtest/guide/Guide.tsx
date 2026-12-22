@@ -1,0 +1,55 @@
+import './Guide.css'
+import * as Dialog from '@radix-ui/react-dialog'
+import { CircleHelp, X } from 'lucide-react'
+import { Button } from '~/Button'
+
+function GuideButton() {
+  return (
+    <Dialog.Trigger asChild>
+      <Button className="guide-trigger">
+        <CircleHelp size={18} />
+        이용 가이드
+      </Button>
+    </Dialog.Trigger>
+  )
+}
+
+export function Guide() {
+  return (
+    <Dialog.Root>
+      <GuideButton />
+      <Dialog.Portal>
+        <Dialog.Overlay className="guide-overlay" />
+        <Dialog.Content className="panel guide">
+          <div className="row">
+            <Dialog.Title>백테스트 이용 가이드</Dialog.Title>
+            <Dialog.Close asChild>
+              <Button aria-label="닫기">
+                <X />
+              </Button>
+            </Dialog.Close>
+          </div>
+          <Dialog.Description>
+            과거에 이 전략으로 투자했다면 자산이 어떻게 변했을지 계산해요. 조건을 바꾼 뒤 백테스트
+            실행을 눌러 주세요.
+          </Dialog.Description>
+          <h3>이동평균선 교차</h3>
+          <p>
+            단기선이 장기선을 위로 통과하면 다음 거래일 시가에 사고, 아래로 통과하면 팔아요. 시작일
+            전에도 장기 기간만큼의 일봉이 필요해요.
+          </p>
+          <h3>매수 후 보유</h3>
+          <p>첫 거래일 시가에 살 수 있는 만큼 사고 마지막 거래일 종가로 평가해요.</p>
+          <h3>최대 낙폭(MDD)</h3>
+          <p>
+            투자 중 자산이 이전 최고점에서 가장 많이 하락한 비율이에요. 초기 투자금도 최고점 계산에
+            포함해요.
+          </p>
+          <h3>데이터와 계산 기준</h3>
+          <p>금융위원회 삼성전자 일봉 · 2021.12.20 ~ 2026.12.17</p>
+          <p>수수료, 세금, 배당은 반영하지 않아요. 과거 수익률이 미래 수익을 보장하지 않아요.</p>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}

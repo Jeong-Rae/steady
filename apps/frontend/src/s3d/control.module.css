@@ -1,0 +1,27 @@
+@layer controls {
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-weight: 600;
+    border-radius: 10px;
+    font-size: 14px;
+    min-height: 40px;
+    padding: 0 12px;
+    color: var(--text);
+  }
+  .field {
+    height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 0 13px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+.field:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+}

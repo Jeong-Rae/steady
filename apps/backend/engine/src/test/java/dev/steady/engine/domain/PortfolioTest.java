@@ -1,8 +1,6 @@
 package dev.steady.engine.domain;
 
-import dev.steady.contract.Candle;
-import dev.steady.contract.Fill;
-import dev.steady.contract.Fill.Side;
+import dev.steady.engine.domain.Fill.Side;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

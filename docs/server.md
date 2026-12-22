@@ -15,9 +15,17 @@ curl http://127.0.0.1:8080/api/backtests \
   -d '{"symbol":"005930","strategy":"SMA_CROSSOVER","start":"2024-01-01","end":"2024-12-31","initialCash":10000000,"shortPeriod":5,"longPeriod":20}'
 ```
 
+## 배포와 앱 내부 모듈
+
+Service App과 Trading Engine은 각각 Gradle 빌드와 Docker 이미지를 갖습니다. 저장소 루트에서 `docker compose build service` 또는 `docker compose build engine`으로 각 이미지를 빌드합니다. 앱은 `ENGINE_URL`로 지정한 엔진에 HTTP 요청을 보냅니다.
+
+앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
+
+엔진 이미지에는 기본 일봉 CSV가 포함됩니다. Compose에서는 `apps/backend/engine/data`를 읽기 전용으로 연결하므로, CSV를 갱신한 뒤 엔진만 다시 시작할 수 있습니다.
+
 ## HTTP 계약
 
-Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 [요청](../apps/backend/contract/src/main/java/dev/steady/contract/BacktestRequest.java)과 [결과](../apps/backend/contract/src/main/java/dev/steady/contract/BacktestResponse.java)의 JSON 형식을 공유합니다. 엔진은 Compose 내부에서만 접근할 수 있습니다.
+Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다. Compose에서 엔진은 내부 네트워크로 접근합니다.
 
 - `symbol`은 문자열 `005930`입니다. `initialCash`는 1원부터 1조 원까지 정수로 받습니다. 원화 계산에서 정수 범위를 넘지 않도록 이 표본에 적용한 상한입니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
@@ -42,20 +50,27 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 엔진에서 `TradingStrategy.signalAtOpen`을 구현합니다. 첫 거래일의 인덱스는 0입니다. 전략은 시가에 적용할 매수, 매도 또는 보유 신호를 반환합니다. 종가를 이용하는 전략은 직전 거래일까지 확정된 정보로 신호를 계산합니다.
 
-공유 계약의 `Strategy`에 전략 코드를 추가하고 엔진의 `StrategyConfiguration`에 생성 방법을 등록합니다. 새 입력이 필요하면 요청과 `StrategySelection`에 추가하고 전략별 검증 조건을 정의합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 원화 금액은 `Won`으로 계산하며 주식 수량은 정수입니다.
+엔진의 `Strategy`에 전략 코드를 추가하고 `StrategyConfiguration`에 생성 방법을 등록합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 원화 금액은 `Won`으로 계산하며 주식 수량은 정수입니다.
 
 ## 데이터 갱신과 검증
 
 [금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do)의 `getStockPriceInfo_V3`에서 서울 기준 오늘까지 최근 5년을 조회합니다. 수집기는 `basDt, mkp, hipr, lopr, clpr, trqu`를 날짜와 시가, 고가, 저가, 종가, 거래량 순으로 저장합니다. 자체 수정주가 보정은 하지 않았습니다. 공급처의 과거 가격 소급 조정 여부는 확인하지 못했습니다.
 
-저장소 루트의 `.env`에 `OPEN_DATA_STOCK_SERVICE_KEY`를 설정한 뒤 Python 3.9 이상으로 실행합니다. 수집이 끝나면 [CSV](../apps/backend/data/005930.csv)가 교체됩니다. 엔진은 시작할 때 파일을 읽습니다.
+저장소 루트의 `.env`에 `OPEN_DATA_STOCK_SERVICE_KEY`를 설정한 뒤 Python 3.9 이상으로 실행합니다. 수집이 끝나면 [CSV](../apps/backend/engine/data/005930.csv)가 교체됩니다. 엔진은 시작할 때 파일을 읽습니다.
 
 ```sh
 (set -a && . ./.env && python3 apps/backend/collect.py)
 docker compose restart engine
 ```
 
-Java 25에서 `make backend-build`를 실행하면 Gradle Wrapper로 두 서버를 빌드하고 단위 테스트와 HTTP 계약 테스트, CSV 인수 테스트를 실행합니다. 로컬에서는 `make backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
+Java 25에서 `make backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `make backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
+
+| 대상 | 빌드 및 테스트 | 개발 실행 | JAR 실행 |
+| --- | --- | --- | --- |
+| Service App | `make be-app:build` | `make be-app:dev` | `make be-app:serve` |
+| Trading Engine | `make be-engine:build` | `make be-engine:dev` | `make be-engine:serve` |
+
+`serve` 명령은 실행용 JAR를 준비한 뒤 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
 
 ```sh
 make backend-build

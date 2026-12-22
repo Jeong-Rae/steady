@@ -18,5 +18,25 @@
       "선택"
     ],
     "priority": "medium"
+  },
+  {
+    "name": "Tabs",
+    "category": "molecules",
+    "path": "s3d/Tabs",
+    "keywords": [
+      "탭",
+      "전환"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "UnitInput",
+    "category": "molecules",
+    "path": "s3d/UnitInput",
+    "keywords": [
+      "숫자",
+      "단위"
+    ],
+    "priority": "medium"
   }
 ]

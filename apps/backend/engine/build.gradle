@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.6'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.ta4j:ta4j-core:0.18'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
+def localServerArgs = ['--server.port=8081']
+def bootRunTask = tasks.named('bootRun') {
+    args localServerArgs
+}
+def bootJarTask = tasks.named('bootJar')
+def archiveFile = bootJarTask.flatMap { it.archiveFile }
+def javaLauncher = javaToolchains.launcherFor(java.toolchain)
+
+tasks.register('dev') {
+    dependsOn bootRunTask
+}
+
+tasks.register('serve', Exec) {
+    dependsOn bootJarTask
+    doFirst {
+        commandLine javaLauncher.get().executablePath.asFile, '-jar', archiveFile.get().asFile
+        args localServerArgs
+    }
+}

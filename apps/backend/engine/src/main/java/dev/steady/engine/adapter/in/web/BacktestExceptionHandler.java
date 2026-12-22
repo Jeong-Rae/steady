@@ -1,7 +1,7 @@
 package dev.steady.engine.adapter.in.web;
 
-import dev.steady.contract.InvalidBacktestException;
-import dev.steady.contract.UnavailableTradingPeriodException;
+import dev.steady.engine.domain.InvalidBacktestException;
+import dev.steady.engine.domain.UnavailableTradingPeriodException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;

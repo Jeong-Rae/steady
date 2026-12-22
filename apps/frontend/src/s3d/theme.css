@@ -1,3 +1,5 @@
+@layer reset, controls;
+
 :root {
   --epv-50: oklch(0.96265 0.01769 275.64);
   --epv-100: oklch(0.91371 0.04162 275.14);
@@ -90,6 +92,8 @@
   --button-soft: var(--surface);
   --button-ghost: transparent;
   --button-hover: var(--overlay);
+  --unitinput-border: var(--line);
+  --tabs-bg: var(--surface);
   --select-bg: var(--paper);
   --select-highlight: var(--tint);
   font-family: 'Pretendard Variable', sans-serif;
@@ -123,18 +127,19 @@
 * {
   box-sizing: border-box;
 }
-button,
-input {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  min-width: 0;
+@layer reset {
+  button,
+  input {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
 }
-button,
-.option {
+button {
   cursor: pointer;
 }
 button:disabled {
@@ -144,67 +149,4 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-.button,
-.select,
-.option {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-weight: 600;
-  border-radius: 10px;
-  font-size: 14px;
-  min-height: 40px;
-  padding: 0 12px;
-  color: var(--text);
-}
-.button:not(.fill):not(:disabled):hover {
-  box-shadow: inset 0 0 0 100px var(--button-hover);
-}
-.button:not(.fill):not(:disabled):active {
-  box-shadow: inset 0 0 0 100px var(--overlay-pressed);
-}
-.fill {
-  background: var(--button-fill);
-  color: var(--paper);
-  font-size: 17px;
-  font-weight: 700;
-  min-height: 54px;
-  border-radius: 13px;
-}
-.button.fill:not(:disabled):hover {
-  background: var(--button-fill-hover);
-}
-.button.fill:not(:disabled):active {
-  background: var(--button-fill-pressed);
-}
-.soft {
-  background: var(--button-soft);
-}
-.ghost {
-  background: var(--button-ghost);
-}
-.select,
-.option {
-  justify-content: space-between;
-  width: 100%;
-  color: var(--ink);
-  background: var(--select-bg);
-  font-size: 16px;
-}
-.menu {
-  background: var(--select-bg);
-  width: var(--radix-select-trigger-width);
-  border-radius: 14px;
-  padding: 6px;
-  box-shadow: 0 5px 24px oklch(0 0 0/0.14);
-  z-index: 2;
-}
-.option[data-highlighted] {
-  background: var(--select-highlight);
-  outline: none;
-}
-.option[data-state='checked'] {
-  color: var(--focus);
 }

@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.6'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+    implementation project(':backtest')
+    implementation 'org.springframework.boot:spring-boot-starter'
+}
+
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
+def bootJarTask = tasks.named('bootJar')
+def archiveFile = bootJarTask.flatMap { it.archiveFile }
+def javaLauncher = javaToolchains.launcherFor(java.toolchain)
+
+tasks.register('dev') {
+    dependsOn tasks.named('bootRun')
+}
+
+tasks.register('serve', Exec) {
+    dependsOn bootJarTask
+    doFirst {
+        commandLine javaLauncher.get().executablePath.asFile, '-jar', archiveFile.get().asFile
+    }
+}

@@ -1,6 +1,6 @@
 package dev.steady.engine.adapter.out;
 
-import dev.steady.contract.Candle;
+import dev.steady.engine.domain.Candle;
 import dev.steady.engine.application.port.out.DailyPrices;
 import dev.steady.engine.domain.PriceHistory;
 import java.io.IOException;

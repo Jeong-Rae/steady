@@ -1,0 +1,28 @@
+.backtest {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 32px 0 64px;
+}
+@media (max-width: 1120px) {
+  .backtest {
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 960px) {
+  .backtest {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 800px;
+    padding-top: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .backtest {
+    padding: 12px 0 32px;
+    gap: 12px;
+  }
+}

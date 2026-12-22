@@ -1,0 +1,39 @@
+.button {
+  composes: control from './control.module.css';
+}
+.button:not(.fill):not(:disabled):hover {
+  box-shadow: inset 0 0 0 100px var(--button-hover);
+}
+.button:not(.fill):not(:disabled):active {
+  box-shadow: inset 0 0 0 100px var(--overlay-pressed);
+}
+.fill {
+  background: var(--button-fill);
+  color: var(--paper);
+  font-size: 17px;
+  font-weight: 700;
+  min-height: 54px;
+  border-radius: 13px;
+}
+.button.fill:not(:disabled):hover {
+  background: var(--button-fill-hover);
+}
+.button.fill:not(:disabled):active {
+  background: var(--button-fill-pressed);
+}
+.soft {
+  background: var(--button-soft);
+}
+.ghost {
+  background: var(--button-ghost);
+}
+
+.soft[aria-pressed='true'],
+.soft[aria-pressed]:enabled:hover {
+  color: var(--focus);
+  background: var(--tint);
+  box-shadow: none;
+}
+.soft[aria-pressed='true'] {
+  font-weight: 720;
+}
