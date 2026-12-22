@@ -24,7 +24,7 @@
   width: var(--radix-select-trigger-width);
   border-radius: 14px;
   padding: 6px;
-  box-shadow: 0 5px 24px oklch(0 0 0/0.14);
+  box-shadow: 0 5px 24px #00000024;
   z-index: 2;
 }
 .option[data-highlighted] {

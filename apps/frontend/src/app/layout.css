@@ -7,7 +7,7 @@ p {
   margin: 0;
 }
 .wrap {
-  width: min(1320px, 100% - 2 * var(--panel-gap));
+  width: min(1680px, 100% - 2 * var(--panel-gap));
   margin: auto;
 }
 .row,

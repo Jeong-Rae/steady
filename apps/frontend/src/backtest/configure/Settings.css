@@ -1,5 +1,13 @@
 .settings {
   padding-top: 0;
+  @media (min-width: 961px) {
+    display: flex;
+    flex-direction: column;
+    form {
+      flex: 1;
+      justify-content: space-between;
+    }
+  }
   & > .row {
     min-height: 45px;
     border-bottom: 1px solid var(--surface);
@@ -52,7 +60,7 @@
   .samsung {
     display: grid;
     place-items: center;
-    background: oklch(0.34 0.178 265);
+    background: #092592;
     color: var(--paper);
     width: 30px;
     height: 30px;

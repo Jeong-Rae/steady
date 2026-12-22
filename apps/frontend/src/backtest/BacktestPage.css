@@ -1,9 +1,13 @@
 .backtest {
   display: grid;
-  grid-template-columns: 336px minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: clamp(300px, 28vw, 336px) minmax(0, 1fr) clamp(310px, 26vw, 400px);
   gap: var(--panel-gap);
   padding: var(--panel-gap) 0 32px;
+}
+@media (min-width: 961px) and (max-width: 1119px) {
+  .backtest {
+    --panel-inset: 12px;
+  }
 }
 @media (max-width: 960px) {
   .backtest {

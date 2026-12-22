@@ -3,13 +3,11 @@ import { ChartTabs } from './ChartTabs'
 import { CalendarDays } from 'lucide-react'
 import { dateText, amount, strategies, type Conditions, type Result } from '../model'
 
-export function Performance({ request, result }: { request: Conditions; result: Result }) {
-  const { cumulativeReturn: r, finalEquity, maxDrawdown } = result
-  const profit = finalEquity - request.initialCash
-  const direction = profit > 0 ? 'up' : profit < 0 ? 'down' : 'flat'
-  const largeAmount = Math.max(Math.abs(profit), finalEquity) >= 1e9
+type PerformanceProps = { request: Conditions; result: Result }
+
+export function PerformanceChart({ request, result }: PerformanceProps) {
   return (
-    <section className="panel summary">
+    <section className="panel performance-chart">
       <div className="row">
         <h2>
           삼성전자 <small>{request.symbol}</small>
@@ -24,7 +22,19 @@ export function Performance({ request, result }: { request: Conditions; result: 
         {request.shortPeriod ? ` ${request.shortPeriod}일 / ${request.longPeriod}일` : ''} ·{' '}
         {amount(request.initialCash)}원
       </div>
-      <dl className={largeAmount ? 'large-amount' : undefined} aria-live="polite" aria-atomic="true">
+      <ChartTabs series={result.series} initial={request.initialCash} />
+    </section>
+  )
+}
+
+export function Valuation({ request, result }: PerformanceProps) {
+  const { cumulativeReturn: r, finalEquity, maxDrawdown } = result
+  const profit = finalEquity - request.initialCash
+  const direction = profit > 0 ? 'up' : profit < 0 ? 'down' : 'flat'
+  return (
+    <section className="panel summary">
+      <h2>평가가치</h2>
+      <dl aria-live="polite" aria-atomic="true">
         <div>
           <dt>투자 손익</dt>
           <dd className={direction}>
@@ -52,7 +62,6 @@ export function Performance({ request, result }: { request: Conditions; result: 
           <dd className={maxDrawdown ? 'down' : 'flat'}>{(-maxDrawdown * 100).toFixed(2)}%</dd>
         </div>
       </dl>
-      <ChartTabs series={result.series} initial={request.initialCash} />
     </section>
   )
 }

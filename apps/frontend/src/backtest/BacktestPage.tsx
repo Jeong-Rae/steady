@@ -12,7 +12,7 @@ export function BacktestPage() {
       <Header title="백테스트">
         <Guide />
       </Header>
-      <main className="wrap backtest">
+      <main className="wrap backtest" aria-busy={result.isFetching}>
         <Settings pending={result.isFetching} run={run} />
         <Results key={requestKey} {...result} />
       </main>
