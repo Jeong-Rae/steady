@@ -1,3 +1,7 @@
+import { pick } from 'es-toolkit'
+import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+import { useDraftStore } from './draft'
 import { Button } from '~/Button'
 import { dateText, type Conditions } from '../model'
 
@@ -30,7 +34,10 @@ function PeriodButton({ dates, update, months }: PeriodProps & { months: number 
   )
 }
 
-export function PeriodField({ dates, update }: PeriodProps) {
+export function PeriodField() {
+  const store = useDraftStore()
+  const dates = useStore(store, useShallow(state => pick(state, ['start', 'end'])))
+  const update = store.setState
   return (
     <div className="field">
       <span>투자 기간</span>
