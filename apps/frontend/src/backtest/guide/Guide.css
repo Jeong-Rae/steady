@@ -14,15 +14,15 @@
   overflow: auto;
 }
 .guide h3 {
-  margin: 20px 0 6px;
-  font-size: var(--heading-font-size);
+  margin: var(--space-xl) 0 6px;
+  font-size: 17px;
 }
 .guide-trigger {
   margin-right: -10px;
 }
 @media (max-width: 640px) {
   .guide-trigger {
-    font-size: var(--label-font-size);
+    font-size: var(--font-s);
     gap: 5px;
   }
 }

@@ -20,26 +20,26 @@
     flex-direction: column;
   }
   form {
-    margin-top: 20px;
+    margin-top: var(--space-xl);
     gap: 18px;
   }
   .field {
     gap: 7px;
     min-width: 0;
-    font-size: var(--label-font-size);
+    font-size: var(--font-s);
     color: var(--text);
     font-weight: 600;
   }
   .stock {
     display: flex;
     align-items: center;
-    height: var(--stock-height);
-    border-radius: var(--field-radius);
+    height: 40px;
+    border-radius: var(--radius-m);
     padding: 0 13px;
-    font-size: var(--stock-font-size);
+    font-size: var(--font-l);
     font-weight: 600;
     color: var(--ink);
-    gap: 8px;
+    gap: var(--space-s);
     background: var(--overlay);
   }
   .samsung {
@@ -47,11 +47,14 @@
     place-items: center;
     background: #092592;
     color: var(--paper);
-    width: var(--stock-mark-size);
-    height: var(--stock-mark-size);
-    border-radius: var(--avatar-radius);
-    corner-shape: squircle;
-    font-size: var(--stock-mark-font-size);
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    @supports (corner-shape: squircle) {
+      border-radius: 50%;
+      corner-shape: squircle;
+    }
+    font-size: 5.8px;
     letter-spacing: -0.035em;
     font-weight: 880;
   }
@@ -68,16 +71,16 @@
     gap: 6px;
   }
   .presets button {
-    font-size: var(--label-font-size);
+    font-size: var(--font-s);
     padding: 0;
-    border-radius: var(--compact-radius);
+    border-radius: var(--radius-s);
   }
   .dates input {
-    height: var(--field-height);
+    height: var(--height-s);
     font-weight: 500;
-    padding: 0 8px;
+    padding: 0 var(--space-s);
     width: 100%;
-    font-size: var(--control-font-size);
+    font-size: var(--font-m);
     color: var(--ink);
   }
   .date input::-webkit-calendar-picker-indicator {
@@ -132,15 +135,15 @@
       display: none;
     }
     form {
-      padding-bottom: 8px;
+      padding-bottom: var(--space-s);
     }
     .dates input {
-      font-size: var(--input-font-size);
+      font-size: var(--font-l);
     }
   }
   @media (max-width: 640px) {
     .toggle {
-      font-size: var(--label-font-size);
+      font-size: var(--font-s);
     }
   }
   @media (max-width: 380px) {
@@ -149,11 +152,11 @@
       gap: 6px;
     }
     .dates input {
-      font-size: var(--caption-font-size);
-      padding: 0 4px;
+      font-size: var(--font-xs);
+      padding: 0 var(--space-xs);
     }
     .date span {
-      font-size: var(--caption-font-size);
+      font-size: var(--font-xs);
       left: 6px;
     }
     & .row {
@@ -163,7 +166,7 @@
       padding: 0 6px;
     }
     & .run-backtest {
-      padding: 0 16px;
+      padding: 0 var(--space-l);
     }
   }
 }

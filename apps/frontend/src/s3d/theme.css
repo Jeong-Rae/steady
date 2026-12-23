@@ -139,10 +139,10 @@
 }
 .numeral,
 input[inputmode='numeric'] {
-  transform: scaleY(var(--number-scale-y));
+  transform: scaleY(1.03);
 }
 input[type='date']::-webkit-datetime-edit {
-  transform: scaleY(var(--number-scale-y));
+  transform: scaleY(1.03);
 }
 
 * {

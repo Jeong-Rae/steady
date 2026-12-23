@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Numeral } from '~/Numeral'
 import { UnitInput } from '~/UnitInput'
 import { amount } from '../model'
 
-export const maxInitialCash = 1e12
+export const maxInitialCash = 100_000_000
 
 export function InitialCashField({
   cash,
@@ -13,26 +14,22 @@ export function InitialCashField({
 }) {
   const [editingCash, editCash] = useState(false)
   return (
-    <>
-      <label className="field">
-        초기 투자금
-        <UnitInput
-          unit="원"
-          required
-          onBlur={() => editCash(false)}
-          value={cash ? (editingCash ? cash : amount(cash)) : ''}
-          onChange={(e) => {
-            editCash(true)
-            const digits = e.target.value.replace(/,/g, '')
-            if (!/^\d*$/.test(digits)) return
-            const value = Number(digits)
-            if (Number.isSafeInteger(value) && value >= 0) onChange(value)
-          }}
-        />
-      </label>
-      {cash > maxInitialCash ? (
-        <p role="alert">초기 투자금은 1조 원까지 입력할 수 있어요.</p>
-      ) : null}
-    </>
+    <label className="field">
+      <span>초기 투자금 (최대 <Numeral>1</Numeral>억 원)</span>
+      <UnitInput
+        unit="원"
+        required
+        onBlur={() => editCash(false)}
+        value={cash ? (editingCash ? cash : amount(cash)) : ''}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/,/g, '')
+          if (!/^\d*$/.test(digits)) return
+          const value = Number(digits)
+          if (value > maxInitialCash) return
+          editCash(true)
+          onChange(value)
+        }}
+      />
+    </label>
   )
 }

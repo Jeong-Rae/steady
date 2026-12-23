@@ -2,10 +2,10 @@
   position: relative;
   container-type: inline-size;
   min-width: 0;
-  padding-bottom: 8px;
+  padding-bottom: var(--space-s);
   & > .row {
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--space-xs);
   }
   &,
   .chart-area,
@@ -19,12 +19,12 @@
   }
   [role='tabpanel']:not([hidden]) {
     margin-inline: -4px;
-    padding: 0 8px;
-    border-radius: var(--chart-radius);
+    padding: 0 var(--space-s);
+    border-radius: var(--radius-m);
     background: var(--paper);
   }
   .chart-head {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-s);
   }
   .legend,
   .legend span {
@@ -33,23 +33,23 @@
   }
   .criteria,
   .legend {
-    font-size: var(--label-font-size);
-    line-height: var(--label-line-height);
+    font-size: var(--font-s);
+    line-height: 20px;
     color: var(--muted);
     gap: 6px;
     font-weight: 500;
   }
   .expand-chart {
     position: absolute;
-    top: calc((var(--panel-header-height) - var(--compact-height)) / 2);
+    top: calc((45px - var(--height-xs)) / 2);
     right: 6px;
   }
   .criteria {
     margin: 10px 0 14px;
   }
   .legend {
-    gap: 16px;
-    font-size: var(--label-font-size);
+    gap: var(--space-l);
+    font-size: var(--font-s);
   }
   .legend span {
     gap: 6px;
@@ -58,7 +58,7 @@
     content: '';
     width: 16px;
     border-top: 3px solid var(--brand);
-    border-radius: var(--legend-radius);
+    border-radius: 5px;
   }
   .legend span + span:before {
     border-top: 2px dashed var(--muted);
@@ -91,7 +91,7 @@
   .tick {
     position: absolute;
     color: var(--muted);
-    font-size: var(--axis-font-size);
+    font-size: var(--font-s);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -109,11 +109,11 @@
   .dot {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: var(--chart-dot-size);
-    height: var(--chart-dot-size);
+    width: 11px;
+    height: 11px;
     z-index: 1;
     background: currentColor;
-    border-radius: var(--circle-radius);
+    border-radius: 50%;
     border: 2px solid var(--paper);
     box-shadow: 0 0 0 4px color-mix(in oklch, currentColor 13%, transparent);
   }
@@ -134,46 +134,46 @@
     position: absolute;
     z-index: 2;
     top: 6px;
-    padding: 12px 14px;
+    padding: var(--space-m) 14px;
     background: var(--ink);
     color: var(--paper);
-    border-radius: var(--tooltip-radius);
+    border-radius: 10px;
     white-space: nowrap;
-    font-size: var(--label-font-size);
+    font-size: var(--font-s);
   }
   .tip strong {
     display: block;
-    font-size: var(--body-font-size);
-    margin-top: 4px;
+    font-size: 15px;
+    margin-top: var(--space-xs);
   }
   @container (max-width: 420px) {
     .criteria {
-      font-size: var(--caption-font-size);
+      font-size: var(--font-xs);
     }
   }
   @media (max-width: 640px) {
     .chart-head {
       order: 1;
-      margin: 8px 0 0;
+      margin: var(--space-s) 0 0;
     }
   }
   @container (max-width: 560px) {
     .legend {
-      font-size: var(--chart-compact-font-size);
-      gap: 8px;
+      font-size: 11px;
+      gap: var(--space-s);
     }
     .legend span {
-      gap: 4px;
+      gap: var(--space-xs);
     }
     .legend span:before {
-      width: var(--chart-dot-size);
+      width: 11px;
     }
     .chart {
-      margin: 16px 59px 30px 2px;
+      margin: var(--space-l) 59px 30px 2px;
     }
     .gridline > span,
     .tick {
-      font-size: var(--chart-compact-font-size);
+      font-size: 11px;
     }
     .gridline > span {
       right: -59px;
@@ -182,13 +182,13 @@
       display: none;
     }
     .tip {
-      padding: 8px;
-      font-size: var(--chart-compact-font-size);
+      padding: var(--space-s);
+      font-size: 11px;
       max-width: 112px;
       white-space: normal;
     }
     .tip strong {
-      font-size: var(--caption-font-size);
+      font-size: var(--font-xs);
       overflow-wrap: anywhere;
     }
   }
@@ -207,34 +207,35 @@
 }
 
 .summary {
-  padding-block: 0 12px;
+  padding-bottom: var(--space-l);
   dl {
-    margin-top: 8px;
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
   }
   dl div {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0 8px;
-    min-height: var(--valuation-line-height);
+    gap: var(--space-xs) var(--space-m);
   }
   dt {
     color: var(--muted);
-    font-size: var(--label-font-size);
+    font-size: var(--font-s);
     font-weight: 500;
   }
   dd {
     margin-left: auto;
-    font-size: var(--valuation-font-size);
-    line-height: var(--valuation-line-height);
+    font-size: var(--font-xl);
+    line-height: 32px;
     font-weight: 700;
     letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
   dd .unit {
     line-height: 1;
-    font-size: var(--valuation-unit-font-size);
+    font-size: var(--font-m);
     margin-left: 2px;
   }
 }
@@ -252,6 +253,6 @@
   overflow: auto;
   background: var(--panel);
   & > .row {
-    margin-bottom: 12px;
+    margin-bottom: var(--space-m);
   }
 }

@@ -2,13 +2,13 @@
   display: grid;
   grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--panel-gap);
+  gap: var(--space-m);
 }
 .backtest > .message {
   grid-column: 2 / -1;
   justify-content: center;
   gap: 18px;
-  font-size: var(--control-font-size);
+  font-size: var(--font-m);
   color: var(--text);
   min-height: 220px;
   display: flex;
