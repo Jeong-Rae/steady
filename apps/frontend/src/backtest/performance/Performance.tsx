@@ -23,7 +23,7 @@ export function PerformanceChart({ request, result }: PerformanceProps) {
         ) : null}
         {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
       </div>
-      <ChartTabs series={result.series} initial={request.initialCash} />
+      <ChartTabs result={result} initial={request.initialCash} />
     </section>
   )
 }

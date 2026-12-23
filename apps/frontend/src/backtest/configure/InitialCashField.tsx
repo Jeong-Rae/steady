@@ -1,34 +1,34 @@
-import { useState } from 'react'
+import { useBooleanState } from 'react-simplikit'
+import { useStore } from 'zustand'
+import { maxInitialCash, useDraftStore } from './draft'
 import { Numeral } from '~/Numeral'
 import { UnitInput } from '~/UnitInput'
 import { amount } from '../model'
 
-export const maxInitialCash = 100_000_000
+export function InitialCashField() {
+  const store = useDraftStore()
+  const cash = useStore(store, draft => draft.initialCash)
+  const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
+  const displayCash = editingCash ? cash : amount(cash)
 
-export function InitialCashField({
-  cash,
-  onChange,
-}: {
-  cash: number
-  onChange: (cash: number) => void
-}) {
-  const [editingCash, editCash] = useState(false)
+  function editCash(input: string) {
+    const digits = input.replaceAll(',', '')
+    if (!/^\d*$/.test(digits)) return
+    const value = Number(digits)
+    if (!Number.isSafeInteger(value) || value > maxInitialCash) return
+    startEditing()
+    store.setState({ initialCash: value })
+  }
+
   return (
     <label className="field">
-      <span>초기 투자금 (최대 <Numeral>1</Numeral>억 원)</span>
+      <span>초기 투자금 (최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 원)</span>
       <UnitInput
         unit="원"
         required
-        onBlur={() => editCash(false)}
-        value={cash ? (editingCash ? cash : amount(cash)) : ''}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/,/g, '')
-          if (!/^\d*$/.test(digits)) return
-          const value = Number(digits)
-          if (value > maxInitialCash) return
-          editCash(true)
-          onChange(value)
-        }}
+        onBlur={stopEditing}
+        value={cash ? displayCash : ''}
+        onChange={(event) => editCash(event.target.value)}
       />
     </label>
   )

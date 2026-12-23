@@ -1,154 +1,138 @@
-import { Numeral } from '~/Numeral'
-import { useMemo, useState } from 'react'
-import { amount, dateText, type Point } from '../model'
+import { useMemo, useRef } from 'react'
+import { useRefEffect } from 'react-simplikit'
+import { clamp } from 'es-toolkit'
+import { CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
+import { amount, dateText, type Result } from '../model'
+import { chartData, type Mode } from './equity'
 
-function chartGeometry(series: Point[], stock: boolean, initial: number) {
-  const values = series.map((p) => (stock ? p.candle.close : p.equity))
-  const last = values.length - 1
-  const bottom = Math.min(...values, stock ? Infinity : initial)
-  const top = Math.max(...values, stock ? 0 : initial)
-  const raw = (top - bottom || top * 0.15) / 4
-  const scale = 10 ** Math.floor(Math.log10(raw))
-  const step = Math.max(1, (Math.ceil((raw / scale) * 2) * scale) / 2)
-  const min = Math.max(0, Math.floor(bottom / step) * step - (bottom === top ? step * 2 : 0))
-  const ticks = Array.from(
-    { length: Math.max(4, Math.ceil((top - min) / step)) + 1 },
-    (_, i) => min + i * step,
-  )
-  const x = (i: number) => (last ? (i / last) * 100 : 50)
-  const y = (n: number) => 100 - ((n - min) / (ticks.at(-1)! - min)) * 100
-  const line = values.map((n, i) => x(i) + ',' + y(n)).join(' ')
-  return { values, last, ticks, x, y, line }
+// Lightweight Charts가 직접 읽지 못하는 디자인 토큰(OKLCH, color-mix)을 변환합니다.
+function parseColor(color: string): [number, number, number, number] {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1
+  const context = canvas.getContext('2d')!
+  context.fillStyle = color
+  context.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data
+  return [r, g, b, a / 255]
 }
 
-export function Chart({
-  series,
-  metric,
-  initial,
-}: {
-  series: Point[]
-  metric: 'equity' | 'price'
+function axisAmount(value: number) {
+  const won = Math.round(value)
+  if (won >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
+  if (won >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
+  if (won >= 10000 && won % 1000 === 0) return amount(won / 10000) + '만원'
+  return amount(won) + '원'
+}
+
+type Props = {
+  result: Result
   initial: number
-}) {
-  const stock = metric === 'price'
-  const [cursor, set] = useState<number>()
-  const { values, last, ticks, x, y, line } = useMemo(
-    () => chartGeometry(series, stock, initial),
-    [series, stock, initial],
-  )
-  const focus = Math.min(cursor ?? last, last)
-  const tickCount = Math.min(last, 6)
-  const label = stock ? '종가' : '자산'
+  mode: Mode
+  cursor: number | undefined
+  setCursor: (index: number) => void
+}
+
+export default function Chart({ result, initial, mode, cursor, setCursor }: Props) {
+  const inspect = useRef<(index: number) => void>(undefined)
+  const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
+  const last = data.length - 1
+  const index = Math.min(cursor ?? last, last)
+  const day = data[index]
+  const stock = mode === 'price'
+
+  const container = useRefEffect<HTMLDivElement>((node) => {
+    const style = getComputedStyle(node)
+    const color = (name: string) => style.getPropertyValue('--' + name).trim()
+    const chart = createChart(node, {
+      autoSize: true,
+      layout: { colorParsers: [parseColor], textColor: color('muted'), fontFamily: style.fontFamily },
+      grid: { vertLines: { visible: false }, horzLines: { color: color('line') } },
+      rightPriceScale: { borderVisible: false },
+      timeScale: { borderVisible: false, minBarSpacing: 0.1 },
+      localization: { locale: 'ko-KR', priceFormatter: axisAmount },
+    })
+    const options = {
+      priceLineVisible: false,
+      lastValueVisible: false,
+      priceFormat: { type: 'price' as const, precision: 0, minMove: 1 },
+    }
+    function draw() {
+      if (mode === 'simple' || stock) {
+        const line = chart.addSeries(LineSeries, {
+          ...options, color: color('brand'), lineWidth: 2, pointMarkersVisible: data.length === 1,
+        })
+        line.setData(data.map(({ time, value }) => ({ time, value })))
+        return line
+      }
+      const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
+      const up = color('positive-fill')
+      const down = color('negative-fill')
+      const flat = color('flat')
+      bars.setData(data.map(({ time, open, high, low, close }) => {
+        const fill = close > open ? up : close < open ? down : flat
+        return { time, open, high, low, close, color: fill, wickColor: fill }
+      }))
+      return bars
+    }
+    const series = draw()
+    if (!stock) {
+      series.createPriceLine({
+        price: initial, color: color('muted'), lineStyle: LineStyle.Dashed,
+        lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
+      })
+    }
+    chart.timeScale().fitContent()
+    chart.subscribeCrosshairMove(({ logical }) => {
+      if (logical != null && data[logical]) setCursor(logical)
+    })
+    inspect.current = (i) => {
+      const day = data[i]
+      setCursor(i)
+      chart.setCrosshairPosition(day.value, day.time, series)
+    }
+    return () => chart.remove()
+  }, [data, initial, mode, stock, setCursor])
+
+  const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
   return (
-    <div className="chart">
-      {ticks.map((n) => (
-        <div key={n} className="gridline" style={{ top: y(n) + '%' }}>
-          <span>
-            <AxisAmount value={n} />
-            원
+    <>
+      <div className="daily">
+        <time>{dateText(day.time)}</time>
+        <strong>{stock ? '종가' : '평가 자산'} {amount(day.value)}원</strong>
+        {!stock && (
+          <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
+            일일 손익 {profit}
           </span>
-        </div>
-      ))}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="fade" x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".26" />
-            <stop offset="1" stopColor="currentColor" stopOpacity=".015" />
-          </linearGradient>
-        </defs>
-        {!stock ? (
-          <line
-            x1="0"
-            x2="100"
-            y1={y(initial)}
-            y2={y(initial)}
-            stroke="var(--muted)"
-            strokeDasharray="5 5"
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : null}
-        <polygon points={'0,100 ' + line + ' 100,100'} fill={last ? 'url(#fade)' : 'none'} />
-        <polyline
-          points={line}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      {Array.from({ length: tickCount + 1 }, (_, k) => {
-        const i = tickCount ? Math.round((k * last) / tickCount) : 0
-        const date = dateText(series[i].candle.date)
-        return (
-          <span
-            className="tick"
-            key={k}
-            style={{ left: x(i) + '%', transform: 'translateX(-' + x(i) + '%)' }}
-          >
-            <Numeral>{last > 140 ? date.slice(0, 7) : date.slice(5)}</Numeral>
-          </span>
-        )
-      })}
+        )}
+        {!stock && <span className="initial-line">초기 투자금</span>}
+        {mode === 'ohlc' && (
+          <div className="ohlc">
+            <span>시작 {amount(day.open)}원</span>
+            <span>최고 {amount(day.high)}원</span>
+            <span>최저 {amount(day.low)}원</span>
+            <span>마감 {amount(day.close)}원</span>
+          </div>
+        )}
+      </div>
       <div
-        className="inspect"
+        ref={container}
+        className="chart"
         tabIndex={0}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 차트 위에 포인터와 키보드로 탐색하는 영역을 겹쳐 표시합니다.
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 차트의 거래일을 방향키로 선택합니다.
         role="slider"
-        aria-label={label + ' 추이'}
+        aria-label={stock ? '종가 추이' : '자산 추이'}
         aria-valuemin={0}
         aria-valuemax={last}
-        aria-valuenow={focus}
-        aria-valuetext={series[focus].candle.date + ' ' + amount(values[focus]) + '원'}
-        onKeyDown={(e) => {
-          if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
-            e.preventDefault()
-            set(
-              e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                  ? last
-                  : Math.max(0, Math.min(last, focus + (e.key === 'ArrowLeft' ? -1 : 1))),
-            )
-          }
+        aria-valuenow={index}
+        aria-valuetext={day.time + ' ' + amount(day.value) + '원' + (stock ? '' : ' 일일 손익 ' + profit)}
+        onKeyDown={(event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+          event.preventDefault()
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? last
+            : index + (event.key === 'ArrowLeft' ? -1 : 1)
+          inspect.current?.(clamp(next, 0, last))
         }}
-        onFocus={() => set((current) => current ?? last)}
-        onBlur={() => set(undefined)}
-        onPointerLeave={(e) => {
-          if (e.pointerType === 'mouse') set(undefined)
-        }}
-        onPointerDown={(e) => {
-          const box = e.currentTarget.getBoundingClientRect()
-          set(Math.round(((e.clientX - box.left) / box.width) * last))
-        }}
-        onPointerMove={(e) => {
-          const box = e.currentTarget.getBoundingClientRect()
-          set(Math.max(0, Math.min(last, Math.round(((e.clientX - box.left) / box.width) * last))))
-        }}
-      >
-        <span className="dot" style={{ left: x(focus) + '%', top: y(values[focus]) + '%' }} />
-        {cursor !== undefined ? (
-          <>
-            <div className="level" style={{ top: y(values[focus]) + '%' }} />
-            <div className="cross" style={{ left: x(focus) + '%' }}>
-              <div className="tip" style={x(focus) > 50 ? { right: 10 } : { left: 10 }}>
-                <Numeral>{dateText(series[focus].candle.date)}</Numeral>
-                <strong>
-                  {label} <Numeral>{amount(values[focus])}</Numeral>원
-                </strong>
-              </div>
-            </div>
-          </>
-        ) : null}
-      </div>
-    </div>
+      />
+    </>
   )
-}
-
-function AxisAmount({ value }: { value: number }) {
-  if (value >= 1e12) return <><Numeral>{amount(value / 1e12)}</Numeral>조</>
-  if (value >= 1e8) return <><Numeral>{amount(value / 1e8)}</Numeral>억</>
-  if (value >= 10000 && value % 1000 === 0) return <><Numeral>{amount(value / 10000)}</Numeral>만</>
-  return <Numeral>{amount(value)}</Numeral>
 }

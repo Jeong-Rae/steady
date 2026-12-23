@@ -1,0 +1,18 @@
+import type { Result } from '../src/backtest/model'
+
+export const initial = 10_000_000
+export const result: Result = {
+  finalEquity: 10_375_000,
+  cumulativeReturn: 0.0375,
+  maxDrawdown: 250_000 / 10_500_000,
+  fills: [
+    { date: '2025-01-02', side: 'BUY', price: 80_000, quantity: 125 },
+    { date: '2025-01-06', side: 'SELL', price: 83_000, quantity: 125 },
+  ],
+  series: [
+    { candle: { date: '2025-01-02', open: 80000, high: 86000, low: 79000, close: 84000 }, equity: 10500000 },
+    { candle: { date: '2025-01-03', open: 81000, high: 85000, low: 80000, close: 82000 }, equity: 10250000 },
+    { candle: { date: '2025-01-06', open: 83000, high: 90000, low: 80000, close: 89000 }, equity: 10375000 },
+    { candle: { date: '2025-01-07', open: 89000, high: 91000, low: 88000, close: 90000 }, equity: 10375000 },
+  ],
+}

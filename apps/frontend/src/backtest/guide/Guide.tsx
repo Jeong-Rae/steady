@@ -1,23 +1,39 @@
-import { Numeral } from '~/Numeral'
 import './Guide.css'
 import * as Dialog from '@radix-ui/react-dialog'
+import { Numeral } from '~/Numeral'
+import { overlay } from 'overlay-kit'
 import { Button } from '~/Button'
-
-function GuideButton() {
-  return (
-    <Dialog.Trigger asChild>
-      <Button className="guide-trigger">이용 가이드</Button>
-    </Dialog.Trigger>
-  )
-}
 
 export function Guide() {
   return (
-    <Dialog.Root>
-      <GuideButton />
+    <Button
+      className="guide-trigger"
+      aria-haspopup="dialog"
+      onClick={({ currentTarget }) => {
+        overlay.open(({ isOpen, unmount }) => (
+          <GuideDialog open={isOpen} close={unmount} trigger={currentTarget} />
+        ))
+      }}
+    >
+      이용 가이드
+    </Button>
+  )
+}
+
+type GuideDialogProps = { open: boolean; close: () => void; trigger: HTMLButtonElement }
+
+function GuideDialog({ open, close, trigger }: GuideDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={close}>
       <Dialog.Portal>
         <Dialog.Overlay className="guide-overlay" />
-        <Dialog.Content className="panel guide">
+        <Dialog.Content
+          className="panel guide"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            trigger.focus()
+          }}
+        >
           <div className="row">
             <Dialog.Title>백테스트 이용 가이드</Dialog.Title>
             <Dialog.Close asChild>
@@ -35,6 +51,15 @@ export function Guide() {
           </p>
           <h3>매수 후 보유</h3>
           <p>첫 거래일 시가에 살 수 있는 만큼 사고 마지막 거래일 종가로 평가해요.</p>
+          <h3>평가 자산 차트</h3>
+          <p>
+            거래일을 선택하면 그날의 마감 평가액과 일일 손익을 볼 수 있어요. Range Bar는 첫날에는
+            초기 투자금, 이후에는 직전 거래일 마감 평가액을 기준으로 손익을 표시해요.
+          </p>
+          <p>
+            OHLC는 시가에 주문을 체결한 뒤의 시작·최고·최저·마감 평가액을 보여 줘요. Simple은
+            거래일별 마감 평가액을 선으로 연결해요.
+          </p>
           <h3>최대 낙폭(MDD)</h3>
           <p>
             투자 중 자산이 이전 최고점에서 가장 많이 하락한 비율이에요. 초기 투자금도 최고점 계산에
