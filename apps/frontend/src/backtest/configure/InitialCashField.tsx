@@ -1,17 +1,24 @@
-import { useState } from 'react'
+import { useBooleanState } from 'react-simplikit'
+import { useStore } from 'zustand'
+import { maxInitialCash, useDraftStore } from './draft'
 import { UnitInput } from '~/UnitInput'
 import { amount } from '../model'
 
-export const maxInitialCash = 1e12
+export function InitialCashField() {
+  const store = useDraftStore()
+  const cash = useStore(store, draft => draft.initialCash)
+  const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
+  const displayCash = editingCash ? cash : amount(cash)
 
-export function InitialCashField({
-  cash,
-  onChange,
-}: {
-  cash: number
-  onChange: (cash: number) => void
-}) {
-  const [editingCash, editCash] = useState(false)
+  function editCash(input: string) {
+    const digits = input.replaceAll(',', '')
+    if (!/^\d*$/.test(digits)) return
+    const value = Number(digits)
+    if (!Number.isSafeInteger(value)) return
+    startEditing()
+    store.setState({ initialCash: value })
+  }
+
   return (
     <>
       <label className="field">
@@ -19,15 +26,9 @@ export function InitialCashField({
         <UnitInput
           unit="원"
           required
-          onBlur={() => editCash(false)}
-          value={cash ? (editingCash ? cash : amount(cash)) : ''}
-          onChange={(e) => {
-            editCash(true)
-            const digits = e.target.value.replace(/,/g, '')
-            if (!/^\d*$/.test(digits)) return
-            const value = Number(digits)
-            if (Number.isSafeInteger(value) && value >= 0) onChange(value)
-          }}
+          onBlur={stopEditing}
+          value={cash ? displayCash : ''}
+          onChange={(event) => editCash(event.target.value)}
         />
       </label>
       {cash > maxInitialCash ? (

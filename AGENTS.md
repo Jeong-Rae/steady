@@ -13,3 +13,10 @@
 - 배열과 객체를 다루는 공통 유틸리티는 `es-toolkit`을 사용합니다.
 - 로딩 안내를 늦게 표시하거나 Suspense와 오류 경계를 구성할 때는 `@suspensive/react`를 사용합니다.
 - 모달 등 오버레이의 열기와 닫기는 `overlay-kit`으로 관리합니다.
+
+## 프런트엔드 구현과 상태 관리
+
+- 설치된 React 19 버전에서 지원하는 안정 API를 우선 사용합니다. Context는 `<Context value={...}>`로 제공하고 `use(Context)`로 읽습니다. 폼 제출에는 `action`을 우선 검토합니다.
+- [토스 Frontend Fundamentals](https://frontend-fundamentals.com/code-quality/code/)의 가독성, 예측 가능성, 응집도, 결합도 기준으로 코드를 검토합니다. 함께 바뀌는 입력·검증·제출 규칙은 같은 기능에 두고 복잡한 조건에는 의미를 드러내는 이름을 붙입니다.
+- 여러 컴포넌트가 함께 편집하는 상태는 Zustand로 관리합니다. 기능별로 저장소를 만들고 React Context로 필요한 범위에 제공합니다. 각 컴포넌트는 사용하는 값만 구독합니다.
+- 한 컴포넌트에서만 쓰는 UI 상태는 해당 컴포넌트에 둡니다. 서버 응답과 요청 상태는 TanStack Query로 관리하고 Zustand에 복제하지 않습니다.

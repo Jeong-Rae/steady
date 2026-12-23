@@ -1,18 +1,18 @@
 import { UnitInput } from '~/UnitInput'
 import { Select } from '~/Select'
-import { strategies, type Conditions } from '../model'
+import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+import { pick } from 'es-toolkit'
+import { strategies } from '../model'
+import { invalidPeriods, useDraftStore } from './draft'
 
-export function invalidPeriods({ strategy, shortPeriod, longPeriod }: Conditions) {
-  return strategy === 'SMA_CROSSOVER' && !!shortPeriod && !!longPeriod && shortPeriod >= longPeriod
-}
-
-export function StrategyFields({
-  draft,
-  update,
-}: {
-  draft: Conditions
-  update: (patch: Partial<Conditions>) => void
-}) {
+export function StrategyFields() {
+  const store = useDraftStore()
+  const draft = useStore(
+    store,
+    useShallow(state => pick(state, ['strategy', 'shortPeriod', 'longPeriod'])),
+  )
+  const update = store.setState
   return (
     <>
       <div className="field">
