@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useRefEffect } from 'react-simplikit'
+import { clamp } from 'es-toolkit'
 import { CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { amount, dateText, type Result } from '../model'
 import { chartData, type Mode } from './equity'
@@ -17,7 +19,6 @@ function parseColor(color: string): [number, number, number, number] {
 type Props = { result: Result; initial: number; mode: Mode }
 
 export default function Chart({ result, initial, mode }: Props) {
-  const container = useRef<HTMLDivElement>(null)
   const inspect = useRef<(index: number) => void>(undefined)
   const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
   const [cursor, setCursor] = useState<number>()
@@ -26,8 +27,7 @@ export default function Chart({ result, initial, mode }: Props) {
   const day = data[index]
   const stock = mode === 'price'
 
-  useEffect(() => {
-    const node = container.current!
+  const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
     const color = (name: string) => style.getPropertyValue('--' + name).trim()
     const chart = createChart(node, {
@@ -116,7 +116,7 @@ export default function Chart({ result, initial, mode }: Props) {
           event.preventDefault()
           const next = event.key === 'Home' ? 0 : event.key === 'End' ? last
             : index + (event.key === 'ArrowLeft' ? -1 : 1)
-          inspect.current?.(Math.max(0, Math.min(last, next)))
+          inspect.current?.(clamp(next, 0, last))
         }}
       />
     </>

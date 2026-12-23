@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, useState } from 'react'
+import { Suspense } from '@suspensive/react'
 import * as Tabs from '~/Tabs'
 import { Button } from '~/Button'
 import { modes } from './equity'
