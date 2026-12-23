@@ -42,6 +42,8 @@
 | 차트와 입력란 반경 | `--chart-radius`, `--field-radius` | `--size-8` | 8px |
 | 숫자 세로 배율 | `--number-scale-y` | `--scale-103` | 1.03 |
 
+종목 아바타는 30×30px 스쿼클입니다. `corner-shape: squircle`을 지원하면 `--avatar-radius`에 `--size-full`(50%)을 사용합니다. 지원하지 않는 브라우저에서는 `--size-9`(9px)로 모서리를 둥글게 처리합니다.
+
 Pretendard 숫자는 [Numeral](src/s3d/Numeral.tsx)로 감싸 세로로 3% 늘립니다. 부호와 퍼센트 기호는 숫자에 포함하고 한글 단위는 바깥에 둡니다. 숫자 입력란은 테두리를 그리는 요소 안쪽에만 변환을 적용합니다.
 
 ## 색상 토큰

@@ -60,6 +60,7 @@
   --tabs-radius: var(--size-8);
   --panel-title-radius: var(--size-7);
   --badge-radius: var(--size-7);
+  --avatar-radius: var(--size-9);
   --circle-radius: var(--size-full);
 
   --panel-gap: var(--size-12);
@@ -78,6 +79,12 @@
   --stock-height: var(--size-40);
   --stock-mark-size: var(--size-30);
   --chart-dot-size: var(--size-11);
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --avatar-radius: var(--size-full);
+  }
 }
 
 @media (max-width: 960px), (pointer: coarse) {
