@@ -18,7 +18,7 @@ export const defaults: Conditions = {
   longPeriod: 20,
 }
 export type Fill = { date: string; side: 'BUY' | 'SELL'; price: number; quantity: number }
-export type Point = { candle: { date: string; close: number }; equity: number }
+export type Point = { candle: { date: string; open: number; high: number; low: number; close: number }; equity: number }
 export type Result = {
   finalEquity: number
   cumulativeReturn: number

@@ -1,8 +1,14 @@
+import { lazy, useState } from 'react'
+import { Suspense } from '@suspensive/react'
 import * as Tabs from '~/Tabs'
-import { Chart } from './Chart'
-import type { Point } from '../model'
+import { Button } from '~/Button'
+import { modes } from './equity'
+import type { Result } from '../model'
 
-export function ChartTabs({ series, initial }: { series: Point[]; initial: number }) {
+const Chart = lazy(() => import('./Chart'))
+
+export function ChartTabs({ result, initial }: { result: Result; initial: number }) {
+  const [mode, setMode] = useState<keyof typeof modes>('range')
   return (
     <Tabs.Root defaultValue="equity">
       <div className="row chart-head">
@@ -10,16 +16,27 @@ export function ChartTabs({ series, initial }: { series: Point[]; initial: numbe
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>
           <Tabs.Trigger value="price">주가</Tabs.Trigger>
         </Tabs.List>
-        <div className="legend">
-          <span>평가 자산</span>
-          <span>초기 투자금</span>
+        <div className="chart-mode">
+          {(Object.keys(modes) as (keyof typeof modes)[]).map((key) => (
+            <Button key={key} appearance="soft" aria-pressed={mode === key} onClick={() => setMode(key)}>
+              {modes[key]}
+            </Button>
+          ))}
         </div>
       </div>
-      {(['equity', 'price'] as const).map((name) => (
-        <Tabs.Content key={name} value={name}>
-          <Chart metric={name} series={series} initial={initial} />
+      <Suspense fallback={<div className="chart" aria-busy="true" />}>
+        <Tabs.Content value="equity">
+          <Chart mode={mode} result={result} initial={initial} />
         </Tabs.Content>
-      ))}
+        <Tabs.Content value="price">
+          <Chart mode="price" result={result} initial={initial} />
+        </Tabs.Content>
+      </Suspense>
+      <small className="attribution">
+        TradingView Lightweight Charts™ Copyright (с) 2025{' '}
+        <a href="https://www.tradingview.com/">TradingView, Inc.</a>{' '}
+        <a href="/lightweight-charts-LICENSE.txt">Apache 2.0</a>
+      </small>
     </Tabs.Root>
   )
 }
