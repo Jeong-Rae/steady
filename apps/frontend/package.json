@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "node src/s3d/catalog.ts && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "serve": "pnpm run preview"
+    "serve": "pnpm run preview",
+    "test": "playwright test"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.6",
@@ -19,6 +20,7 @@
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-table": "^8.21.3",
     "es-toolkit": "^1.54.0",
+    "lightweight-charts": "^5.4.0",
     "lucide-react": "^1.94.0",
     "overlay-kit": "^1.9.0",
     "pretendard": "^1.3.9",
@@ -27,6 +29,7 @@
     "react-simplikit": "^1.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

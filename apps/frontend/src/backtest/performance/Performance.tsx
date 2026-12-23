@@ -39,7 +39,7 @@ export function Performance({ request, result }: { request: Conditions; result: 
           <dd className={maxDrawdown ? 'down' : 'flat'}>{(-maxDrawdown * 100).toFixed(2)}%</dd>
         </div>
       </dl>
-      <ChartTabs series={result.series} initial={request.initialCash} />
+      <ChartTabs result={result} initial={request.initialCash} />
     </section>
   )
 }
