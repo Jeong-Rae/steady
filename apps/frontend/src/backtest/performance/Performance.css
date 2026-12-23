@@ -33,8 +33,8 @@
   }
   .criteria,
   .legend {
-    font-size: var(--font-s);
-    line-height: 20px;
+    font-size: var(--font-xs);
+    line-height: var(--leading-xs);
     color: var(--muted);
     gap: 6px;
     font-weight: 500;
@@ -49,7 +49,6 @@
   }
   .legend {
     gap: var(--space-l);
-    font-size: var(--font-s);
   }
   .legend span {
     gap: 6px;
@@ -91,7 +90,8 @@
   .tick {
     position: absolute;
     color: var(--muted);
-    font-size: var(--font-s);
+    font-size: var(--font-xs);
+    line-height: var(--leading-xs);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -139,17 +139,12 @@
     color: var(--paper);
     border-radius: 10px;
     white-space: nowrap;
-    font-size: var(--font-s);
+    font-size: var(--font-xs);
   }
   .tip strong {
     display: block;
     font-size: 15px;
     margin-top: var(--space-xs);
-  }
-  @container (max-width: 420px) {
-    .criteria {
-      font-size: var(--font-xs);
-    }
   }
   @media (max-width: 640px) {
     .chart-head {
@@ -223,19 +218,20 @@
   dt {
     color: var(--muted);
     font-size: var(--font-s);
+    line-height: var(--leading-s);
     font-weight: 500;
   }
   dd {
     margin-left: auto;
     font-size: var(--font-xl);
-    line-height: 32px;
+    line-height: var(--leading-xl);
     font-weight: 700;
     letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
   dd .unit {
     line-height: 1;
-    font-size: var(--font-m);
+    font-size: var(--font-s);
     margin-left: 2px;
   }
 }

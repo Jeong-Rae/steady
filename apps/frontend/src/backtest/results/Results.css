@@ -8,7 +8,7 @@
   grid-column: 2 / -1;
   justify-content: center;
   gap: 18px;
-  font-size: var(--font-m);
+  font-size: var(--font-s);
   color: var(--text);
   min-height: 220px;
   display: flex;

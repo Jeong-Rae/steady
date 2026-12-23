@@ -7,6 +7,7 @@
     font-weight: 600;
     border-radius: var(--radius-s);
     font-size: var(--font-s);
+    line-height: var(--leading-s);
     min-height: var(--height-xs);
     padding: 0 var(--space-m);
     color: var(--text);
@@ -15,8 +16,9 @@
     height: var(--height-s);
     border: 0;
     border-radius: var(--radius-m);
-    padding: 0 13px;
-    font-size: var(--font-m);
+    padding: 0 var(--space-m);
+    font-size: var(--font-s);
+    line-height: var(--leading-s);
     font-weight: 600;
     color: var(--ink);
   }

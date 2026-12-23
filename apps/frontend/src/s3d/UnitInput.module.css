@@ -5,12 +5,14 @@
   --field-edge: var(--unitinput-border);
   color: var(--text);
   font-weight: 500;
-  font-size: var(--font-s);
+  font-size: var(--font-xs);
+  line-height: var(--leading-xs);
 }
 .input input {
   flex: 1;
   color: var(--ink);
-  font-size: var(--font-m);
+  font-size: var(--font-s);
+  line-height: var(--leading-s);
   font-weight: 620;
   outline: none;
 }

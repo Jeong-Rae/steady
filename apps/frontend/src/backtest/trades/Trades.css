@@ -6,14 +6,13 @@
   h2 small {
     color: var(--focus);
     font-weight: 600;
-    font-size: var(--font-s);
   }
   table {
     border-collapse: collapse;
     width: 100%;
     text-align: right;
     font-size: var(--font-s);
-    line-height: 20px;
+    line-height: var(--leading-s);
   }
   td,
   th {
@@ -49,7 +48,6 @@
     background: color-mix(in oklch, currentColor 8%, var(--paper));
     padding: 2px var(--space-s);
     border-radius: var(--radius-s);
-    font-size: var(--font-m);
     font-weight: 600;
   }
   .pages {
@@ -57,7 +55,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-l);
-    font-size: var(--font-m);
+    font-size: var(--font-s);
     color: var(--text);
     margin-top: auto;
     padding-top: var(--space-m);
@@ -101,7 +99,6 @@
       padding: 0;
       border: none;
       text-align: left;
-      font-size: var(--font-s);
     }
     td:nth-child(2) {
       grid-area: 1/1/3/2;
@@ -117,7 +114,7 @@
     td:nth-child(4) {
       color: var(--muted);
       font-size: var(--font-xs);
-      line-height: 16px;
+      line-height: var(--leading-xs);
       font-weight: 500;
     }
     td:last-child {

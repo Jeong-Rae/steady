@@ -14,6 +14,7 @@
   height: var(--height-xs);
   border-radius: var(--radius-xs);
   font-size: var(--font-s);
+  line-height: var(--leading-s);
   font-weight: 600;
   color: var(--muted);
   transition: color 200ms;

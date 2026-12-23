@@ -84,6 +84,6 @@ p[role='alert'] {
 }
 small {
   color: var(--muted);
-  font-size: var(--font-m);
+  font-size: var(--font-s);
   font-weight: 500;
 }
