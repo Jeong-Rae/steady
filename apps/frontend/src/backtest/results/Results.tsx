@@ -1,4 +1,5 @@
 import './Results.css'
+import { Delay } from '@suspensive/react'
 import { Performance } from '../performance'
 import { Trades } from '../trades'
 import { RetryButton } from './RetryButton'
@@ -26,9 +27,9 @@ export function Results({ request, data, error, isFetching, refetch }: ResultsPr
           <Trades fills={data.fills} />
         </>
       ) : (
-        <output className="panel message">
-          백테스트 결과를 계산하고 있어요.
-        </output>
+        <Delay ms={150}>
+          <output className="panel message">백테스트 결과를 계산하고 있어요.</output>
+        </Delay>
       )}
     </div>
   )

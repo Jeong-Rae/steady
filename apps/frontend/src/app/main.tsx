@@ -3,11 +3,14 @@ import '~/theme.css'
 import './layout.css'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { OverlayProvider } from 'overlay-kit'
 import { BacktestPage } from '@/backtest'
 
 const client = new QueryClient()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={client}>
-    <BacktestPage />
+    <OverlayProvider>
+      <BacktestPage />
+    </OverlayProvider>
   </QueryClientProvider>,
 )
