@@ -1,26 +1,40 @@
 import './Guide.css'
 import * as Dialog from '@radix-ui/react-dialog'
 import { CircleHelp, X } from 'lucide-react'
+import { overlay } from 'overlay-kit'
 import { Button } from '~/Button'
-
-function GuideButton() {
-  return (
-    <Dialog.Trigger asChild>
-      <Button className="guide-trigger">
-        <CircleHelp size={18} />
-        이용 가이드
-      </Button>
-    </Dialog.Trigger>
-  )
-}
 
 export function Guide() {
   return (
-    <Dialog.Root>
-      <GuideButton />
+    <Button
+      className="guide-trigger"
+      aria-haspopup="dialog"
+      onClick={({ currentTarget }) => {
+        overlay.open(({ isOpen, unmount }) => (
+          <GuideDialog open={isOpen} close={unmount} trigger={currentTarget} />
+        ))
+      }}
+    >
+      <CircleHelp size={18} />
+      이용 가이드
+    </Button>
+  )
+}
+
+type GuideDialogProps = { open: boolean; close: () => void; trigger: HTMLButtonElement }
+
+function GuideDialog({ open, close, trigger }: GuideDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={close}>
       <Dialog.Portal>
         <Dialog.Overlay className="guide-overlay" />
-        <Dialog.Content className="panel guide">
+        <Dialog.Content
+          className="panel guide"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            trigger.focus()
+          }}
+        >
           <div className="row">
             <Dialog.Title>백테스트 이용 가이드</Dialog.Title>
             <Dialog.Close asChild>

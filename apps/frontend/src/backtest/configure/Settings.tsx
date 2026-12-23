@@ -1,5 +1,7 @@
 import './Settings.css'
 import { useState } from 'react'
+import { useBooleanState } from 'react-simplikit'
+import { omit } from 'es-toolkit'
 import { defaults, type Conditions } from '../model'
 import { SettingsHeader } from './SettingsHeader'
 import { StrategyFields, invalidPeriods } from './StrategyFields'
@@ -9,7 +11,7 @@ import { RunBacktestButton } from './RunBacktestButton'
 
 export function Settings({ pending, run }: { pending: boolean; run: (value: Conditions) => void }) {
   const [draft, set] = useState(defaults)
-  const [expanded, expand] = useState(false)
+  const [expanded, { toggle, setFalse: collapse }] = useBooleanState()
   const sma = draft.strategy === 'SMA_CROSSOVER'
   const invalid = invalidPeriods(draft) || draft.initialCash > maxInitialCash
   const update = (patch: Partial<Conditions>) => set((current) => ({ ...current, ...patch }))
@@ -18,16 +20,15 @@ export function Settings({ pending, run }: { pending: boolean; run: (value: Cond
       <SettingsHeader
         reset={() => set(defaults)}
         expanded={expanded}
-        toggle={() => expand((open) => !open)}
+        toggle={toggle}
       />
       <form
         id="config"
         onSubmit={(e) => {
           e.preventDefault()
           if (invalid || pending) return
-          const { shortPeriod, longPeriod, ...common } = draft
-          run(sma ? draft : common)
-          expand(false)
+          run(sma ? draft : omit(draft, ['shortPeriod', 'longPeriod']))
+          collapse()
           if (expanded) window.scrollTo(0, 0)
         }}
       >
