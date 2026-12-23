@@ -24,12 +24,12 @@
   justify-content: space-between;
   width: 100%;
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--label-font-size);
 }
 .menu {
   background: var(--select-bg);
   width: var(--radix-select-trigger-width);
-  border-radius: 12px;
+  border-radius: var(--menu-radius);
   padding: 4px;
   box-shadow: inset 0 0 0 0.5px #D4D9E1, 0 16px 24px -2px #0000000F, 0 8px 56px #0000001A;
   z-index: 2;

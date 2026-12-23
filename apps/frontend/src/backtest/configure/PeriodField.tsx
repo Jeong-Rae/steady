@@ -1,3 +1,4 @@
+import { Numeral } from '~/Numeral'
 import controls from '~/control.module.css'
 import { Button } from '~/Button'
 import { dateText, type Conditions } from '../model'
@@ -26,7 +27,10 @@ function PeriodButton({ dates, update, months }: PeriodProps & { months: number 
       aria-pressed={start === dates.start}
       onClick={() => update({ start })}
     >
-      {months < 12 ? months + '개월' : months / 12 + '년'}
+      <span>
+        <Numeral>{months < 12 ? months : months / 12}</Numeral>
+        {months < 12 ? '개월' : '년'}
+      </span>
     </Button>
   )
 }
@@ -53,7 +57,7 @@ export function PeriodField({ dates, update }: PeriodProps) {
               value={dates[key]}
               onChange={(e) => update({ [key]: e.target.value })}
             />
-            <span aria-hidden="true">{dateText(dates[key])}</span>
+            <span className="numeral" aria-hidden="true">{dateText(dates[key])}</span>
           </label>
         ))}
       </div>

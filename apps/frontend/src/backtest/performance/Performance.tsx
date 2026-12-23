@@ -1,3 +1,4 @@
+import { Numeral } from '~/Numeral'
 import './Performance.css'
 import { ChartTabs } from './ChartTabs'
 import { dateText, amount, strategies, type Conditions, type Result } from '../model'
@@ -9,13 +10,18 @@ export function PerformanceChart({ request, result }: PerformanceProps) {
     <section className="panel performance-chart">
       <div className="row">
         <h2>
-          삼성전자 <small>{request.symbol}</small>
+          삼성전자 <small className="numeral">{request.symbol}</small>
         </h2>
       </div>
       <div className="criteria">
-        {dateText(request.start)} ~ {dateText(request.end)} · {strategies[request.strategy]}
-        {request.shortPeriod ? ` ${request.shortPeriod}일 / ${request.longPeriod}일` : ''} ·{' '}
-        {amount(request.initialCash)}원
+        <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
+        {' · '}{strategies[request.strategy]}
+        {request.shortPeriod ? (
+          <>
+            {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
+          </>
+        ) : null}
+        {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
       </div>
       <ChartTabs series={result.series} initial={request.initialCash} />
     </section>
@@ -35,28 +41,28 @@ export function Valuation({ request, result }: PerformanceProps) {
         <div>
           <dt>투자 손익</dt>
           <dd className={direction}>
-            {profit > 0 ? '+' : ''}
-            {amount(profit)}
-            <span>원</span>
+            <Numeral>{profit > 0 ? '+' : ''}{amount(profit)}</Numeral>
+            <span className="unit">원</span>
           </dd>
         </div>
         <div>
           <dt>누적 수익률</dt>
           <dd className={direction}>
-            {r > 0 ? '+' : ''}
-            {(r * 100).toFixed(2)}%
+            <Numeral>{r > 0 ? '+' : ''}{(r * 100).toFixed(2)}%</Numeral>
           </dd>
         </div>
         <div>
           <dt>최종 자산</dt>
           <dd>
-            {amount(finalEquity)}
-            <span>원</span>
+            <Numeral>{amount(finalEquity)}</Numeral>
+            <span className="unit">원</span>
           </dd>
         </div>
         <div>
           <dt>최대 낙폭 (MDD)</dt>
-          <dd className={maxDrawdown ? 'down' : 'flat'}>{(-maxDrawdown * 100).toFixed(2)}%</dd>
+          <dd className={maxDrawdown ? 'down' : 'flat'}>
+            <Numeral>{(-maxDrawdown * 100).toFixed(2)}%</Numeral>
+          </dd>
         </div>
       </dl>
     </section>

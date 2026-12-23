@@ -1,3 +1,4 @@
+import { Numeral } from '~/Numeral'
 import { useMemo, useState } from 'react'
 import { amount, dateText, type Point } from '../model'
 
@@ -43,13 +44,7 @@ export function Chart({
       {ticks.map((n) => (
         <div key={n} className="gridline" style={{ top: y(n) + '%' }}>
           <span>
-            {n >= 1e12
-              ? amount(n / 1e12) + '조'
-              : n >= 1e8
-                ? amount(n / 1e8) + '억'
-                : n >= 10000 && n % 1000 === 0
-                  ? amount(n / 10000) + '만'
-                  : amount(n)}
+            <AxisAmount value={n} />
             원
           </span>
         </div>
@@ -92,7 +87,7 @@ export function Chart({
             key={k}
             style={{ left: x(i) + '%', transform: 'translateX(-' + x(i) + '%)' }}
           >
-            {last > 140 ? date.slice(0, 7) : date.slice(5)}
+            <Numeral>{last > 140 ? date.slice(0, 7) : date.slice(5)}</Numeral>
           </span>
         )
       })}
@@ -138,9 +133,9 @@ export function Chart({
             <div className="level" style={{ top: y(values[focus]) + '%' }} />
             <div className="cross" style={{ left: x(focus) + '%' }}>
               <div className="tip" style={x(focus) > 50 ? { right: 10 } : { left: 10 }}>
-                {dateText(series[focus].candle.date)}
+                <Numeral>{dateText(series[focus].candle.date)}</Numeral>
                 <strong>
-                  {label} {amount(values[focus])}원
+                  {label} <Numeral>{amount(values[focus])}</Numeral>원
                 </strong>
               </div>
             </div>
@@ -149,4 +144,11 @@ export function Chart({
       </div>
     </div>
   )
+}
+
+function AxisAmount({ value }: { value: number }) {
+  if (value >= 1e12) return <><Numeral>{amount(value / 1e12)}</Numeral>조</>
+  if (value >= 1e8) return <><Numeral>{amount(value / 1e8)}</Numeral>억</>
+  if (value >= 10000 && value % 1000 === 0) return <><Numeral>{amount(value / 10000)}</Numeral>만</>
+  return <Numeral>{amount(value)}</Numeral>
 }

@@ -9,11 +9,11 @@
   box-shadow: inset 0 0 0 100px var(--overlay-pressed);
 }
 .fill {
-  font-size: 14px;
+  font-size: var(--control-font-size);
   background: var(--button-fill);
   color: var(--paper);
   min-height: var(--action-height);
-  border-radius: 9px;
+  border-radius: var(--action-radius);
 }
 .button.fill:not(:disabled):hover {
   background: var(--button-fill-hover);

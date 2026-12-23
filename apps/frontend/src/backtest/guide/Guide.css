@@ -15,14 +15,14 @@
 }
 .guide h3 {
   margin: 20px 0 6px;
-  font-size: 17px;
+  font-size: var(--heading-font-size);
 }
 .guide-trigger {
   margin-right: -10px;
 }
 @media (max-width: 640px) {
   .guide-trigger {
-    font-size: 13px;
+    font-size: var(--label-font-size);
     gap: 5px;
   }
 }

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-export function Header({ title, children }: { title: string; children: ReactNode }) {
+export function Header({ children }: { children: ReactNode }) {
   return (
     <header>
       <div className="wrap row">
-        <div className="brand">
+        <h1 className="brand">
           <svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true">
             <g fill="currentColor" transform="skewX(-14)">
               <rect x="6" y="17" width="7.5" height="13" rx="3.75" />
@@ -13,8 +13,7 @@ export function Header({ title, children }: { title: string; children: ReactNode
             </g>
           </svg>
           Steady
-        </div>
-        <h1>{title}</h1>
+        </h1>
         {children}
       </div>
     </header>

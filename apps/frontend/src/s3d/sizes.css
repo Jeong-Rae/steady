@@ -1,0 +1,89 @@
+:root {
+  --size-5: 5px;
+  --size-5-8: 5.8px;
+  --size-6: 6px;
+  --size-7: 7px;
+  --size-8: 8px;
+  --size-9: 9px;
+  --size-10: 10px;
+  --size-11: 11px;
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-14: 14px;
+  --size-15: 15px;
+  --size-16: 16px;
+  --size-17: 17px;
+  --size-20: 20px;
+  --size-22: 22px;
+  --size-23: 23px;
+  --size-24: 24px;
+  --size-28: 28px;
+  --size-30: 30px;
+  --size-32: 32px;
+  --size-36: 36px;
+  --size-40: 40px;
+  --size-44: 44px;
+  --size-45: 45px;
+  --size-52: 52px;
+  --size-60: 60px;
+  --size-63: 63px;
+  --size-full: 50%;
+  --scale-103: 1.03;
+
+  --chart-compact-font-size: var(--size-11);
+  --caption-font-size: var(--size-12);
+  --label-font-size: var(--size-13);
+  --control-font-size: var(--size-14);
+  --body-font-size: var(--size-15);
+  --stock-font-size: var(--size-16);
+  --input-font-size: var(--size-16);
+  --heading-font-size: var(--size-17);
+  --brand-mobile-font-size: var(--size-22);
+  --brand-font-size: var(--size-23);
+  --valuation-font-size: var(--size-24);
+  --stock-mark-font-size: var(--size-5-8);
+  --panel-title-font-size: var(--size-13);
+  --valuation-unit-font-size: var(--size-14);
+  --table-font-size: var(--size-13);
+  --axis-font-size: var(--size-13);
+  --number-scale-y: var(--scale-103);
+
+  --legend-radius: var(--size-5);
+  --tab-radius: var(--size-6);
+  --compact-radius: var(--size-7);
+  --field-radius: var(--size-8);
+  --action-radius: var(--size-9);
+  --tooltip-radius: var(--size-10);
+  --menu-radius: var(--size-12);
+  --panel-radius: var(--size-16);
+  --chart-radius: var(--size-8);
+  --tabs-radius: var(--size-8);
+  --panel-title-radius: var(--size-7);
+  --badge-radius: var(--size-7);
+  --circle-radius: var(--size-full);
+
+  --panel-gap: var(--size-12);
+  --panel-inset: var(--size-12);
+  --panel-header-height: var(--size-45);
+  --header-height: var(--size-52);
+  --header-mobile-height: var(--size-60);
+  --label-line-height: var(--size-20);
+  --valuation-line-height: var(--size-32);
+  --field-height: var(--size-32);
+  --action-height: var(--size-36);
+  --compact-height: var(--size-28);
+  --table-row-height: var(--size-40);
+  --table-header-height: var(--size-36);
+  --trade-item-height: var(--size-63);
+  --stock-height: var(--size-40);
+  --stock-mark-size: var(--size-30);
+  --chart-dot-size: var(--size-11);
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  :root {
+    --field-height: var(--size-44);
+    --action-height: var(--size-44);
+    --compact-height: var(--size-40);
+  }
+}

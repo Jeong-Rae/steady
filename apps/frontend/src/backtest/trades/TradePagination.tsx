@@ -1,3 +1,4 @@
+import { Numeral } from '~/Numeral'
 import type { Table } from '@tanstack/react-table'
 import { Button } from '~/Button'
 import type { Fill } from '../model'
@@ -13,7 +14,7 @@ export function TradePagination({ table }: { table: Table<Fill> }) {
       >
         이전
       </Button>
-      {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
+      <Numeral>{table.getState().pagination.pageIndex + 1} / {table.getPageCount()}</Numeral>
       <Button
         aria-label="다음 페이지"
         disabled={!table.getCanNextPage()}

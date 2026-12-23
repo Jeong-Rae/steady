@@ -1,3 +1,5 @@
+@import './sizes.css';
+
 @layer reset, controls;
 
 :root {
@@ -94,13 +96,6 @@
   --danger: var(--red-800);
   --flat: var(--text);
 
-  --panel-gap: 12px;
-  --panel-radius: 16px;
-  --panel-inset: 12px;
-  --field-height: 32px;
-  --action-height: 36px;
-  --compact-height: 28px;
-
   --button-fill: var(--action);
   --button-fill-hover: var(--action-hover);
   --button-fill-pressed: var(--action-pressed);
@@ -139,12 +134,15 @@
   --negative-weak: var(--red-50);
 }
 
-@media (max-width: 960px), (pointer: coarse) {
-  :root {
-    --field-height: 44px;
-    --action-height: 44px;
-    --compact-height: 40px;
-  }
+.numeral {
+  display: inline-block;
+}
+.numeral,
+input[inputmode='numeric'] {
+  transform: scaleY(var(--number-scale-y));
+}
+input[type='date']::-webkit-datetime-edit {
+  transform: scaleY(var(--number-scale-y));
 }
 
 * {

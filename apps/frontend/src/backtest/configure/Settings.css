@@ -26,17 +26,17 @@
   .field {
     gap: 7px;
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--label-font-size);
     color: var(--text);
     font-weight: 600;
   }
   .stock {
     display: flex;
     align-items: center;
-    height: 40px;
-    border-radius: 8px;
+    height: var(--stock-height);
+    border-radius: var(--field-radius);
     padding: 0 13px;
-    font-size: 16px;
+    font-size: var(--stock-font-size);
     font-weight: 600;
     color: var(--ink);
     gap: 8px;
@@ -47,10 +47,10 @@
     place-items: center;
     background: #092592;
     color: var(--paper);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    font-size: 5.8px;
+    width: var(--stock-mark-size);
+    height: var(--stock-mark-size);
+    border-radius: var(--circle-radius);
+    font-size: var(--stock-mark-font-size);
     letter-spacing: -0.035em;
     font-weight: 880;
   }
@@ -67,16 +67,16 @@
     gap: 6px;
   }
   .presets button {
-    font-size: 13px;
+    font-size: var(--label-font-size);
     padding: 0;
-    border-radius: 7px;
+    border-radius: var(--compact-radius);
   }
   .dates input {
     height: var(--field-height);
     font-weight: 500;
     padding: 0 8px;
     width: 100%;
-    font-size: 14px;
+    font-size: var(--control-font-size);
     color: var(--ink);
   }
   .date input::-webkit-calendar-picker-indicator {
@@ -134,12 +134,12 @@
       padding-bottom: 8px;
     }
     .dates input {
-      font-size: 16px;
+      font-size: var(--input-font-size);
     }
   }
   @media (max-width: 640px) {
     .toggle {
-      font-size: 13px;
+      font-size: var(--label-font-size);
     }
   }
   @media (max-width: 380px) {
@@ -148,11 +148,11 @@
       gap: 6px;
     }
     .dates input {
-      font-size: 12px;
+      font-size: var(--caption-font-size);
       padding: 0 4px;
     }
     .date span {
-      font-size: 12px;
+      font-size: var(--caption-font-size);
       left: 6px;
     }
     & .row {

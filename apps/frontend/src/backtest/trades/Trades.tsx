@@ -1,3 +1,4 @@
+import { Numeral } from '~/Numeral'
 import './Trades.css'
 import {
   useReactTable,
@@ -12,7 +13,7 @@ import { side } from './side'
 import { dateText, amount, type Fill } from '../model'
 
 const columns: ColumnDef<Fill>[] = [
-  { header: '체결일', accessorFn: (f) => dateText(f.date) },
+  { header: '체결일', cell: ({ row }) => <Numeral>{dateText(row.original.date)}</Numeral> },
   {
     header: '구분',
     cell: ({ row }) => (
@@ -21,9 +22,24 @@ const columns: ColumnDef<Fill>[] = [
       </span>
     ),
   },
-  { header: '체결가', accessorFn: (f) => amount(f.price) + '원' },
-  { header: '수량', accessorFn: (f) => amount(f.quantity) + '주' },
-  { header: '거래 금액', accessorFn: (f) => amount(f.quantity * f.price) + '원' },
+  {
+    header: '체결가',
+    cell: ({ row: { original: fill } }) => (
+      <><Numeral>{amount(fill.price)}</Numeral>원</>
+    ),
+  },
+  {
+    header: '수량',
+    cell: ({ row: { original: fill } }) => (
+      <><Numeral>{amount(fill.quantity)}</Numeral>주</>
+    ),
+  },
+  {
+    header: '거래 금액',
+    cell: ({ row: { original: fill } }) => (
+      <><Numeral>{amount(fill.quantity * fill.price)}</Numeral>원</>
+    ),
+  },
 ]
 
 export function Trades({ fills }: { fills: Fill[] }) {
@@ -39,7 +55,7 @@ export function Trades({ fills }: { fills: Fill[] }) {
     <section className="panel trades">
       <div className="row">
         <h2>
-          거래 내역 <small>{fills.length}건</small>
+          거래 내역 <small><Numeral>{fills.length}</Numeral>건</small>
         </h2>
         <DownloadTradesButton fills={fills} />
       </div>

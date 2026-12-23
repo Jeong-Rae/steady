@@ -24,22 +24,16 @@ header {
   border-bottom: 1px solid var(--panel-line);
 }
 header .wrap {
-  height: 52px;
+  height: var(--header-height);
 }
 .brand {
-  font-size: 23px;
+  font-size: var(--brand-font-size);
   font-weight: 820;
   letter-spacing: -0.04em;
   gap: 7px;
 }
 .brand svg {
   color: var(--brand);
-}
-h1 {
-  font-size: 17px;
-  border-left: 1px solid var(--line);
-  padding-left: 22px;
-  margin: 0 auto 0 22px;
 }
 
 .panel {
@@ -48,7 +42,7 @@ h1 {
   padding: var(--panel-inset);
 }
 h2 {
-  font-size: 17px;
+  font-size: var(--heading-font-size);
   letter-spacing: -0.035em;
   gap: 9px;
   line-height: 1.35;
@@ -57,7 +51,7 @@ h2 {
 p {
   color: var(--text);
   line-height: 1.6;
-  font-size: 15px;
+  font-size: var(--body-font-size);
 }
 p[role='alert'] {
   color: var(--danger);
@@ -73,20 +67,15 @@ p[role='alert'] {
 }
 @media (max-width: 640px) {
   header .wrap {
-    height: 60px;
+    height: var(--header-mobile-height);
     padding: 0 6px;
   }
   .brand {
-    font-size: 22px;
+    font-size: var(--brand-mobile-font-size);
     gap: 4px;
   }
   .brand svg {
     width: 23px;
-  }
-  h1 {
-    font-size: 15px;
-    padding-left: 12px;
-    margin-left: 12px;
   }
 
   h2 {
@@ -95,6 +84,6 @@ p[role='alert'] {
 }
 small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--control-font-size);
   font-weight: 500;
 }

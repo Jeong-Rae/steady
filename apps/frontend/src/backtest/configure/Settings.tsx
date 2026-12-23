@@ -34,7 +34,7 @@ export function Settings({ pending, run }: { pending: boolean; run: (value: Cond
         <div className="field">
           <span>종목</span>
           <div className="stock">
-            <span className="samsung">SAMSUNG</span>삼성전자 <small>005930</small>
+            <span className="samsung">SAMSUNG</span>삼성전자 <small className="numeral">005930</small>
           </div>
         </div>
 

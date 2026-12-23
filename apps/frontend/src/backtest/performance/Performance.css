@@ -20,7 +20,7 @@
   [role='tabpanel']:not([hidden]) {
     margin-inline: -4px;
     padding: 0 8px;
-    border-radius: 8px;
+    border-radius: var(--chart-radius);
     background: var(--paper);
   }
   .chart-head {
@@ -33,15 +33,15 @@
   }
   .criteria,
   .legend {
-    font-size: 13px;
-    line-height: 20px;
+    font-size: var(--label-font-size);
+    line-height: var(--label-line-height);
     color: var(--muted);
     gap: 6px;
     font-weight: 500;
   }
   .expand-chart {
     position: absolute;
-    top: calc((45px - var(--compact-height)) / 2);
+    top: calc((var(--panel-header-height) - var(--compact-height)) / 2);
     right: 6px;
   }
   .criteria {
@@ -49,7 +49,7 @@
   }
   .legend {
     gap: 16px;
-    font-size: 13px;
+    font-size: var(--label-font-size);
   }
   .legend span {
     gap: 6px;
@@ -58,7 +58,7 @@
     content: '';
     width: 16px;
     border-top: 3px solid var(--brand);
-    border-radius: 5px;
+    border-radius: var(--legend-radius);
   }
   .legend span + span:before {
     border-top: 2px dashed var(--muted);
@@ -87,15 +87,15 @@
     width: 100%;
     border-top: 1px dashed var(--line);
   }
-  .gridline span,
+  .gridline > span,
   .tick {
     position: absolute;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--axis-font-size);
     font-weight: 500;
     white-space: nowrap;
   }
-  .gridline span {
+  .gridline > span {
     right: -76px;
     transform: translateY(-50%);
   }
@@ -109,11 +109,11 @@
   .dot {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: 11px;
-    height: 11px;
+    width: var(--chart-dot-size);
+    height: var(--chart-dot-size);
     z-index: 1;
     background: currentColor;
-    border-radius: 50%;
+    border-radius: var(--circle-radius);
     border: 2px solid var(--paper);
     box-shadow: 0 0 0 4px color-mix(in oklch, currentColor 13%, transparent);
   }
@@ -137,18 +137,18 @@
     padding: 12px 14px;
     background: var(--ink);
     color: var(--paper);
-    border-radius: 10px;
+    border-radius: var(--tooltip-radius);
     white-space: nowrap;
-    font-size: 13px;
+    font-size: var(--label-font-size);
   }
   .tip strong {
     display: block;
-    font-size: 15px;
+    font-size: var(--body-font-size);
     margin-top: 4px;
   }
   @container (max-width: 420px) {
     .criteria {
-      font-size: 12px;
+      font-size: var(--caption-font-size);
     }
   }
   @media (max-width: 640px) {
@@ -159,23 +159,23 @@
   }
   @container (max-width: 560px) {
     .legend {
-      font-size: 11px;
+      font-size: var(--chart-compact-font-size);
       gap: 8px;
     }
     .legend span {
       gap: 4px;
     }
     .legend span:before {
-      width: 11px;
+      width: var(--chart-dot-size);
     }
     .chart {
       margin: 16px 59px 30px 2px;
     }
-    .gridline span,
+    .gridline > span,
     .tick {
-      font-size: 11px;
+      font-size: var(--chart-compact-font-size);
     }
-    .gridline span {
+    .gridline > span {
       right: -59px;
     }
     .tick:nth-last-child(odd):not(:nth-last-child(2)) {
@@ -183,12 +183,12 @@
     }
     .tip {
       padding: 8px;
-      font-size: 11px;
+      font-size: var(--chart-compact-font-size);
       max-width: 112px;
       white-space: normal;
     }
     .tip strong {
-      font-size: 12px;
+      font-size: var(--caption-font-size);
       overflow-wrap: anywhere;
     }
   }
@@ -217,22 +217,24 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0 8px;
-    min-height: 32px;
+    min-height: var(--valuation-line-height);
   }
   dt {
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--label-font-size);
     font-weight: 500;
   }
   dd {
     margin-left: auto;
-    font-size: 19px;
+    font-size: var(--valuation-font-size);
+    line-height: var(--valuation-line-height);
     font-weight: 700;
     letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
-  dd span {
-    font-size: 14px;
+  dd .unit {
+    line-height: 1;
+    font-size: var(--valuation-unit-font-size);
     margin-left: 2px;
   }
 }
