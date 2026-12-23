@@ -1,15 +1,11 @@
 import './Guide.css'
 import * as Dialog from '@radix-ui/react-dialog'
-import { CircleHelp, X } from 'lucide-react'
 import { Button } from '~/Button'
 
 function GuideButton() {
   return (
     <Dialog.Trigger asChild>
-      <Button className="guide-trigger">
-        <CircleHelp size={18} />
-        이용 가이드
-      </Button>
+      <Button className="guide-trigger">이용 가이드</Button>
     </Dialog.Trigger>
   )
 }
@@ -24,9 +20,7 @@ export function Guide() {
           <div className="row">
             <Dialog.Title>백테스트 이용 가이드</Dialog.Title>
             <Dialog.Close asChild>
-              <Button aria-label="닫기">
-                <X />
-              </Button>
+              <Button>닫기</Button>
             </Dialog.Close>
           </div>
           <Dialog.Description>

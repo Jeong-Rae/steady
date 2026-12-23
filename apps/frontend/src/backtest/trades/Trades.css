@@ -3,9 +3,6 @@
   padding-block: 0 12px;
   display: flex;
   flex-direction: column;
-  & > .row {
-    min-height: 45px;
-  }
   h2 small {
     color: var(--focus);
     font-weight: 600;
@@ -22,7 +19,7 @@
   th {
     height: 40px;
     padding: 0 5px;
-    border-bottom: 1px solid var(--surface);
+    border-bottom: 1px solid var(--panel-line);
     font-weight: 600;
   }
   th {
@@ -69,7 +66,7 @@
     overflow-wrap: anywhere;
   }
   .download-trades {
-    margin-right: -10px;
+    margin-right: -6px;
   }
 
   @media (min-width: 961px) {
@@ -79,10 +76,6 @@
     }
   }
   @container (max-width: 540px) {
-    .download-trades {
-      font-size: 13px;
-      gap: 5px;
-    }
     table,
     tbody {
       display: block;
@@ -100,7 +93,7 @@
       align-items: center;
       padding: 8px 0;
       gap: 6px 10px;
-      border-top: 1px solid var(--surface);
+      border-bottom: 1px solid var(--panel-line);
     }
     td,
     td:first-child {

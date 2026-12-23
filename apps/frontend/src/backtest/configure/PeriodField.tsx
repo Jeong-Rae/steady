@@ -1,3 +1,4 @@
+import controls from '~/control.module.css'
 import { Button } from '~/Button'
 import { dateText, type Conditions } from '../model'
 
@@ -43,6 +44,7 @@ export function PeriodField({ dates, update }: PeriodProps) {
         {(['start', 'end'] as const).map((key, i) => (
           <label className="date" key={key}>
             <input
+              className={controls.field}
               type="date"
               aria-label={i ? '종료일' : '시작일'}
               required

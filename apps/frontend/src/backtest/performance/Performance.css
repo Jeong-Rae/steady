@@ -1,12 +1,11 @@
 .performance-chart {
+  position: relative;
   container-type: inline-size;
   min-width: 0;
-  padding-top: 0;
+  padding-bottom: 8px;
   & > .row {
     flex-wrap: wrap;
     gap: 4px;
-    min-height: 45px;
-    border-bottom: 1px solid var(--surface);
   }
   &,
   .chart-area,
@@ -18,13 +17,20 @@
   [role='tabpanel']:not([hidden]) {
     flex: 1;
   }
-  .range,
+  [role='tabpanel']:not([hidden]) {
+    margin-inline: -4px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: var(--paper);
+  }
+  .chart-head {
+    margin-bottom: 8px;
+  }
   .legend,
   .legend span {
     display: flex;
     align-items: center;
   }
-  .range,
   .criteria,
   .legend {
     font-size: 13px;
@@ -32,6 +38,11 @@
     color: var(--muted);
     gap: 6px;
     font-weight: 500;
+  }
+  .expand-chart {
+    position: absolute;
+    top: calc((45px - var(--compact-height)) / 2);
+    right: 6px;
   }
   .criteria {
     margin: 10px 0 14px;
@@ -100,19 +111,28 @@
     transform: translate(-50%, -50%);
     width: 11px;
     height: 11px;
+    z-index: 1;
     background: currentColor;
     border-radius: 50%;
     border: 2px solid var(--paper);
     box-shadow: 0 0 0 4px color-mix(in oklch, currentColor 13%, transparent);
   }
-  .cross {
+  .cross,
+  .level {
     position: absolute;
-    height: 100%;
-    border-left: 1px dashed currentColor;
     pointer-events: none;
+  }
+  .cross {
+    height: 100%;
+    border-left: 1px dashed var(--muted);
+  }
+  .level {
+    width: 100%;
+    border-top: 1px dashed var(--muted);
   }
   .tip {
     position: absolute;
+    z-index: 2;
     top: 6px;
     padding: 12px 14px;
     background: var(--ink);
@@ -127,18 +147,14 @@
     margin-top: 4px;
   }
   @container (max-width: 420px) {
-    .range,
     .criteria {
       font-size: 12px;
-    }
-    .range svg {
-      display: none;
     }
   }
   @media (max-width: 640px) {
     .chart-head {
       order: 1;
-      margin-top: 12px;
+      margin: 8px 0 0;
     }
   }
   @container (max-width: 560px) {
@@ -153,7 +169,7 @@
       width: 11px;
     }
     .chart {
-      margin: 12px 59px 30px 2px;
+      margin: 16px 59px 30px 2px;
     }
     .gridline span,
     .tick {
@@ -192,10 +208,6 @@
 
 .summary {
   padding-block: 0 12px;
-  h2 {
-    min-height: 45px;
-    border-bottom: 1px solid var(--surface);
-  }
   dl {
     margin-top: 8px;
   }
@@ -222,5 +234,22 @@
   dd span {
     font-size: 14px;
     margin-left: 2px;
+  }
+}
+
+.chart-overlay {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: #11192161;
+}
+.performance-chart.enlarged {
+  position: fixed;
+  z-index: 2;
+  inset: 3dvh 3vw;
+  overflow: auto;
+  background: var(--panel);
+  & > .row {
+    margin-bottom: 12px;
   }
 }

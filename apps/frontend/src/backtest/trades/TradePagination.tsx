@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Table } from '@tanstack/react-table'
 import { Button } from '~/Button'
 import type { Fill } from '../model'
@@ -12,7 +11,7 @@ export function TradePagination({ table }: { table: Table<Fill> }) {
         disabled={!table.getCanPreviousPage()}
         onClick={() => table.previousPage()}
       >
-        <ChevronLeft />
+        이전
       </Button>
       {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
       <Button
@@ -20,7 +19,7 @@ export function TradePagination({ table }: { table: Table<Fill> }) {
         disabled={!table.getCanNextPage()}
         onClick={() => table.nextPage()}
       >
-        <ChevronRight />
+        다음
       </Button>
     </nav>
   )

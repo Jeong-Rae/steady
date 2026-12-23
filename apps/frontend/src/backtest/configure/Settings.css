@@ -1,5 +1,4 @@
 .settings {
-  padding-top: 0;
   @media (min-width: 961px) {
     display: flex;
     flex-direction: column;
@@ -8,16 +7,8 @@
       justify-content: space-between;
     }
   }
-  & > .row {
-    min-height: 45px;
-    border-bottom: 1px solid var(--surface);
-  }
   .reset {
-    margin-right: -10px;
-  }
-  .stock {
-    display: flex;
-    align-items: center;
+    margin-right: -6px;
   }
 
   .toggle {
@@ -35,27 +26,21 @@
   .field {
     gap: 7px;
     min-width: 0;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text);
     font-weight: 600;
   }
-  .stock,
-  .dates input {
+  .stock {
+    display: flex;
+    align-items: center;
     height: 40px;
-    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 0 13px;
     font-size: 16px;
     font-weight: 600;
     color: var(--ink);
-  }
-  .reset svg {
-    color: var(--muted);
-  }
-  .stock {
     gap: 8px;
-    background: var(--grey-50);
-    border-color: transparent;
+    background: var(--overlay);
   }
   .samsung {
     display: grid;
@@ -77,10 +62,6 @@
     gap: 10px;
   }
 
-  .dates input:focus {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-  }
   .presets {
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
@@ -134,17 +115,14 @@
     color: var(--ink);
   }
   @media (max-width: 960px) {
-    & {
-      padding-block: 4px;
+    &[data-open='false'] {
+      padding-bottom: 0;
     }
-    & > .row {
-      border: none;
+    &[data-open='false'] > .row {
+      border: 0;
     }
     .toggle {
       display: flex;
-    }
-    .toggle[aria-expanded='true'] svg {
-      transform: rotate(180deg);
     }
     .reset {
       margin: 0 6px 0 auto;
@@ -179,9 +157,6 @@
     }
     & .row {
       gap: 2px;
-    }
-    & h2 {
-      font-size: 16px;
     }
     & button {
       padding: 0 6px;

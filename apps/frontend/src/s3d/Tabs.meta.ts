@@ -15,7 +15,7 @@ export default {
     screenReader: 'List의 aria-label로 탭 그룹 안내',
     triggers: ['onValueChange'],
   },
-  tokens: { color: { 'tabs-bg': '--surface' } },
+  tokens: { color: { 'tabs-bg': '--panel-line' } },
   aiHints: {
     priority: 'medium',
     keywords: ['탭', '전환'],

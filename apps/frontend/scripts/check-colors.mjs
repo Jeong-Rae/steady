@@ -25,12 +25,11 @@ function checkMix(key, from, to, ratio) {
   assert.equal(hex.get(key), expected, key + ' 보간 결과는 ' + expected)
 }
 
-checkMix('canvas', 'grey-100', 'grey-50', 0.34)
 checkMix('muted', 'grey-600', 'grey-700', 0.18)
 
 // 색상은 OKLCH에서 조정하고 대비는 최종 색의 상대 휘도로 판정한다.
 for (const key of ['epv-700', 'red-700', 'green-800', 'blue-800', 'muted', 'blue-700', 'epv-500']) {
   const minimum = key === 'blue-700' || key === 'epv-500' ? 3 : 4.5
-  const ratio = color(key).contrast(color('paper'), 'WCAG21')
+  const ratio = color(key).contrast(color(key === 'epv-700' ? 'paper' : 'panel'), 'WCAG21')
   assert.ok(ratio >= minimum, key + ' 대비 부족: ' + ratio.toFixed(2))
 }

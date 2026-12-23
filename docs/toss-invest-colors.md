@@ -37,7 +37,7 @@ WTS와 TW는 이 문서에서 CSS 접두사를 줄여 쓴 표기입니다. 공�
 | 수량 입력란 기본 테두리 | `border-neutral` | greyOpacity300 | rgba(2,32,59,.17) |
 | 수량 입력란 초점 | 팔레트를 직접 참조 | greyOpacity800 | rgba(26,31,41,.89) |
 
-¹ 구매 버튼의 세 역할은 모두 `fill-danger-`로 시작합니다. 로그인 전 ‘로그인하고 구매하기’에서 확인했습니다. 판매 버튼의 역할은 확인하지 못했습니다.
+¹ 구매 버튼의 세 역할은 모두 `fill-danger-`로 시작합니다. 로그인 전 ‘로그인하고 구매하기’에서 확인했습니다. 로그인 후 구매·판매 탭의 색과 선택 표시 이동은 [SOXL 실측 기록](toss-invest-soxl.md)을 참고합니다. 판매 실행 버튼의 역할은 확인하지 못했습니다.
 
 모바일의 ‘앱 열기’는 `--wts-button-background-color`를 거쳐 `--wts-adaptive-blue500`을 사용합니다. 마우스를 올렸을 때의 CSS 선언은 `--wts-adaptive-blue600`입니다. 모바일 티커는 `--wts-adaptive-grey600`입니다. 같은 화면에서도 컴포넌트마다 참조하는 팔레트가 다릅니다.
 
@@ -49,7 +49,7 @@ WTS와 TW는 이 문서에서 CSS 접두사를 줄여 쓴 표기입니다. 공�
 | --- | --- | --- |
 | 배당 차트의 파란 막대 | `--wts-adaptive-blue500` · #3182F6 | 등락 방향과 무관한 데이터 계열은 `--brand` · EPV 500 |
 | 배당 차트의 회색 막대 | `--wts-adaptive-grey100` · #F2F4F6 | `--surface` · Grey 100 |
-| 배당 막대의 옅은 바탕과 외곽선 | `--tw-semantic-color-fill-neutral-weak`와 `--tw-adaptive-color-greyOpacity50` | 바탕과 선의 강도를 구분. Steady의 `--overlay`는 검정 약 4.3% |
+| 배당 막대의 옅은 바탕과 외곽선 | `--tw-semantic-color-fill-neutral-weak`와 `--tw-adaptive-color-greyOpacity50` | 바탕과 선의 강도를 구분. Steady의 `--overlay`는 `#07194C0A` |
 | 주문·배당 선택 행 | greyOpacity100과 같은 rgba(7,25,76,.04) | 행 선택은 등락 색과 분리하고 선택 상태를 유지 |
 | 주문 상세의 주요 이름과 일반 이름 | greyOpacity800과 600에 해당하는 89%와 61% | `--ink`와 `--secondary` |
 | 손익 요약 제목과 세부 항목 이름 | greyOpacity700과 500에 해당하는 77%와 47% | `--text`와 `--muted` |
@@ -84,7 +84,7 @@ WTS와 TW는 이 문서에서 CSS 접두사를 줄여 쓴 표기입니다. 공�
 | --- | --- | --- |
 | 브랜드와 차트 | Primary 500 | `--brand` → EPV 500 |
 | 채운 버튼 | Primary 500 | `--button-fill` → `--action` → EPV 700(#665AFF) |
-| 마우스 올림과 누름 | Hover 600, Pressed 700 | 채운 버튼은 EPV 800과 900. 보조 버튼과 배경이 투명한 버튼은 검정 약 4.3%, 10.2%를 덮음 |
+| 마우스 올림과 누름 | Hover 600, Pressed 700 | 채운 버튼은 EPV 800과 900. 보조 버튼은 회색 9%, 17%를 사용하고 투명 버튼은 4%, 17%를 덮음 |
 | 키보드 초점 | Focus 500 | `:focus-visible` → `--focus` → EPV 900. 외곽선 3px, 간격 3px |
 | 약한 강조와 테두리 | Subtle 50, Weak 100, Border 200 | 선택 후보 강조는 `--select-highlight` → `--tint` → EPV 50. 일반 구분선은 `--line` → Grey 200 |
 | 강한 강조 | Strong 800, Deep 900 | EPV 800은 주요 버튼에 마우스를 올렸을 때, 900은 선택한 옵션 글자에도 사용 |

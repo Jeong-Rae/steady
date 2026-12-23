@@ -1,10 +1,15 @@
+import { useState } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
+import { Button } from '~/Button'
 import * as Tabs from '~/Tabs'
 import { Chart } from './Chart'
 import type { Point } from '../model'
 
 export function ChartTabs({ series, initial }: { series: Point[]; initial: number }) {
-  return (
-    <Tabs.Root className="chart-area" defaultValue="equity">
+  const [expanded, setExpanded] = useState(false)
+  const [metric, setMetric] = useState('equity')
+  const tabs = (
+    <Tabs.Root className="chart-area" value={metric} onValueChange={setMetric}>
       <div className="row chart-head">
         <Tabs.List aria-label="차트 선택">
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>
@@ -21,5 +26,26 @@ export function ChartTabs({ series, initial }: { series: Point[]; initial: numbe
         </Tabs.Content>
       ))}
     </Tabs.Root>
+  )
+
+  return (
+    <Dialog.Root open={expanded} onOpenChange={setExpanded}>
+      <Dialog.Trigger asChild>
+        <Button className="expand-chart">차트 확대</Button>
+      </Dialog.Trigger>
+      {!expanded && tabs}
+      <Dialog.Portal>
+        <Dialog.Overlay className="chart-overlay" />
+        <Dialog.Content className="panel performance-chart enlarged" aria-describedby={undefined}>
+          <div className="row">
+            <Dialog.Title>삼성전자</Dialog.Title>
+            <Dialog.Close asChild>
+              <Button>차트 축소</Button>
+            </Dialog.Close>
+          </div>
+          {tabs}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

@@ -134,14 +134,17 @@ export function Chart({
       >
         <span className="dot" style={{ left: x(focus) + '%', top: y(values[focus]) + '%' }} />
         {cursor !== undefined ? (
-          <div className="cross" style={{ left: x(focus) + '%' }}>
-            <div className="tip" style={x(focus) > 50 ? { right: 10 } : { left: 10 }}>
-              {dateText(series[focus].candle.date)}
-              <strong>
-                {label} {amount(values[focus])}원
-              </strong>
+          <>
+            <div className="level" style={{ top: y(values[focus]) + '%' }} />
+            <div className="cross" style={{ left: x(focus) + '%' }}>
+              <div className="tip" style={x(focus) > 50 ? { right: 10 } : { left: 10 }}>
+                {dateText(series[focus].candle.date)}
+                <strong>
+                  {label} {amount(values[focus])}원
+                </strong>
+              </div>
             </div>
-          </div>
+          </>
         ) : null}
       </div>
     </div>

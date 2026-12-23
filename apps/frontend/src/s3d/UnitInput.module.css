@@ -2,7 +2,7 @@
   composes: field from './control.module.css';
   display: flex;
   align-items: center;
-  border-color: var(--unitinput-border);
+  --field-edge: var(--unitinput-border);
   color: var(--text);
   font-weight: 500;
   font-size: 13px;
@@ -13,10 +13,6 @@
   font-size: 14px;
   font-weight: 620;
   outline: none;
-}
-.input:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
 }
 .input input[type='number'] {
   appearance: textfield;

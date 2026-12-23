@@ -1,6 +1,5 @@
 import './Performance.css'
 import { ChartTabs } from './ChartTabs'
-import { CalendarDays } from 'lucide-react'
 import { dateText, amount, strategies, type Conditions, type Result } from '../model'
 
 type PerformanceProps = { request: Conditions; result: Result }
@@ -12,13 +11,9 @@ export function PerformanceChart({ request, result }: PerformanceProps) {
         <h2>
           삼성전자 <small>{request.symbol}</small>
         </h2>
-        <span className="range">
-          <CalendarDays size={16} />
-          {dateText(request.start)} ~ {dateText(request.end)}
-        </span>
       </div>
       <div className="criteria">
-        실행 조건 · {strategies[request.strategy]}{' '}
+        {dateText(request.start)} ~ {dateText(request.end)} · {strategies[request.strategy]}
         {request.shortPeriod ? ` ${request.shortPeriod}일 / ${request.longPeriod}일` : ''} ·{' '}
         {amount(request.initialCash)}원
       </div>
@@ -33,7 +28,9 @@ export function Valuation({ request, result }: PerformanceProps) {
   const direction = profit > 0 ? 'up' : profit < 0 ? 'down' : 'flat'
   return (
     <section className="panel summary">
-      <h2>평가가치</h2>
+      <div className="row">
+        <h2>평가가치</h2>
+      </div>
       <dl aria-live="polite" aria-atomic="true">
         <div>
           <dt>투자 손익</dt>

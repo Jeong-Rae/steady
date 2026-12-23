@@ -4,6 +4,8 @@
 
 2026년 12월 23일 Chrome의 밝은 테마에서 로그아웃한 상태로 [엔비디아](https://www.tossinvest.com/stocks/US19990122001/order)와 [SOXS](https://www.tossinvest.com/stocks/US20100311003/order)를 열었습니다. 길이 단위는 CSS px입니다. 요소의 위치와 크기는 `getBoundingClientRect()`로, 색과 글꼴 속성은 `getComputedStyle()`로 측정했습니다. 이 값은 해당 화면의 관찰 기록입니다. [Steady의 디자인 기준](../apps/frontend/DESIGN.md)은 별도로 관리합니다.
 
+[SOXL 주문 화면 실측](toss-invest-soxl.md)에서 로그인한 세 열 배치, 패널별 배경과 반경, 입력 상태, 차트 확대와 어두운 테마를 비교할 수 있습니다.
+
 ## 데스크톱에서 동시에 볼 수 있는 정보
 
 상단 탐색 메뉴와 공지 아래에 종목명, 티커, 원화 가격, 달러 가격, 전일 대비 변동을 묶습니다. 오른쪽에는 가격 범위와 거래 지표가 이어집니다. 그 아래에서 ‘차트 · 호가’를 선택하면 다음 구성이 보입니다.

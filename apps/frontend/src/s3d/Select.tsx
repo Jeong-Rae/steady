@@ -1,6 +1,5 @@
 import styles from './Select.module.css'
 import * as R from '@radix-ui/react-select'
-import { Check, ChevronDown } from 'lucide-react'
 
 export function Select<T extends string>({
   label,
@@ -17,7 +16,6 @@ export function Select<T extends string>({
     <R.Root value={value} onValueChange={onChange}>
       <R.Trigger aria-label={label} className={styles.select}>
         <R.Value />
-        <ChevronDown size={18} />
       </R.Trigger>
       <R.Portal>
         <R.Content className={styles.menu} position="popper" sideOffset={6}>
@@ -26,7 +24,7 @@ export function Select<T extends string>({
               <R.Item key={key} value={key} className={styles.option}>
                 <R.ItemText>{options[key]}</R.ItemText>
                 <R.ItemIndicator>
-                  <Check size={16} />
+                  <span aria-hidden="true">✓</span>
                 </R.ItemIndicator>
               </R.Item>
             ))}

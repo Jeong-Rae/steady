@@ -1,10 +1,12 @@
 .guide-overlay {
   position: fixed;
+  z-index: 1;
   inset: 0;
   background: #11192161;
 }
 .guide {
   position: fixed;
+  z-index: 2;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
   width: min(480px, 92%);

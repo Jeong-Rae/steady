@@ -20,11 +20,11 @@ h2,
   justify-content: space-between;
 }
 header {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--panel-line);
 }
 header .wrap {
-  height: 60px;
+  height: 52px;
 }
 .brand {
   font-size: 23px;
@@ -32,8 +32,7 @@ header .wrap {
   letter-spacing: -0.04em;
   gap: 7px;
 }
-.brand svg,
-h2 svg {
+.brand svg {
   color: var(--brand);
 }
 h1 {
@@ -73,9 +72,6 @@ p[role='alert'] {
   color: var(--negative);
 }
 @media (max-width: 640px) {
-  :root {
-    --panel-inset: 12px;
-  }
   header .wrap {
     height: 60px;
     padding: 0 6px;

@@ -1,4 +1,3 @@
-import { Download } from 'lucide-react'
 import { Button } from '~/Button'
 import type { Fill } from '../model'
 import { side } from './side'
@@ -21,7 +20,6 @@ function download(fills: Fill[]) {
 export function DownloadTradesButton({ fills }: { fills: Fill[] }) {
   return (
     <Button className="download-trades" onClick={() => download(fills)} disabled={!fills.length}>
-      <Download size={17} />
       CSV 다운로드
     </Button>
   )

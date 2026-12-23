@@ -20,7 +20,7 @@ export default {
     screenReader: 'label로 선택 기준 안내',
     triggers: ['onChange'],
   },
-  tokens: { color: { 'select-bg': '--paper', 'select-highlight': '--tint' } },
+  tokens: { color: { 'select-bg': '--paper', 'select-highlight': '--overlay' } },
   aiHints: {
     priority: 'medium',
     keywords: ['목록', '선택'],

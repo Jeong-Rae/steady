@@ -33,7 +33,7 @@ export default {
       'button-fill': '--action',
       'button-fill-hover': '--action-hover',
       'button-fill-pressed': '--action-pressed',
-      'button-soft': '--surface',
+      'button-soft': '--overlay',
       'button-ghost': 'transparent',
       'button-hover': '--overlay',
     },

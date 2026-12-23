@@ -74,13 +74,20 @@
   --muted: #66717F;
   --disabled: var(--grey-400);
   --paper: #FFFFFF;
-  --canvas: #F4F6F8;
+  --canvas: #F4F5F8;
+  --panel: #FBFCFD;
+  --panel-line: #0220470D;
+  --control-line: #00173305;
+  --field-line: #02203B2B;
+  --field-hover: #131E364D;
+  --field-focus: #1A1F29E3;
   --surface-subtle: var(--grey-50);
   --surface: var(--grey-100);
   --line: var(--grey-200);
   --line-strong: var(--grey-300);
-  --overlay: #0000000B;
-  --overlay-pressed: #0000001A;
+  --overlay: #07194C0A;
+  --overlay-hover: #031F3F17;
+  --overlay-pressed: #02203B2B;
 
   --buy: var(--red-800);
   --sell: var(--blue-800);
@@ -89,7 +96,7 @@
 
   --panel-gap: 12px;
   --panel-radius: 16px;
-  --panel-inset: 20px;
+  --panel-inset: 12px;
   --field-height: 32px;
   --action-height: 36px;
   --compact-height: 28px;
@@ -97,13 +104,13 @@
   --button-fill: var(--action);
   --button-fill-hover: var(--action-hover);
   --button-fill-pressed: var(--action-pressed);
-  --button-soft: var(--surface);
+  --button-soft: var(--overlay);
   --button-ghost: transparent;
   --button-hover: var(--overlay);
-  --unitinput-border: var(--line);
-  --tabs-bg: var(--surface);
+  --unitinput-border: var(--field-line);
+  --tabs-bg: var(--panel-line);
   --select-bg: var(--paper);
-  --select-highlight: var(--tint);
+  --select-highlight: var(--overlay);
   font-family: 'Pretendard Variable', sans-serif;
   color: var(--ink);
   background: var(--canvas);
