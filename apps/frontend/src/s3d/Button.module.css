@@ -1,19 +1,18 @@
 .button {
+  transition: background-color 200ms, color 100ms, box-shadow 200ms;
   composes: control from './control.module.css';
 }
-.button:not(.fill):not(:disabled):hover {
+.ghost:enabled:hover {
   box-shadow: inset 0 0 0 100px var(--button-hover);
 }
-.button:not(.fill):not(:disabled):active {
+.ghost:enabled:active {
   box-shadow: inset 0 0 0 100px var(--overlay-pressed);
 }
 .fill {
   background: var(--button-fill);
   color: var(--paper);
-  font-size: 17px;
-  font-weight: 700;
-  min-height: 54px;
-  border-radius: 13px;
+  min-height: var(--height-m);
+  border-radius: 9px;
 }
 .button.fill:not(:disabled):hover {
   background: var(--button-fill-hover);
@@ -23,17 +22,26 @@
 }
 .soft {
   background: var(--button-soft);
+  box-shadow: inset 0 0 0 0.5px var(--control-line);
 }
 .ghost {
   background: var(--button-ghost);
 }
 
-.soft[aria-pressed='true'],
-.soft[aria-pressed]:enabled:hover {
-  color: var(--focus);
-  background: var(--tint);
-  box-shadow: none;
+.soft:enabled:hover {
+  background: var(--overlay-hover);
 }
 .soft[aria-pressed='true'] {
-  font-weight: 720;
+  background: var(--tint);
+  color: var(--focus);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--brand-border);
+}
+.soft:enabled:active {
+  background: var(--overlay-pressed);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }

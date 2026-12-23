@@ -27,7 +27,7 @@ Service App과 Trading Engine은 각각 Gradle 빌드와 Docker 이미지를 갖
 
 Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다. Compose에서 엔진은 내부 네트워크로 접근합니다.
 
-- `symbol`은 문자열 `005930`입니다. `initialCash`는 1원부터 1조 원까지 정수로 받습니다. 원화 계산에서 정수 범위를 넘지 않도록 이 표본에 적용한 상한입니다.
+- `symbol`은 문자열 `005930`입니다. `initialCash`는 1원부터 1억 원까지 정수로 받습니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
 - `BUY_AND_HOLD`는 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.

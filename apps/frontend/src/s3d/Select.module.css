@@ -5,8 +5,16 @@
 .select {
   composes: control field from './control.module.css';
 }
-.select svg {
-  color: var(--muted);
+.select::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.select[data-state='open']::after {
+  transform: translateY(2px) rotate(225deg);
 }
 .option {
   cursor: pointer;
@@ -16,15 +24,13 @@
   justify-content: space-between;
   width: 100%;
   color: var(--ink);
-  background: var(--select-bg);
-  font-size: 16px;
 }
 .menu {
   background: var(--select-bg);
   width: var(--radix-select-trigger-width);
-  border-radius: 14px;
-  padding: 6px;
-  box-shadow: 0 5px 24px oklch(0 0 0/0.14);
+  border-radius: var(--radius-l);
+  padding: var(--space-xs);
+  box-shadow: inset 0 0 0 0.5px #D4D9E1, 0 16px 24px -2px #0000000F, 0 8px 56px #0000001A;
   z-index: 2;
 }
 .option[data-highlighted] {

@@ -1,26 +1,22 @@
 .results {
   display: grid;
-  gap: 22px;
-  min-width: 0;
-  grid-template-columns: 100%;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
 }
-.results .message {
+.backtest > .message {
+  grid-column: 2 / -1;
   justify-content: center;
   gap: 18px;
-  font-size: 14px;
+  font-size: var(--font-s);
   color: var(--text);
-  margin-top: 15px;
+  min-height: 220px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
 }
 @media (max-width: 960px) {
-  .results {
-    gap: 16px;
-  }
-}
-@media (max-width: 640px) {
-  .results {
-    gap: 12px;
+  .backtest > .message {
+    grid-column: 1;
   }
 }

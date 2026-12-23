@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
 import { CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
@@ -16,12 +16,25 @@ function parseColor(color: string): [number, number, number, number] {
   return [r, g, b, a / 255]
 }
 
-type Props = { result: Result; initial: number; mode: Mode }
+function axisAmount(value: number) {
+  const won = Math.round(value)
+  if (won >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
+  if (won >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
+  if (won >= 10000 && won % 1000 === 0) return amount(won / 10000) + '만원'
+  return amount(won) + '원'
+}
 
-export default function Chart({ result, initial, mode }: Props) {
+type Props = {
+  result: Result
+  initial: number
+  mode: Mode
+  cursor: number | undefined
+  setCursor: (index: number) => void
+}
+
+export default function Chart({ result, initial, mode, cursor, setCursor }: Props) {
   const inspect = useRef<(index: number) => void>(undefined)
   const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
-  const [cursor, setCursor] = useState<number>()
   const last = data.length - 1
   const index = Math.min(cursor ?? last, last)
   const day = data[index]
@@ -36,7 +49,7 @@ export default function Chart({ result, initial, mode }: Props) {
       grid: { vertLines: { visible: false }, horzLines: { color: color('line') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
-      localization: { locale: 'ko-KR', priceFormatter: (n: number) => amount(Math.round(n)) },
+      localization: { locale: 'ko-KR', priceFormatter: axisAmount },
     })
     const options = {
       priceLineVisible: false,
@@ -78,7 +91,7 @@ export default function Chart({ result, initial, mode }: Props) {
       chart.setCrosshairPosition(day.value, day.time, series)
     }
     return () => chart.remove()
-  }, [data, initial, mode, stock])
+  }, [data, initial, mode, stock, setCursor])
 
   const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
   return (
@@ -91,6 +104,7 @@ export default function Chart({ result, initial, mode }: Props) {
             일일 손익 {profit}
           </span>
         )}
+        {!stock && <span className="initial-line">초기 투자금</span>}
         {mode === 'ohlc' && (
           <div className="ohlc">
             <span>시작 {amount(day.open)}원</span>

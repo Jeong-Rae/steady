@@ -24,20 +24,33 @@ class BacktestControllerTest {
             .build();
 
     @Test
-    void 투자자가_지정한_초기_투자금을_전달한다() throws Exception {
+    void 초기_투자금_1억_원을_전달한다() throws Exception {
         when(backtests.run(any())).thenAnswer(invocation -> {
             Backtest input = invocation.getArgument(0);
             return new BacktestResult(input.symbol(), "KRW", input.initialCash(), 0, 0, List.of(), List.of());
         });
         var request = """
                 {"symbol":"005930","strategy":"BUY_AND_HOLD","start":"2024-04-22",
-                 "end":"2024-04-23","initialCash":500}
+                 "end":"2024-04-23","initialCash":100000000}
                 """;
 
 
         investor.perform(post("/api/backtests").contentType("application/json").content(request))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.finalEquity").value(500));
+                .andExpect(jsonPath("$.finalEquity").value(100_000_000));
+    }
+
+    @Test
+    void 초기_투자금이_1억_원을_넘으면_거부한다() throws Exception {
+        var request = """
+                {"symbol":"005930","strategy":"BUY_AND_HOLD","start":"2024-04-22",
+                 "end":"2024-04-23","initialCash":100000001}
+                """;
+
+
+        investor.perform(post("/api/backtests").contentType("application/json").content(request))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
     }
 
     @Test

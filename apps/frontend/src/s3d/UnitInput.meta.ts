@@ -19,7 +19,7 @@ export default {
     screenReader: 'label로 입력 항목 안내',
     triggers: ['onChange'],
   },
-  tokens: { color: { 'unitinput-border': '--line' } },
+  tokens: { color: { 'unitinput-border': '--field-line' } },
   aiHints: {
     priority: 'medium',
     keywords: ['숫자', '단위'],

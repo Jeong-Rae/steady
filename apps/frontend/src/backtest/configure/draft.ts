@@ -15,7 +15,7 @@ export function useDraftStore() {
   return store
 }
 
-export const maxInitialCash = 1e12
+export const maxInitialCash = 100_000_000
 
 type StrategyDraft = Pick<Conditions, 'strategy' | 'shortPeriod' | 'longPeriod'>
 
@@ -24,7 +24,9 @@ export function invalidPeriods({ strategy, shortPeriod, longPeriod }: StrategyDr
 }
 
 export function invalidDraft(draft: Conditions) {
-  return invalidPeriods(draft) || draft.initialCash > maxInitialCash
+  const { initialCash } = draft
+  return invalidPeriods(draft) || !Number.isSafeInteger(initialCash) ||
+    initialCash < 1 || initialCash > maxInitialCash
 }
 
 export function requestConditions(draft: Conditions) {

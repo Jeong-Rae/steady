@@ -46,3 +46,41 @@ test('모드를 바꿔도 같은 결과에서 선택한 거래일의 손익을 �
   }
   expect(requests).toBe(1)
 })
+
+test('차트를 확대하고 닫아도 탭과 평가 방식, 선택한 거래일을 유지한다', async ({ page }) => {
+  await page.route('**/api/backtests', route => route.fulfill({ json: result }))
+  await page.goto('/')
+  const expand = page.getByRole('button', { name: '차트 확대' })
+  const ohlc = page.getByRole('button', { name: 'OHLC' })
+  await ohlc.click()
+  await page.getByRole('slider', { name: '자산 추이' }).press('Home')
+  await expand.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('일일 손익 +500,000원')).toBeVisible()
+  await expect(ohlc).toHaveAttribute('aria-pressed', 'true')
+  await dialog.getByRole('tab', { name: '주가' }).click()
+  await page.keyboard.press('Escape')
+  await expect(expand).toBeFocused()
+  await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
+  await page.getByRole('tab', { name: '자산 추이' }).click()
+  await expect(ohlc).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('좁은 화면에서도 차트와 가이드를 열고 닫을 수 있다', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.route('**/api/backtests', route => route.fulfill({ json: result }))
+  await page.goto('/')
+  const guide = page.getByRole('button', { name: '이용 가이드' })
+  await guide.click()
+  await expect(page.getByRole('dialog')).toContainText('Range Bar')
+  await page.keyboard.press('Escape')
+  await expect(guide).toBeFocused()
+  await page.getByRole('button', { name: '차트 확대' }).click()
+  await expect(page.getByRole('dialog').getByRole('slider')).toBeVisible()
+  await page.getByRole('button', { name: '차트 축소' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  for (const width of [320, 390, 960, 961, 1440]) {
+    await page.setViewportSize({ width, height: 720 })
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})

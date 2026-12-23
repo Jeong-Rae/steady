@@ -9,10 +9,10 @@ export function BacktestPage() {
   const { requestKey, run, ...result } = useBacktest()
   return (
     <>
-      <Header title="백테스트">
+      <Header>
         <Guide />
       </Header>
-      <main className="wrap backtest">
+      <main aria-label="백테스트" className="wrap backtest" aria-busy={result.isFetching}>
         <Settings pending={result.isFetching} run={run} />
         <Results key={requestKey} {...result} />
       </main>

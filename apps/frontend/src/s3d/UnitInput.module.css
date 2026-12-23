@@ -2,21 +2,19 @@
   composes: field from './control.module.css';
   display: flex;
   align-items: center;
-  border-color: var(--unitinput-border);
+  --field-edge: var(--unitinput-border);
   color: var(--text);
   font-weight: 500;
-  font-size: 15px;
+  font-size: var(--font-xs);
+  line-height: var(--leading-xs);
 }
 .input input {
   flex: 1;
   color: var(--ink);
-  font-size: 17px;
+  font-size: var(--font-s);
+  line-height: var(--leading-s);
   font-weight: 620;
   outline: none;
-}
-.input:focus-within {
-  outline: 2px solid var(--brand);
-  outline-offset: 0;
 }
 .input input[type='number'] {
   appearance: textfield;

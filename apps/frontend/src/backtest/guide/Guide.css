@@ -1,10 +1,12 @@
 .guide-overlay {
   position: fixed;
+  z-index: 1;
   inset: 0;
-  background: oklch(0.21 0.02 250/0.38);
+  background: #11192161;
 }
 .guide {
   position: fixed;
+  z-index: 2;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
   width: min(480px, 92%);
@@ -12,7 +14,7 @@
   overflow: auto;
 }
 .guide h3 {
-  margin: 20px 0 6px;
+  margin: var(--space-xl) 0 6px;
   font-size: 17px;
 }
 .guide-trigger {
@@ -20,7 +22,7 @@
 }
 @media (max-width: 640px) {
   .guide-trigger {
-    font-size: 13px;
+    font-size: var(--font-s);
     gap: 5px;
   }
 }

@@ -1,60 +1,62 @@
+@import './sizes.css';
+
 @layer reset, controls;
 
 :root {
-  --epv-50: oklch(0.96265 0.01769 275.64);
-  --epv-100: oklch(0.91371 0.04162 275.14);
-  --epv-200: oklch(0.82167 0.0896 276.57);
-  --epv-300: oklch(0.75145 0.12864 276.98);
-  --epv-400: oklch(0.70037 0.15855 277.52);
-  --epv-500: oklch(0.65783 0.18465 278.33);
-  --epv-600: oklch(0.61839 0.20962 278.94);
-  --epv-700: oklch(0.579 0.23517 279.35);
-  --epv-800: oklch(0.53632 0.23759 279.59);
-  --epv-900: oklch(0.4911 0.20963 280.09);
+  --epv-50: #EFF2FF;
+  --epv-100: #DAE1FF;
+  --epv-200: #B5C0FF;
+  --epv-300: #9AA6FF;
+  --epv-400: #8892FF;
+  --epv-500: #7B80FF;
+  --epv-600: #706EFF;
+  --epv-700: #665AFF;
+  --epv-800: #5C4AF1;
+  --epv-900: #5243D2;
 
-  --grey-50: oklch(0.98463 0.00171 247.84);
-  --grey-100: oklch(0.9662 0.00343 247.86);
-  --grey-200: oklch(0.92956 0.00519 247.88);
-  --grey-300: oklch(0.87369 0.00879 247.93);
-  --grey-400: oklch(0.77907 0.01561 251.19);
-  --grey-500: oklch(0.66566 0.02123 252.95);
-  --grey-600: oklch(0.56156 0.02543 254.49);
-  --grey-700: oklch(0.46017 0.02815 256.19);
-  --grey-800: oklch(0.35678 0.02783 256.82);
-  --grey-900: oklch(0.23744 0.01952 258.35);
+  --grey-50: #F9FAFB;
+  --grey-100: #F2F4F6;
+  --grey-200: #E5E8EB;
+  --grey-300: #D1D6DB;
+  --grey-400: #B0B8C1;
+  --grey-500: #8B95A1;
+  --grey-600: #6B7684;
+  --grey-700: #4E5968;
+  --grey-800: #333D4B;
+  --grey-900: #191F28;
 
-  --blue-50: oklch(0.97662 0.01133 252.09);
-  --blue-100: oklch(0.96361 0.01763 253.34);
-  --blue-200: oklch(0.93661 0.02983 251.28);
-  --blue-300: oklch(0.88199 0.05587 253.41);
-  --blue-400: oklch(0.79817 0.09834 255.81);
-  --blue-500: oklch(0.67108 0.17012 255.11);
-  --blue-600: oklch(0.62012 0.19058 258.20);
-  --blue-700: oklch(0.57537 0.19821 259.29);
-  --blue-800: oklch(0.49256 0.18018 260.83);
-  --blue-900: oklch(0.41116 0.11762 257.87);
+  --blue-50: #F2F8FF;
+  --blue-100: #EBF4FF;
+  --blue-200: #DCECFE;
+  --blue-300: #BFDBFD;
+  --blue-400: #93C0FC;
+  --blue-500: #4396FB;
+  --blue-600: #3182F6;
+  --blue-700: #2272EB;
+  --blue-800: #1B59C5;
+  --blue-900: #1C4989;
 
-  --red-50: oklch(0.97792 0.01075 17.34);
-  --red-100: oklch(0.96475 0.01735 17.46);
-  --red-200: oklch(0.93564 0.03090 17.72);
-  --red-300: oklch(0.88542 0.05695 19.62);
-  --red-400: oklch(0.79746 0.10638 20.40);
-  --red-500: oklch(0.69031 0.18295 22.03);
-  --red-600: oklch(0.62249 0.22136 23.20);
-  --red-700: oklch(0.58593 0.21207 23.43);
-  --red-800: oklch(0.50154 0.17267 22.96);
-  --red-900: oklch(0.40892 0.12701 21.92);
+  --red-50: #FFF5F5;
+  --red-100: #FFEFEF;
+  --red-200: #FEE2E2;
+  --red-300: #FDCBCA;
+  --red-400: #FAA1A0;
+  --red-500: #F86366;
+  --red-600: #EF3341;
+  --red-700: #DE2B39;
+  --red-800: #B12831;
+  --red-900: #812429;
 
-  --green-50: oklch(0.96270 0.01570 154.47);
-  --green-100: oklch(0.91388 0.04084 153.09);
-  --green-200: oklch(0.82257 0.08663 154.48);
-  --green-300: oklch(0.75099 0.12125 155.57);
-  --green-400: oklch(0.69797 0.14564 156.28);
-  --green-500: oklch(0.65785 0.15690 156.91);
-  --green-600: oklch(0.61854 0.14568 157.61);
-  --green-700: oklch(0.57840 0.13518 158.05);
-  --green-800: oklch(0.53732 0.12542 158.12);
-  --green-900: oklch(0.49257 0.11413 158.55);
+  --green-50: #EBF6EE;
+  --green-100: #CFEBD6;
+  --green-200: #98D6AC;
+  --green-300: #68C58D;
+  --green-400: #3BB877;
+  --green-500: #00AD69;
+  --green-600: #009F62;
+  --green-700: #00915A;
+  --green-800: #008351;
+  --green-900: #007448;
 
   --brand: var(--epv-500);
   --brand-hover: var(--epv-600);
@@ -71,15 +73,23 @@
   --heading: var(--grey-800);
   --text: var(--grey-700);
   --secondary: var(--grey-600);
-  --muted: color-mix(in oklch, var(--secondary), var(--text) 18%);
+  --muted: #66717F;
   --disabled: var(--grey-400);
-  --paper: oklch(100% 0 0);
+  --paper: #FFFFFF;
+  --canvas: #F4F5F8;
+  --panel: #FBFCFD;
+  --panel-line: #0220470D;
+  --control-line: #00173305;
+  --field-line: #02203B2B;
+  --field-hover: #131E364D;
+  --field-focus: #1A1F29E3;
   --surface-subtle: var(--grey-50);
   --surface: var(--grey-100);
   --line: var(--grey-200);
   --line-strong: var(--grey-300);
-  --overlay: oklch(0% 0 0/0.045);
-  --overlay-pressed: oklch(0% 0 0/0.1);
+  --overlay: #07194C0A;
+  --overlay-hover: #031F3F17;
+  --overlay-pressed: #02203B2B;
 
   --buy: var(--red-800);
   --sell: var(--blue-800);
@@ -89,16 +99,16 @@
   --button-fill: var(--action);
   --button-fill-hover: var(--action-hover);
   --button-fill-pressed: var(--action-pressed);
-  --button-soft: var(--surface);
+  --button-soft: var(--overlay);
   --button-ghost: transparent;
   --button-hover: var(--overlay);
-  --unitinput-border: var(--line);
-  --tabs-bg: var(--surface);
+  --unitinput-border: var(--field-line);
+  --tabs-bg: var(--panel-line);
   --select-bg: var(--paper);
-  --select-highlight: var(--tint);
+  --select-highlight: var(--overlay);
   font-family: 'Pretendard Variable', sans-serif;
   color: var(--ink);
-  background: color-mix(in oklch, var(--surface), var(--surface-subtle) 34%);
+  background: var(--canvas);
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   word-break: keep-all;
@@ -107,8 +117,8 @@
 
 :root,
 [data-market="kr"] {
-  --positive: var(--red-800);
-  --negative: var(--blue-800);
+  --positive: var(--red-700);
+  --negative: var(--blue-700);
   --positive-fill: var(--red-600);
   --negative-fill: var(--blue-600);
   --positive-weak: var(--red-50);
@@ -117,11 +127,22 @@
 
 [data-market="us"] {
   --positive: var(--green-800);
-  --negative: var(--red-800);
+  --negative: var(--red-700);
   --positive-fill: var(--green-600);
   --negative-fill: var(--red-600);
   --positive-weak: var(--green-50);
   --negative-weak: var(--red-50);
+}
+
+.numeral {
+  display: inline-block;
+}
+.numeral,
+input[inputmode='numeric'] {
+  transform: scaleY(1.03);
+}
+input[type='date']::-webkit-datetime-edit {
+  transform: scaleY(1.03);
 }
 
 * {

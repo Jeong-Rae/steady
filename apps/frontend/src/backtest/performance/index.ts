@@ -1,1 +1,1 @@
-export { Performance } from './Performance'
+export { PerformanceChart, Valuation } from './Performance'

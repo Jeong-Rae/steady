@@ -1,0 +1,39 @@
+:root {
+  --font-xs: 12px;
+  --font-s: 14px;
+  --font-m: 16px;
+  --font-l: 20px;
+  --font-xl: 24px;
+
+  --leading-xs: 16px;
+  --leading-s: 20px;
+  --leading-m: 24px;
+  --leading-l: 28px;
+  --leading-xl: 32px;
+
+  --radius-xs: 6px;
+  --radius-s: 7px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-xl: 16px;
+
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 20px;
+
+  --height-xs: 28px;
+  --height-s: 32px;
+  --height-m: 36px;
+  --height-l: 40px;
+  --height-xl: 44px;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  :root {
+    --height-xs: var(--height-l);
+    --height-s: var(--height-xl);
+    --height-m: var(--height-xl);
+  }
+}

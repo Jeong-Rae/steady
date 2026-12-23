@@ -1,3 +1,5 @@
+import { Numeral } from '~/Numeral'
+import controls from '~/control.module.css'
 import { pick } from 'es-toolkit'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -29,7 +31,10 @@ function PeriodButton({ dates, update, months }: PeriodProps & { months: number 
       aria-pressed={start === dates.start}
       onClick={() => update({ start })}
     >
-      {months < 12 ? months + '개월' : months / 12 + '년'}
+      <span>
+        <Numeral>{months < 12 ? months : months / 12}</Numeral>
+        {months < 12 ? '개월' : '년'}
+      </span>
     </Button>
   )
 }
@@ -50,6 +55,7 @@ export function PeriodField() {
         {(['start', 'end'] as const).map((key, i) => (
           <label className="date" key={key}>
             <input
+              className={controls.field}
               type="date"
               aria-label={i ? '종료일' : '시작일'}
               required
@@ -58,7 +64,7 @@ export function PeriodField() {
               value={dates[key]}
               onChange={(e) => update({ [key]: e.target.value })}
             />
-            <span aria-hidden="true">{dateText(dates[key])}</span>
+            <span className="numeral" aria-hidden="true">{dateText(dates[key])}</span>
           </label>
         ))}
       </div>

@@ -1,6 +1,6 @@
 import './Guide.css'
 import * as Dialog from '@radix-ui/react-dialog'
-import { CircleHelp, X } from 'lucide-react'
+import { Numeral } from '~/Numeral'
 import { overlay } from 'overlay-kit'
 import { Button } from '~/Button'
 
@@ -15,7 +15,6 @@ export function Guide() {
         ))
       }}
     >
-      <CircleHelp size={18} />
       이용 가이드
     </Button>
   )
@@ -38,9 +37,7 @@ function GuideDialog({ open, close, trigger }: GuideDialogProps) {
           <div className="row">
             <Dialog.Title>백테스트 이용 가이드</Dialog.Title>
             <Dialog.Close asChild>
-              <Button aria-label="닫기">
-                <X />
-              </Button>
+              <Button>닫기</Button>
             </Dialog.Close>
           </div>
           <Dialog.Description>
@@ -69,7 +66,7 @@ function GuideDialog({ open, close, trigger }: GuideDialogProps) {
             포함해요.
           </p>
           <h3>데이터와 계산 기준</h3>
-          <p>금융위원회 삼성전자 일봉 · 2021.12.20 ~ 2026.12.17</p>
+          <p>금융위원회 삼성전자 일봉 · <Numeral>2021.12.20</Numeral> ~ <Numeral>2026.12.17</Numeral></p>
           <p>수수료, 세금, 배당은 반영하지 않아요. 과거 수익률이 미래 수익을 보장하지 않아요.</p>
         </Dialog.Content>
       </Dialog.Portal>
