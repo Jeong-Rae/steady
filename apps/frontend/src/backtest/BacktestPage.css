@@ -23,7 +23,7 @@
   font-size: var(--font-s);
   line-height: 20px;
   font-weight: 600;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 .backtest h2 small {
   font-size: inherit;

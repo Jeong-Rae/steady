@@ -1,12 +1,4 @@
 .settings {
-  @media (min-width: 961px) {
-    display: flex;
-    flex-direction: column;
-    form {
-      flex: 1;
-      justify-content: space-between;
-    }
-  }
   .reset {
     margin-right: -6px;
   }
@@ -21,10 +13,11 @@
   }
   form {
     margin-top: var(--space-xl);
-    gap: 18px;
+    gap: var(--space-l);
   }
   .field {
-    gap: 7px;
+    gap: var(--space-s);
+    line-height: 20px;
     min-width: 0;
     font-size: var(--font-s);
     color: var(--text);
@@ -35,7 +28,7 @@
     align-items: center;
     height: 40px;
     border-radius: var(--radius-m);
-    padding: 0 13px;
+    padding: 0 var(--space-m);
     font-size: var(--font-l);
     font-weight: 600;
     color: var(--ink);
@@ -63,12 +56,12 @@
   .presets {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--space-s);
   }
 
   .presets {
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    gap: var(--space-xs);
   }
   .presets button {
     font-size: var(--font-s);
@@ -90,7 +83,7 @@
     margin: 0;
   }
   .run-backtest {
-    margin-top: 5px;
+    margin-top: var(--space-xs);
   }
   .date {
     position: relative;

@@ -45,7 +45,7 @@
     right: 6px;
   }
   .criteria {
-    margin: 10px 0 14px;
+    margin: var(--space-s) 0 var(--space-m);
   }
   .legend {
     gap: var(--space-l);
