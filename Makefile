@@ -1,14 +1,12 @@
 ifeq ($(OS),Windows_NT)
-CONCURRENTLY := apps\frontend\node_modules\.bin\concurrently.cmd
 APP_GRADLE := apps\backend\app\gradlew.bat -p apps/backend/app
 ENGINE_GRADLE := apps\backend\engine\gradlew.bat -p apps/backend/engine
 else
-CONCURRENTLY := apps/frontend/node_modules/.bin/concurrently
 APP_GRADLE := apps/backend/app/gradlew -p apps/backend/app
 ENGINE_GRADLE := apps/backend/engine/gradlew -p apps/backend/engine
 endif
 PNPM := pnpm --dir apps/frontend
-RUN_APP := $(CONCURRENTLY) --kill-others --names FE,APP,ENGINE --prefix-colors cyan,green,magenta
+RUN_SERVICES := node apps/frontend/run-services.mjs
 
 .PHONY: backend-build backend-run fe\:build fe\:dev fe\:serve \
 	be-app\:build be-app\:dev be-app\:serve \
@@ -22,8 +20,8 @@ verify: backend-build
 	pnpm --dir apps/frontend run build
 
 backend-run:
-ifneq ($(wildcard apps/frontend/node_modules/.bin/concurrently*),)
-	$(CONCURRENTLY) --kill-others --names APP,ENGINE --prefix-colors green,magenta "$(APP_GRADLE) dev" "$(ENGINE_GRADLE) dev"
+ifneq ($(wildcard apps/frontend/node_modules/concurrently/package.json),)
+	$(RUN_SERVICES) "$(APP_GRADLE) dev" "$(ENGINE_GRADLE) dev"
 else
 	$(MAKE) -j2 be-app:dev be-engine:dev
 endif
@@ -56,7 +54,7 @@ be-engine\:serve:
 	$(ENGINE_GRADLE) serve
 
 app\:dev:
-	$(RUN_APP) "$(PNPM) run dev" "$(APP_GRADLE) dev" "$(ENGINE_GRADLE) dev"
+	$(RUN_SERVICES) "$(APP_GRADLE) dev" "$(ENGINE_GRADLE) dev" "$(PNPM) run dev"
 
 app\:serve: fe\:build
-	$(RUN_APP) "$(PNPM) run serve" "$(APP_GRADLE) serve" "$(ENGINE_GRADLE) serve"
+	$(RUN_SERVICES) "$(APP_GRADLE) serve" "$(ENGINE_GRADLE) serve" "$(PNPM) run serve"
