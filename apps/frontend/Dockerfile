@@ -1,9 +1,9 @@
-FROM node:24-alpine AS build
+FROM debian:bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils gzip tar && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
-RUN npm install -g pnpm@12.16.1
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY apps/frontend/ apps/frontend/
-RUN pnpm install --no-frozen-lockfile && pnpm --filter @steady/web build
+COPY . .
+RUN ./mise trust && ./mise install
+RUN ./mise run fe:build
 
 FROM nginx:alpine
 COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf

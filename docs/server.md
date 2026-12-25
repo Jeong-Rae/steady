@@ -63,17 +63,17 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 docker compose restart engine
 ```
 
-Java 25에서 `mise run backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `mise run backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
+Java 25에서 `./mise run backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `./mise run backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 
 | 대상 | 빌드 및 테스트 | 개발 실행 | JAR 실행 |
 | --- | --- | --- | --- |
-| Service App | `mise run be-app:build` | `mise run be-app:dev` | `mise run be-app:serve` |
-| Trading Engine | `mise run be-engine:build` | `mise run be-engine:dev` | `mise run be-engine:serve` |
+| Service App | `./mise run be-app:build` | `./mise run be-app:dev` | `./mise run be-app:serve` |
+| Trading Engine | `./mise run be-engine:build` | `./mise run be-engine:dev` | `./mise run be-engine:serve` |
 
 `serve` 명령은 실행용 JAR를 준비한 뒤 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
 
 ```sh
-mise run backend-build
+./mise run backend-build
 python3 apps/backend/verify.py
 docker compose down
 ```

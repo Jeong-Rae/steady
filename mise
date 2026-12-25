@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+version=$(cat "$root/tools/mise/version")
+case "$(uname -m)" in
+  x86_64|amd64) arch=x64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) echo "Unsupported architecture" >&2; exit 1 ;;
+esac
+case "$(uname -s)" in
+  Linux) platform=linux-$arch-musl ;;
+  Darwin) platform=macos-$arch ;;
+  *) echo "Unsupported operating system" >&2; exit 1 ;;
+esac
+cache="$root/.mise-wrapper/$version/$platform"
+bin="$cache/mise"
+if [ ! -x "$bin" ]; then
+  mkdir -p "$cache"
+  tmp=$(mktemp -d "$cache/download.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  asset="mise-v$version-$platform"
+  base="https://github.com/jdx/mise/releases/download/v$version"
+  curl -fsSL --retry 3 "$base/SHASUMS256.txt" -o "$tmp/checksums"
+  curl -fsSL --retry 3 "$base/$asset" -o "$tmp/$asset"
+  expected=$(awk -v asset="$asset" '$2 == asset || $2 == "./" asset || $2 == "*" asset {print $1}' "$tmp/checksums")
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum "$tmp/$asset" | awk '{print $1}')
+  else
+    actual=$(shasum -a 256 "$tmp/$asset" | awk '{print $1}')
+  fi
+  [ -n "$expected" ] && [ "$actual" = "$expected" ] || { echo "mise checksum mismatch" >&2; exit 1; }
+  chmod 755 "$tmp/$asset"
+  mv -f "$tmp/$asset" "$bin"
+  rm -rf "$tmp"
+  trap - EXIT
+fi
+cd "$root"
+exec "$bin" "$@"

@@ -7,11 +7,11 @@
 ```sh
 mise trust
 mise install
-mise run setup
-mise run app:dev
+./mise run setup
+./mise run app:dev
 ```
 
-Vite는 /api 요청을 로컬 8080 포트로 전달합니다. `mise run app:serve`는 빌드 결과를 실행합니다. 프런트엔드만 실행하려면 `mise run fe:dev`를 사용합니다.
+Vite는 /api 요청을 로컬 8080 포트로 전달합니다. `./mise run app:serve`는 빌드 결과를 실행합니다. 프런트엔드만 실행하려면 `./mise run fe:dev`를 사용합니다.
 
 ## 평가 자산 차트
 

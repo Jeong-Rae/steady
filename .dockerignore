@@ -5,3 +5,5 @@
 **/.gradle
 **/dist
 .env
+
+.mise-wrapper

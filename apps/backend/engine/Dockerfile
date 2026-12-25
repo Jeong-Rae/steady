@@ -1,7 +1,9 @@
-FROM eclipse-temurin:25-jdk AS build
+FROM debian:bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils gzip tar && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 COPY . .
-RUN ./gradlew --no-daemon :engine:build
+RUN ./mise trust && ./mise install
+RUN ./mise run be-engine:build
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
