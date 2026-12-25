@@ -1,0 +1,48 @@
+[tools]
+java = "temurin-25"
+node = "24"
+pnpm = "12.16.1"
+gradle = "9.8.1"
+python = "3.13"
+
+[tasks.setup]
+description = "Install project dependencies"
+depends = ["frontend:setup", "backend:setup"]
+
+[tasks."frontend:setup"]
+dir = "apps/frontend"
+run = "pnpm install --no-frozen-lockfile"
+
+[tasks."backend:setup"]
+run = "gradle :app:dependencies :engine:dependencies :backtest:dependencies"
+
+[tasks.test]
+description = "Run frontend and backend tests"
+depends = ["frontend:test", "backend:test"]
+
+[tasks."frontend:test"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = ["pnpm run lint", "pnpm exec playwright install chromium", "pnpm test"]
+
+[tasks."backend:test"]
+run = "gradle :app:test :engine:test :backtest:test --parallel"
+
+[tasks.build]
+description = "Build all applications"
+depends = ["frontend:build", "backend:build"]
+
+[tasks."frontend:build"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = "pnpm build"
+
+[tasks."backend:build"]
+run = "gradle :app:assemble :engine:assemble :backtest:assemble --parallel"
+
+[tasks."backend:test:integration"]
+run = "python apps/backend/verify.py"
+
+[tasks.start]
+description = "Start services using an explicitly selected profile"
+run = "python -c \"raise SystemExit('Select an implemented profile: -E local')\""

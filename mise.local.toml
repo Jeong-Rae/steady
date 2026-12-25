@@ -1,0 +1,22 @@
+# Personal development environment.
+[env]
+SPRING_PROFILES_ACTIVE = "local"
+SERVER_ADDRESS = "127.0.0.1"
+
+[tasks.start]
+description = "Start all local development services"
+depends = ["local:frontend", "local:backend"]
+
+[tasks."local:frontend"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = "pnpm dev"
+
+[tasks."local:backend"]
+depends = ["local:app", "local:engine"]
+
+[tasks."local:app"]
+run = "gradle :app:bootRun"
+
+[tasks."local:engine"]
+run = "gradle :engine:bootRun"

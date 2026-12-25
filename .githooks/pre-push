@@ -1,6 +1,4 @@
 #!/bin/sh
 set -eu
-
-cd apps/frontend
-echo "Running frontend lint (Oxlint)"
-exec node --run lint
+cd "$(git rev-parse --show-toplevel)"
+exec ./mise exec -- pnpm --dir apps/frontend run lint

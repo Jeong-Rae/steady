@@ -38,7 +38,7 @@ Steady는 과거 증권 데이터를 기반으로 투자 전략을 실행하고 
 - Trading Engine의 라이브러리 교체가 Web Client 및 Service App의 외부 API 계약에 영향을 미치지 않도록 구성합니다.
 - 기존 백테스팅 라이브러리의 기능, 데이터 호환성, 라이선스 및 확장성을 비교하여 Trading Engine에 적용할 라이브러리를 선정합니다.
 - Service App과 Trading Engine의 HTTP 서버는 Spring Boot, Java 25를 사용합니다. Python 기반 백테스팅 라이브러리를 선정하더라도 Trading Engine의 HTTP 서버는 Spring Boot로 유지하며, Python 실행 환경과의 연동 방식은 수행자에게 위임합니다.
-- Docker Compose를 통해 전체 시스템을 실행할 수 있어야 합니다.
+- mise Wrapper를 통해 전체 시스템을 실행할 수 있어야 합니다.
 
 ### 증권 데이터
 
@@ -154,7 +154,7 @@ PoC의 목적을 달성하는 데 필요한 최소 기능을 구현합니다.
 ### 시스템 통합 및 완료 산출물
 
 - 실행 가능한 전체 소스 코드
-- Docker Compose 실행 환경
+- mise Wrapper 실행 환경
 - 실제 증권 데이터 수집 기능 및 수집 결과
 - HTTP API 계약
 - Server 테스트 및 Frontend 회귀 테스트 코드와 실행 결과

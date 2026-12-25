@@ -1,19 +1,15 @@
 # Steady 웹 클라이언트
 
-저장소 루트에서 `docker compose up --build -d`를 실행한 뒤 [백테스트 화면](http://localhost:3000)을 엽니다. 웹 컨테이너가 `/api/backtests` 요청을 Service App으로 전달합니다. 서버가 시작 중이면 잠시 후 **다시 시도**를 누릅니다.
-
-로컬 개발에는 Node.js 24와 pnpm 12, Java 25를 사용합니다. 저장소 루트에서 프런트엔드 의존성을 설치한 뒤 `make app:dev`로 화면과 두 백엔드 서버를 함께 실행합니다.
+저장소 루트에서 mise Wrapper로 전체 서비스를 실행합니다. Vite가 표시하는 로컬 주소에서 백테스트 화면을 엽니다.
 
 ```sh
-pnpm --dir apps/frontend install --frozen-lockfile
-make app:dev
+./mise trust
+./mise install
+./mise run setup
+./mise -E local run start
 ```
 
-`make app:dev`와 `make app:serve`는 로그 앞에 청록색 `[FE]`, 초록색 `[APP]`, 자홍색 `[ENGINE]`을 표시합니다. 한 프로세스가 종료되면 나머지도 함께 종료합니다. 프런트엔드 의존성을 설치하면 `make backend-run`에도 같은 방식이 적용됩니다.
-
-Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make app:serve`는 프런트엔드를 빌드한 뒤 화면과 두 서버의 빌드 결과를 함께 실행합니다.
-
-프런트엔드만 개발하려면 `make fe:dev`를 실행합니다. `make fe:build`는 s3d 컴포넌트 목록을 갱신하고 타입을 검사한 뒤 정적 파일을 생성합니다. `make fe:serve`로 빌드 결과를 미리 볼 수 있습니다.
+Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만 실행하려면 `./mise -E local run local:frontend`를 사용합니다.
 
 ## 평가 자산 차트
 
@@ -24,8 +20,8 @@ Vite는 `/api` 요청을 로컬 8080 포트로 전달합니다. `make app:serve`
 저장소 루트에서 다음 명령으로 조건 편집과 실행, 차트 데이터와 모드 전환을 검증합니다. Chromium은 처음 한 번만 설치합니다.
 
 ```sh
-pnpm --dir apps/frontend exec playwright install chromium
-pnpm --dir apps/frontend test
+./mise exec -- pnpm --dir apps/frontend exec playwright install chromium
+./mise exec -- pnpm --dir apps/frontend test
 ```
 
 ## 푸시 전 검사
@@ -36,7 +32,7 @@ pnpm --dir apps/frontend test
 git config --local core.hooksPath .githooks
 ```
 
-푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `pnpm --dir apps/frontend run lint`를 실행합니다.
+푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise exec -- pnpm --dir apps/frontend run lint`를 실행합니다.
 
 ## 화면 구성
 
