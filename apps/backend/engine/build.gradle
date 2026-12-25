@@ -33,6 +33,7 @@ tasks.register('dev') {
 
 tasks.register('serve', Exec) {
     dependsOn bootJarTask
+    workingDir projectDir
     doFirst {
         commandLine javaLauncher.get().executablePath.asFile, '-jar', archiveFile.get().asFile
         args localServerArgs

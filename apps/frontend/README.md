@@ -1,12 +1,10 @@
 # Steady 웹 클라이언트
 
-저장소 루트에서 `docker compose up --build -d`를 실행한 뒤 [백테스트 화면](http://localhost:3000)을 엽니다. 웹 컨테이너가 `/api/backtests` 요청을 Service App으로 전달합니다. 서버가 시작 중이면 잠시 후 **다시 시도**를 누릅니다.
-
-로컬 개발은 저장소 루트에서 mise로 실행합니다.
+저장소 루트에서 mise Wrapper로 전체 서비스를 실행합니다. Vite가 표시하는 로컬 주소에서 백테스트 화면을 엽니다.
 
 ```sh
-mise trust
-mise install
+./mise trust
+./mise install
 ./mise run setup
 ./mise run app:dev
 ```
@@ -22,8 +20,8 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. `./mise run app:se
 저장소 루트에서 다음 명령으로 조건 편집과 실행, 차트 데이터와 모드 전환을 검증합니다. Chromium은 처음 한 번만 설치합니다.
 
 ```sh
-mise exec -- pnpm --filter @steady/web exec playwright install chromium
-mise exec -- pnpm --filter @steady/web test
+./mise exec -- pnpm --filter @steady/web exec playwright install chromium
+./mise exec -- pnpm --filter @steady/web test
 ```
 
 ## 푸시 전 검사
@@ -34,7 +32,7 @@ mise exec -- pnpm --filter @steady/web test
 git config --local core.hooksPath .githooks
 ```
 
-푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `mise exec -- pnpm --filter @steady/web run lint`를 실행합니다.
+푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise exec -- pnpm --filter @steady/web run lint`를 실행합니다.
 
 ## 화면 구성
 

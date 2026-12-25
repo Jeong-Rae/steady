@@ -1,13 +1,14 @@
 # 삼성전자 백테스트 서버
 
-저장소 루트에서 Docker Compose로 두 서버를 실행합니다. 저장된 일봉을 사용하므로 API 키 없이 재현할 수 있습니다.
+저장소 루트에서 mise Wrapper로 두 서버를 실행합니다. 저장된 일봉을 사용하므로 API 키 없이 재현할 수 있습니다.
 
 ```sh
-docker compose up --build -d
-docker compose logs -f
+./mise trust
+./mise install
+./mise run backend-run
 ```
 
-두 서버에 시작 완료 로그가 표시되면 Ctrl+C로 로그 출력을 종료합니다. 다음 요청은 삼성전자에 1,000만 원을 투자했을 때 5일선과 20일선의 교차에 따른 성과를 계산합니다.
+두 서버에 시작 완료 로그가 표시되면 다른 터미널에서 요청을 실행합니다. 다음 요청은 삼성전자에 1,000만 원을 투자했을 때 5일선과 20일선의 교차에 따른 성과를 계산합니다.
 
 ```sh
 curl http://127.0.0.1:8080/api/backtests \
@@ -15,17 +16,17 @@ curl http://127.0.0.1:8080/api/backtests \
   -d '{"symbol":"005930","strategy":"SMA_CROSSOVER","start":"2024-01-01","end":"2024-12-31","initialCash":10000000,"shortPeriod":5,"longPeriod":20}'
 ```
 
-## 배포와 앱 내부 모듈
+## 로컬 실행과 앱 내부 모듈
 
-Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트와 Docker 이미지를 갖습니다. 저장소 루트에서 `docker compose build service` 또는 `docker compose build engine`으로 각 이미지를 빌드합니다. 앱은 `ENGINE_URL`로 지정한 엔진에 HTTP 요청을 보냅니다.
+Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트입니다. `./mise run backend-build`로 빌드하며, 앱은 기본적으로 localhost:8081의 엔진에 HTTP 요청을 보냅니다.
 
 앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
 
-엔진 이미지에는 기본 일봉 CSV가 포함됩니다. Compose에서는 `apps/backend/engine/data`를 읽기 전용으로 연결하므로, CSV를 갱신한 뒤 엔진만 다시 시작할 수 있습니다.
+엔진은 `apps/backend/engine/data`의 일봉 CSV를 읽습니다. CSV를 갱신한 뒤 엔진을 다시 시작합니다.
 
 ## HTTP 계약
 
-Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다. Compose에서 엔진은 내부 네트워크로 접근합니다.
+Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다.
 
 - `symbol`은 문자열 `005930`입니다. `initialCash`는 1원부터 1억 원까지 정수로 받습니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
@@ -59,8 +60,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 저장소 루트의 `.env`에 `OPEN_DATA_STOCK_SERVICE_KEY`를 설정한 뒤 Python 3.9 이상으로 실행합니다. 수집이 끝나면 [CSV](../apps/backend/engine/data/005930.csv)가 교체됩니다. 엔진은 시작할 때 파일을 읽습니다.
 
 ```sh
-(set -a && . ./.env && python3 apps/backend/collect.py)
-docker compose restart engine
+(set -a && . ./.env && ./mise exec -- python apps/backend/collect.py)
 ```
 
 Java 25에서 `./mise run backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `./mise run backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
@@ -74,9 +74,10 @@ Java 25에서 `./mise run backend-build`를 실행하면 두 서버의 Gradle �
 
 ```sh
 ./mise run backend-build
-python3 apps/backend/verify.py
-docker compose down
+./mise run backend:verify
 ```
+
+검증을 마치면 서버 실행 터미널에서 Ctrl+C로 종료합니다.
 
 ## 라이브러리 선택
 
