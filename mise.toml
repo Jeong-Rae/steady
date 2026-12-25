@@ -1,58 +1,66 @@
 [tools]
-java = "25"
+java = "temurin-25"
 node = "24"
 pnpm = "12.16.1"
-"npm:concurrently" = "10.1.0"
+gradle = "9.8.1"
+python = "3.13"
 
 [tasks.setup]
-run = "pnpm --dir apps/frontend install --frozen-lockfile"
+description = "Install workspace dependencies and refresh the root lockfile"
+run = "pnpm install --no-frozen-lockfile"
 
 [tasks."fe:build"]
-run = "pnpm --dir apps/frontend run build"
+depends = ["setup"]
+run = "pnpm --filter @steady/web run build"
 
 [tasks."fe:dev"]
-run = "pnpm --dir apps/frontend run dev"
+depends = ["setup"]
+run = "pnpm --filter @steady/web run dev"
 
 [tasks."fe:serve"]
-run = "pnpm --dir apps/frontend run serve"
+depends = ["fe:build"]
+run = "pnpm --filter @steady/web run serve"
+
+[tasks."fe:lint"]
+depends = ["setup"]
+run = "pnpm --filter @steady/web run lint"
+
+[tasks."fe:test"]
+depends = ["setup"]
+run = "pnpm --filter @steady/web run test"
 
 [tasks."be-app:build"]
-run = "apps/backend/app/gradlew -p apps/backend/app build"
-run_windows = "apps\\backend\\app\\gradlew.bat -p apps/backend/app build"
+run = "gradle :app:build"
 
 [tasks."be-engine:build"]
-run = "apps/backend/engine/gradlew -p apps/backend/engine build"
-run_windows = "apps\\backend\\engine\\gradlew.bat -p apps/backend/engine build"
+run = "gradle :engine:build"
 
 [tasks."be-app:dev"]
-run = "apps/backend/app/gradlew -p apps/backend/app dev"
-run_windows = "apps\\backend\\app\\gradlew.bat -p apps/backend/app dev"
+run = "gradle :app:dev"
 
 [tasks."be-engine:dev"]
-run = "apps/backend/engine/gradlew -p apps/backend/engine dev"
-run_windows = "apps\\backend\\engine\\gradlew.bat -p apps/backend/engine dev"
-
-[tasks."backend-build"]
-depends = ["be-app:build", "be-engine:build"]
-
-[tasks."backend-run"]
-run = 'concurrently --kill-others --names APP,ENGINE --prefix-colors green,magenta "mise run be-app:dev" "mise run be-engine:dev"'
-
-[tasks."app:dev"]
-run = 'concurrently --kill-others --names APP,ENGINE,FE --prefix-colors green,magenta,cyan "mise run be-app:dev" "mise run be-engine:dev" "mise run fe:dev"'
+run = "gradle :engine:dev"
 
 [tasks."be-app:serve"]
-run = "apps/backend/app/gradlew -p apps/backend/app serve"
-run_windows = "apps\\backend\\app\\gradlew.bat -p apps/backend/app serve"
+run = "gradle :app:serve"
 
 [tasks."be-engine:serve"]
-run = "apps/backend/engine/gradlew -p apps/backend/engine serve"
-run_windows = "apps\\backend\\engine\\gradlew.bat -p apps/backend/engine serve"
+run = "gradle :engine:serve"
+
+[tasks.backend-build]
+run = "gradle :app:build :engine:build :backtest:build --parallel"
+
+[tasks.backend-run]
+depends = ["be-app:dev", "be-engine:dev"]
+
+[tasks."app:dev"]
+depends = ["be-app:dev", "be-engine:dev", "fe:dev"]
 
 [tasks."app:serve"]
-depends = ["fe:build"]
-run = 'concurrently --kill-others --names APP,ENGINE,FE --prefix-colors green,magenta,cyan "mise run be-app:serve" "mise run be-engine:serve" "mise run fe:serve"'
+depends = ["be-app:serve", "be-engine:serve", "fe:serve"]
 
 [tasks.verify]
-depends = ["backend-build", "setup"]
-run = "mise run fe:build"
+depends = ["backend-build", "fe:build", "fe:lint"]
+
+[tasks."backend:verify"]
+run = "python apps/backend/verify.py"

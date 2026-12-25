@@ -17,7 +17,7 @@ curl http://127.0.0.1:8080/api/backtests \
 
 ## 배포와 앱 내부 모듈
 
-Service App과 Trading Engine은 각각 Gradle 빌드와 Docker 이미지를 갖습니다. 저장소 루트에서 `docker compose build service` 또는 `docker compose build engine`으로 각 이미지를 빌드합니다. 앱은 `ENGINE_URL`로 지정한 엔진에 HTTP 요청을 보냅니다.
+Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트와 Docker 이미지를 갖습니다. 저장소 루트에서 `docker compose build service` 또는 `docker compose build engine`으로 각 이미지를 빌드합니다. 앱은 `ENGINE_URL`로 지정한 엔진에 HTTP 요청을 보냅니다.
 
 앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
 
@@ -63,17 +63,17 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 docker compose restart engine
 ```
 
-Java 25에서 `make backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `make backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
+Java 25에서 `mise run backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `mise run backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 
 | 대상 | 빌드 및 테스트 | 개발 실행 | JAR 실행 |
 | --- | --- | --- | --- |
-| Service App | `make be-app:build` | `make be-app:dev` | `make be-app:serve` |
-| Trading Engine | `make be-engine:build` | `make be-engine:dev` | `make be-engine:serve` |
+| Service App | `mise run be-app:build` | `mise run be-app:dev` | `mise run be-app:serve` |
+| Trading Engine | `mise run be-engine:build` | `mise run be-engine:dev` | `mise run be-engine:serve` |
 
 `serve` 명령은 실행용 JAR를 준비한 뒤 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
 
 ```sh
-make backend-build
+mise run backend-build
 python3 apps/backend/verify.py
 docker compose down
 ```

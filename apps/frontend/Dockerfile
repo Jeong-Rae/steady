@@ -1,11 +1,10 @@
 FROM node:24-alpine AS build
-WORKDIR /frontend
+WORKDIR /workspace
 RUN npm install -g pnpm@12.16.1
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
-COPY . .
-RUN pnpm build
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/frontend/ apps/frontend/
+RUN pnpm install --no-frozen-lockfile && pnpm --filter @steady/web build
 
 FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /frontend/dist /usr/share/nginx/html
+COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/apps/frontend/dist /usr/share/nginx/html

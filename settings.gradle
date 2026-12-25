@@ -1,0 +1,5 @@
+rootProject.name = 'steady'
+include ':app', ':engine', ':backtest'
+project(':app').projectDir = file('apps/backend/app')
+project(':engine').projectDir = file('apps/backend/engine')
+project(':backtest').projectDir = file('apps/backend/app/backtest')
