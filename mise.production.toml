@@ -1,0 +1,7 @@
+# Reserved for production infrastructure configuration.
+# No deployment or service execution is implemented.
+
+[tasks.start]
+description = "production profile is not implemented"
+depends = []
+run = "python -c \"raise SystemExit('production profile is not implemented')\""

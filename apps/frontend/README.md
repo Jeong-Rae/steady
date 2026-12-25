@@ -6,10 +6,10 @@
 ./mise trust
 ./mise install
 ./mise run setup
-./mise run app:dev
+./mise -E local run start
 ```
 
-Vite는 /api 요청을 로컬 8080 포트로 전달합니다. `./mise run app:serve`는 빌드 결과를 실행합니다. 프런트엔드만 실행하려면 `./mise run fe:dev`를 사용합니다.
+Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만 실행하려면 `./mise -E local run local:frontend`를 사용합니다.
 
 ## 평가 자산 차트
 
@@ -20,8 +20,8 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. `./mise run app:se
 저장소 루트에서 다음 명령으로 조건 편집과 실행, 차트 데이터와 모드 전환을 검증합니다. Chromium은 처음 한 번만 설치합니다.
 
 ```sh
-./mise exec -- pnpm --filter @steady/web exec playwright install chromium
-./mise exec -- pnpm --filter @steady/web test
+./mise exec -- pnpm --dir apps/frontend exec playwright install chromium
+./mise exec -- pnpm --dir apps/frontend test
 ```
 
 ## 푸시 전 검사
@@ -32,7 +32,7 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. `./mise run app:se
 git config --local core.hooksPath .githooks
 ```
 
-푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise exec -- pnpm --filter @steady/web run lint`를 실행합니다.
+푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise exec -- pnpm --dir apps/frontend run lint`를 실행합니다.
 
 ## 화면 구성
 

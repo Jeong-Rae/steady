@@ -1,0 +1,7 @@
+# Reserved for develop infrastructure configuration.
+# No deployment or service execution is implemented.
+
+[tasks.start]
+description = "develop profile is not implemented"
+depends = []
+run = "python -c \"raise SystemExit('develop profile is not implemented')\""

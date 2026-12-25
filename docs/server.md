@@ -5,7 +5,7 @@
 ```sh
 ./mise trust
 ./mise install
-./mise run backend-run
+./mise -E local run local:backend
 ```
 
 두 서버에 시작 완료 로그가 표시되면 다른 터미널에서 요청을 실행합니다. 다음 요청은 삼성전자에 1,000만 원을 투자했을 때 5일선과 20일선의 교차에 따른 성과를 계산합니다.
@@ -18,7 +18,7 @@ curl http://127.0.0.1:8080/api/backtests \
 
 ## 로컬 실행과 앱 내부 모듈
 
-Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트입니다. `./mise run backend-build`로 빌드하며, 앱은 기본적으로 localhost:8081의 엔진에 HTTP 요청을 보냅니다.
+Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트입니다. `./mise run backend:build`로 빌드하며, 앱은 기본적으로 localhost:8081의 엔진에 HTTP 요청을 보냅니다.
 
 앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
 
@@ -63,18 +63,13 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 (set -a && . ./.env && ./mise exec -- python apps/backend/collect.py)
 ```
 
-Java 25에서 `./mise run backend-build`를 실행하면 두 서버의 Gradle 빌드와 테스트를 각각 실행합니다. 로컬에서는 `./mise run backend-run`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
+Java 25에서 `./mise run backend:build`를 실행하면 두 서버의 Gradle 빌드를 실행합니다. 테스트는 `./mise run test`로 실행합니다. 로컬에서는 `./mise -E local run local:backend`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 
-| 대상 | 빌드 및 테스트 | 개발 실행 | JAR 실행 |
-| --- | --- | --- | --- |
-| Service App | `./mise run be-app:build` | `./mise run be-app:dev` | `./mise run be-app:serve` |
-| Trading Engine | `./mise run be-engine:build` | `./mise run be-engine:dev` | `./mise run be-engine:serve` |
-
-`serve` 명령은 실행용 JAR를 준비한 뒤 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
+개별 서비스는 `./mise -E local run local:app` 또는 `./mise -E local run local:engine`으로 실행합니다. 두 서버가 실행 중일 때 Python 표준 라이브러리로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조합니다.
 
 ```sh
-./mise run backend-build
-./mise run backend:verify
+./mise run backend:build
+./mise run backend:test:integration
 ```
 
 검증을 마치면 서버 실행 터미널에서 Ctrl+C로 종료합니다.

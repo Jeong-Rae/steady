@@ -6,61 +6,43 @@ gradle = "9.8.1"
 python = "3.13"
 
 [tasks.setup]
-description = "Install workspace dependencies and refresh the root lockfile"
+description = "Install project dependencies"
+depends = ["frontend:setup", "backend:setup"]
+
+[tasks."frontend:setup"]
+dir = "apps/frontend"
 run = "pnpm install --no-frozen-lockfile"
 
-[tasks."fe:build"]
-depends = ["setup"]
-run = "pnpm --filter @steady/web run build"
+[tasks."backend:setup"]
+run = "gradle :app:dependencies :engine:dependencies :backtest:dependencies"
 
-[tasks."fe:dev"]
-depends = ["setup"]
-run = "pnpm --filter @steady/web run dev"
+[tasks.test]
+description = "Run frontend and backend tests"
+depends = ["frontend:test", "backend:test"]
 
-[tasks."fe:serve"]
-depends = ["fe:build"]
-run = "pnpm --filter @steady/web run serve"
+[tasks."frontend:test"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = ["pnpm run lint", "pnpm exec playwright install chromium", "pnpm test"]
 
-[tasks."fe:lint"]
-depends = ["setup"]
-run = "pnpm --filter @steady/web run lint"
+[tasks."backend:test"]
+run = "gradle :app:test :engine:test :backtest:test --parallel"
 
-[tasks."fe:test"]
-depends = ["setup"]
-run = "pnpm --filter @steady/web run test"
+[tasks.build]
+description = "Build all applications"
+depends = ["frontend:build", "backend:build"]
 
-[tasks."be-app:build"]
-run = "gradle :app:build"
+[tasks."frontend:build"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = "pnpm build"
 
-[tasks."be-engine:build"]
-run = "gradle :engine:build"
+[tasks."backend:build"]
+run = "gradle :app:assemble :engine:assemble :backtest:assemble --parallel"
 
-[tasks."be-app:dev"]
-run = "gradle :app:dev"
-
-[tasks."be-engine:dev"]
-run = "gradle :engine:dev"
-
-[tasks."be-app:serve"]
-run = "gradle :app:serve"
-
-[tasks."be-engine:serve"]
-run = "gradle :engine:serve"
-
-[tasks.backend-build]
-run = "gradle :app:build :engine:build :backtest:build --parallel"
-
-[tasks.backend-run]
-depends = ["be-app:dev", "be-engine:dev"]
-
-[tasks."app:dev"]
-depends = ["be-app:dev", "be-engine:dev", "fe:dev"]
-
-[tasks."app:serve"]
-depends = ["be-app:serve", "be-engine:serve", "fe:serve"]
-
-[tasks.verify]
-depends = ["backend-build", "fe:build", "fe:lint"]
-
-[tasks."backend:verify"]
+[tasks."backend:test:integration"]
 run = "python apps/backend/verify.py"
+
+[tasks.start]
+description = "Start services using an explicitly selected profile"
+run = "python -c \"raise SystemExit('Select an implemented profile: -E local')\""
