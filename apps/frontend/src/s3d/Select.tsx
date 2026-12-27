@@ -3,17 +3,19 @@ import * as R from '@radix-ui/react-select'
 
 export function Select<T extends string>({
   label,
+  disabled,
   value,
   options,
   onChange,
 }: {
   label: string
+  disabled?: boolean
   value: T
   options: Record<T, string>
   onChange: (value: T) => void
 }) {
   return (
-    <R.Root value={value} onValueChange={onChange}>
+    <R.Root disabled={disabled} value={value} onValueChange={onChange}>
       <R.Trigger aria-label={label} className={styles.select}>
         <R.Value />
       </R.Trigger>

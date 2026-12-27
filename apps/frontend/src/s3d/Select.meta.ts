@@ -9,6 +9,7 @@ export default {
   },
   props: {
     label: 'string',
+    disabled: 'boolean',
     value: 'string',
     options: 'Record<string,string>',
     onChange: '(value:string)=>void',

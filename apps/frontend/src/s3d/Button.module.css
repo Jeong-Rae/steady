@@ -40,6 +40,15 @@
 .soft:enabled:active {
   background: var(--overlay-pressed);
 }
+.soft[aria-pressed='true']:enabled:hover {
+  background: var(--brand-weak);
+}
+.soft[aria-pressed='true']:enabled:active {
+  background: var(--brand-border);
+}
+.button:enabled:active {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .button {
     transition: none;
