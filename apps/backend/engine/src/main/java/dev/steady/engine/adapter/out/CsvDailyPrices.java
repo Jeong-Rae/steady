@@ -1,7 +1,7 @@
 package dev.steady.engine.adapter.out;
 
-import dev.steady.engine.domain.Candle;
 import dev.steady.engine.application.port.out.DailyPrices;
+import dev.steady.engine.domain.Candle;
 import dev.steady.engine.domain.PriceHistory;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -22,10 +22,6 @@ class CsvDailyPrices implements DailyPrices {
 
     @Override
     public PriceHistory load() {
-        return read(path);
-    }
-
-    private static PriceHistory read(Path path) {
         try (var rows = Files.lines(path)) {
             return new PriceHistory(rows.skip(1).map(CsvDailyPrices::parse).toList());
         } catch (IOException | UncheckedIOException exception) {

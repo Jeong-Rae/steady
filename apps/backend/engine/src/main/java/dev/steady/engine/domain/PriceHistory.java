@@ -1,5 +1,6 @@
 package dev.steady.engine.domain;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public final class PriceHistory {
@@ -23,16 +24,23 @@ public final class PriceHistory {
      * </ul>
      */
     public TradingWindow windowFor(Backtest backtest) {
-        validateRange(backtest);
-        var history = candles.stream().takeWhile(day -> !day.date().isAfter(backtest.end())).toList();
-        int startIndex = (int) history.stream().takeWhile(day -> day.date().isBefore(backtest.start())).count();
+        requireCoveredPeriod(backtest.start(), backtest.end());
+        var history = historyThrough(backtest.end());
+        int firstTradingDay = countDaysBefore(history, backtest.start());
 
-        boolean hasTradingDays = startIndex < history.size();
-        if (!hasTradingDays) {
+        if (firstTradingDay == history.size()) {
             throw new UnavailableTradingPeriodException("실행 기간에 거래일이 없습니다.");
         }
 
-        return new TradingWindow(history, startIndex);
+        return new TradingWindow(history, firstTradingDay);
+    }
+
+    private List<Candle> historyThrough(LocalDate end) {
+        return candles.stream().takeWhile(day -> !day.date().isAfter(end)).toList();
+    }
+
+    private static int countDaysBefore(List<Candle> history, LocalDate start) {
+        return (int) history.stream().takeWhile(day -> day.date().isBefore(start)).count();
     }
 
     private void validatePrices() {
@@ -49,9 +57,9 @@ public final class PriceHistory {
         }
     }
 
-    private void validateRange(Backtest backtest) {
-        boolean startsBeforeHistory = backtest.start().isBefore(candles.getFirst().date());
-        boolean endsAfterHistory = backtest.end().isAfter(candles.getLast().date());
+    private void requireCoveredPeriod(LocalDate start, LocalDate end) {
+        boolean startsBeforeHistory = start.isBefore(firstTradingDay().date());
+        boolean endsAfterHistory = end.isAfter(candles.getLast().date());
         boolean isOutsideHistory = startsBeforeHistory || endsAfterHistory;
 
         if (isOutsideHistory) {
