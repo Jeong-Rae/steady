@@ -66,7 +66,7 @@ test('UnitInput은 강제 색상에서도 입력란 전체에 초점이 보인�
   await expect(cash.locator('..')).toHaveCSS('outline-style', 'solid')
 })
 
-test('Button의 soft 스타일은 누르는 순간과 선택 상태를 구분한다', async ({ page }) => {
+test('Button의 weak 스타일은 누르는 순간과 선택 상태를 구분한다', async ({ page }) => {
   const button = page.getByRole('button', { name: '선택' })
 
   await button.hover()

@@ -47,7 +47,7 @@ export function StrategyFields() {
                     onChange={(e) => update({ [key]: e.target.valueAsNumber || undefined })}
                   />
                   <Button
-                    appearance="soft"
+                    variant="weak"
                     aria-label={label + ' 하루 줄이기'}
                     disabled={!days || days <= 1}
                     onClick={() => update({ [key]: (days ?? 1) - 1 })}
@@ -55,7 +55,7 @@ export function StrategyFields() {
                     −
                   </Button>
                   <Button
-                    appearance="soft"
+                    variant="weak"
                     aria-label={label + ' 하루 늘리기'}
                     onClick={() => update({ [key]: (days ?? 0) + 1 })}
                   >

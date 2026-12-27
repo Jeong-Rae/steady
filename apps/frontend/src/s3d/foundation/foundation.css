@@ -1,0 +1,25 @@
+.foundation {
+  max-width: 800px;
+  margin: 5vh auto;
+  line-height: 1.6;
+}
+.foundation section {
+  border-top: 1px solid var(--s3d-sem-border-default);
+  padding: var(--space-xl) 0;
+}
+.foundation code {
+  font-size: var(--font-s);
+  color: var(--s3d-sem-text-secondary);
+  overflow-wrap: anywhere;
+}
+.swatch {
+  display: grid;
+  grid-template-columns: 40px 2fr 1fr;
+  align-items: center;
+  gap: var(--space-m);
+}
+.swatch span {
+  height: 40px;
+  border: 1px solid var(--s3d-sem-border-default);
+  border-radius: var(--radius-m);
+}

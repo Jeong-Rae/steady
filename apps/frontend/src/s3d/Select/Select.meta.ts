@@ -1,3 +1,4 @@
+import type { Select } from './Select'
 import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
@@ -8,12 +9,12 @@ export default {
     path: 's3d/Select',
   },
   props: {
-    label: 'string',
-    disabled: 'boolean',
-    value: 'string',
-    options: 'Record<string,string>',
-    icons: 'Record<string,ReactNode>',
-    onChange: '(value:string)=>void',
+    label: { type: 'string', required: true, description: '선택 기준을 설명하는 이름' },
+    value: { type: 'T', required: true, description: '현재 선택한 문자열 키' },
+    options: { type: 'Record<T, string>', required: true, description: '키별 표시 문구' },
+    icons: { type: 'Record<T, ReactNode>', description: '키별 아이콘' },
+    disabled: { type: 'boolean', defaultValue: 'false', description: '선택 차단 여부' },
+    onChange: { type: '(value: T) => void', required: true, description: '새로 선택한 키를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
   relationships: {
@@ -45,8 +46,8 @@ export default {
       useCases: ['전략 선택', '차트 모양 선택'],
       commonPatterns: [{ name: '필드', composition: 'Select + options' }],
       antiPatterns: [
-        { scenario: '자유 입력', reason: '목록 밖의 값은 선택 불가', alternative: 'input' },
+        { scenario: '자유 입력', reason: '목록 밖의 값은 선택 불가', alternative: '자유롭게 입력하려면 input을 사용합니다.' },
       ],
     },
   },
-} satisfies ComponentMeta
+} satisfies ComponentMeta<typeof Select>

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
 import { Suspense } from '@suspensive/react'
-import * as Tabs from '~/Tabs'
+import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
 import { modes } from '../equity'
@@ -39,30 +39,30 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
   const [cursor, setCursor] = useState<number>()
   const tabs = (
-    <Tabs.Root className="chart-area" value={metric} onValueChange={setMetric}>
+    <SegmentedControl className="chart-area" value={metric} onChange={setMetric}>
       <div className="row chart-head">
-        <Tabs.List aria-label="차트 선택">
-          <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>
-          <Tabs.Trigger value="price">주가</Tabs.Trigger>
-        </Tabs.List>
+        <SegmentedControl.List aria-label="차트 선택">
+          <SegmentedControl.Item value="equity">자산 추이</SegmentedControl.Item>
+          <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
+        </SegmentedControl.List>
         {metric === 'equity' && (
           <Select label="차트 모양" value={mode} options={modes} icons={icons} onChange={setMode} />
         )}
       </div>
       <Suspense fallback={<div className="chart" aria-busy="true" />}>
-        <Tabs.Content value="equity">
+        <SegmentedControl.Content value="equity">
           <Chart mode={mode} result={result} initial={initial} cursor={cursor} setCursor={setCursor} />
-        </Tabs.Content>
-        <Tabs.Content value="price">
+        </SegmentedControl.Content>
+        <SegmentedControl.Content value="price">
           <Chart mode="price" result={result} initial={initial} cursor={cursor} setCursor={setCursor} />
-        </Tabs.Content>
+        </SegmentedControl.Content>
       </Suspense>
       <small className="attribution">
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
         <a href="https://www.tradingview.com/">TradingView, Inc.</a>{' '}
         <a href="/lightweight-charts-LICENSE.txt">Apache 2.0</a>
       </small>
-    </Tabs.Root>
+    </SegmentedControl>
   )
 
   return (
