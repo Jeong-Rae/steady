@@ -3,21 +3,30 @@ package dev.steady.app.backtest.adapter.in.web;
 import dev.steady.app.backtest.adapter.http.BacktestRequest;
 import dev.steady.app.backtest.adapter.http.BacktestResponse;
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
+import jakarta.servlet.http.HttpServletResponse;
+import java.time.Duration;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 @RestController
+@RequiredArgsConstructor
 class BacktestController {
     private final RunBacktestUsecase backtests;
-
-    BacktestController(RunBacktestUsecase backtests) {
-        this.backtests = backtests;
-    }
+    private final NdjsonStream streams;
 
     @PostMapping("/api/backtests")
     BacktestResponse run(@RequestBody BacktestRequest request) {
         var result = backtests.run(request.toBacktest());
         return BacktestResponse.from(result);
+    }
+
+    @PostMapping("/api/backtests/stream")
+    StreamingResponseBody stream(@RequestBody BacktestRequest request, HttpServletResponse response) {
+        var result = backtests.run(request.toBacktest());
+        var steps = new BacktestReplay(result, request.initialCash());
+        return streams.write(response, steps, Duration.ofMillis(100));
     }
 }

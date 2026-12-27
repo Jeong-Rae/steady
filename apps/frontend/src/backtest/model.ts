@@ -29,8 +29,10 @@ export type Result = {
 export const dateText = (date: string) => date.replaceAll('-', '.')
 export const amount = (n: number) => n.toLocaleString('ko-KR')
 
-export async function simulate(request: Conditions, signal: AbortSignal): Promise<Result> {
-  const response = await fetch('/api/backtests', {
+export type Step = Result & { start: number; complete: boolean }
+
+export async function* simulate(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
+  const response = await fetch('/api/backtests/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
@@ -42,5 +44,26 @@ export async function simulate(request: Conditions, signal: AbortSignal): Promis
     )
   if (response.status === 400) throw new Error('기간과 초기 투자금, 전략 설정을 확인해 주세요.')
   if (!response.ok) throw new Error('서버에 연결할 수 없어요. 잠시 후 다시 실행해 주세요.')
-  return response.json()
+  const interrupted = new Error('결과를 끝까지 받지 못했어요. 다시 실행해 주세요.')
+  if (!response.body) throw interrupted
+
+  let pending = ''
+  let received = 0
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const lines = (pending + chunk).split('\n')
+    pending = lines.pop()!
+    for (const line of lines) {
+      let step: Step
+      try {
+        step = JSON.parse(line)
+      } catch {
+        throw interrupted
+      }
+      if (step?.start !== received || !step.series?.length || !Array.isArray(step.fills)) throw interrupted
+      received += step.series.length
+      yield step
+      if (step.complete) return
+    }
+  }
+  throw interrupted
 }

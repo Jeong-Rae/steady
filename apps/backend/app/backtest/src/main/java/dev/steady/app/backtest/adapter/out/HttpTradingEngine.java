@@ -7,17 +7,15 @@ import dev.steady.app.backtest.domain.BacktestResult;
 import dev.steady.app.backtest.domain.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.application.port.out.TradingEngine;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 @Component
+@RequiredArgsConstructor
 class HttpTradingEngine implements TradingEngine {
     private final RestClient client;
-
-    HttpTradingEngine(RestClient client) {
-        this.client = client;
-    }
 
     @Override
     public BacktestResult simulate(Backtest backtest) {

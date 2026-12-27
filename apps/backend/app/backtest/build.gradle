@@ -5,6 +5,9 @@ plugins {
 dependencies {
     implementation platform(libs.spring.boot.bom)
     implementation libs.spring.boot.webmvc
+    compileOnly libs.lombok
+    annotationProcessor platform(libs.spring.boot.bom)
+    annotationProcessor libs.lombok
     testImplementation libs.spring.boot.test
     testRuntimeOnly libs.junit.launcher
 }
