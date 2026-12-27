@@ -1,0 +1,10 @@
+id: steady-feature-boundaries-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:import|export|require|from|function|class|interface|type)\b|<\w+'
+content: content.md

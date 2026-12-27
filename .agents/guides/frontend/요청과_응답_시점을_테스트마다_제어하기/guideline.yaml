@@ -1,0 +1,10 @@
+id: steady-response-test-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: 'playwright|\b(?:test|expect|page|mock\w*|route|fulfill|fetch|request\w*|response\w*|reply\w*|hold\w*|pending|retry|refetch|isFetching|stream\w*)\b|/api/|[cC]an\w*(?:Running|Retry|Run|Request)\w*|waitFor\w*|\.spec\b'
+content: content.md

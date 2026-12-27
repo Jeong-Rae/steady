@@ -1,0 +1,10 @@
+id: steady-actor-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: 'playwright|Actor|investor|test\.extend|waitFor\w*|toHave\w*|toBe\w*|\b(?:test|it|describe|expect|page|locator|fixture|mock\w*|route|click|fill|press|assert\w*)\b|getBy\w+|\b(?:has|can|cannot)[A-Z]\w*\s*\(|\.spec\b'
+content: content.md
