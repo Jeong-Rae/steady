@@ -42,7 +42,7 @@ const columns: ColumnDef<Fill>[] = [
   },
 ]
 
-export function Trades({ fills }: { fills: Fill[] }) {
+export function Trades({ fills, pending }: { fills: Fill[]; pending: boolean }) {
   // oxlint-disable-next-line react/incompatible-library -- React Compiler를 사용하지 않아 테이블을 자동으로 메모하지 않습니다.
   const table = useReactTable({
     columns,
@@ -57,7 +57,7 @@ export function Trades({ fills }: { fills: Fill[] }) {
         <h2>
           거래 내역 <small><Numeral>{fills.length}</Numeral>건</small>
         </h2>
-        <DownloadTradesButton fills={fills} />
+        {!pending && <DownloadTradesButton fills={fills} />}
       </div>
       {fills.length ? (
         <>
@@ -84,7 +84,7 @@ export function Trades({ fills }: { fills: Fill[] }) {
           <TradePagination table={table} />
         </>
       ) : (
-        <p>이 기간에 체결된 거래가 없어요.</p>
+        <p>{pending ? "아직 체결된 거래가 없어요." : "이 기간에 체결된 거래가 없어요."}</p>
       )}
     </section>
   )

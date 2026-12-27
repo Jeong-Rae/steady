@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { defaults, type Conditions } from '../src/backtest/model'
-import { result } from './backtestFixture'
+import { result, stream } from './backtestFixture'
 
 test('편집과 초기화는 실행한 결과를 유지하고, 실행할 때만 선택한 전략의 조건을 보낸다', async ({ page }) => {
   const requests: Conditions[] = []
-  await page.route('**/api/backtests', route => {
+  await page.route('**/api/backtests/stream', route => {
     requests.push(route.request().postDataJSON())
-    return route.fulfill({ json: result })
+    return route.fulfill(stream())
   })
   await page.goto('/')
   const run = page.getByRole('button', { name: '백테스트 실행' })
@@ -40,9 +40,9 @@ test('편집과 초기화는 실행한 결과를 유지하고, 실행할 때만 
 
 test('같은 조건을 다시 실행하면 한 번만 요청하고 선택한 차트 모드를 유지한다', async ({ page }) => {
   const requests: Conditions[] = []
-  await page.route('**/api/backtests', route => {
+  await page.route('**/api/backtests/stream', route => {
     requests.push(route.request().postDataJSON())
-    return route.fulfill({ json: { ...result, finalEquity: requests.length === 1 ? 10000000 : result.finalEquity } })
+    return route.fulfill(stream({ ...result, finalEquity: requests.length === 1 ? 10000000 : result.finalEquity }))
   })
   await page.goto('/')
   const mode = page.getByRole('button', { name: 'OHLC' })
@@ -55,10 +55,10 @@ test('같은 조건을 다시 실행하면 한 번만 요청하고 선택한 차
 
 test('초기 투자금이 1억 원을 넘으면 직전 값을 유지하고 실행한 금액으로 손익을 계산한다', async ({ page }) => {
   const requests: Conditions[] = []
-  await page.route('**/api/backtests', route => {
+  await page.route('**/api/backtests/stream', route => {
     const request = route.request().postDataJSON()
     requests.push(request)
-    return route.fulfill({ json: { ...result, finalEquity: request.initialCash + 375000 } })
+    return route.fulfill(stream({ ...result, finalEquity: request.initialCash + 375000 }))
   })
   await page.goto('/')
   const cash = page.getByLabel('초기 투자금')
@@ -85,13 +85,13 @@ test('초기 투자금이 1억 원을 넘으면 직전 값을 유지하고 실�
 test('계산 안내를 표시한 뒤 요청이 실패하면 같은 조건으로 다시 시도한다', async ({ page }) => {
   const requests: Conditions[] = []
   const pending = Promise.withResolvers<void>()
-  await page.route('**/api/backtests', async route => {
+  await page.route('**/api/backtests/stream', async route => {
     requests.push(route.request().postDataJSON())
     if (requests.length === 1) {
       await pending.promise
       return route.fulfill({ status: 500 })
     }
-    return route.fulfill({ json: result })
+    return route.fulfill(stream())
   })
   await page.goto('/')
   await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
