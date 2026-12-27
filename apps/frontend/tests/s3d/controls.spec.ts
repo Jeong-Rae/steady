@@ -28,7 +28,7 @@ test('Tabs는 선택 표시를 옮기고 키보드 초점을 밑줄로 구분한
 })
 
 test('Select는 강제 색상에서도 선택 상자와 항목의 초점이 보인다', async ({ page }) => {
-  const select = page.getByRole('combobox')
+  const select = page.getByRole('combobox', { name: '정렬', exact: true })
   await page.emulateMedia({ forcedColors: 'active' })
   await select.focus()
   await expect(select).toHaveCSS('outline-style', 'solid')
@@ -39,7 +39,7 @@ test('Select는 강제 색상에서도 선택 상자와 항목의 초점이 보�
 })
 
 test('Select는 키보드 선택 후 초점을 복원하고 동작 줄이기를 반영한다', async ({ page }) => {
-  const select = page.getByRole('combobox')
+  const select = page.getByRole('combobox', { name: '정렬', exact: true })
   const menu = page.getByRole('listbox')
   await expect(select).toHaveCSS('transition-duration', '0.12s')
   await select.press('Enter')
@@ -57,6 +57,22 @@ test('Select는 키보드 선택 후 초점을 복원하고 동작 줄이기를 
   await expect(menu).toHaveCSS('animation-name', 'none')
   await page.keyboard.press('Escape')
   await expect(select).toBeFocused()
+})
+
+test('아이콘 Select에서 마우스로 선택하면 버튼에 테두리가 남지 않는다', async ({ page }) => {
+  const select = page.getByRole('combobox', { name: '정렬 아이콘' })
+  await select.click()
+  await page.getByRole('option', { name: '오래된순' }).click()
+  await expect(select).toBeFocused()
+  await expect(select).toHaveCSS('outline-style', 'none')
+  await expect(select).toHaveCSS('box-shadow', 'none')
+
+  await select.press('Enter')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  await expect(select).toHaveAccessibleName('정렬 아이콘: 최신순')
+  await expect(select).toBeFocused()
+  await expect(select).not.toHaveCSS('outline-style', 'none')
 })
 
 test('UnitInput은 강제 색상에서도 입력란 전체에 초점이 보인다', async ({ page }) => {
