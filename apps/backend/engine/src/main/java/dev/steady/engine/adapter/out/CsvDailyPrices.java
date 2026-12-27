@@ -14,15 +14,15 @@ import org.springframework.stereotype.Component;
 
 @Component
 class CsvDailyPrices implements DailyPrices {
-    private final PriceHistory history;
+    private final Path path;
 
     CsvDailyPrices(@Value("${prices.file}") String file) {
-        history = read(Path.of(file));
+        path = Path.of(file);
     }
 
     @Override
     public PriceHistory load() {
-        return history;
+        return read(path);
     }
 
     private static PriceHistory read(Path path) {
