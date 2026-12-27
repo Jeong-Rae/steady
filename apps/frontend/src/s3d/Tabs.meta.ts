@@ -15,7 +15,17 @@ export default {
     screenReader: 'List의 aria-label로 탭 그룹 안내',
     triggers: ['onValueChange'],
   },
-  tokens: { color: { 'tabs-bg': '--panel-line' } },
+  tokens: {
+    color: {
+      'tabs-background': '--s3d-sem-fill-neutral',
+      'tabs-border': '--s3d-sem-border-default',
+      'tabs-foreground': '--s3d-sem-text-tertiary',
+      'tabs-hover': '--s3d-sem-fill-neutral-hover',
+      'tabs-active-background': '--s3d-sem-surface-raised',
+      'tabs-active-foreground': '--s3d-sem-text-primary',
+      'tabs-shadow': '--s3d-sem-shadow-default',
+    },
+  },
   aiHints: {
     priority: 'medium',
     keywords: ['탭', '전환'],

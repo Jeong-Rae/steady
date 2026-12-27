@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   h2 small {
-    color: var(--focus);
+    color: var(--s3d-comp-trades-count);
     font-weight: 600;
   }
   table {
@@ -18,15 +18,15 @@
   th {
     height: 40px;
     padding: 0 5px;
-    border-bottom: 1px solid var(--panel-line);
+    border-bottom: 1px solid var(--s3d-comp-panel-border);
     font-weight: 600;
   }
   th {
     height: 36px;
-    color: var(--muted);
+    color: var(--s3d-comp-page-caption);
   }
   tbody tr:hover {
-    background: var(--overlay);
+    background: var(--s3d-comp-trades-hover);
   }
   th:first-child,
   td:first-child {
@@ -38,14 +38,15 @@
     text-align: center;
   }
   .badge.buy {
-    color: var(--buy);
+    color: var(--s3d-comp-badge-buy);
+    background: var(--s3d-comp-badge-buy-background);
   }
   .badge.sell {
-    color: var(--sell);
+    color: var(--s3d-comp-badge-sell);
+    background: var(--s3d-comp-badge-sell-background);
   }
   .badge {
     display: inline-block;
-    background: color-mix(in oklch, currentColor 8%, var(--paper));
     padding: 2px var(--space-s);
     border-radius: var(--radius-s);
     font-weight: 600;
@@ -56,7 +57,7 @@
     justify-content: center;
     gap: var(--space-l);
     font-size: var(--font-s);
-    color: var(--text);
+    color: var(--s3d-comp-page-description);
     margin-top: auto;
     padding-top: var(--space-m);
   }
@@ -91,7 +92,7 @@
       align-items: center;
       padding: var(--space-s) 0;
       column-gap: var(--space-s);
-      box-shadow: inset 0 -1px var(--panel-line);
+      box-shadow: inset 0 -1px var(--s3d-comp-panel-border);
     }
     td,
     td:first-child {
@@ -112,7 +113,7 @@
     }
     td:nth-child(3),
     td:nth-child(4) {
-      color: var(--muted);
+      color: var(--s3d-comp-page-caption);
       font-size: var(--font-xs);
       line-height: var(--leading-xs);
       font-weight: 500;

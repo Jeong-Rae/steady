@@ -1,44 +1,61 @@
 .button {
-  transition: background-color 200ms, color 100ms, box-shadow 200ms;
+  transition: background-color 200ms, color 100ms;
   composes: control from './control.module.css';
 }
-.ghost:enabled:hover {
-  box-shadow: inset 0 0 0 100px var(--button-hover);
-}
-.ghost:enabled:active {
-  box-shadow: inset 0 0 0 100px var(--overlay-pressed);
-}
 .fill {
-  background: var(--button-fill);
-  color: var(--paper);
+  background: var(--s3d-comp-button-primary-background);
+  color: var(--s3d-comp-button-primary-foreground);
   min-height: var(--height-m);
   border-radius: 9px;
 }
-.button.fill:not(:disabled):hover {
-  background: var(--button-fill-hover);
+.fill:enabled:hover {
+  background: var(--s3d-comp-button-primary-hover);
 }
-.button.fill:not(:disabled):active {
-  background: var(--button-fill-pressed);
+.fill:enabled:active {
+  background: var(--s3d-comp-button-primary-pressed);
 }
-.soft {
-  background: var(--button-soft);
-  box-shadow: inset 0 0 0 0.5px var(--control-line);
+.button.fill:disabled {
+  background: var(--s3d-comp-button-primary-disabled);
+  opacity: 1;
+}
+.button.fill:focus-visible {
+  outline: 2px solid var(--s3d-comp-button-primary-focus);
+  outline-offset: 3px;
+  text-decoration: none;
 }
 .ghost {
-  background: var(--button-ghost);
+  background: var(--s3d-comp-button-ghost-background);
+  color: var(--s3d-comp-button-ghost-foreground);
 }
-
+.ghost:enabled:hover {
+  background: var(--s3d-comp-button-ghost-hover);
+}
+.ghost:enabled:active {
+  background: var(--s3d-comp-button-ghost-pressed);
+}
+.soft {
+  background: var(--s3d-comp-button-secondary-background);
+  color: var(--s3d-comp-button-secondary-foreground);
+}
 .soft:enabled:hover {
-  background: var(--overlay-hover);
-}
-.soft[aria-pressed='true'] {
-  background: var(--tint);
-  color: var(--focus);
-  font-weight: 700;
-  box-shadow: inset 0 0 0 1px var(--brand-border);
+  background: var(--s3d-comp-button-secondary-hover);
 }
 .soft:enabled:active {
-  background: var(--overlay-pressed);
+  background: var(--s3d-comp-button-secondary-pressed);
+}
+.soft[aria-pressed='true'] {
+  background: var(--s3d-comp-button-weak-background);
+  color: var(--s3d-comp-button-weak-foreground);
+  font-weight: 700;
+}
+.soft[aria-pressed='true']:enabled:hover {
+  background: var(--s3d-comp-button-weak-hover);
+}
+.soft[aria-pressed='true']:enabled:active {
+  background: var(--s3d-comp-button-weak-pressed);
+}
+.button:enabled:active {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .button {

@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 1;
   inset: 0;
-  background: #11192161;
+  background: var(--s3d-comp-dialog-overlay);
 }
 .guide {
   position: fixed;

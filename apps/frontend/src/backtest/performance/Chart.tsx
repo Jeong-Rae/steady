@@ -43,11 +43,11 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
 
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
-    const color = (name: string) => style.getPropertyValue('--' + name).trim()
+    const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
     const chart = createChart(node, {
       autoSize: true,
-      layout: { colorParsers: [parseColor], textColor: color('muted'), fontFamily: style.fontFamily },
-      grid: { vertLines: { visible: false }, horzLines: { color: color('line') } },
+      layout: { colorParsers: [parseColor], textColor: color('label'), fontFamily: style.fontFamily },
+      grid: { vertLines: { visible: false }, horzLines: { color: color('grid') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
       localization: { locale: 'ko-KR', priceFormatter: axisAmount },
@@ -61,62 +61,71 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
     function draw() {
       if (stock) {
-        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('brand') })
+        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('line') })
         line.setData(values)
-        return line
+        return { series: line, recolor: () => line.applyOptions({ color: color('line') }) }
       }
       if (mode === 'area') {
-        const area = chart.addSeries(AreaSeries, {
-          ...lineOptions,
-          lineColor: color('brand'),
-          topColor: color('chart-area-fill'),
-          bottomColor: 'transparent',
-        })
+        const colors = () => ({ lineColor: color('line'), topColor: color('area') })
+        const area = chart.addSeries(AreaSeries, { ...lineOptions, ...colors(), bottomColor: 'transparent' })
         area.setData(values)
-        return area
+        return { series: area, recolor: () => area.applyOptions(colors()) }
       }
       if (mode === 'baseline') {
+        const colors = () => ({
+          topLineColor: color('up'),
+          topFillColor1: color('area-up'),
+          bottomLineColor: color('down'),
+          bottomFillColor2: color('area-down'),
+        })
         const baseline = chart.addSeries(BaselineSeries, {
           ...lineOptions,
+          ...colors(),
           baseValue: { type: 'price', price: initial },
-          topLineColor: color('positive-fill'),
-          topFillColor1: color('chart-above-baseline'),
           topFillColor2: 'transparent',
-          bottomLineColor: color('negative-fill'),
           bottomFillColor1: 'transparent',
-          bottomFillColor2: color('chart-below-baseline'),
         })
         baseline.setData(values)
-        return baseline
+        return { series: baseline, recolor: () => baseline.applyOptions(colors()) }
       }
       const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
-      const up = color('positive-fill')
-      const down = color('negative-fill')
-      const flat = color('flat')
-      bars.setData(data.map(({ time, open, high, low, close }) => {
-        const fill = close > open ? up : close < open ? down : flat
-        return { time, open, high, low, close, color: fill, wickColor: fill }
-      }))
-      return bars
+      function recolor() {
+        const up = color('up')
+        const down = color('down')
+        const flat = color('flat')
+        bars.setData(data.map(({ time, open, high, low, close }) => {
+          const fill = close > open ? up : close < open ? down : flat
+          return { time, open, high, low, close, color: fill, wickColor: fill }
+        }))
+      }
+      recolor()
+      return { series: bars, recolor }
     }
-    const series = draw()
+    const { series, recolor } = draw()
+    const observer = new MutationObserver(recolor)
+    observer.observe(document.documentElement, {
+      attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'],
+    })
     if (!stock) {
       series.createPriceLine({
-        price: initial, color: color('muted'), lineStyle: LineStyle.Dashed,
+        price: initial, color: color('label'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
       })
     }
     chart.timeScale().fitContent()
-    chart.subscribeCrosshairMove(({ logical }) => {
+    chart.subscribeCrosshairMove(({ logical, sourceEvent }) => {
       // 메뉴가 닫히면서 포인터 아래에 차트가 나타날 때는 선택한 거래일을 유지합니다.
-      if (exploring.current && logical != null && data[logical]) setCursor(logical)
+      if (sourceEvent && exploring.current && logical != null && data[logical]) setCursor(logical)
     })
     inspect.current = (i) => {
       const day = data[i]
       setCursor(i)
       chart.setCrosshairPosition(day.value, day.time, series)
     }
-    return () => chart.remove()
+    return () => {
+      observer.disconnect()
+      chart.remove()
+    }
   }, [data, initial, mode, stock, setCursor])
 
   const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'

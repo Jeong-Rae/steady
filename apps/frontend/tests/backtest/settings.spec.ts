@@ -1,0 +1,64 @@
+import { test } from './investor'
+
+test('이동평균 기간이 잘못돼도 매수 후 보유로 바꾸면 해당 전략의 조건만 보낸다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasInvalidPeriods(20)
+
+
+  await investor.canSwitchToBuyAndHold(5_000_000)
+})
+
+test('설정을 초기화해도 재실행 없이 직전 결과를 유지한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasRunWithCash(5_000_000)
+
+
+  await investor.canResetWithoutRerunning(5_000_000)
+})
+
+test('투자금이 상한을 넘으면 직전 값을 유지한다', async ({ investor }) => {
+  await investor.hasResult()
+
+
+  await investor.cannotExceedCashLimit(100_000_000)
+})
+
+test('응답을 기다리며 투자금을 수정해도 실행 당시 금액으로 손익을 표시한다', async ({ investor }) => {
+  await investor.hasResult()
+
+
+  await investor.canEditWhileRunning({
+    submitted: 100_000_000,
+    draft: 1_000,
+    finalEquity: 100_375_000,
+    profit: '+375,000원',
+  })
+})
+
+test('첫 요청이 실패하면 계산 안내와 오류를 거쳐 같은 조건으로 재시도한다', async ({ investor }) => {
+  await investor.canRetryAfterFailure(500)
+})
+
+const rangeError = '2021.12.20부터 2026.12.17까지 선택할 수 있어요.'
+for (const [reason, from, to, message] of [
+  ['시작일이 허용 범위보다 이르면', '2021-01-01', '2025-12-31', rangeError],
+  ['종료일이 허용 범위보다 늦으면', '2021-12-20', '2026-12-18', rangeError],
+  ['종료일을 지우면', '2021-12-20', '', '모두 입력'],
+  ['시작일이 종료일보다 늦으면', '2025-01-01', '2024-01-01', '더 이른 날짜'],
+]) {
+  test(`${reason} 오류를 안내하고 실행을 막는다`, async ({ investor }) => {
+    await investor.hasResult()
+
+
+    await investor.cannotRunForDates(from, to, message)
+  })
+}
+
+for (const [from, to] of [['2025-01-01', '2025-01-01'], ['2021-12-20', '2026-12-17']]) {
+  test(`${from}부터 ${to}까지 입력하면 해당 기간으로 실행한다`, async ({ investor }) => {
+    await investor.hasResult()
+
+
+    await investor.canRunForDates(from, to)
+  })
+}

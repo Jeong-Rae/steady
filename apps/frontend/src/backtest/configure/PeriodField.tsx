@@ -3,11 +3,9 @@ import controls from '~/control.module.css'
 import { pick } from 'es-toolkit'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
-import { useDraftStore } from './draft'
+import { dateRangeError, firstDate, inDateRange, lastDate, useDraftStore } from './draft'
 import { Button } from '~/Button'
-import { dateText, type Conditions } from '../model'
-
-const firstDate = '2021-12-20'
+import type { Conditions } from '../model'
 
 function periodStart(end: string, months: number) {
   const d = new Date(end)
@@ -23,12 +21,12 @@ type Dates = Pick<Conditions, 'start' | 'end'>
 type PeriodProps = { dates: Dates; update: (patch: Partial<Dates>) => void }
 
 function PeriodButton({ dates, update, months }: PeriodProps & { months: number }) {
-  const start = dates.end ? periodStart(dates.end, months) : ''
+  const start = inDateRange(dates.end) ? periodStart(dates.end, months) : ''
   return (
     <Button
       appearance="soft"
-      disabled={!start || start < firstDate}
-      aria-pressed={start === dates.start}
+      disabled={!inDateRange(start)}
+      aria-pressed={inDateRange(start) && start === dates.start}
       onClick={() => update({ start })}
     >
       <span>
@@ -43,6 +41,7 @@ export function PeriodField() {
   const store = useDraftStore()
   const dates = useStore(store, useShallow(state => pick(state, ['start', 'end'])))
   const update = store.setState
+  const error = dateRangeError(dates)
   return (
     <div className="field">
       <span>투자 기간</span>
@@ -52,22 +51,26 @@ export function PeriodField() {
         ))}
       </div>
       <div className="dates">
-        {(['start', 'end'] as const).map((key, i) => (
-          <label className="date" key={key}>
+        {(['start', 'end'] as const).map(key => {
+          const invalid = error?.[key] ?? false
+          return (
             <input
+              key={key}
               className={controls.field}
               type="date"
-              aria-label={i ? '종료일' : '시작일'}
+              aria-label={key === 'start' ? '시작일' : '종료일'}
+              aria-invalid={invalid}
+              aria-describedby={invalid ? 'period-error' : undefined}
               required
-              min={i ? dates.start : firstDate}
-              max={i ? '2026-12-17' : dates.end}
+              min={key === 'end' && inDateRange(dates.start) ? dates.start : firstDate}
+              max={key === 'start' && inDateRange(dates.end) ? dates.end : lastDate}
               value={dates[key]}
-              onChange={(e) => update({ [key]: e.target.value })}
+              onChange={e => update({ [key]: e.target.value })}
             />
-            <span className="numeral" aria-hidden="true">{dateText(dates[key])}</span>
-          </label>
-        ))}
+          )
+        })}
       </div>
+      {error && <p id="period-error" role="alert">{error.message}</p>}
     </div>
   )
 }
