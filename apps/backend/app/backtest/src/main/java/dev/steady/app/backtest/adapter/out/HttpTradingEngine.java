@@ -8,6 +8,7 @@ import dev.steady.app.backtest.domain.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.application.port.out.TradingEngine;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -22,7 +23,7 @@ class HttpTradingEngine implements TradingEngine {
         var request = BacktestRequest.from(backtest);
         try {
             var response = client.post().uri("/simulations").body(request).retrieve()
-                    .onStatus(status -> status.value() == 422, (outgoing, incoming) -> {
+                    .onStatus(HttpStatus.UNPROCESSABLE_CONTENT::isSameCodeAs, (_, _) -> {
                         throw new UnavailableTradingPeriodException("실행 기간을 확인하세요.");
                     })
                     .requiredBody(BacktestResponse.class);
