@@ -7,12 +7,13 @@ import type { Conditions, Result } from '../model'
 
 type ResultsProps = {
   request: Conditions
+  isFetching: boolean
   data: Result | undefined
   error: Error | null
   refetch: () => void
 }
 
-export function Results({ request, data, error, refetch }: ResultsProps) {
+export function Results({ request, data, isFetching, error, refetch }: ResultsProps) {
   if (error) {
     return (
       <div className="panel message" role="alert">
@@ -32,8 +33,8 @@ export function Results({ request, data, error, refetch }: ResultsProps) {
     <>
       <PerformanceChart request={request} result={data} />
       <div className="results">
-        <Trades fills={data.fills} />
-        <Valuation request={request} result={data} />
+        <Trades pending={isFetching} fills={data.fills} />
+        <Valuation pending={isFetching} request={request} result={data} />
       </div>
     </>
   )

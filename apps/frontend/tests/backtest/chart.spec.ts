@@ -24,3 +24,17 @@ test('같은 조건으로 한 번만 재실행하고 캔들에서 새 결과를 
 
   await investor.canRerunWithoutLosingCandle('10,375,000원')
 })
+
+test('중간 결과를 표시하고 마지막 거래일까지 차트와 체결을 누적한다', async ({ investor }) => {
+  await investor.hasFirstTradingDay()
+  await investor.canSeeCompletedStream()
+})
+
+test('완료 표시 없이 응답이 끝나면 오류를 안내한다', async ({ investor }) => {
+  await investor.canSeeInterruptedStreamError()
+})
+
+test('확대 화면에서 키보드로 영역을 베이스라인으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.canChooseBaselineInExpandedChart(['레인지바', '캔들', '영역', '베이스라인'])
+})

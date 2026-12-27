@@ -28,7 +28,7 @@ export function PerformanceChart({ request, result }: PerformanceProps) {
   )
 }
 
-export function Valuation({ request, result }: PerformanceProps) {
+export function Valuation({ request, result, pending }: PerformanceProps & { pending: boolean }) {
   const { cumulativeReturn: r, finalEquity, maxDrawdown } = result
   const profit = finalEquity - request.initialCash
   const direction = profit > 0 ? 'up' : profit < 0 ? 'down' : 'flat'
@@ -52,7 +52,7 @@ export function Valuation({ request, result }: PerformanceProps) {
           </dd>
         </div>
         <div>
-          <dt>최종 자산</dt>
+          <dt>{pending ? '현재 자산' : '최종 자산'}</dt>
           <dd>
             <Numeral>{amount(finalEquity)}</Numeral>
             <span className="unit">원</span>

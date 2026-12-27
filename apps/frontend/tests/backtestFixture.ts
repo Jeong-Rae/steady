@@ -16,3 +16,10 @@ export const result: Result = {
     { candle: { date: '2025-01-07', open: 89000, high: 91000, low: 88000, close: 90000 }, equity: 10375000 },
   ],
 }
+
+export function stream(data = result) {
+  return {
+    contentType: 'application/x-ndjson',
+    body: JSON.stringify({ ...data, start: 0, complete: true }) + '\n',
+  }
+}
