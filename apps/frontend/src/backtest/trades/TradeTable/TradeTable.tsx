@@ -20,20 +20,24 @@ export function TradeTable({ fills, pending, filter }: TradeTableProps) {
     <table aria-label="거래 내역">
       <thead>
         <tr>
-          <th>체결일</th>
-          <th>구분</th>
-          <th>체결가</th>
-          <th>수량</th>
-          <th>거래 금액</th>
+          <th>거래일</th>
+          <th>체결량</th>
+          <th>거래가</th>
+          <th>거래금액</th>
         </tr>
       </thead>
       <tbody>
         {rows.map(({ date, side, price, quantity }) => (
           <tr key={date + side}>
             <td><Numeral>{dateText(date)}</Numeral></td>
-            <td className={side === 'BUY' ? 'buy' : 'sell'}>{side === 'BUY' ? '매수' : '매도'}</td>
+            <td
+              className={side === 'BUY' ? 'buy' : 'sell'}
+              aria-label={`${side === 'BUY' ? '매수' : '매도'} ${amount(quantity)}주`}
+              title={side === 'BUY' ? '매수' : '매도'}
+            >
+              <Numeral>{amount(quantity)}</Numeral>
+            </td>
             <td><Numeral>{amount(price)}</Numeral>원</td>
-            <td><Numeral>{amount(quantity)}</Numeral>주</td>
             <td><Numeral>{amount(price * quantity)}</Numeral>원</td>
           </tr>
         ))}
