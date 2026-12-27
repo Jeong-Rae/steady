@@ -20,7 +20,7 @@ const [store] = useState(createDraft)
 return <DraftContext value={store}>{children}</DraftContext>
 ```
 
-`src/backtest/configure`처럼 폼마다 저장소 참조를 유지합니다. 소비자는 `use(DraftContext)`로 저장소를 얻고 필요한 값만 구독합니다.
+폼을 제공하는 컴포넌트에서 폼마다 저장소 참조를 유지합니다. 날짜 필드는 `use(DraftContext)`로 저장소를 얻고 시작일과 종료일만 구독합니다.
 
 ```ts
 const dates = useStore(store, useShallow(state => pick(state, ['start', 'end'])))

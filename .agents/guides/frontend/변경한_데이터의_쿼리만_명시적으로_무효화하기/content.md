@@ -15,7 +15,7 @@ useMutation({
 
 ## Do 예시
 
-전략 이름을 저장하면 해당 상세와 필터별 목록이 바뀐다고 가정합니다. 조회에 쓴 키를 무효화할 때도 공유합니다.
+전략 이름을 저장하면 해당 상세와 필터별 목록이 바뀐다고 가정합니다. 조회와 저장에서 같은 키 정의를 사용합니다. 두 책임을 여러 파일로 나눴다면 키 정의를 해당 데이터 기능 안에서 공유합니다.
 
 ```ts
 const detailKey = (id: string) => ['strategy', id] as const
@@ -36,6 +36,6 @@ useMutation({
 
 저장 중 표시를 재조회가 끝날 때까지 유지해야 하면 위처럼 기다립니다. Actor로 저장 후 새 이름이 보이는지, 다른 전략까지 다시 요청하지 않는지 확인합니다. 저장 실패 시에는 입력을 유지하고 불필요한 재조회가 없는지 확인합니다.
 
-`useBacktest`처럼 서버 데이터를 바꾸지 않는 실행은 조건이 달라지면 조회 키를 바꾸고 같은 조건이면 `refetch()`를 호출합니다. 입력 편집만으로 쿼리를 무효화하지 않습니다.
+입력 편집만으로 쿼리를 무효화하지 않습니다. 서버에 저장하지 않는 계산의 재실행은 [제출한 조건과 서버 응답을 연결하기](../제출한_조건과_서버_응답을_연결하기/content.md)를 참고합니다.
 
 참고 자료는 [TanStack Query의 키 매칭](https://tanstack.com/query/latest/docs/framework/react/guides/query-invalidation)과 [저장 성공 후 무효화](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations), [TkDodo의 무효화 범위와 대기 방식 비교](https://tkdodo.eu/automatic-query-invalidation-after-mutations)입니다.

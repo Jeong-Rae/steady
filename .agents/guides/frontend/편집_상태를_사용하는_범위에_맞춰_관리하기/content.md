@@ -5,20 +5,26 @@
 ## Do Not 예시
 
 ```tsx
-const store = createDraft() // 모듈에 선언하면 모든 폼이 같은 값을 편집합니다.
-const draft = useStore(store)
+const store = createDraft()
+
+function useInitialCash() {
+  const draft = useStore(store)
+  return draft.initialCash
+}
 ```
+
+모듈에서 만든 저장소는 같은 화면에 폼을 두 개 띄워도 공유됩니다. 투자금 필드가 저장소 전체를 구독하면 종료일만 바꿔도 갱신됩니다.
 
 ## Do 예시
 
-여러 필드가 함께 편집하는 조건은 기능별 Zustand 저장소에 둡니다. `src/backtest/configure/Settings.tsx`처럼 폼마다 저장소를 한 번 만들고 React 19 Context로 전달합니다.
+여러 필드가 함께 편집하는 조건은 기능별 Zustand 저장소에 둡니다. 폼 인스턴스마다 저장소를 한 번 만들고 React 19 Context로 전달합니다. 폼의 입력 규칙과 저장소는 해당 기능 안에 둡니다.
 
 ```tsx
 const [store] = useState(createDraft)
 return <DraftContext value={store}>{children}</DraftContext>
 ```
 
-`draft.ts`의 `useDraftStore`는 `use(DraftContext)`로 저장소를 읽고 제공 범위를 벗어나면 오류를 알립니다. 각 필드에서는 필요한 값만 구독합니다.
+폼에서 공유하는 `useDraftStore`는 `use(DraftContext)`로 저장소를 읽고 제공 범위를 벗어나면 오류를 알립니다. 각 필드에서는 필요한 값만 구독합니다.
 
 ```tsx
 const store = useDraftStore()

@@ -2,11 +2,11 @@
 
 훅이나 컴포넌트를 만들기 전에 S3D와 설치된 `react-simplikit`에서 같은 동작을 찾습니다. Steady에서는 토스의 다음 라이브러리를 사용합니다.
 
-| 필요한 동작 | 사용할 도구 | 프로젝트 예시 |
+| 필요한 동작 | 사용할 도구 | 사용할 API |
 | --- | --- | --- |
-| 반복되는 React 상태 조작 | [react-simplikit](https://github.com/toss/react-simplikit) | `Settings`의 `useBooleanState` |
-| 배열과 객체의 공통 처리 | [es-toolkit](https://toss.tech/article/es-toolkit) | `requestConditions`의 `omit` |
-| 모달 열기와 닫기 | [overlay-kit](https://github.com/toss/overlay-kit) | `Guide`의 `overlay.open` |
+| 반복되는 React 상태 조작 | [react-simplikit](https://github.com/toss/react-simplikit) | `useBooleanState` |
+| 배열과 객체의 공통 처리 | [es-toolkit](https://toss.tech/article/es-toolkit) | `omit` |
+| 모달 열기와 닫기 | [overlay-kit](https://github.com/toss/overlay-kit) | `overlay.open` |
 
 ## Do Not 예시
 
@@ -32,6 +32,6 @@ function requestConditions(draft: Conditions) {
 }
 ```
 
-`Guide.tsx`처럼 열기와 닫기는 `overlay-kit`에 맡기고 대화상자를 닫았을 때 초점이 돌아오는지 확인합니다. 로딩 안내 지연과 Suspense, 오류 경계에는 `@suspensive/react`를 사용합니다.
+모달을 여는 기능에서는 `overlay.open`에 대화상자를 전달합니다. 닫은 뒤 모달을 열었던 요소로 초점이 돌아오는지 확인합니다. 로딩 안내 지연과 Suspense, 오류 경계에는 `@suspensive/react`를 사용합니다.
 
 공통화 범위를 정할 때 [토스의 선언적인 코드 작성 사례](https://toss.tech/article/frontend-declarative-code)를 참고합니다.

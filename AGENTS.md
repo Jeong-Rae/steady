@@ -15,6 +15,12 @@
 - 모달 등 오버레이의 열기와 닫기는 `overlay-kit`으로 관리합니다.
 - 새 패키지가 필요하면 `apps/frontend`에서 앱 실행에 쓰는 패키지는 `pnpm add`로, 개발에만 쓰는 패키지는 `pnpm add -D`로 추가합니다. `package.json`과 `pnpm-lock.yaml`을 함께 검토하고 저장소 루트에서 `./mise run frontend:setup`으로 설치를 확인합니다.
 
+## 프런트엔드 빌드와 테스트 실행
+
+- S3D 컴포넌트는 `apps/frontend/src/s3d/index.json`에서 찾고 해당 컴포넌트의 `*.meta.ts`에서 용도와 접근성 기준을 확인합니다.
+- S3D 메타데이터를 변경하면 저장소 루트에서 `./mise run frontend:build`를 실행합니다. 타입 검사 결과와 자동 생성된 컴포넌트 목록을 확인합니다.
+- 프런트엔드 테스트는 저장소 루트에서 `./mise run frontend:test`로 실행합니다.
+
 ## 프런트엔드 구현과 상태 관리
 
 - 설치된 React 19 버전에서 지원하는 안정 API를 우선 사용합니다. Context는 `<Context value={...}>`로 제공하고 `use(Context)`로 읽습니다. 폼 제출에는 `action`을 우선 검토합니다.

@@ -9,7 +9,7 @@
 - 가독성. 복잡한 판단에 `invalidPeriods`처럼 업무 의미를 담은 이름 사용
 - [예측 가능성](https://frontend-fundamentals.com/code-quality/code/examples/hidden-logic.html). 검증은 판단 결과를 반환하고 제출 함수에서 요청 실행
 - 응집도. 입력 제약과 오류 안내, 전송할 값의 변환을 같은 기능에서 관리
-- 결합도. 폼은 제출한 조건을 `run`에 전달하고 조회 방법은 페이지에서 결정
+- 결합도. 폼은 제출한 조건을 실행 함수에 전달하고 실행 기능에서 조회 방법 결정
 
 ## Do Not 예시
 
@@ -17,16 +17,25 @@
 <button disabled={draft.shortPeriod >= draft.longPeriod}>실행</button>
 ```
 
-이 비교만으로는 이동평균을 사용하지 않는 전략까지 막을 수 있습니다. 제출 경로에서도 같은 제약을 지켜야 합니다.
+이 비교를 버튼에 직접 넣으면 이동평균을 사용하지 않는 매수 후 보유 전략도 실행이 막힐 수 있습니다. 버튼의 비활성화만으로는 제출 함수에 잘못된 조건이 들어오는 것을 막을 수 없습니다.
 
 ## Do 예시
 
 ```tsx
+const invalid = useStore(store, invalidDraft)
+
 function submit() {
   const draft = store.getState()
   if (pending || invalidDraft(draft)) return
   run(requestConditions(draft))
 }
+
+return (
+  <form action={submit}>
+    <ConditionsFields />
+    <button type="submit" disabled={pending || invalid}>실행</button>
+  </form>
+)
 ```
 
-`src/backtest/configure/draft.ts`의 `invalidDraft`를 실행 버튼과 제출 함수가 공유합니다. 매수 후 보유로 바꾸면 숨긴 이동평균 값이 잘못되어도 실행할 수 있어야 합니다. 요청 본문에서 두 기간이 빠지는지도 확인합니다.
+입력 검증과 요청 변환은 폼 기능에 둡니다. 실행 버튼과 제출 함수가 여러 파일에 있다면 같은 `invalidDraft`를 공유합니다. 매수 후 보유로 바꾸면 숨긴 이동평균 값이 잘못되어도 실행할 수 있어야 합니다. 요청 본문에서 두 기간이 빠지는지도 확인합니다.
