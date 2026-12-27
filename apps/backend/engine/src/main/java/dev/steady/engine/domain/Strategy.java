@@ -1,5 +1,7 @@
 package dev.steady.engine.domain;
 
+import dev.steady.engine.domain.InvalidBacktestException.Reason;
+
 public enum Strategy {
     BUY_AND_HOLD,
     SMA_CROSSOVER {
@@ -7,7 +9,7 @@ public enum Strategy {
         void validate(Integer shortPeriod, Integer longPeriod) {
             boolean hasMissingPeriod = shortPeriod == null || longPeriod == null;
             if (hasMissingPeriod) {
-                throw new InvalidBacktestException("단기와 장기 이동평균 기간을 지정하세요.");
+                throw new InvalidBacktestException(Reason.MISSING_PERIODS);
             }
 
             MovingAveragePeriods.validate(shortPeriod, longPeriod);
@@ -17,7 +19,7 @@ public enum Strategy {
     void validate(Integer shortPeriod, Integer longPeriod) {
         boolean hasMovingAveragePeriods = shortPeriod != null || longPeriod != null;
         if (hasMovingAveragePeriods) {
-            throw new InvalidBacktestException("이동평균 기간은 교차 전략에만 사용할 수 있습니다.");
+            throw new InvalidBacktestException(Reason.UNEXPECTED_PERIODS);
         }
     }
 }

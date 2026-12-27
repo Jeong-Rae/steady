@@ -6,6 +6,7 @@ import dev.steady.app.backtest.domain.BacktestResult;
 import dev.steady.app.backtest.domain.Candle;
 import dev.steady.app.backtest.domain.EquityPoint;
 import dev.steady.app.backtest.domain.Fill;
+import dev.steady.app.backtest.domain.UnavailableTradingPeriodException;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -60,7 +61,9 @@ class BacktestControllerTest {
 
         investor.perform(post("/api/backtests").contentType("application/json").content(request))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_CASH"))
+                .andExpect(jsonPath("$.action").value("EDIT_CASH"));
     }
 
     @Test
@@ -73,7 +76,9 @@ class BacktestControllerTest {
 
         investor.perform(post("/api/backtests").contentType("application/json").content(request))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_PERIODS"))
+                .andExpect(jsonPath("$.action").value("EDIT_PERIODS"));
     }
 
     @Test
@@ -107,5 +112,22 @@ class BacktestControllerTest {
         assertThat(steps.getLast().get("series").size()).isOne();
         assertThat(steps.getLast().get("finalEquity").asLong()).isEqualTo(110);
         assertThat(steps.getLast().get("complete").asBoolean()).isTrue();
+    }
+
+    @Test
+    void 선행_일봉이_부족하면_스트림_시작_전에_시작일_변경을_제안한다() throws Exception {
+        when(backtests.run(any())).thenThrow(new UnavailableTradingPeriodException(
+                UnavailableTradingPeriodException.Reason.INSUFFICIENT_WARMUP));
+        var request = """
+                {"symbol":"005930","strategy":"SMA_CROSSOVER","start":"2021-12-20",
+                 "end":"2022-01-10","initialCash":100000,"shortPeriod":5,"longPeriod":20}
+                """;
+
+
+        investor.perform(post("/api/backtests/stream").contentType("application/json").content(request))
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.code").value("INSUFFICIENT_WARMUP"))
+                .andExpect(jsonPath("$.action").value("DELAY_START"))
+                .andExpect(jsonPath("$.suggestion").isNotEmpty());
     }
 }

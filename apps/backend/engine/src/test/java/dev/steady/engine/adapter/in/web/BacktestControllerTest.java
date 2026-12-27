@@ -50,7 +50,8 @@ class BacktestControllerTest {
 
         investor.perform(post("/simulations").contentType("application/json").content(request))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_CASH"));
     }
 
     @Test
@@ -63,6 +64,25 @@ class BacktestControllerTest {
 
         investor.perform(post("/simulations").contentType("application/json").content(request))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("INVALID_PERIODS"));
+    }
+
+    @Test
+    void 내부_오류의_파일_경로는_응답에서_제외한다() throws Exception {
+        when(backtests.run(any())).thenThrow(new IllegalStateException("/private/prices.csv"));
+        var request = """
+                {"symbol":"005930","strategy":"BUY_AND_HOLD","start":"2024-04-22",
+                 "end":"2024-04-23","initialCash":100000}
+                """;
+
+
+        investor.perform(post("/simulations")
+                        .header("X-Request-Id", "d530225c-7ce3-453b-b114-f76a59566ad7")
+                        .contentType("application/json").content(request))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.requestId").value("d530225c-7ce3-453b-b114-f76a59566ad7"))
+                .andExpect(jsonPath("$.code").value("SIMULATION_FAILED"))
+                .andExpect(jsonPath("$.detail").value("백테스트를 완료할 수 없습니다."));
     }
 }
