@@ -85,8 +85,8 @@ WTS와 TW는 이 문서에서 CSS 접두사를 줄여 쓴 표기입니다. 공�
 | 브랜드와 차트 | Primary 500 | `--brand` → EPV 500 |
 | 채운 버튼 | Primary 500 | `--button-fill` → `--action` → EPV 700(#665AFF) |
 | 마우스 올림과 누름 | Hover 600, Pressed 700 | 채운 버튼은 EPV 800과 900. 보조 버튼은 회색 9%, 17%를 사용하고 투명 버튼은 4%, 17%를 덮음 |
-| 키보드 초점 | Focus 500 | `:focus-visible` → `--focus` → EPV 900. 외곽선 3px, 간격 3px |
-| 약한 강조와 테두리 | Subtle 50, Weak 100, Border 200 | 선택 후보 강조는 `--select-highlight` → `--tint` → EPV 50. 일반 구분선은 `--line` → Grey 200 |
+| 키보드 초점 | Focus 500 | 버튼과 탭은 글자 밑줄, 입력란은 2px 안쪽 선 |
+| 약한 강조와 테두리 | Subtle 50, Weak 100, Border 200 | 선택 후보 강조는 `--select-highlight` → `--overlay`(회색 4%). 일반 구분선은 `--line` → Grey 200 |
 | 강한 강조 | Strong 800, Deep 900 | EPV 800은 주요 버튼에 마우스를 올렸을 때, 900은 선택한 옵션 글자에도 사용 |
 | 상승과 하락 | 브랜드 팔레트와 별도 | [시장별 등락](../apps/frontend/DESIGN.md#시장별-등락)에 따라 국내는 Red 700과 Blue 700, 미국은 Green 800과 Red 700 |
 
