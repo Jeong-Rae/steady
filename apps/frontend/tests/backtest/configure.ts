@@ -129,13 +129,13 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
-    async hasPeriodFailure(action: string, code: string, suggestion: string) {
+    async hasFailure(status: number, action: string, code: string, suggestion: string) {
       await page.setViewportSize({ width: 390, height: 720 })
       const respond = api.holdNext()
       respond({
-        status: 422,
+        status,
         contentType: 'application/problem+json',
-        body: JSON.stringify({ code, action, detail: '일봉이 부족합니다.', suggestion }),
+        body: JSON.stringify({ code, action, detail: '입력 조건을 확인하세요.', suggestion }),
       })
       await page.goto('/')
       await expect(error).toContainText(suggestion)
@@ -151,6 +151,16 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(summary).toBeVisible()
       await expect(error).toBeHidden()
       expect(api.requests).toEqual([defaults, { ...defaults, start: date }])
+    },
+
+    async canCorrectCash(amount: number) {
+      await error.getByRole('button', { name: '초기 투자금 수정' }).click()
+      await expect(cash).toBeFocused()
+      await cash.fill(String(amount))
+      await run.click()
+      await expect(summary).toBeVisible()
+      await expect(error).toBeHidden()
+      expect(api.requests).toEqual([defaults, { ...defaults, initialCash: amount }])
     },
 
     async canRetryAfterFailure(status: number) {
