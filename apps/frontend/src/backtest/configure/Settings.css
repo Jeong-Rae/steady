@@ -1,12 +1,5 @@
 .settings {
   --font-s: 13px;
-
-  .reset {
-    margin-right: -6px;
-  }
-  .toggle {
-    display: none;
-  }
   form {
     display: grid;
     gap: var(--space-s);
@@ -41,22 +34,10 @@
     letter-spacing: -0.035em;
     font-weight: 880;
   }
-  .period-input {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(2, var(--height-s));
-    gap: var(--space-xs);
-  }
-  .period-input button {
-    padding: 0;
-    font-size: 18px;
-  }
   .period-input input,
   .cash input {
     text-align: right;
     margin-right: var(--space-xs);
-  }
-  .period-input:has([aria-invalid='true']) {
-    --s3d-comp-form-border: var(--s3d-comp-form-error);
   }
   form p,
   .cash small {
@@ -70,32 +51,6 @@
     padding-top: var(--space-l);
     margin-top: var(--space-s);
   }
-  .cash {
-    row-gap: var(--space-xs);
-  }
-  .cash small {
-    grid-column: 2;
-  }
-  .presets {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-xs);
-  }
-  .presets button {
-    padding: 0;
-  }
-  input[type='date'] {
-    width: 100%;
-  }
-  input[type='date']::-webkit-calendar-picker-indicator {
-    opacity: 0.56;
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-  }
-  input[type='date'][aria-invalid='true']:not(:focus) {
-    box-shadow: inset 0 0 0 1px var(--s3d-comp-form-error);
-  }
   .run-backtest {
     margin-top: var(--space-m);
   }
@@ -106,22 +61,11 @@
     &[data-open='false'] > .row {
       border: 0;
     }
-    .toggle {
-      display: flex;
-    }
-    .reset {
-      margin: 0 6px 0 auto;
-    }
-    &[data-open='false'] :is(form, .reset) {
+    &[data-open='false'] form {
       display: none;
     }
     form {
       padding-bottom: var(--space-s);
-    }
-  }
-  @media (max-width: 380px) {
-    .row button {
-      padding: 0 6px;
     }
   }
 }

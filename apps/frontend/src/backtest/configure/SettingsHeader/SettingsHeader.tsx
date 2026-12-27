@@ -1,3 +1,4 @@
+import './SettingsHeader.css'
 import { Button } from '~/Button'
 
 function ResetSettingsButton({ reset }: { reset: () => void }) {

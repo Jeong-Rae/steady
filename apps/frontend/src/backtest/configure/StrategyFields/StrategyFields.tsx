@@ -1,3 +1,4 @@
+import './StrategyFields.css'
 import { Button } from '~/Button'
 import { UnitInput } from '~/UnitInput'
 import { Select } from '~/Select'

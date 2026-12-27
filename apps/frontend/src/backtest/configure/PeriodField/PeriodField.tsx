@@ -1,3 +1,4 @@
+import './PeriodField.css'
 import { Numeral } from '~/Numeral'
 import controls from '~/control.module.css'
 import { pick } from 'es-toolkit'

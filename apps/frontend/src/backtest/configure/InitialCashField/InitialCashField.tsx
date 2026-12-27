@@ -1,3 +1,4 @@
+import './InitialCashField.css'
 import { useBooleanState } from 'react-simplikit'
 import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
