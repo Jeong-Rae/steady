@@ -37,21 +37,27 @@ final class OpenDataPrices implements PriceSource {
             var body = result.required("body");
             int count = Integer.parseInt(body.required("totalCount").asString());
             var items = body.at("/items/item");
-            if ((total >= 0 && total != count) || !items.isArray() || items.isEmpty()
-                    || received + items.size() > count) {
+            boolean totalChanged = page > 1 && total != count;
+            boolean hasRows = items.isArray() && !items.isEmpty();
+            boolean exceedsTotal = received + items.size() > count;
+            if (totalChanged || !hasRows || exceedsTotal) {
                 throw new IOException("공공데이터 조회 건수가 일치하지 않습니다.");
             }
             total = count;
             for (var item : items) {
-                if (!SYMBOL.equals(item.required("srtnCd").asString())) {
-                    throw new IOException("공공데이터 종목 코드가 일치하지 않습니다.");
-                }
-                var date = LocalDate.parse(item.required("basDt").asString(), BASIC_ISO_DATE);
-                accept.accept(new DailyPrice(date, number(item, "mkp"), number(item, "hipr"),
-                        number(item, "lopr"), number(item, "clpr"), number(item, "trqu")));
-                received++;
+                accept.accept(parsePrice(item));
             }
+            received += items.size();
         }
+    }
+
+    private static DailyPrice parsePrice(JsonNode item) throws IOException {
+        if (!SYMBOL.equals(item.required("srtnCd").asString())) {
+            throw new IOException("공공데이터 종목 코드가 일치하지 않습니다.");
+        }
+        var date = LocalDate.parse(item.required("basDt").asString(), BASIC_ISO_DATE);
+        return new DailyPrice(date, number(item, "mkp"), number(item, "hipr"),
+                number(item, "lopr"), number(item, "clpr"), number(item, "trqu"));
     }
 
     private static long number(JsonNode row, String field) {
