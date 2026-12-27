@@ -6,7 +6,7 @@ import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { dateRangeError, firstDate, inDateRange, lastDate, useDraftStore } from '../draft'
 import { Button } from '~/Button'
-import type { Conditions } from '../../model'
+import type { Conditions } from '../../conditions'
 
 function periodStart(end: string, months: number) {
   const d = new Date(end)

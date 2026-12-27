@@ -5,7 +5,7 @@ import { Select } from '~/Select'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { pick } from 'es-toolkit'
-import { strategies } from '../../model'
+import { strategies } from '../../conditions'
 import { invalidPeriods, useDraftStore } from '../draft'
 
 export function StrategyFields() {

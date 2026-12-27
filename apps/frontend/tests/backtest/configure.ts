@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { defaults } from '../../src/backtest/model'
+import { defaults } from '../../src/backtest/conditions'
 import { result } from '../backtestFixture'
 import type { BacktestApi } from './api'
 

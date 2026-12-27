@@ -1,4 +1,4 @@
-import type { Result } from '../model'
+import type { Result } from '../result'
 
 export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
 export type Mode = keyof typeof modes | 'price'

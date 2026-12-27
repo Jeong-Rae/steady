@@ -1,4 +1,4 @@
-import type { Result } from '../src/backtest/model'
+import type { Result } from '../src/backtest/result'
 
 export const initial = 10_000_000
 export const result: Result = {

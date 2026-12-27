@@ -4,7 +4,7 @@ import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
 import { Numeral } from '~/Numeral'
 import { UnitInput } from '~/UnitInput'
-import { amount } from '../../model'
+import { amount } from '../../format'
 
 export function InitialCashField() {
   const store = useDraftStore()

@@ -8,7 +8,7 @@ import * as Tabs from '~/Tabs'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
 import { modes } from '../equity'
-import type { Result } from '../../model'
+import type { Result } from '../../result'
 
 const Chart = lazy(() => import('../Chart'))
 
