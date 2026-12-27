@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,8 +27,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("/api/backtests 요청과 응답")
 class BacktestControllerTest {
     private final RunBacktestUsecase backtests = mock(RunBacktestUsecase.class);
-    private final JsonMapper json = JsonMapper.builder().build();
-    private final MockMvc investor = MockMvcBuilders.standaloneSetup(new BacktestController(backtests, json))
+    private final JsonMapper json = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
+    private final MockMvc investor = MockMvcBuilders
+            .standaloneSetup(new BacktestController(backtests, new NdjsonStream(json)))
             .setControllerAdvice(new BacktestExceptionHandler())
             .build();
 
@@ -94,6 +96,7 @@ class BacktestControllerTest {
 
 
         assertThat(response.getContentType()).startsWith("application/x-ndjson");
+        assertThat(response.getContentAsString()).endsWith("\n");
         var steps = response.getContentAsString().lines().map(json::readTree).toList();
         assertThat(steps).hasSize(2);
         assertThat(steps.getFirst().get("complete").asBoolean()).isFalse();
