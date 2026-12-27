@@ -1,0 +1,48 @@
+.trades {
+  table {
+    border-spacing: 0;
+    width: 100%;
+    text-align: right;
+    white-space: nowrap;
+    font-size: var(--font-s);
+    line-height: var(--leading-s);
+    color: var(--s3d-comp-page-foreground);
+    border-top: 1px solid var(--s3d-comp-panel-border);
+  }
+  td,
+  th {
+    height: 36px;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--s3d-comp-panel-border);
+    font-weight: 600;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--s3d-comp-panel-background);
+    color: var(--s3d-comp-page-caption);
+  }
+  tr > :first-child {
+    text-align: left;
+    padding-left: var(--space-m);
+  }
+  tr > :last-child {
+    padding-right: var(--space-m);
+  }
+  tbody tr:hover {
+    background: var(--s3d-comp-trades-hover);
+  }
+  .buy {
+    color: var(--s3d-comp-badge-buy);
+  }
+  .sell {
+    color: var(--s3d-comp-badge-sell);
+  }
+  p {
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--s3d-comp-page-caption);
+    font-size: var(--font-s);
+  }
+}
