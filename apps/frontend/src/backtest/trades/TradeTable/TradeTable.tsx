@@ -1,5 +1,6 @@
 import { Numeral } from '~/Numeral'
-import { amount, dateText, type Fill } from '../../model'
+import { amount, dateText } from '../../format'
+import type { Fill } from '../../result'
 import type { TradeFilter } from '../filters'
 import './TradeTable.css'
 

@@ -1,6 +1,6 @@
 import { Numeral } from '~/Numeral'
 import * as Tabs from '~/Tabs'
-import type { Fill } from '../model'
+import type { Fill } from '../result'
 import { filters } from './filters'
 import { TradeTable } from './TradeTable'
 import './Trades.css'

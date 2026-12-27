@@ -1,9 +1,8 @@
 import './BacktestPage.css'
 import { useRef } from 'react'
 import type { EditAction } from '../failure'
-import { Settings } from '../configure'
-import { Results } from '../results'
-import { useBacktest } from './useBacktest'
+import { Settings, useBacktest } from '../run'
+import { Results } from './Results'
 
 export function BacktestPage() {
   const editSettings = useRef<(action: EditAction) => void>(null)

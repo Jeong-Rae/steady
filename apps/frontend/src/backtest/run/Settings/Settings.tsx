@@ -1,15 +1,15 @@
 import './Settings.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
-import type { EditAction } from '../failure'
+import type { EditAction } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
-import type { Conditions } from '../model'
-import { createDraft, DraftContext, invalidDraft, requestConditions } from './draft'
-import { SettingsHeader } from './SettingsHeader'
-import { StrategyFields } from './StrategyFields'
-import { PeriodField } from './PeriodField'
-import { InitialCashField } from './InitialCashField'
-import { RunBacktestButton } from './RunBacktestButton'
+import type { Conditions } from '../../conditions'
+import { createDraft, DraftContext, invalidDraft, requestConditions } from '../draft'
+import { SettingsHeader } from '../SettingsHeader'
+import { StrategyFields } from '../StrategyFields'
+import { PeriodField } from '../PeriodField'
+import { InitialCashField } from '../InitialCashField'
+import { RunBacktestButton } from '../RunBacktestButton'
 
 type SettingsProps = {
   pending: boolean

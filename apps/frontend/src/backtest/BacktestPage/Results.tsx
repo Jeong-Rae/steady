@@ -4,8 +4,9 @@ import { BacktestFailure, editActions, type EditAction } from '../failure'
 import { Delay } from '@suspensive/react'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades } from '../trades'
-import { RetryButton } from './RetryButton'
-import type { Conditions, Result } from '../model'
+import { RetryButton } from '../run'
+import type { Conditions } from '../conditions'
+import type { Result } from '../result'
 
 type ResultsProps = {
   request: Conditions
