@@ -1,7 +1,9 @@
 package dev.steady.app.backtest.adapter.in.web;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.io.OutputStream;
 import java.time.Duration;
 import java.util.Iterator;
 import org.springframework.http.MediaType;
@@ -25,21 +27,26 @@ final class NdjsonStream {
 
     StreamingResponseBody write(HttpServletResponse response, Iterator<?> records, Duration interval) {
         response.setContentType(MediaType.APPLICATION_NDJSON_VALUE);
-        return output -> {
-            try (var generator = writer.createGenerator(output)) {
-                while (records.hasNext()) {
-                    writer.writeValue(generator, records.next());
-                    generator.writeRaw('\n');
-                    generator.flush();
-                    response.flushBuffer();
-                    if (records.hasNext()) {
-                        Thread.sleep(interval);
-                    }
+        return output -> writeRecords(output, response, records, interval);
+    }
+
+    private void writeRecords(OutputStream output, HttpServletResponse response, Iterator<?> records,
+                              Duration interval) throws IOException {
+        try (var generator = writer.createGenerator(output)) {
+            while (records.hasNext()) {
+                writer.writeValue(generator, records.next());
+                generator.writeRaw('\n');
+                generator.flush();
+                response.flushBuffer();
+                if (records.hasNext()) {
+                    Thread.sleep(interval);
                 }
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                throw new InterruptedIOException();
             }
-        };
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            var failure = new InterruptedIOException("백테스트 결과 전송이 중단되었습니다.");
+            failure.initCause(interrupted);
+            throw failure;
+        }
     }
 }

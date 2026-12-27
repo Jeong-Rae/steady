@@ -3,6 +3,7 @@ package dev.steady.app.backtest.adapter.in.web;
 import dev.steady.app.backtest.domain.BacktestResult;
 import dev.steady.app.backtest.domain.EquityPoint;
 import dev.steady.app.backtest.domain.Fill;
+import java.time.LocalDate;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -38,25 +39,34 @@ final class BacktestReplay implements Iterator<BacktestReplay.Step> {
         int start = dayIndex;
         dayIndex = Math.min(start + batchSize, result.series().size());
         var days = result.series().subList(start, dayIndex);
-        for (var day : days) {
-            peak = Math.max(peak, day.equity());
-            drawdown = Math.max(drawdown, (double) (peak - day.equity()) / peak);
+        var lastDay = days.getLast();
+        var fills = fillsThrough(lastDay.candle().date());
+
+        if (!hasNext()) {
+            return new Step(start, true, days, fills,
+                    result.finalEquity(), result.cumulativeReturn(), result.maxDrawdown());
         }
 
-        var date = days.getLast().candle().date();
+        trackDrawdown(days);
+        long equity = lastDay.equity();
+        double gain = (double) (equity - initialCash) / initialCash;
+        return new Step(start, false, days, fills, equity, gain, drawdown);
+    }
+
+    private List<Fill> fillsThrough(LocalDate date) {
         var fills = result.fills();
         int firstFill = fillIndex;
         while (fillIndex < fills.size() && !fills.get(fillIndex).date().isAfter(date)) {
             fillIndex++;
         }
+        return fills.subList(firstFill, fillIndex);
+    }
 
-        boolean complete = !hasNext();
-        long equity = days.getLast().equity();
-        double gain = (double) (equity - initialCash) / initialCash;
-        return new Step(start, complete, days, fills.subList(firstFill, fillIndex),
-                complete ? result.finalEquity() : equity,
-                complete ? result.cumulativeReturn() : gain,
-                complete ? result.maxDrawdown() : drawdown);
+    private void trackDrawdown(List<EquityPoint> days) {
+        for (var day : days) {
+            peak = Math.max(peak, day.equity());
+            drawdown = Math.max(drawdown, (double) (peak - day.equity()) / peak);
+        }
     }
 
     record Step(int start, boolean complete, List<EquityPoint> series, List<Fill> fills,
