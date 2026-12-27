@@ -21,7 +21,21 @@ export default {
     screenReader: 'label로 선택 기준 안내',
     triggers: ['onChange'],
   },
-  tokens: { color: { 'select-bg': '--paper', 'select-highlight': '--overlay' } },
+  tokens: {
+    color: {
+      'form-background': '--s3d-sem-surface-default',
+      'form-foreground': '--s3d-sem-text-primary',
+      'form-border': '--s3d-sem-border-input',
+      'form-hover': '--s3d-sem-border-hover',
+      'form-focus': '--s3d-sem-border-brand-focus',
+      'select-icon': '--s3d-sem-text-tertiary',
+      'select-background': '--s3d-sem-surface-raised',
+      'select-highlight': '--s3d-sem-fill-neutral',
+      'select-selected': '--s3d-sem-text-brand',
+      'select-shadow': '--s3d-sem-shadow-default',
+      'select-shadow-light': '--s3d-sem-shadow-light',
+    },
+  },
   aiHints: {
     priority: 'medium',
     keywords: ['목록', '선택'],

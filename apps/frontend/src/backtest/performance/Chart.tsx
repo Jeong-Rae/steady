@@ -42,11 +42,11 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
 
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
-    const color = (name: string) => style.getPropertyValue('--' + name).trim()
+    const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
     const chart = createChart(node, {
       autoSize: true,
-      layout: { colorParsers: [parseColor], textColor: color('muted'), fontFamily: style.fontFamily },
-      grid: { vertLines: { visible: false }, horzLines: { color: color('line') } },
+      layout: { colorParsers: [parseColor], textColor: color('label'), fontFamily: style.fontFamily },
+      grid: { vertLines: { visible: false }, horzLines: { color: color('grid') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
       localization: { locale: 'ko-KR', priceFormatter: axisAmount },
@@ -59,25 +59,32 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     function draw() {
       if (mode === 'simple' || stock) {
         const line = chart.addSeries(LineSeries, {
-          ...options, color: color('brand'), lineWidth: 2, pointMarkersVisible: data.length === 1,
+          ...options, color: color('line'), lineWidth: 2, pointMarkersVisible: data.length === 1,
         })
         line.setData(data.map(({ time, value }) => ({ time, value })))
-        return line
+        return { series: line, recolor: () => line.applyOptions({ color: color('line') }) }
       }
       const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
-      const up = color('positive-fill')
-      const down = color('negative-fill')
-      const flat = color('flat')
-      bars.setData(data.map(({ time, open, high, low, close }) => {
-        const fill = close > open ? up : close < open ? down : flat
-        return { time, open, high, low, close, color: fill, wickColor: fill }
-      }))
-      return bars
+      function recolor() {
+        const up = color('up')
+        const down = color('down')
+        const flat = color('flat')
+        bars.setData(data.map(({ time, open, high, low, close }) => {
+          const fill = close > open ? up : close < open ? down : flat
+          return { time, open, high, low, close, color: fill, wickColor: fill }
+        }))
+      }
+      recolor()
+      return { series: bars, recolor }
     }
-    const series = draw()
+    const { series, recolor } = draw()
+    const observer = new MutationObserver(recolor)
+    observer.observe(document.documentElement, {
+      attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'],
+    })
     if (!stock) {
       series.createPriceLine({
-        price: initial, color: color('muted'), lineStyle: LineStyle.Dashed,
+        price: initial, color: color('label'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
       })
     }
@@ -90,7 +97,10 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       setCursor(i)
       chart.setCrosshairPosition(day.value, day.time, series)
     }
-    return () => chart.remove()
+    return () => {
+      observer.disconnect()
+      chart.remove()
+    }
   }, [data, initial, mode, stock, setCursor])
 
   const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'

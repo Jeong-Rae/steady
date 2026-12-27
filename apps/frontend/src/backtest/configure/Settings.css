@@ -20,7 +20,7 @@
     line-height: var(--leading-s);
     min-width: 0;
     font-size: var(--font-s);
-    color: var(--text);
+    color: var(--s3d-comp-page-description);
     font-weight: 600;
   }
   .stock {
@@ -32,15 +32,15 @@
     font-size: var(--font-m);
     line-height: var(--leading-m);
     font-weight: 600;
-    color: var(--ink);
+    color: var(--s3d-comp-page-foreground);
     gap: var(--space-s);
-    background: var(--overlay);
+    background: var(--s3d-comp-stock-background);
   }
   .samsung {
     display: grid;
     place-items: center;
-    background: #092592;
-    color: var(--paper);
+    background: var(--s3d-comp-stock-logo);
+    color: var(--s3d-comp-stock-foreground);
     width: 30px;
     height: 30px;
     border-radius: 9px;
@@ -74,7 +74,7 @@
     padding: 0 var(--space-s);
     width: 100%;
     font-size: var(--font-s);
-    color: var(--ink);
+    color: var(--s3d-comp-form-foreground);
   }
   .dates input::-webkit-calendar-picker-indicator {
     opacity: 0.56;
@@ -86,7 +86,7 @@
     margin-top: var(--space-xs);
   }
   .dates input[aria-invalid='true']:not(:focus) {
-    box-shadow: inset 0 0 0 1px var(--danger);
+    box-shadow: inset 0 0 0 1px var(--s3d-comp-form-error);
   }
   @media (max-width: 960px) {
     &[data-open='false'] {

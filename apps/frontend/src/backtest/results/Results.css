@@ -9,7 +9,7 @@
   justify-content: center;
   gap: 18px;
   font-size: var(--font-s);
-  color: var(--text);
+  color: var(--s3d-comp-page-description);
   min-height: 220px;
   display: flex;
   align-items: center;
