@@ -5,7 +5,7 @@ import type { BacktestApi } from './api'
 
 export function configure(page: Page, api: BacktestApi) {
   const cash = page.getByLabel('초기 투자금')
-  const short = page.getByLabel('단기 이동평균')
+  const short = page.getByRole('spinbutton', { name: '단기 이동평균' })
   const run = page.getByRole('button', { name: '백테스트 실행' })
   const criteria = page.locator('.criteria')
   const summary = page.locator('.summary')
@@ -20,6 +20,24 @@ export function configure(page: Page, api: BacktestApi) {
   }
 
   return {
+    async canAdjustPeriodsAtWidth(width: number) {
+      await page.setViewportSize({ width, height: 720 })
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      await short.fill('2')
+      const decrease = page.getByRole('button', { name: '단기 이동평균 하루 줄이기' })
+      await decrease.click()
+      await expect(short).toHaveValue('1')
+      await expect(decrease).toBeDisabled()
+      await short.fill('19')
+      await page.getByRole('button', { name: '단기 이동평균 하루 늘리기' }).click()
+      await expect(short).toHaveValue('20')
+      await expect(page.getByRole('alert')).toBeVisible()
+      await expect(page.getByRole('button', { name: '백테스트 실행' })).toBeDisabled()
+      await page.getByRole('button', { name: /6\s*개월/ }).click()
+      await expect(page.getByLabel('시작일')).toHaveValue('2025-07-01')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    },
+
     async hasInvalidPeriods(shortDays: number) {
       await short.fill(String(shortDays))
       await expect(run).toBeDisabled()

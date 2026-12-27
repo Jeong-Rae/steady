@@ -1,0 +1,24 @@
+.settings {
+  .reset {
+    margin-right: -6px;
+  }
+  .toggle {
+    display: none;
+  }
+  @media (max-width: 960px) {
+    .toggle {
+      display: flex;
+    }
+    .reset {
+      margin: 0 6px 0 auto;
+    }
+    &[data-open='false'] .reset {
+      display: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .row button {
+      padding: 0 6px;
+    }
+  }
+}

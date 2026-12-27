@@ -1,0 +1,42 @@
+import { Numeral } from '~/Numeral'
+import { amount, dateText, type Fill } from '../../model'
+import type { TradeFilter } from '../filters'
+import './TradeTable.css'
+
+type TradeTableProps = {
+  fills: Fill[]
+  pending: boolean
+  filter: TradeFilter
+}
+
+export function TradeTable({ fills, pending, filter }: TradeTableProps) {
+  const rows = filter.value === 'ALL' ? fills : fills.filter(fill => fill.side === filter.value)
+  if (!rows.length) {
+    return <p>{pending ? '아직' : '이 기간에'} {filter.subject}가 없어요.</p>
+  }
+
+  return (
+    <table aria-label="거래 내역">
+      <thead>
+        <tr>
+          <th>체결일</th>
+          <th>구분</th>
+          <th>체결가</th>
+          <th>수량</th>
+          <th>거래 금액</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ date, side, price, quantity }) => (
+          <tr key={date + side}>
+            <td><Numeral>{dateText(date)}</Numeral></td>
+            <td className={side === 'BUY' ? 'buy' : 'sell'}>{side === 'BUY' ? '매수' : '매도'}</td>
+            <td><Numeral>{amount(price)}</Numeral>원</td>
+            <td><Numeral>{amount(quantity)}</Numeral>주</td>
+            <td><Numeral>{amount(price * quantity)}</Numeral>원</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

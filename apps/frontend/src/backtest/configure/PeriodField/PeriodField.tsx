@@ -1,3 +1,4 @@
+import './PeriodField.css'
 import { Numeral } from '~/Numeral'
 import controls from '~/control.module.css'
 import { pick } from 'es-toolkit'
@@ -43,22 +44,23 @@ export function PeriodField() {
   const update = store.setState
   const error = dateRangeError(dates)
   return (
-    <div className="field">
-      <span>투자 기간</span>
-      <div className="presets">
-        {[3, 6, 12, 36].map((months) => (
-          <PeriodButton key={months} months={months} dates={dates} update={update} />
-        ))}
+    <>
+      <div className="field period">
+        <span>투자 기간</span>
+        <div className="presets">
+          {[3, 6, 12, 36].map((months) => (
+            <PeriodButton key={months} months={months} dates={dates} update={update} />
+          ))}
+        </div>
       </div>
-      <div className="dates">
-        {(['start', 'end'] as const).map(key => {
-          const invalid = error?.[key] ?? false
-          return (
+      {(['start', 'end'] as const).map(key => {
+        const invalid = error?.[key] ?? false
+        return (
+          <label key={key} className="field">
+            {key === 'start' ? '시작일' : '종료일'}
             <input
-              key={key}
               className={controls.field}
               type="date"
-              aria-label={key === 'start' ? '시작일' : '종료일'}
               aria-invalid={invalid}
               aria-describedby={invalid ? 'period-error' : undefined}
               required
@@ -67,10 +69,10 @@ export function PeriodField() {
               value={dates[key]}
               onChange={e => update({ [key]: e.target.value })}
             />
-          )
-        })}
-      </div>
+          </label>
+        )
+      })}
       {error && <p id="period-error" role="alert">{error.message}</p>}
-    </div>
+    </>
   )
 }

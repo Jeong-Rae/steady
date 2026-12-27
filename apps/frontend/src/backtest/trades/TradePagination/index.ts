@@ -1,1 +1,0 @@
-export { TradePagination } from './TradePagination'
