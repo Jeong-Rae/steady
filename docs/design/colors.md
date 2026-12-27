@@ -1,107 +1,31 @@
-# S3D Color Token Design
+# Steady 색상 시스템
 
-**버전:** 3.1.0
-
-**범위:** Light Mode · Standard / Investing
-
-**색상 기준:** OKLCH 원본, sRGB HEX 출력
-
-## 설계 원칙
-
-S3D는 하나의 공통 Base Palette와 Theme별 Semantic 참조 규칙, 공통 Component 참조로 구성합니다. 브랜드와 모드를 변경해도 Base 색상값은 유지됩니다.
-
-- Brand는 브랜드 팔레트만 선택합니다. EPV, S3D Indigo(A3), Deep Indigo, Toss Blue(Reference)를 지원합니다.
-- Standard는 Brand 500, Investing은 Brand 600을 기본 Fill로 사용합니다.
-- Red, Green, Sky Blue 및 Grey의 Semantic 단계는 같은 Theme 안에서 모든 Brand에 동일합니다. Deep Indigo에 추가 단계 보정을 적용하지 않습니다.
-- Fill 전경색은 White, Weak/Ghost는 해당 컬러 계열의 전경색을 사용합니다. 본문과 중립 Surface는 Grey 계열로 구성합니다.
-- 단계는 시각적 무게를 기준으로 정의합니다. 대비율에 따라 Base나 Semantic 단계를 자동으로 변경하지 않습니다.
-- 원본 OKLCH의 L/H를 보존하고, sRGB 색역을 벗어날 때 C를 감소시킵니다. HEX는 변환·양자화 결과이며 원본은 OKLCH입니다.
-- 이번 문서는 라이트모드만 정의합니다. Midnight Slate는 원본 팔레트로 유지합니다.
-
-## Token Architecture
-
-```mermaid
-flowchart TD
-    B["Base: 공통 팔레트 / OKLCH"]
-    T["Theme: Standard / Investing"]
-    R["Brand: EPV / Indigo / Deep / Toss Blue"]
-    S["Semantic: Target / Role / State·Variant"]
-    C["Component: Button / Badge / Form / Chart"]
-    B --> S
-    T --> S
-    R --> S
-    S --> C
-```
-
-| 계층 | 책임 | 예시 |
-|---|---|---|
-| Base | 컬러 원본과 단계 | `epv-500` |
-| Semantic | 적용 대상·의미·상태 | `fill-brand-weak` |
-| Component | 컴포넌트와 상태의 의미 참조 | `button-weak-background` |
-| Theme | Semantic 참조 단계 결정 | Standard / Investing |
-| Brand | Brand 역할의 팔레트 결정 | `a3` |
-
-## Theme과 Brand
-
-Theme과 Brand를 독립적으로 선택합니다. 2개 Theme × 4개 Brand, 총 8개 조합을 지원합니다.
-
-### Brand 기본 Fill
+브랜드 팔레트와 화면 모드를 독립적으로 선택합니다. 백테스트의 기본 조합은 S3D Indigo(A3)와 Investing입니다. 두 모드 모두 밝은 화면에 적용합니다.
 
 | Brand | ID | Standard 500 | Investing 600 |
 |---|---|---|---|
 | EPV | `epv` | `#7B80FF` | `#706EFF` |
 | S3D Indigo (A3) | `a3` | `#5769E3` | `#4C59D7` |
 | Deep Indigo | `deep` | `#3E488D` | `#374087` |
-| Toss Blue (Reference) | `tds` | `#3182F6` | `#2272EB` |
 
-### Palette 역할
+## 팔레트 역할과 시장 색상
 
 | 역할 | 참조 팔레트 | 의미 |
 |---|---|---|
 | `neutral` | TDS Cool Grey (`grey`) | 중립 Surface·본문·경계 |
 | `success` | S3D Green (`green`) | 성공·정상 |
 | `danger` | S3D Red (`red`) | 오류·위험 |
-| `market-up` | S3D Red (`red`) | 시장 상승·매수 예시 |
-| `market-down` | S3D Sky Blue (`sky`) | 시장 하락·매도 예시 |
+| `market-up` | S3D Red (`red`) | 국내 시장 상승·매수 |
+| `market-down` | S3D Sky Blue (`sky`) | 국내 시장 하락·매도 |
 | `brand` | 현재 Brand | 주요 액션·강조·브랜드 차트 |
 
 시장 방향과 일반 상태는 독립적인 Semantic 역할입니다. Red가 Market Up과 Danger에 함께 사용되더라도 참조 관계는 별개로 유지합니다. Green은 Success에 사용합니다.
 
-### 계좌 화면의 증감 및 주문
+미국 시장(`data-market="us"`)은 상승에 Green, 하락에 Red를 사용합니다. 국내 시장은 `data-market="kr"`로 지정합니다. 매매 배지와 오류는 각각의 역할을 유지합니다. 손익에는 색상과 부호를 함께 표시합니다.
 
-계좌 화면에는 거래내역을 표시하지 않습니다. 매수·매도 버튼은 Investing에서만 표시합니다.
+## Semantic 참조표
 
-| Component | Standard | Investing |
-|---|---|---|
-| `account-change-increase` | Brand 500 | Red 600 |
-| `account-change-decrease` | Brand 500 | Sky Blue 600 |
-| 매수 / 매도 버튼 | 숨김 | Market Up / Market Down |
-
-Standard에서는 증가와 감소 모두 현재 Brand의 Primary를 사용하고, + / − 부호로 구분합니다. Investing은 상승에 Red, 하락에 Sky Blue를 적용합니다. Success 및 Danger의 기존 상태 표시 규칙은 유지합니다.
-
-### 핵심 단계
-
-| 역할 | Standard | Investing |
-|---|---:|---:|
-| Fill | 500 | 600 |
-| Hover | 600 | 700 |
-| Pressed | 600 | 800 |
-| Strong | 600 | 700 |
-| Disabled | 300 / 70% | 300 / 70% |
-| Weak Default | 300 / 15% | 300 / 15% |
-| Weak Hover / Pressed | 300 / 34% | 300 / 34% |
-| Weak / Ghost Foreground | 500 | 600 |
-| Subtle | 500 / 9% | 600 / 9% |
-| On Fill | White | White |
-| Chart Line | 500 | 600 |
-| Chart Area | 500 / 12% | 600 / 12% |
-| Focus | 500 | 600 |
-
-알파는 원본 색상에 적용하며 실제 색상은 Surface와 합성됩니다. 고정된 50 또는 100 단계로 대체하지 않습니다.
-
-## Semantic Tokens
-
-아래 표는 원본 JSON과 StoryBook에서 사용되는 57개 Semantic 토큰 전체입니다. 역할 이름은 위 Palette 역할 표에 따라 실제 Base 팔레트로 해석합니다.
+표는 색상 역할의 설계 기준입니다. 현재 화면에서 사용하는 값과 화면에서 추가한 역할은 CSS에서 확인할 수 있습니다. [theme.css](../../apps/frontend/src/s3d/theme.css)
 
 | Semantic token | Standard | Investing |
 |---|---|---|
@@ -160,8 +84,6 @@ Standard에서는 증가와 감소 모두 현재 Brand의 Primary를 사용하�
 | `text-market-down` | `market-down-500` | `market-down-600` |
 | `text-on-market-down` | `#FFFFFF` | `#FFFFFF` |
 | `chart-market-down` | `market-down-500` | `market-down-600` |
-| `text-account-increase` | `brand-500` | `market-up-600` |
-| `text-account-decrease` | `brand-500` | `market-down-600` |
 
 ## Component Tokens
 
@@ -221,17 +143,14 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 | `button-market-down-hover` | `fill-market-down-hover` |
 | `button-market-down-pressed` | `fill-market-down-pressed` |
 | `button-market-down-foreground` | `text-on-market-down` |
-| `account-change-increase` | `text-account-increase` |
-| `account-change-decrease` | `text-account-decrease` |
 
-## Base Palette
+## Base 팔레트
 
-모든 Theme에서 아래 원본 OKLCH를 공유합니다. 팔레트는 50, 100~900의 10단계를 사용하며, Midnight Slate는 950을 추가로 유지합니다. 11개 팔레트의 수치는 이전 버전과 동일합니다. 표의 OKLCH는 저장된 원본 수치를 생략하지 않고 표기합니다.
-
+원본은 OKLCH로 관리합니다. sRGB 색역을 벗어나는 색은 밝기와 색상각을 유지하면서 채도를 낮춥니다. CSS에는 변환한 HEX를 적용합니다.
 
 ### EPV
 
-팔레트 ID: `epv` · Brand 후보
+팔레트 ID: `epv` · 브랜드
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -248,7 +167,7 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 
 ### S3D Indigo (A3)
 
-팔레트 ID: `a3` · Brand 후보
+팔레트 ID: `a3` · 브랜드
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -265,7 +184,7 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 
 ### Deep Indigo
 
-팔레트 ID: `deep` · Brand 후보
+팔레트 ID: `deep` · 브랜드
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -280,26 +199,9 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 | 800 | `#2D3273` | 0.3516667039 | 0.1102376137 | 275.84734357 |
 | 900 | `#272C64` | 0.3223305503 | 0.0974833846 | 275.64897966 |
 
-### Toss Blue (Reference)
-
-팔레트 ID: `tds` · Brand 후보
-
-| Step | sRGB HEX | OKLCH L | C | H(°) |
-|---:|---|---:|---:|---:|
-| 50 | `#E8F3FF` | 0.9594449527 | 0.0199649642 | 250.3828167 |
-| 100 | `#C9E2FF` | 0.9036296673 | 0.0480143056 | 252.21420655 |
-| 200 | `#90C2FF` | 0.8019145003 | 0.101897773 | 253.85368461 |
-| 300 | `#64A8FF` | 0.7245423479 | 0.1451468083 | 255.3431755 |
-| 400 | `#4593FC` | 0.6659527542 | 0.1739315879 | 256.79797132 |
-| 500 | `#3182F6` | 0.6201172569 | 0.1905828962 | 258.19814057 |
-| 600 | `#2272EB` | 0.5753674207 | 0.1982138427 | 259.2853847 |
-| 700 | `#1B64DA` | 0.5320514533 | 0.1942361943 | 260.15741397 |
-| 800 | `#1957C2` | 0.4855153423 | 0.1790485705 | 260.76922652 |
-| 900 | `#194AA6` | 0.4351099272 | 0.1576431711 | 261.52268945 |
-
 ### S3D Red
 
-팔레트 ID: `red` · Palette only
+팔레트 ID: `red` · 공통 팔레트
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -316,7 +218,7 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 
 ### S3D Green
 
-팔레트 ID: `green` · Palette only
+팔레트 ID: `green` · 공통 팔레트
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -333,7 +235,7 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 
 ### S3D Sky Blue
 
-팔레트 ID: `sky` · Palette only
+팔레트 ID: `sky` · 공통 팔레트
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -348,43 +250,9 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 | 800 | `#1262E7` | 0.5370988152 | 0.2143991949 | 260.80586222 |
 | 900 | `#1756CC` | 0.4913762813 | 0.1936363786 | 261.60441799 |
 
-### Unified Indigo
-
-팔레트 ID: `unified` · Palette only
-
-| Step | sRGB HEX | OKLCH L | C | H(°) |
-|---:|---|---:|---:|---:|
-| 50 | `#E8EFFF` | 0.9515691137 | 0.0228237318 | 266.90889362 |
-| 100 | `#C9D9FD` | 0.8848565063 | 0.0527306746 | 266.3582611 |
-| 200 | `#93B0F9` | 0.7638386637 | 0.1102046069 | 267.19426851 |
-| 300 | `#6D8FF4` | 0.6711007782 | 0.154517654 | 268.0615504 |
-| 400 | `#5475EC` | 0.6005470265 | 0.1828431049 | 268.70196361 |
-| 500 | `#4561E2` | 0.5471900836 | 0.1980523551 | 269.42680433 |
-| 600 | `#4459C6` | 0.5097365405 | 0.1707488262 | 270.89136407 |
-| 700 | `#4251AA` | 0.4717712264 | 0.1425905363 | 272.56629094 |
-| 800 | `#3E488D` | 0.4297685272 | 0.1135496659 | 274.41078176 |
-| 900 | `#393F6F` | 0.3863660592 | 0.0815229446 | 276.49316886 |
-
-### Vivid Indigo
-
-팔레트 ID: `vivid` · Palette only
-
-| Step | sRGB HEX | OKLCH L | C | H(°) |
-|---:|---|---:|---:|---:|
-| 50 | `#E8EFFF` | 0.9515691137 | 0.0228237318 | 266.90889362 |
-| 100 | `#C9D9FD` | 0.8848565063 | 0.0527306746 | 266.3582611 |
-| 200 | `#93B0F9` | 0.7638386637 | 0.1102046069 | 267.19426851 |
-| 300 | `#6D8FF4` | 0.6711007782 | 0.154517654 | 268.0615504 |
-| 400 | `#5475EC` | 0.6005470265 | 0.1828431049 | 268.70196361 |
-| 500 | `#4561E2` | 0.5471900836 | 0.1980523551 | 269.42680433 |
-| 600 | `#3D54DD` | 0.5154520494 | 0.2090590668 | 269.93482214 |
-| 700 | `#3749CF` | 0.4809227896 | 0.2053951269 | 270.44075437 |
-| 800 | `#3241BC` | 0.4471371506 | 0.1914956295 | 270.82016979 |
-| 900 | `#2C39A5` | 0.4084071989 | 0.1723117528 | 271.06151178 |
-
 ### TDS Cool Grey
 
-팔레트 ID: `grey` · Palette only
+팔레트 ID: `grey` · 공통 팔레트
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
@@ -398,103 +266,3 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 | 700 | `#4E5968` | 0.4601706895 | 0.0281490884 | 256.19271589 |
 | 800 | `#333D4B` | 0.3567757524 | 0.0278337978 | 256.82311745 |
 | 900 | `#191F28` | 0.2374441489 | 0.0195227674 | 258.35478562 |
-
-### Midnight Slate
-
-팔레트 ID: `slate` · Palette only
-
-| Step | sRGB HEX | OKLCH L | C | H(°) |
-|---:|---|---:|---:|---:|
-| 50 | `#EEEEF0` | 0.9496854265 | 0.0026650843 | 286.34897772 |
-| 100 | `#C6C7CC` | 0.8303688106 | 0.007007042 | 277.14283461 |
-| 200 | `#90919B` | 0.6590365695 | 0.0147408303 | 281.42115913 |
-| 300 | `#666874` | 0.5197448491 | 0.0189578834 | 278.19702728 |
-| 400 | `#4D4F5A` | 0.429851012 | 0.0182800407 | 277.43089624 |
-| 500 | `#3B3C47` | 0.3595563343 | 0.0189607937 | 281.28928443 |
-| 600 | `#2E2F3A` | 0.3087894327 | 0.0197251492 | 281.08107472 |
-| 700 | `#292A35` | 0.2887230971 | 0.0200719224 | 280.97399606 |
-| 800 | `#262732` | 0.2765194467 | 0.0202977455 | 280.89958949 |
-| 900 | `#1C1D27` | 0.2343059833 | 0.0192635963 | 280.32586031 |
-| 950 | `#080811` | 0.139687929 | 0.0198788864 | 283.52697286 |
-
-## 토큰 해석과 배포
-
-### 원본 데이터와 생성 규칙
-
-StoryBook 하단의 [JSON 저장]과 [CSS 저장]으로 실제 적용된 전체 토큰을 내보낼 수 있습니다. JSON을 기준으로 관리하고 CSS는 파생 산출물로 사용합니다.
-
-```json
-{
-  "brand": "a3",
-  "theme": "investing",
-  "semantic": {
-    "fill-brand": { "role": "brand", "step": 600 },
-    "fill-brand-weak": { "role": "brand", "step": 300, "alpha": 0.15 },
-    "text-on-brand": { "literal": "#FFFFFF" }
-  },
-  "component": {
-    "button-primary-background": "fill-brand",
-    "button-primary-foreground": "text-on-brand",
-    "button-weak-background": "fill-brand-weak",
-    "button-weak-foreground": "text-brand"
-  }
-}
-```
-
-위 JSON은 해석 구조를 보여 주는 예시입니다. 전체 원본은 StoryBook에서 내보냅니다.
-
-해석 절차:
-
-- Theme에서 Semantic의 역할·단계·Alpha를 읽습니다.
-- Brand와 Palette 역할을 통해 실제 Base 팔레트를 찾습니다.
-- 해당 단계의 OKLCH를 sRGB로 변환합니다.
-- Alpha는 별도의 합성 값으로 출력합니다.
-- Component 토큰은 Semantic 참조를 통해 색상을 사용합니다.
-
-### CSS 적용 예시
-
-```html
-<link rel="stylesheet" href="s3d-color-tokens.css">
-<div data-s3d-theme="investing" data-s3d-brand="a3">
-  <button class="primary">확인하기</button>
-</div>
-```
-
-```css
-.primary {
-  background: var(--s3d-comp-button-primary-background);
-  color: var(--s3d-comp-button-primary-foreground);
-}
-.primary:hover {
-  background: var(--s3d-comp-button-primary-hover);
-}
-.primary:active {
-  background: var(--s3d-comp-button-primary-pressed);
-}
-.primary:disabled {
-  background: var(--s3d-comp-button-primary-disabled);
-}
-.primary:focus-visible {
-  outline: 2px solid var(--s3d-comp-button-primary-focus);
-  outline-offset: 3px;
-}
-```
-
-Theme과 Brand를 같은 컨테이너에 지정합니다. Base 변수는 `--s3d-raw-`, Semantic 변수는 `--s3d-sem-`, Component 변수는 `--s3d-comp-` 접두사를 사용합니다. 팔레트 역할 해석에는 `--s3d-base-` 변수를 사용합니다.
-
-## 검증 기준
-
-- 모든 Brand와 Theme 조합에서 Semantic이 참조하는 Base 단계가 존재합니다.
-- Base는 Theme 적용 시 변경되거나 재표본화되지 않습니다.
-- 동일한 Theme에서는 Brand에 관계없이 Red, Green, Sky Blue, Grey의 단계·Alpha·색상값이 같습니다.
-- Component는 유효한 Semantic 토큰을 참조합니다.
-- 팔레트 탐색은 현재 Brand와 Theme을 변경하지 않습니다.
-- StoryBook은 가상 계좌 데이터와 예시 상호작용을 사용합니다.
-
-## 설계 근거와 범위
-
-Standard의 Fill 500, Active 600 및 Weak 300 / 15%, Active Weak 300 / 34%, Disabled 300 / 70%는 이전에 제공된 토스페이·토스플레이스 PC CSS 조사 결과를 참고했습니다. Standard Hover는 S3D 제안입니다.
-
-Investing의 600 / 700 / 800 상태 구조는 토스증권 WTS 조사에서 참조했지만, S3D에서는 공통 Base Palette에 직접 매핑합니다. 기존 TW 스케일을 복원하거나 TDS의 모든 내부 토큰을 재현하지 않습니다. Strong, Ghost, Focus, Badge, Form, Chart 및 Investing의 Weak/Disabled는 S3D 확장 규칙입니다.
-
-참고: [TDS 컬러 시스템 업데이트](https://toss.tech/article/tds-color-system-update), [TDS Colors](https://tossmini-docs.toss.im/tds-mobile/foundation/colors/), [TDS Button](https://tossmini-docs.toss.im/tds-mobile/components/button/).
