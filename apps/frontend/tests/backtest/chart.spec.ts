@@ -30,6 +30,14 @@ test('중간 결과를 표시하고 마지막 거래일까지 차트와 체결�
   await investor.canSeeCompletedStream()
 })
 
+for (const feature of ['ReadableStream.asyncIterator', 'TextDecoderStream'] as const) {
+  test(`${feature} 없이도 중간 결과부터 마지막 거래일까지 표시한다`, async ({ investor }) => {
+    await investor.hasBrowserWithout(feature)
+    await investor.hasFirstTradingDay()
+    await investor.canSeeCompletedStream()
+  })
+}
+
 test('완료 표시 없이 응답이 끝나면 오류를 안내한다', async ({ investor }) => {
   await investor.canSeeInterruptedStreamError()
 })

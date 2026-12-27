@@ -14,6 +14,13 @@ export function exploreChart(page: Page, requests: Conditions[]) {
   const opening = page.getByText(/시작 10,125,000원/)
 
   return {
+    async hasBrowserWithout(feature: 'ReadableStream.asyncIterator' | 'TextDecoderStream') {
+      await page.addInitScript(missing => {
+        if (missing === 'TextDecoderStream') Object.defineProperty(window, missing, { value: undefined })
+        else Reflect.deleteProperty(ReadableStream.prototype, Symbol.asyncIterator)
+      }, feature)
+    },
+
     async hasFirstTradingDay() {
       await page.addInitScript(data => {
         const fetch = window.fetch

@@ -47,23 +47,39 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
   const interrupted = new Error('결과를 끝까지 받지 못했어요. 다시 실행해 주세요.')
   if (!response.body) throw interrupted
 
-  let pending = ''
   let received = 0
-  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
-    const lines = (pending + chunk).split('\n')
-    pending = lines.pop()!
-    for (const line of lines) {
-      let step: Step
-      try {
-        step = JSON.parse(line)
-      } catch {
-        throw interrupted
-      }
-      if (step?.start !== received || !step.series?.length || !Array.isArray(step.fills)) throw interrupted
-      received += step.series.length
-      yield step
-      if (step.complete) return
+  for await (const line of readLines(response.body)) {
+    let step: Step
+    try {
+      step = JSON.parse(line)
+    } catch {
+      throw interrupted
     }
+    if (step?.start !== received || !step.series?.length || !Array.isArray(step.fills)) throw interrupted
+    received += step.series.length
+    yield step
+    if (step.complete) return
   }
   throw interrupted
+}
+
+async function* readLines(body: ReadableStream<Uint8Array>) {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let pending = ''
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      const lines = (pending + decoder.decode(value, { stream: !done })).split('\n')
+      pending = lines.pop()!
+      yield* lines
+      if (done) return
+    }
+  } finally {
+    try {
+      await reader.cancel()
+    } finally {
+      reader.releaseLock()
+    }
+  }
 }
