@@ -1,22 +1,14 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.0.6'
-}
-
-repositories {
-    mavenCentral()
-}
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    alias(libs.plugins.spring.boot)
 }
 
 dependencies {
-    implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
-    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    implementation 'org.ta4j:ta4j-core:0.18'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation platform(libs.spring.boot.bom)
+    implementation libs.spring.boot.webmvc
+    implementation libs.ta4j.core
+    testImplementation libs.spring.boot.test
+    testRuntimeOnly libs.junit.launcher
 }
 
 test {
@@ -41,6 +33,7 @@ tasks.register('dev') {
 
 tasks.register('serve', Exec) {
     dependsOn bootJarTask
+    workingDir projectDir
     doFirst {
         commandLine javaLauncher.get().executablePath.asFile, '-jar', archiveFile.get().asFile
         args localServerArgs

@@ -2,19 +2,11 @@ plugins {
     id 'java-library'
 }
 
-repositories {
-    mavenCentral()
-}
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
-}
-
 dependencies {
-    implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
-    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation platform(libs.spring.boot.bom)
+    implementation libs.spring.boot.webmvc
+    testImplementation libs.spring.boot.test
+    testRuntimeOnly libs.junit.launcher
 }
 
 test {

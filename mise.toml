@@ -1,0 +1,46 @@
+[tools]
+java = "temurin-25"
+node = "24"
+pnpm = "12.16.1"
+gradle = "9.8.1"
+
+[tasks.setup]
+description = "Install frontend dependencies"
+depends = ["frontend:setup"]
+
+[tasks."frontend:setup"]
+dir = "apps/frontend"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.test]
+description = "Run frontend and backend tests"
+depends = ["frontend:test", "backend:test"]
+
+[tasks."frontend:lint"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = "pnpm run lint"
+
+[tasks."frontend:test"]
+dir = "apps/frontend"
+depends = ["frontend:lint"]
+run = ["pnpm exec playwright install chromium", "pnpm test"]
+
+[tasks."backend:test"]
+run = "gradle :app:test :engine:test :backtest:test --parallel"
+
+[tasks.build]
+description = "Build all applications"
+depends = ["frontend:build", "backend:build"]
+
+[tasks."frontend:build"]
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = "pnpm build"
+
+[tasks."backend:build"]
+run = "gradle :app:assemble :engine:assemble :backtest:assemble --parallel"
+
+[tasks.start]
+description = "Start services using an explicitly selected profile"
+run = "node -e \"console.error('Select an implemented profile: -E local-dev'); process.exit(1)\""

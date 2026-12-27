@@ -4,4 +4,4 @@ target = "main"
 prefix = "std-"
 
 [finish]
-command = ["make", "verify"]
+command = ["sh", "./mise", "run", "test"]

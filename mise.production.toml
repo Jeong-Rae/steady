@@ -1,0 +1,7 @@
+# Reserved for production infrastructure configuration.
+# No deployment or service execution is implemented.
+
+[tasks.start]
+description = "production profile is not implemented"
+depends = []
+run = "node -e \"console.error('production profile is not implemented'); process.exit(1)\""
