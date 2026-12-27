@@ -37,6 +37,10 @@ final class KisPrices implements PriceSource {
         for (var from = start; !from.isAfter(end); from = from.plusDays(100)) {
             var to = from.plusDays(99).isAfter(end) ? end : from.plusDays(99);
             var path = QUERY.formatted(from.format(BASIC_ISO_DATE), to.format(BASIC_ISO_DATE));
+            // 연속 조회 시 한투의 초당 호출 한도(EGW00201)를 넘지 않도록 간격을 둡니다.
+            if (!from.equals(start)) {
+                Thread.sleep(300);
+            }
             var result = client.get(path, headers);
             var items = result.path("output2");
             if (!"0".equals(result.path("rt_cd").asString(""))

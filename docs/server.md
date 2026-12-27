@@ -76,11 +76,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise -E local-dev run local:backend`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 
-개별 서비스는 `./mise -E local-dev run local:app` 또는 `./mise -E local-dev run local:engine`으로 실행합니다. `verify.py`는 수동 검증용입니다. mise의 테스트 작업에서는 제외합니다. 두 서버가 실행 중일 때 수동 검증 스크립트로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조할 수 있습니다.
-
-```sh
-python3 apps/backend/verify.py
-```
+개별 서비스는 `./mise -E local-dev run local:app` 또는 `./mise -E local-dev run local:engine`으로 실행합니다.
 
 검증을 마치면 서버 실행 터미널에서 Ctrl+C로 종료합니다.
 
@@ -100,4 +96,4 @@ python3 apps/backend/verify.py
 | SMA 5일·20일 | 2022-03-22 | 76건 | 18,299,300원 | 82.99% | 52.51% |
 | SMA 10일·60일 | 2022-03-22 | 22건 | 32,174,900원 | 221.75% | 42.20% |
 
-각 요청을 두 번 실행한 결과가 같았습니다. [독립 검증 코드](../apps/backend/verify.py)는 정수 합계로 이동평균의 대소를 비교하고 CSV에서 체결과 일별 평가액을 다시 계산합니다. 세 요청 모두 모든 거래일의 가격과 자산, 체결 내역, 성과 지표가 일치했습니다.
+각 요청을 두 번 실행한 결과가 같았습니다. 검증 당시 정수 합계로 이동평균의 대소를 비교하고 CSV에서 체결과 일별 평가액을 다시 계산했습니다. 세 요청 모두 모든 거래일의 가격과 자산, 체결 내역, 성과 지표가 일치했습니다.
