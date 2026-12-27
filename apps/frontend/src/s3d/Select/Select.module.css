@@ -74,6 +74,9 @@
   border-radius: var(--radius-m);
   color: var(--s3d-comp-form-foreground);
 }
+.iconTrigger[data-pointer-selected] {
+  outline: none;
+}
 .iconTrigger:hover,
 .iconTrigger[data-state='open'] {
   background: var(--s3d-comp-select-highlight);

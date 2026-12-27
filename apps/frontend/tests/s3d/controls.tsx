@@ -20,6 +20,13 @@ function Controls() {
         </Tabs.List>
       </Tabs.Root>
       <Select label="정렬" value={sort} options={{ recent: '최신순', oldest: '오래된순' }} onChange={setSort} />
+      <Select
+        label="정렬 아이콘"
+        value={sort}
+        options={{ recent: '최신순', oldest: '오래된순' }}
+        icons={{ recent: '↓', oldest: '↑' }}
+        onChange={setSort}
+      />
       <UnitInput aria-label="금액" unit="원" />
       <Button appearance="soft" aria-pressed={selected} onClick={setTrue}>선택</Button>
       <Button appearance="fill">확인</Button>
