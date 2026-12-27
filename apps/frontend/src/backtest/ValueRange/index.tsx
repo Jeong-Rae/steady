@@ -1,4 +1,4 @@
-import { amount } from '../model'
+import { amount } from '../format'
 import './ValueRange.css'
 
 export function won(value: number, signed = false) {

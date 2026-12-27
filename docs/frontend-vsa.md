@@ -2,7 +2,7 @@
 
 프런트엔드 코드는 **사용자가 끝낼 수 있는 일**을 기준으로 묶습니다. 백테스트에서는 조건을 제출하고 결과를 받는 과정이 한 단위입니다. 거래 내역에서 매수만 골라 보는 일은 이미 받은 결과만으로 끝납니다. 이 차이가 요청과 상태를 어디에 둘지 결정합니다.
 
-수직 슬라이스 아키텍처(Vertical Slice Architecture, VSA)는 한 요구사항을 바꿀 때 함께 수정하는 코드를 가까이 두고 다른 기능에 미치는 영향을 줄이는 방식입니다. [Jimmy Bogard의 VSA 원문](https://www.jimmybogard.com/vertical-slice-architecture/)에서 변경 단위를 정하는 원칙을 가져왔습니다. 아래 디렉터리와 의존 규칙은 Steady에 맞춘 제안입니다.
+수직 슬라이스 아키텍처(Vertical Slice Architecture, VSA)는 한 요구사항을 바꿀 때 함께 수정하는 코드를 가까이 두고 다른 기능에 미치는 영향을 줄이는 방식입니다. [Jimmy Bogard의 VSA 원문](https://www.jimmybogard.com/vertical-slice-architecture/)에서 변경 단위를 정하는 원칙을 가져왔습니다. 아래 디렉터리와 의존 규칙은 Steady에 적용한 규칙입니다.
 
 ## 1. 변경 시나리오로 경계 정하기
 
@@ -21,7 +21,7 @@
 
 ## 2. 권장 구조
 
-아래는 `apps/frontend/src`의 주요 파일만 표시한 제안입니다. `backtest`는 앱에 공개하는 제품 기능입니다. `run`은 실행 흐름을 맡고 `performance`와 `trades`는 결과를 받아 보여 줍니다. `BacktestPage`가 이들을 연결합니다.
+아래는 `apps/frontend/src`의 주요 파일입니다. `backtest`는 앱에 공개하는 제품 기능입니다. `run`은 실행 흐름을 맡고 `performance`와 `trades`는 결과를 받아 보여 줍니다. `BacktestPage`가 이들을 연결합니다.
 
 ```text
 src/
@@ -55,6 +55,7 @@ src/
     guide/
     conditions.ts
     result.ts
+    failure.ts
     format.ts
   s3d/
     Button/
@@ -115,17 +116,17 @@ import { useDraftStore } from '../run/draft'
 
 파일을 옮겨도 차트의 지연 로딩 경계는 유지합니다. 현재 [ChartTabs](../apps/frontend/src/backtest/performance/ChartTabs/ChartTabs.tsx)는 `import('../Chart')`로 차트를 읽습니다. 페이지가 쓰는 진입점에서 차트 구현까지 정적으로 다시 내보내면 초기 번들에 포함될 수 있습니다.
 
-## 4. 현재 구조에서 바꿀 순서
+## 4. 구조를 바꿀 때 확인할 동작
 
-현재 구조를 한꺼번에 옮길 필요는 없습니다. 관련 기능을 수정할 때 아래 순서로 의존을 줄입니다. 각 단계에서 기존 소비자와 테스트의 가져오기 경로를 함께 바꾸고 저장소 루트에서 `./mise run frontend:build`와 `./mise run frontend:test`로 검증합니다.
+기능을 옮기면 해당 기능을 사용하는 코드와 테스트의 참조 경로도 함께 바꿉니다. 저장소 루트에서 `./mise run frontend:build`와 `./mise run frontend:test`를 실행합니다.
 
-| 현재 코드 | 제안과 이유 | 변경 후 확인 |
-| --- | --- | --- |
-| [앱 진입점](../apps/frontend/src/app/main.tsx)과 [백테스트 페이지](../apps/frontend/src/backtest/BacktestPage/BacktestPage.tsx) | 앱이 백테스트를 불러오고 페이지가 다시 앱의 헤더를 참조합니다. 헤더 조합을 앱으로 옮겨 패키지 간 역방향 참조를 제거합니다. | 헤더가 한 번만 보이고 가이드를 닫으면 초점이 돌아옴 |
-| [model.ts](../apps/frontend/src/backtest/model.ts) | 표시 함수와 공개 데이터 타입, 전송 구현의 변경 이유가 다릅니다. 먼저 전송 코드를 실행 기능으로 옮기고 나머지는 소비자에 따라 나눕니다. | 거래 표에서 스트림 구현을 참조하지 않고 응답 순서 검사와 취소 유지 |
-| [설정](../apps/frontend/src/backtest/configure/Settings.tsx)과 [실행 훅](../apps/frontend/src/backtest/BacktestPage/useBacktest.ts) | 제출 시 함께 바뀌는 검증과 요청 변환, 조회 키를 실행 기능 안에 모읍니다. 초안은 폼별 Zustand에, 응답은 TanStack Query에 유지합니다. | 입력을 고쳐도 직전 결과와 요청 수 유지 |
-| [결과 조합](../apps/frontend/src/backtest/results/Results.tsx) | 여러 형제 기능을 조합하는 책임을 페이지에 둡니다. 기존 `Results`를 페이지 내부 컴포넌트로 유지해도 됩니다. | 일부 결과를 받은 뒤에도 차트와 거래 표를 계속 사용 가능 |
-| [거래 필터](../apps/frontend/src/backtest/trades/filters.ts)와 [차트 계산](../apps/frontend/src/backtest/performance/equity.ts) | 각각 소비자 옆에 있으므로 현재 경계를 유지합니다. | 필터 수정이 차트 계산이나 실행 코드에 영향을 주지 않음 |
+| 변경 범위 | 확인할 동작 |
+| --- | --- |
+| [앱 진입점](../apps/frontend/src/app/main.tsx) | 헤더가 한 번만 보이고 가이드를 닫으면 초점이 돌아옵니다. |
+| [응답 처리](../apps/frontend/src/backtest/run/stream.ts) | 응답 순서가 어긋나면 오류를 알리고 요청 취소 신호를 전송 함수에 전달합니다. |
+| [설정](../apps/frontend/src/backtest/run/Settings/Settings.tsx)과 [실행 훅](../apps/frontend/src/backtest/run/useBacktest.ts) | 입력을 고쳐도 직전 결과와 요청 수가 유지됩니다. |
+| [결과 조합](../apps/frontend/src/backtest/BacktestPage/Results.tsx) | 일부 결과를 받은 뒤에도 차트와 거래 표를 계속 사용할 수 있습니다. |
+| [거래 필터](../apps/frontend/src/backtest/trades/filters.ts)와 [차트 계산](../apps/frontend/src/backtest/performance/equity.ts) | 거래 필터를 바꿔도 차트 값과 요청 수가 유지됩니다. |
 
 ## 5. 새 기능을 추가할 때 검토할 기준
 

@@ -1,8 +1,5 @@
-.results {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-m);
+.backtest > .trade-summary {
+  grid-column: span 2;
 }
 .backtest > .message {
   grid-column: 2 / -1;
@@ -16,6 +13,7 @@
   flex-wrap: wrap;
 }
 @media (max-width: 960px) {
+  .backtest > .trade-summary,
   .backtest > .message {
     grid-column: 1;
   }

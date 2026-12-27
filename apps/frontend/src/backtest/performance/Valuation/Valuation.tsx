@@ -1,6 +1,8 @@
 import { Numeral } from '~/Numeral'
 import './Valuation.css'
-import { amount, type Conditions, type Result } from '../../model'
+import type { Conditions } from '../../conditions'
+import { amount } from '../../format'
+import type { Result } from '../../result'
 
 type ValuationProps = { request: Conditions; result: Result; pending: boolean }
 

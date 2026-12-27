@@ -205,7 +205,7 @@
   --s3d-comp-stock-background: var(--s3d-sem-fill-neutral);
   --s3d-comp-stock-logo: var(--s3d-sem-fill-samsung);
   --s3d-comp-stock-foreground: var(--s3d-sem-text-on-brand);
-  --s3d-comp-trades-count: var(--s3d-sem-text-brand);
+  --s3d-comp-trades-count: var(--s3d-sem-text-secondary);
   --s3d-comp-trades-hover: var(--s3d-sem-fill-neutral);
   --s3d-comp-badge-buy: var(--s3d-sem-text-market-up);
   --s3d-comp-badge-sell: var(--s3d-sem-text-market-down);

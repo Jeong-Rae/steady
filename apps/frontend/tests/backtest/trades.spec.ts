@@ -3,8 +3,8 @@ import { test } from './investor'
 test('거래 구분을 바꾸면 해당 체결과 거래 금액만 표시한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canFilterTrades('매수', ['2025.01.02', '매수', '80,000원', '125주', '10,000,000원'])
-  await investor.canFilterTrades('매도', ['2025.01.06', '매도', '83,000원', '125주', '10,375,000원'])
+  await investor.canFilterTrades('매수', ['2025.01.02', '125', '80,000원', '10,000,000원'])
+  await investor.canFilterTrades('매도', ['2025.01.06', '125', '83,000원', '10,375,000원'])
   await investor.canSeeAllTrades(2)
 })
 
@@ -20,7 +20,7 @@ test('매수만 체결된 경우 매도 탭에 안내를 표시한다', async ({
   await investor.canSeeEmptyTrades('매도', '이 기간에 매도 거래가 없어요.')
 })
 
-test('매도만 선택하고 요약을 접었다 펼쳐도 전체 투자 경험과 선택을 유지한다', async ({ investor }) => {
+test('매도만 선택해도 별도 거래 요약 패널에는 전체 기간의 지표를 유지한다', async ({ investor }) => {
   await investor.hasResult()
 
   await investor.canReviewExperienceAfterFiltering('매도', [

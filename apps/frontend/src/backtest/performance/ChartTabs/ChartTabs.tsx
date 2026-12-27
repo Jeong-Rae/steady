@@ -10,7 +10,7 @@ import { Button } from '~/Button'
 import { Select } from '~/Select'
 import { ValueRange } from '../../ValueRange'
 import { modes } from '../equity'
-import type { Result } from '../../model'
+import type { Result } from '../../result'
 
 const Chart = lazy(() => import('../Chart'))
 

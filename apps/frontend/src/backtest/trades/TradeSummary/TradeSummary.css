@@ -1,4 +1,22 @@
+.trade-summary {
+  container-type: inline-size;
+}
 .experience {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s) var(--space-xl);
+  @container (min-width: 851px) {
+    > div:nth-child(-n+2) { grid-row: span 2; }
+    > div:last-child { border-top: 1px solid var(--s3d-comp-panel-border); }
+  }
+  @container (max-width: 850px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    > div:nth-child(n+3) { border-top: 1px solid var(--s3d-comp-panel-border); }
+  }
+  @container (max-width: 570px) {
+    grid-template-columns: minmax(0, 1fr);
+    > div + div { border-top: 1px solid var(--s3d-comp-panel-border); }
+  }
   font-size: 12px;
   font-weight: 500;
   line-height: 21px;

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { experimental_streamedQuery as streamedQuery, hashKey, useQuery } from '@tanstack/react-query'
-import { defaults, simulate, type Conditions, type Result, type Step } from '../model'
+import { defaults, type Conditions } from '../conditions'
+import type { Result } from '../result'
+import { simulate, type Step } from './stream'
 
 const backtestKey = (conditions: Conditions) => ['backtest', conditions] as const
 

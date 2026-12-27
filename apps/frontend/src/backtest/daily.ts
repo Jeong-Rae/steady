@@ -1,4 +1,4 @@
-import type { Point, Result } from './model'
+import type { Point, Result } from './result'
 
 export function dailyProfit(series: Point[], index: number, initial: number) {
   return series[index].equity - (series[index - 1]?.equity ?? initial)

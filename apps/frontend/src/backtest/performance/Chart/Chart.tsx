@@ -2,7 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
-import { amount, dateText, type Result } from '../../model'
+import { amount, dateText } from '../../format'
+import type { Result } from '../../result'
 import { chartData, type Mode } from '../equity'
 
 // Lightweight Charts가 직접 읽지 못하는 디자인 토큰(OKLCH, color-mix)을 변환합니다.

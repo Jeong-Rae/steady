@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
-import type { Conditions, Result } from '../../src/backtest/model'
+import type { Conditions } from '../../src/backtest/conditions'
+import type { Result } from '../../src/backtest/result'
 import { result, stream } from '../backtestFixture'
 
 type Reply = { json: Result } | { status: number; body?: string; contentType?: string }

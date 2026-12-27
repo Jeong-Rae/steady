@@ -1,6 +1,6 @@
 import { closingShares, dailyProfit } from '../daily'
 import { mean, sumBy } from 'es-toolkit'
-import type { Fill, Point, Result } from '../model'
+import type { Fill, Point, Result } from '../result'
 
 function outcomes(profits: number[], direction: 1 | -1) {
   const values = profits.filter(value => value * direction > 0)

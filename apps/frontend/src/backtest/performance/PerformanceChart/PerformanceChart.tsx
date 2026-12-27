@@ -1,7 +1,9 @@
 import { Numeral } from '~/Numeral'
 import './PerformanceChart.css'
 import { ChartTabs } from '../ChartTabs'
-import { dateText, amount, strategies, type Conditions, type Result } from '../../model'
+import { strategies, type Conditions } from '../../conditions'
+import { dateText, amount } from '../../format'
+import type { Result } from '../../result'
 
 type PerformanceChartProps = { request: Conditions; result: Result }
 
