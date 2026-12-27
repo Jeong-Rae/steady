@@ -1,5 +1,6 @@
+import { dailyProfit } from '../../daily'
 import { mapValues } from 'es-toolkit'
-import { lazy, useState } from 'react'
+import { lazy, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
@@ -7,6 +8,7 @@ import { Suspense } from '@suspensive/react'
 import * as Tabs from '~/Tabs'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
+import { ValueRange } from '../../ValueRange'
 import { modes } from '../equity'
 import type { Result } from '../../model'
 
@@ -38,8 +40,22 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
   const [metric, setMetric] = useState('equity')
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
   const [cursor, setCursor] = useState<number>()
+  const ranges = useMemo(() => {
+    const assets = result.series.map(day => day.equity)
+    const profits = assets.map((_, index) => dailyProfit(result.series, index, initial))
+    return {
+      assets: { min: Math.min(...assets), max: Math.max(...assets) },
+      profits: { min: Math.min(...profits), max: Math.max(...profits) },
+    }
+  }, [result, initial])
+  const last = result.series.length - 1
+  const index = Math.min(cursor ?? last, last)
   const tabs = (
     <Tabs.Root className="chart-area" value={metric} onValueChange={setMetric}>
+      <div className="value-ranges">
+        <ValueRange label="자산 범위" range={{ ...ranges.assets, value: result.series[index].equity }} />
+        <ValueRange label="일일 손익 범위" signed range={{ ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
+      </div>
       <div className="row chart-head">
         <Tabs.List aria-label="차트 선택">
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>

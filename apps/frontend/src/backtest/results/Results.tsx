@@ -44,7 +44,7 @@ export function Results({ request, data, isFetching, error, refetch, edit }: Res
     <>
       <PerformanceChart request={request} result={data} />
       <div className="results">
-        <Trades pending={isFetching} fills={data.fills} />
+        <Trades pending={isFetching} result={data} initial={request.initialCash} />
         <Valuation pending={isFetching} request={request} result={data} />
       </div>
     </>

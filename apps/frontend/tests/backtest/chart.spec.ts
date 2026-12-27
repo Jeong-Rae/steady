@@ -46,3 +46,10 @@ test('확대 화면에서 키보드로 영역을 베이스라인으로 바꾸고
   await investor.hasResult()
   await investor.canChooseBaselineInExpandedChart(['레인지바', '캔들', '영역', '베이스라인'])
 })
+
+test('주가로 전환해도 선택한 둘째 날의 전략 자산과 손익을 범위에 표시한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasSelectedSecondDay()
+
+  await investor.canInspectStrategyOnPriceChart('10,250,000원', '-250,000원')
+})

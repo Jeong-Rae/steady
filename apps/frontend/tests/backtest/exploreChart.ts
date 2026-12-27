@@ -86,6 +86,17 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await expect(shape).toHaveAccessibleName('차트 모양: 베이스라인')
     },
 
+    async canInspectStrategyOnPriceChart(asset: string, profit: string) {
+      const assets = page.getByRole('meter', { name: '자산 범위' })
+      const profits = page.getByRole('meter', { name: '일일 손익 범위' })
+      await expect(assets).toHaveAttribute('aria-valuetext', asset)
+      await page.getByRole('tab', { name: '주가' }).click()
+      await expect(profits).toHaveAttribute('aria-valuetext', profit)
+      await expect(assets).toHaveAttribute('aria-valuetext', asset)
+      await expect(profits).toHaveAttribute('max', '500000')
+      await expect(profits).toHaveAttribute('min', '-250000')
+    },
+
     async hasSelectedSecondDay() {
       await expect(page.getByText('일일 손익 0원')).toBeVisible()
       await equity.press('Home')

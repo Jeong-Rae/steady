@@ -19,3 +19,12 @@ test('매수만 체결된 경우 매도 탭에 안내를 표시한다', async ({
 
   await investor.canSeeEmptyTrades('매도', '이 기간에 매도 거래가 없어요.')
 })
+
+test('매도만 선택하고 요약을 접었다 펼쳐도 전체 투자 경험과 선택을 유지한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canReviewExperienceAfterFiltering('매도', [
+    '4거래일 중 보합 1일', '손실 25%', '수익 50%', '-250,000원', '+312,500원',
+    '미회복 · 2일 경과', '보유 2일 (50%)', '매수 1회', '매도 1회',
+  ])
+})
