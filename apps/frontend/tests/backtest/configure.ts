@@ -1,0 +1,129 @@
+import { expect, type Page } from '@playwright/test'
+import { defaults } from '../../src/backtest/model'
+import { result } from '../backtestFixture'
+import type { BacktestApi } from './api'
+
+export function configure(page: Page, api: BacktestApi) {
+  const cash = page.getByLabel('초기 투자금')
+  const short = page.getByLabel('단기 이동평균')
+  const run = page.getByRole('button', { name: '백테스트 실행' })
+  const criteria = page.locator('.criteria')
+  const summary = page.locator('.summary')
+  const start = page.getByLabel('시작일')
+  const end = page.getByLabel('종료일')
+  const error = page.getByRole('alert')
+
+  async function setDates(from: string, to: string) {
+    await start.fill(from)
+    await end.fill(to)
+    await end.blur()
+  }
+
+  return {
+    async hasInvalidPeriods(shortDays: number) {
+      await short.fill(String(shortDays))
+      await expect(run).toBeDisabled()
+    },
+
+    async canSwitchToBuyAndHold(initialCash: number) {
+      await cash.fill(String(initialCash))
+      await expect(criteria).toContainText('10,000,000원')
+      await page.getByLabel('투자 전략').click()
+      await page.getByRole('option', { name: '매수 후 보유' }).click()
+      await expect(short).toBeHidden()
+      expect(api.requests).toEqual([defaults])
+
+      await run.click()
+      const amount = initialCash.toLocaleString('ko-KR')
+      await expect(criteria).toContainText('매수 후 보유')
+      await expect(criteria).toContainText(amount + '원')
+      await expect(cash).toHaveValue(amount)
+      expect(api.requests).toEqual([defaults, {
+        symbol: '005930', strategy: 'BUY_AND_HOLD', initialCash,
+        start: '2025-01-01', end: '2025-12-31',
+      }])
+    },
+
+    async hasRunWithCash(amount: number) {
+      await short.fill('10')
+      await cash.fill(String(amount))
+      await run.click()
+      await expect(criteria).toContainText(amount.toLocaleString('ko-KR') + '원')
+    },
+
+    async canResetWithoutRerunning(lastCash: number) {
+      await page.getByRole('button', { name: '설정 초기화' }).click()
+      await expect(short).toHaveValue('5')
+      await expect(cash).toHaveValue('10,000,000')
+      await expect(criteria).toContainText('10일 / 20일')
+      await expect(criteria).toContainText(lastCash.toLocaleString('ko-KR') + '원')
+      expect(api.requests).toHaveLength(2)
+    },
+
+    async cannotExceedCashLimit(limit: number) {
+      await cash.fill('')
+      await expect(run).toBeDisabled()
+      await cash.fill('1')
+      await expect(run).toBeEnabled()
+      await cash.fill(String(limit + 1))
+      await expect(cash).toHaveValue('1')
+      await cash.fill(limit.toLocaleString('ko-KR'))
+      await cash.press('End')
+      await cash.press('9')
+      await expect(cash).toHaveValue(String(limit))
+      expect(api.requests).toEqual([defaults])
+    },
+
+    async canEditWhileRunning({ submitted, draft, finalEquity, profit }: {
+      submitted: number, draft: number, finalEquity: number, profit: string
+    }) {
+      const respond = api.holdNext()
+      await cash.fill(String(submitted))
+      await run.click()
+      await expect(page.getByRole('button', { name: '계산 중…' })).toBeDisabled()
+      await expect(cash).toHaveValue(submitted.toLocaleString('ko-KR'))
+      await cash.fill(String(draft))
+      respond({ json: { ...result, finalEquity } })
+
+      await expect(summary).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
+      await expect(summary).toContainText(profit)
+      await expect(criteria).toContainText(submitted.toLocaleString('ko-KR') + '원')
+      await expect(cash).toHaveValue(String(draft))
+      expect(api.requests).toEqual([defaults, { ...defaults, initialCash: submitted }])
+    },
+
+    async cannotRunForDates(from: string, to: string, message: string) {
+      await setDates(from, to)
+      await expect(error).toContainText(message)
+      await expect(run).toBeDisabled()
+      const invalidDate = page.locator('input[type=date][aria-invalid=true]').first()
+      await expect(invalidDate).toHaveAccessibleDescription(new RegExp(message))
+      if (!to) await expect(page.getByRole('button', { name: /3\s*개월/ })).toBeDisabled()
+      expect(api.requests).toEqual([defaults])
+    },
+
+    async canRunForDates(from: string, to: string) {
+      await setDates(from, to)
+      await expect(error).toHaveCount(0)
+      await expect(start).toHaveAttribute('aria-invalid', 'false')
+      await run.click()
+      await expect(criteria).toContainText(from.replaceAll('-', '.') + ' ~ ' + to.replaceAll('-', '.'))
+      expect(api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
+    },
+
+    async canRetryAfterFailure(status: number) {
+      const respond = api.holdNext()
+      await page.goto('/')
+      const main = page.getByRole('main')
+      await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
+      await expect(main).toHaveAttribute('aria-busy', 'true')
+      respond({ status })
+      await expect(error).toBeVisible()
+      await page.getByRole('button', { name: '다시 시도' }).click()
+      await expect(summary).toContainText('10,375,000원')
+      await expect(main).toHaveAttribute('aria-busy', 'false')
+      await expect(error).toBeHidden()
+      expect(api.requests).toEqual([defaults, defaults])
+    },
+  }
+}
