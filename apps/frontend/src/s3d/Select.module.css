@@ -9,7 +9,7 @@
   content: '';
   width: 6px;
   height: 6px;
-  border: solid var(--muted);
+  border: solid var(--s3d-comp-select-icon);
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
 }
@@ -23,20 +23,73 @@
 .option {
   justify-content: space-between;
   width: 100%;
-  color: var(--ink);
+  color: var(--s3d-comp-form-foreground);
 }
 .menu {
-  background: var(--select-bg);
+  background: var(--s3d-comp-select-background);
   width: var(--radix-select-trigger-width);
   border-radius: var(--radius-l);
   padding: var(--space-xs);
-  box-shadow: inset 0 0 0 0.5px #D4D9E1, 0 16px 24px -2px #0000000F, 0 8px 56px #0000001A;
+  box-shadow: inset 0 0 0 0.5px var(--s3d-comp-form-border), 0 16px 24px -2px var(--s3d-comp-select-shadow-light), 0 8px 56px var(--s3d-comp-select-shadow);
   z-index: 2;
 }
 .option[data-highlighted] {
-  background: var(--select-highlight);
+  background: var(--s3d-comp-select-highlight);
   outline: none;
 }
 .option[data-state='checked'] {
-  color: var(--focus);
+  color: var(--s3d-comp-select-selected);
+}
+@keyframes openMenu {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes closeMenu {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .select::after {
+    transition: transform 140ms;
+  }
+  .menu[data-state='open'] {
+    animation: openMenu 140ms ease-out;
+  }
+  .menu[data-state='closed'] {
+    animation: closeMenu 120ms ease-in;
+  }
+}
+@media (forced-colors: active) {
+  .option[data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.iconTrigger {
+  composes: control from './control.module.css';
+  width: var(--height-s);
+  height: var(--height-s);
+  padding: 0;
+  border-radius: var(--radius-m);
+  color: var(--s3d-comp-form-foreground);
+}
+.iconTrigger:hover,
+.iconTrigger[data-state='open'] {
+  background: var(--s3d-comp-select-highlight);
+}
+.menu[data-icons] {
+  width: 9rem;
+  max-height: var(--radix-select-content-available-height);
+  padding: 6px;
+}
+.menu[data-icons] .option {
+  min-height: var(--height-s);
+  padding: 6px;
+  gap: var(--space-s);
+  justify-content: flex-start;
+  border-radius: var(--radius-m);
+}
+.menu[data-icons] .option > span + span {
+  margin-left: auto;
 }

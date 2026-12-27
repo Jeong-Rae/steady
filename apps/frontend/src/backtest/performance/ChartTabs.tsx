@@ -1,3 +1,4 @@
+import { mapValues } from 'es-toolkit'
 import { lazy, useState } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -5,13 +6,35 @@ import { overlay } from 'overlay-kit'
 import { Suspense } from '@suspensive/react'
 import * as Tabs from '~/Tabs'
 import { Button } from '~/Button'
+import { Select } from '~/Select'
 import { modes } from './equity'
 import type { Result } from '../model'
 
 const Chart = lazy(() => import('./Chart'))
 
+const shapes = {
+  range: 'M3 11h3v7H3z M10 6h3v6h-3z M17 3h3v5h-3z',
+  candle: 'M7 2v4m0 10v5M4 6h6v10H4z M17 4v5m0 5v5m-3-10h6v5h-6z',
+  area: 'M2 19V14L8 8l5 4 8-9v16z',
+  baseline: 'M2 12h3m5 0h4m5 0h3M2 6l6 12 8-14 6 13',
+}
+
+const icons = mapValues(shapes, (path, mode) => (
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path
+      d={path}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      fill={mode === 'area' ? 'currentColor' : 'none'}
+      fillOpacity="0.18"
+    />
+  </svg>
+))
+
 export function ChartTabs({ result, initial }: { result: Result; initial: number }) {
-  const [mode, setMode] = useState<keyof typeof modes>('range')
+  const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
   const [cursor, setCursor] = useState<number>()
@@ -22,13 +45,9 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>
           <Tabs.Trigger value="price">주가</Tabs.Trigger>
         </Tabs.List>
-        <div className="chart-mode">
-          {(Object.keys(modes) as (keyof typeof modes)[]).map((key) => (
-            <Button key={key} appearance="soft" aria-pressed={mode === key} onClick={() => setMode(key)}>
-              {modes[key]}
-            </Button>
-          ))}
-        </div>
+        {metric === 'equity' && (
+          <Select label="차트 모양" value={mode} options={modes} icons={icons} onChange={setMode} />
+        )}
       </div>
       <Suspense fallback={<div className="chart" aria-busy="true" />}>
         <Tabs.Content value="equity">

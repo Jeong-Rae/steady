@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
-import { CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
+import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { amount, dateText, type Result } from '../model'
 import { chartData, type Mode } from './equity'
 
@@ -34,6 +34,7 @@ type Props = {
 
 export default function Chart({ result, initial, mode, cursor, setCursor }: Props) {
   const inspect = useRef<(index: number) => void>(undefined)
+  const exploring = useRef(false)
   const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
   const last = data.length - 1
   const index = Math.min(cursor ?? last, last)
@@ -42,11 +43,11 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
 
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
-    const color = (name: string) => style.getPropertyValue('--' + name).trim()
+    const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
     const chart = createChart(node, {
       autoSize: true,
-      layout: { colorParsers: [parseColor], textColor: color('muted'), fontFamily: style.fontFamily },
-      grid: { vertLines: { visible: false }, horzLines: { color: color('line') } },
+      layout: { colorParsers: [parseColor], textColor: color('label'), fontFamily: style.fontFamily },
+      grid: { vertLines: { visible: false }, horzLines: { color: color('grid') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
       localization: { locale: 'ko-KR', priceFormatter: axisAmount },
@@ -56,41 +57,75 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       lastValueVisible: false,
       priceFormat: { type: 'price' as const, precision: 0, minMove: 1 },
     }
+    const values = data.map(({ time, value }) => ({ time, value }))
+    const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
     function draw() {
-      if (mode === 'simple' || stock) {
-        const line = chart.addSeries(LineSeries, {
-          ...options, color: color('brand'), lineWidth: 2, pointMarkersVisible: data.length === 1,
+      if (stock) {
+        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('line') })
+        line.setData(values)
+        return { series: line, recolor: () => line.applyOptions({ color: color('line') }) }
+      }
+      if (mode === 'area') {
+        const colors = () => ({ lineColor: color('line'), topColor: color('area') })
+        const area = chart.addSeries(AreaSeries, { ...lineOptions, ...colors(), bottomColor: 'transparent' })
+        area.setData(values)
+        return { series: area, recolor: () => area.applyOptions(colors()) }
+      }
+      if (mode === 'baseline') {
+        const colors = () => ({
+          topLineColor: color('up'),
+          topFillColor1: color('area-up'),
+          bottomLineColor: color('down'),
+          bottomFillColor2: color('area-down'),
         })
-        line.setData(data.map(({ time, value }) => ({ time, value })))
-        return line
+        const baseline = chart.addSeries(BaselineSeries, {
+          ...lineOptions,
+          ...colors(),
+          baseValue: { type: 'price', price: initial },
+          topFillColor2: 'transparent',
+          bottomFillColor1: 'transparent',
+        })
+        baseline.setData(values)
+        return { series: baseline, recolor: () => baseline.applyOptions(colors()) }
       }
       const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
-      const up = color('positive-fill')
-      const down = color('negative-fill')
-      const flat = color('flat')
-      bars.setData(data.map(({ time, open, high, low, close }) => {
-        const fill = close > open ? up : close < open ? down : flat
-        return { time, open, high, low, close, color: fill, wickColor: fill }
-      }))
-      return bars
+      function recolor() {
+        const up = color('up')
+        const down = color('down')
+        const flat = color('flat')
+        bars.setData(data.map(({ time, open, high, low, close }) => {
+          const fill = close > open ? up : close < open ? down : flat
+          return { time, open, high, low, close, color: fill, wickColor: fill }
+        }))
+      }
+      recolor()
+      return { series: bars, recolor }
     }
-    const series = draw()
+    const { series, recolor } = draw()
+    const observer = new MutationObserver(recolor)
+    observer.observe(document.documentElement, {
+      attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'],
+    })
     if (!stock) {
       series.createPriceLine({
-        price: initial, color: color('muted'), lineStyle: LineStyle.Dashed,
+        price: initial, color: color('label'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
       })
     }
     chart.timeScale().fitContent()
-    chart.subscribeCrosshairMove(({ logical }) => {
-      if (logical != null && data[logical]) setCursor(logical)
+    chart.subscribeCrosshairMove(({ logical, sourceEvent }) => {
+      // 메뉴가 닫히면서 포인터 아래에 차트가 나타날 때는 선택한 거래일을 유지합니다.
+      if (sourceEvent && exploring.current && logical != null && data[logical]) setCursor(logical)
     })
     inspect.current = (i) => {
       const day = data[i]
       setCursor(i)
       chart.setCrosshairPosition(day.value, day.time, series)
     }
-    return () => chart.remove()
+    return () => {
+      observer.disconnect()
+      chart.remove()
+    }
   }, [data, initial, mode, stock, setCursor])
 
   const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
@@ -105,7 +140,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
           </span>
         )}
         {!stock && <span className="initial-line">초기 투자금</span>}
-        {mode === 'ohlc' && (
+        {mode === 'candle' && (
           <div className="ohlc">
             <span>시작 {amount(day.open)}원</span>
             <span>최고 {amount(day.high)}원</span>
@@ -117,6 +152,9 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       <div
         ref={container}
         className="chart"
+        onPointerMoveCapture={() => { exploring.current = true }}
+        onPointerDownCapture={() => { exploring.current = true }}
+        onPointerLeave={() => { exploring.current = false }}
         tabIndex={0}
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 차트의 거래일을 방향키로 선택합니다.
         role="slider"
