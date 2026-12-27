@@ -26,7 +26,7 @@ export default {
     keywords: ['목록', '선택'],
     selectionCriteria: { enum: 'Select' },
     usage: {
-      useCases: ['전략 선택'],
+      useCases: ['전략 선택', '차트 모양 선택'],
       commonPatterns: [{ name: '필드', composition: 'Select + options' }],
       antiPatterns: [
         { scenario: '자유 입력', reason: '목록 밖의 값은 선택 불가', alternative: 'input' },

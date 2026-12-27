@@ -1,6 +1,6 @@
 import type { Result } from '../model'
 
-export const modes = { range: 'Range Bar', ohlc: 'OHLC', simple: 'Simple' }
+export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
 export type Mode = keyof typeof modes | 'price'
 
 export function chartData({ series, fills }: Result, initial: number, mode: Mode) {
@@ -11,7 +11,7 @@ export function chartData({ series, fills }: Result, initial: number, mode: Mode
     const previous = series[i - 1]?.equity ?? initial
     const profit = equity - previous
     const value = mode === 'price' ? candle.close : equity
-    if (mode === 'ohlc') {
+    if (mode === 'candle') {
       // 시가 체결 후에는 보유 수량이 일정하므로 종가와의 차이만 마감 평가액에 반영합니다.
       while (fills[nextFill]?.date === time) {
         const fill = fills[nextFill++]

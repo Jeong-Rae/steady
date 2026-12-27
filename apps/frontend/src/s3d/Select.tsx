@@ -22,10 +22,10 @@ export function Select<T extends string>({
           <R.Viewport>
             {(Object.keys(options) as T[]).map((key) => (
               <R.Item key={key} value={key} className={styles.option}>
+                <span className={styles.indicator} aria-hidden="true">
+                  <R.ItemIndicator>✓</R.ItemIndicator>
+                </span>
                 <R.ItemText>{options[key]}</R.ItemText>
-                <R.ItemIndicator>
-                  <span aria-hidden="true">✓</span>
-                </R.ItemIndicator>
               </R.Item>
             ))}
           </R.Viewport>

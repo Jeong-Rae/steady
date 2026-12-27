@@ -17,11 +17,17 @@
   transform: translateY(2px) rotate(225deg);
 }
 .option {
+  justify-content: flex-start;
   cursor: pointer;
+}
+.indicator {
+  flex: 0 0 1em;
+}
+.select {
+  justify-content: space-between;
 }
 .select,
 .option {
-  justify-content: space-between;
   width: 100%;
   color: var(--ink);
 }

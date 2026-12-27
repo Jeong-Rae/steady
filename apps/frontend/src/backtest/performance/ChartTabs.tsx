@@ -5,13 +5,14 @@ import { overlay } from 'overlay-kit'
 import { Suspense } from '@suspensive/react'
 import * as Tabs from '~/Tabs'
 import { Button } from '~/Button'
+import { Select } from '~/Select'
 import { modes } from './equity'
 import type { Result } from '../model'
 
 const Chart = lazy(() => import('./Chart'))
 
 export function ChartTabs({ result, initial }: { result: Result; initial: number }) {
-  const [mode, setMode] = useState<keyof typeof modes>('range')
+  const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
   const [cursor, setCursor] = useState<number>()
@@ -22,13 +23,11 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>
           <Tabs.Trigger value="price">주가</Tabs.Trigger>
         </Tabs.List>
-        <div className="chart-mode">
-          {(Object.keys(modes) as (keyof typeof modes)[]).map((key) => (
-            <Button key={key} appearance="soft" aria-pressed={mode === key} onClick={() => setMode(key)}>
-              {modes[key]}
-            </Button>
-          ))}
-        </div>
+        {metric === 'equity' && (
+          <div className="chart-mode">
+            <Select label="차트 모양" value={mode} options={modes} onChange={setMode} />
+          </div>
+        )}
       </div>
       <Suspense fallback={<div className="chart" aria-busy="true" />}>
         <Tabs.Content value="equity">

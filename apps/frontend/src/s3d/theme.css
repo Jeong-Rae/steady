@@ -106,6 +106,7 @@
   --tabs-bg: var(--panel-line);
   --select-bg: var(--paper);
   --select-highlight: var(--overlay);
+  --chart-area-fill: color-mix(in srgb, var(--brand) 12%, transparent);
   font-family: 'Pretendard Variable', sans-serif;
   color: var(--ink);
   background: var(--canvas);
@@ -132,6 +133,12 @@
   --negative-fill: var(--red-600);
   --positive-weak: var(--green-50);
   --negative-weak: var(--red-50);
+}
+
+:root,
+[data-market] {
+  --chart-above-baseline: color-mix(in srgb, var(--positive-fill) 12%, transparent);
+  --chart-below-baseline: color-mix(in srgb, var(--negative-fill) 12%, transparent);
 }
 
 .numeral {

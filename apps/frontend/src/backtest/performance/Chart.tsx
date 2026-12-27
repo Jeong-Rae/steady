@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
-import { CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
+import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { amount, dateText, type Result } from '../model'
 import { chartData, type Mode } from './equity'
 
@@ -34,6 +34,7 @@ type Props = {
 
 export default function Chart({ result, initial, mode, cursor, setCursor }: Props) {
   const inspect = useRef<(index: number) => void>(undefined)
+  const exploring = useRef(false)
   const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
   const last = data.length - 1
   const index = Math.min(cursor ?? last, last)
@@ -56,13 +57,37 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       lastValueVisible: false,
       priceFormat: { type: 'price' as const, precision: 0, minMove: 1 },
     }
+    const values = data.map(({ time, value }) => ({ time, value }))
+    const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
     function draw() {
-      if (mode === 'simple' || stock) {
-        const line = chart.addSeries(LineSeries, {
-          ...options, color: color('brand'), lineWidth: 2, pointMarkersVisible: data.length === 1,
-        })
-        line.setData(data.map(({ time, value }) => ({ time, value })))
+      if (stock) {
+        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('brand') })
+        line.setData(values)
         return line
+      }
+      if (mode === 'area') {
+        const area = chart.addSeries(AreaSeries, {
+          ...lineOptions,
+          lineColor: color('brand'),
+          topColor: color('chart-area-fill'),
+          bottomColor: 'transparent',
+        })
+        area.setData(values)
+        return area
+      }
+      if (mode === 'baseline') {
+        const baseline = chart.addSeries(BaselineSeries, {
+          ...lineOptions,
+          baseValue: { type: 'price', price: initial },
+          topLineColor: color('positive-fill'),
+          topFillColor1: color('chart-above-baseline'),
+          topFillColor2: 'transparent',
+          bottomLineColor: color('negative-fill'),
+          bottomFillColor1: 'transparent',
+          bottomFillColor2: color('chart-below-baseline'),
+        })
+        baseline.setData(values)
+        return baseline
       }
       const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
       const up = color('positive-fill')
@@ -83,7 +108,8 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     }
     chart.timeScale().fitContent()
     chart.subscribeCrosshairMove(({ logical }) => {
-      if (logical != null && data[logical]) setCursor(logical)
+      // 메뉴가 닫히면서 포인터 아래에 차트가 나타날 때는 선택한 거래일을 유지합니다.
+      if (exploring.current && logical != null && data[logical]) setCursor(logical)
     })
     inspect.current = (i) => {
       const day = data[i]
@@ -105,7 +131,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
           </span>
         )}
         {!stock && <span className="initial-line">초기 투자금</span>}
-        {mode === 'ohlc' && (
+        {mode === 'candle' && (
           <div className="ohlc">
             <span>시작 {amount(day.open)}원</span>
             <span>최고 {amount(day.high)}원</span>
@@ -117,6 +143,9 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       <div
         ref={container}
         className="chart"
+        onPointerMoveCapture={() => { exploring.current = true }}
+        onPointerDownCapture={() => { exploring.current = true }}
+        onPointerLeave={() => { exploring.current = false }}
         tabIndex={0}
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 차트의 거래일을 방향키로 선택합니다.
         role="slider"
