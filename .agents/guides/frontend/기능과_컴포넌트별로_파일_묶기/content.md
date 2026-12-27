@@ -1,28 +1,39 @@
 # 기능과 컴포넌트별로 파일 묶기
 
-파일을 추가하거나 가져오기 경로를 바꿀 때 호출하는 쪽부터 확인합니다. 함께 변경되는 코드가 어디까지인지에 따라 위치와 공개 범위를 정합니다.
+파일을 추가하거나 옮길 때 사용자가 끝내려는 일과 기대 결과를 한 문장으로 씁니다. 그 행동을 바꿀 때 함께 수정하는 코드를 한 기능에 모읍니다.
 
-## 작성 지침
+## Steady의 배치 기준
 
-- 앱 진입점과 전역 제공자 구성은 `apps/frontend/src/app`에 배치
-- 제품 동작은 `backtest/configure`와 `backtest/trades`처럼 기능별로 배치
-- 컴포넌트 전용 스타일과 훅, 메타데이터는 컴포넌트 옆에 배치
-- 여러 컴포넌트가 쓰는 규칙은 가장 가까운 공통 상위 디렉터리에 배치
+| 판단 기준 | 배치할 곳 |
+| --- | --- |
+| 한 번의 실행에서 함께 바뀌는 입력 검증과 요청 변환, 조회, 재시도 | 실행 기능 내부 |
+| 이미 받은 결과만으로 끝나는 거래 필터링이나 차트 모양 변경 | 해당 결과를 보여 주는 모듈 |
+| 한 컴포넌트만 쓰는 스타일과 훅, 메타데이터 | 그 컴포넌트 옆 |
+| 여러 모듈이 같은 이유로 수정하는 규칙 | 사용하는 모듈들의 가장 가까운 공통 상위 |
+| 제품과 무관한 탭 선택 표시와 키보드 이동 | 공통 UI인 S3D |
 
-가령 `useBacktest.ts`는 `BacktestPage` 안에 둡니다. 여러 입력 필드가 쓰는 `draft.ts`는 `configure`에 둡니다. 파일을 나눈 뒤에는 각 디렉터리의 `index.ts`에서 외부에 필요한 컴포넌트만 공개합니다.
+앱은 전역 설정과 제품 화면을 조합합니다. 화면은 기능 간에 필요한 값과 행동을 전달합니다. 하위 기능에서 앱이나 형제 기능의 내부 상태를 직접 참조하지 않습니다.
 
 ## Do Not 예시
 
+거래 표가 실행 기능의 내부 저장소에서 편집 중인 조건을 읽으면 재실행 전에도 직전 거래의 표시 기준이 바뀔 수 있습니다.
+
 ```tsx
-import { Settings } from '../configure/Settings'
-import { Button } from '@/s3d/Button/Button'
+function TradeSummary({ fills }: { fills: Fill[] }) {
+  const draft = useDraftStore()
+  const cash = useStore(draft, state => state.initialCash)
+  return <Summary fills={fills} initialCash={cash} />
+}
 ```
 
 ## Do 예시
 
+화면이 거래 내역과 해당 실행에 제출한 투자금을 함께 전달합니다. 거래 요약은 입력 폼의 구조나 저장소를 몰라도 됩니다.
+
 ```tsx
-import { Settings } from '../configure'
-import { Button } from '~/Button'
+<Summary fills={result.fills} initialCash={request.initialCash} />
 ```
 
-기능 내부에서는 상대 경로를 씁니다. 앱에서 기능으로 진입할 때는 `@/backtest`처럼 `src` 기준 경로를 씁니다. `~/`는 `src/s3d/`를 가리킵니다. 이동 후에는 소비자가 내부 파일명을 몰라도 가져올 수 있는지 확인합니다.
+기능 밖에서는 공개 진입점만 사용합니다. 여러 파일로 나눈 기능은 `index.ts`에서 외부에 필요한 이름만 내보냅니다. 내부 파일끼리는 상대 경로로 직접 참조합니다.
+
+배치를 검토할 때는 거래 필터를 제거한다고 가정합니다. 실행 요청이나 차트 계산까지 고쳐야 한다면 두 기능이 실제로 공유하는 규칙이 있는지 확인합니다.
