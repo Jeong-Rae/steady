@@ -7,7 +7,7 @@
 [Frontend Fundamentals](https://frontend-fundamentals.com/code-quality/code/)의 네 기준으로 변경한 코드를 읽어 봅니다.
 
 - 가독성. 복잡한 판단에 `invalidPeriods`처럼 업무 의미를 담은 이름 사용
-- 예측 가능성. 검증은 판단 결과를 반환하고 제출 함수에서 요청 실행
+- [예측 가능성](https://frontend-fundamentals.com/code-quality/code/examples/hidden-logic.html). 검증은 판단 결과를 반환하고 제출 함수에서 요청 실행
 - 응집도. 입력 제약과 오류 안내, 전송할 값의 변환을 같은 기능에서 관리
 - 결합도. 폼은 제출한 조건을 `run`에 전달하고 조회 방법은 페이지에서 결정
 

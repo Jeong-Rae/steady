@@ -1,0 +1,10 @@
+id: steady-invalidation-frontend
+scope:
+  repositories: ["*"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '(?i)query|queries|mutation|invalidate|refetch|cache|onSuccess|onSettled|staleTime|/api/|\b(?:POST|PUT|PATCH|DELETE)\b'
+content: content.md
