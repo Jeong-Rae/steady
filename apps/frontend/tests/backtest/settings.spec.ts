@@ -67,3 +67,17 @@ test('좁은 화면에서 이동평균 기간을 하루씩 조절하고 투자 �
   await investor.hasResult()
   await investor.canAdjustPeriodsAtWidth(320)
 })
+
+test('선행 일봉이 부족하면 좁은 화면에서도 시작일을 수정하고 다시 실행한다', async ({ investor }) => {
+  await investor.hasFailure(422, 'DELAY_START', 'INSUFFICIENT_WARMUP', '시작일을 늦춰 주세요.')
+
+
+  await investor.canCorrectStart('시작일 수정', '2025-03-04')
+})
+
+test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조건은 유지한다', async ({ investor }) => {
+  await investor.hasFailure(400, 'EDIT_CASH', 'INVALID_CASH', '초기 투자금을 조정해 주세요.')
+
+
+  await investor.canCorrectCash(5_000_000)
+})

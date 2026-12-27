@@ -1,9 +1,11 @@
 package dev.steady.engine.domain;
 
+import dev.steady.engine.domain.InvalidBacktestException.Reason;
+
 public record StrategySelection(Strategy strategy, Integer shortPeriod, Integer longPeriod) {
     public StrategySelection {
         if (strategy == null) {
-            throw new InvalidBacktestException("투자 전략을 선택하세요.");
+            throw new InvalidBacktestException(Reason.MISSING_STRATEGY);
         }
 
         strategy.validate(shortPeriod, longPeriod);

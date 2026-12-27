@@ -1,5 +1,7 @@
 package dev.steady.engine.domain;
 
+import dev.steady.engine.domain.InvalidBacktestException.Reason;
+
 public record MovingAveragePeriods(int shortPeriod, int longPeriod) {
     public MovingAveragePeriods {
         validate(shortPeriod, longPeriod);
@@ -11,7 +13,7 @@ public record MovingAveragePeriods(int shortPeriod, int longPeriod) {
         boolean isValid = isShortPeriodPositive && isLongerPeriod;
 
         if (!isValid) {
-            throw new InvalidBacktestException("이동평균 기간을 확인하세요.");
+            throw new InvalidBacktestException(Reason.INVALID_PERIODS);
         }
     }
 }

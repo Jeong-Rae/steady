@@ -30,7 +30,7 @@ public final class PriceHistory {
 
         boolean hasTradingDays = startIndex < history.size();
         if (!hasTradingDays) {
-            throw new UnavailableTradingPeriodException("실행 기간에 거래일이 없습니다.");
+            throw new UnavailableTradingPeriodException(UnavailableTradingPeriodException.Reason.NO_TRADING_DAYS);
         }
 
         return new TradingWindow(history, startIndex);
@@ -64,7 +64,7 @@ public final class PriceHistory {
         boolean isOutsideHistory = startsBeforeHistory || endsAfterHistory;
 
         if (isOutsideHistory) {
-            throw new UnavailableTradingPeriodException("실행 기간이 일봉 수집 범위를 벗어났습니다.");
+            throw new UnavailableTradingPeriodException(UnavailableTradingPeriodException.Reason.OUTSIDE_HISTORY);
         }
     }
 }

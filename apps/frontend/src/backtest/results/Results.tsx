@@ -1,4 +1,6 @@
 import './Results.css'
+import { Button } from '~/Button'
+import { BacktestFailure, editActions, type EditAction } from '../failure'
 import { Delay } from '@suspensive/react'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades } from '../trades'
@@ -11,14 +13,23 @@ type ResultsProps = {
   data: Result | undefined
   error: Error | null
   refetch: () => void
+  edit: (action: EditAction) => void
 }
 
-export function Results({ request, data, isFetching, error, refetch }: ResultsProps) {
+export function Results({ request, data, isFetching, error, refetch, edit }: ResultsProps) {
   if (error) {
+    const action = error instanceof BacktestFailure ? error.action : 'RETRY'
+
     return (
       <div className="panel message" role="alert">
         {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
-        <RetryButton retry={refetch} />
+        {action === 'RETRY' ? (
+          <RetryButton retry={refetch} />
+        ) : action === 'RELOAD' ? (
+          <Button appearance="soft" onClick={() => window.location.reload()}>새로고침</Button>
+        ) : (
+          <Button appearance="soft" onClick={() => edit(action)}>{editActions[action]}</Button>
+        )}
       </div>
     )
   }

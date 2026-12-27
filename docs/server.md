@@ -45,7 +45,28 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 | series | 거래일별 candle(date, open, high, low, close, volume)과 종가 기준 equity |
 | fills | 체결 순서별 date, side(BUY 또는 SELL), price(원), quantity(주) |
 
-요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다. 오류 응답의 `status`와 `detail`로 원인을 구분합니다.
+요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다. ## 백테스트 오류와 복구 방법
+
+두 서버는 요청을 거부할 때 `application/problem+json`으로 HTTP 상태(`status`), 오류 원인(`code`), 설명(`detail`)을 반환합니다. 앱은 사용자가 할 수 있는 조치(`action`)와 안내 문구(`suggestion`)를 추가합니다. 일반 실행과 스트림 시작 전 오류에 같은 규칙을 적용합니다.
+
+| HTTP | 원인 코드 | 앱의 권장 행동 | 화면에서 할 수 있는 일 |
+| --- | --- | --- | --- |
+| 400 | `MALFORMED_REQUEST` | `CHECK_SETTINGS` | 입력 형식과 전략 설정 확인 |
+| 400 | `UNSUPPORTED_SYMBOL` | `RELOAD` | 페이지를 새로고침해 삼성전자(005930)로 실행 |
+| 400 | `MISSING_STRATEGY`, `UNEXPECTED_PERIODS` | `EDIT_STRATEGY` | 전략 선택과 이동평균 사용 여부 확인 |
+| 400 | `MISSING_PERIODS`, `INVALID_PERIODS` | `EDIT_PERIODS` | 0 < 단기 < 장기 조건에 맞게 수정 |
+| 400 | `MISSING_DATES`, `REVERSED_DATES` | `EDIT_DATES` | 시작일과 종료일 입력 순서 확인 |
+| 400 | `INVALID_CASH` | `EDIT_CASH` | 초기 투자금을 1원부터 1억 원까지 입력 |
+| 422 | `OUTSIDE_HISTORY`, `NO_TRADING_DAYS` | `EDIT_DATES` | 수집 범위 안에서 거래일을 포함하는 기간 선택 |
+| 422 | `INSUFFICIENT_WARMUP` | `DELAY_START` | 시작일을 늦추거나 장기 이동평균 기간 단축 |
+| 422 | `UNAVAILABLE_PERIOD` | `EDIT_DATES` | 엔진이 세부 사유를 제공하지 않으면 기간 확인 |
+| 502 | `ENGINE_UNAVAILABLE` | `RETRY` | 같은 조건으로 재시도 |
+
+도메인의 `InvalidBacktestException`과 `UnavailableTradingPeriodException`은 위반된 조건을 구분합니다. 엔진의 웹 핸들러는 사유를 코드로 변환합니다. 앱의 `HttpTradingEngine`은 엔진의 422 응답에서 아는 코드만 읽고, `Recovery`가 앱에서 안내할 행동을 결정합니다. 화면은 지원하는 행동만 실행합니다. 이전 응답이나 알 수 없는 행동은 HTTP 상태에 따라 설정 확인 또는 재시도로 안내합니다.
+
+엔진이 CSV 로딩이나 시뮬레이션 중 실패하면 500과 `SIMULATION_FAILED`를 반환합니다. 앱은 엔진 장애와 통신 실패를 `BacktestEngineUnavailableException`으로 감싸 502로 전달합니다. 앱은 엔진 호출마다 `X-Request-Id`를 보냅니다. 장애 응답의 `requestId`로 두 서버의 로그에서 원인 예외와 호출 경로를 찾을 수 있습니다. 엔진에 요청이 도달하기 전에 연결이 실패한 경우에는 앱 로그를 확인합니다.
+
+스트림 전송이 시작된 뒤에는 HTTP 상태를 바꿀 수 없습니다. 화면은 완료 표시가 없거나 구간 순서가 어긋나면 같은 조건으로 다시 실행하도록 안내합니다.
 
 ## 매매 전략 추가
 

@@ -1,5 +1,6 @@
 package dev.steady.engine.domain;
 
+import dev.steady.engine.domain.UnavailableTradingPeriodException.Reason;
 import java.util.List;
 
 public final class TradingWindow {
@@ -39,7 +40,7 @@ public final class TradingWindow {
         boolean hasInsufficientPrices = startIndex < periods.longPeriod();
 
         if (hasInsufficientPrices) {
-            throw new UnavailableTradingPeriodException("장기 이동평균 계산에 필요한 선행 일봉이 부족합니다.");
+            throw new UnavailableTradingPeriodException(Reason.INSUFFICIENT_WARMUP);
         }
     }
 }

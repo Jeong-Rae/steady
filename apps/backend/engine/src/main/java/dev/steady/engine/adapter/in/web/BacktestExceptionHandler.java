@@ -2,6 +2,10 @@ package dev.steady.engine.adapter.in.web;
 
 import dev.steady.engine.domain.InvalidBacktestException;
 import dev.steady.engine.domain.UnavailableTradingPeriodException;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,14 +14,47 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice(assignableTypes = BacktestController.class)
 class BacktestExceptionHandler {
-    @ExceptionHandler({HttpMessageNotReadableException.class, InvalidBacktestException.class})
-    ProblemDetail handleInvalidRequest() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "백테스트 요청 형식과 입력값을 확인하세요.");
+    private static final Logger log = LoggerFactory.getLogger(BacktestExceptionHandler.class);
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ProblemDetail handleMalformedRequest() {
+        return problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "백테스트 요청 형식을 읽을 수 없습니다.");
+    }
+
+    @ExceptionHandler(InvalidBacktestException.class)
+    ProblemDetail handleInvalidRequest(InvalidBacktestException error) {
+        return problem(HttpStatus.BAD_REQUEST, error.reason().name(), error.getMessage());
     }
 
     @ExceptionHandler(UnavailableTradingPeriodException.class)
-    ProblemDetail handleUnavailableTradingPeriod() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
-                "실행 기간의 일봉 또는 이동평균 선행 데이터가 부족합니다.");
+    ProblemDetail handleUnavailableTradingPeriod(UnavailableTradingPeriodException error) {
+        return problem(HttpStatus.UNPROCESSABLE_CONTENT, error.reason().name(), error.getMessage());
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    ProblemDetail handleSimulationFailure(RuntimeException error, HttpServletRequest request) {
+        var requestId = requestId(request);
+        log.error("POST /simulations 백테스트 실행 실패 requestId={}", requestId, error);
+        var problem = problem(HttpStatus.INTERNAL_SERVER_ERROR, "SIMULATION_FAILED", "백테스트를 완료할 수 없습니다.");
+        problem.setProperty("requestId", requestId);
+        return problem;
+    }
+
+    private UUID requestId(HttpServletRequest request) {
+        var value = request.getHeader("X-Request-Id");
+        if (value == null) {
+            return UUID.randomUUID();
+        }
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException ignored) {
+            return UUID.randomUUID();
+        }
+    }
+
+    private ProblemDetail problem(HttpStatus status, String code, String detail) {
+        var problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setProperty("code", code);
+        return problem;
     }
 }

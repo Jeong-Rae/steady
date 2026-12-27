@@ -1,16 +1,20 @@
 package dev.steady.app.backtest.adapter.out;
 
-import dev.steady.app.backtest.domain.Backtest;
 import dev.steady.app.backtest.adapter.http.BacktestRequest;
 import dev.steady.app.backtest.adapter.http.BacktestResponse;
-import dev.steady.app.backtest.domain.BacktestResult;
-import dev.steady.app.backtest.domain.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.application.port.out.TradingEngine;
+import dev.steady.app.backtest.domain.Backtest;
+import dev.steady.app.backtest.domain.BacktestResult;
+import dev.steady.app.backtest.domain.UnavailableTradingPeriodException;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import tools.jackson.databind.JsonNode;
 
 @Component
 @RequiredArgsConstructor
@@ -20,16 +24,33 @@ class HttpTradingEngine implements TradingEngine {
     @Override
     public BacktestResult simulate(Backtest backtest) {
         var request = BacktestRequest.from(backtest);
+        var requestId = UUID.randomUUID();
         try {
-            var response = client.post().uri("/simulations").body(request).retrieve()
-                    .onStatus(status -> status.value() == 422, (outgoing, incoming) -> {
-                        throw new UnavailableTradingPeriodException("실행 기간을 확인하세요.");
-                    })
+            var response = client.post().uri("/simulations")
+                    .header("X-Request-Id", requestId.toString())
+                    .body(request).retrieve()
                     .requiredBody(BacktestResponse.class);
 
             return response.toResult();
+        } catch (HttpClientErrorException exception) {
+            if (HttpStatus.UNPROCESSABLE_CONTENT.isSameCodeAs(exception.getStatusCode())) {
+                throw new UnavailableTradingPeriodException(periodReason(exception));
+            }
+            throw new BacktestEngineUnavailableException(requestId, exception);
         } catch (RestClientException exception) {
-            throw new BacktestEngineUnavailableException(exception);
+            throw new BacktestEngineUnavailableException(requestId, exception);
         }
+    }
+
+    private UnavailableTradingPeriodException.Reason periodReason(HttpClientErrorException exception) {
+        try {
+            var problem = exception.getResponseBodyAs(JsonNode.class);
+            if (problem != null) {
+                return UnavailableTradingPeriodException.Reason.valueOf(problem.path("code").asString(""));
+            }
+        } catch (RestClientException | IllegalArgumentException ignored) {
+            // 이전 엔진과 알 수 없는 오류 코드도 기간 오류로 처리합니다.
+        }
+        return UnavailableTradingPeriodException.Reason.UNAVAILABLE_PERIOD;
     }
 }
