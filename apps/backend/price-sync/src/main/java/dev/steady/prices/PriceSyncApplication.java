@@ -1,5 +1,6 @@
 package dev.steady.prices;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -14,12 +15,15 @@ import org.springframework.scheduling.annotation.Scheduled;
 public class PriceSyncApplication {
     private final PriceSync sync;
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws IOException, InterruptedException {
         var context = SpringApplication.run(PriceSyncApplication.class, args);
-        if ("-".equals(context.getEnvironment().getProperty("prices.cron"))) {
-            try (context) {
-                context.getBean(PriceSyncApplication.class).run();
-            }
+        boolean runOnce = "-".equals(context.getEnvironment().getProperty("prices.cron"));
+        if (!runOnce) {
+            return;
+        }
+
+        try (context) {
+            context.getBean(PriceSyncApplication.class).run();
         }
     }
 
@@ -39,7 +43,7 @@ public class PriceSyncApplication {
     }
 
     @Scheduled(cron = "${prices.cron}", zone = "Asia/Seoul")
-    public void run() throws Exception {
+    public void run() throws IOException, InterruptedException {
         sync.refresh(LocalDate.now(ZoneId.of("Asia/Seoul")));
     }
 
