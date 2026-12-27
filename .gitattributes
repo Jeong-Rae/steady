@@ -1,1 +1,4 @@
 .githooks/* text eol=lf
+/mise text eol=lf
+/mise.cmd text eol=crlf
+/tools/mise/version text eol=lf

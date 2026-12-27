@@ -8,15 +8,15 @@
 | develop | 운영과 동일한 실행 구조를 사용하는 격리된 공유 개발 인프라 | 미구현 |
 | production | 실제 사용자에게 제공하는 운영 인프라 | 미구현 |
 
-[공식 설치 안내](https://mise.jdx.dev/installing-mise.html)에 따라 mise를 설치합니다. 저장소 루트에서 다음 명령을 실행합니다.
+Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 내려받고 SHA-256을 확인한 뒤 `.mise-wrapper/`에 보관합니다. Wrapper로 실행하면 프로젝트에 지정된 Gradle과 다른 개발 도구를 사용합니다. Linux와 macOS에서는 `curl`과 SHA-256 도구가 필요합니다. Windows PowerShell에서는 `./mise` 대신 `.\mise.cmd`를 사용합니다.
 
 ```sh
-mise trust
-mise install
-mise run setup
-mise run test
-mise run build
-mise -E local-dev run start
+./mise trust
+./mise install
+./mise run setup
+./mise run test
+./mise run build
+./mise -E local-dev run start
 ```
 
 | 명령 | 의미 |
