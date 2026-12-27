@@ -34,6 +34,4 @@ function requestConditions(draft: Conditions) {
 
 `Guide.tsx`처럼 열기와 닫기는 `overlay-kit`에 맡기고 대화상자를 닫았을 때 초점이 돌아오는지 확인합니다. 로딩 안내 지연과 Suspense, 오류 경계에는 `@suspensive/react`를 사용합니다.
 
-새 패키지가 필요하면 `apps/frontend`에서 실행 의존성은 `pnpm add`로, 개발 도구는 `pnpm add -D`로 추가합니다. `package.json`과 `pnpm-lock.yaml`을 함께 검토하고 루트에서 `./mise run frontend:setup`으로 설치를 확인합니다.
-
 공통화 범위를 정할 때 [토스의 선언적인 코드 작성 사례](https://toss.tech/article/frontend-declarative-code)를 참고합니다.

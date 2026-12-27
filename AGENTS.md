@@ -13,6 +13,7 @@
 - 배열과 객체를 다루는 공통 유틸리티는 `es-toolkit`을 사용합니다.
 - 로딩 안내를 늦게 표시하거나 Suspense와 오류 경계를 구성할 때는 `@suspensive/react`를 사용합니다.
 - 모달 등 오버레이의 열기와 닫기는 `overlay-kit`으로 관리합니다.
+- 새 패키지가 필요하면 `apps/frontend`에서 앱 실행에 쓰는 패키지는 `pnpm add`로, 개발에만 쓰는 패키지는 `pnpm add -D`로 추가합니다. `package.json`과 `pnpm-lock.yaml`을 함께 검토하고 저장소 루트에서 `./mise run frontend:setup`으로 설치를 확인합니다.
 
 ## 프런트엔드 구현과 상태 관리
 

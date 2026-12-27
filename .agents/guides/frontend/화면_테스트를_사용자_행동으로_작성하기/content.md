@@ -2,6 +2,21 @@
 
 테스트 이름에 사용자의 조건과 행동, 기대 결과를 씁니다. 본문만 읽어도 어떤 값으로 무엇을 확인하는지 알 수 있어야 합니다.
 
+## 테스트 구성
+
+사용자 역할을 맡는 객체를 Actor라고 부릅니다. 아래 트리의 항목은 테스트 코드가 맡는 역할을 나타냅니다.
+
+```text
+화면 테스트
+└── <기능>
+    ├── <사용자 행동별 시나리오>
+    ├── <사용자 역할의 Actor와 픽스처>
+    ├── <행동별 구현을 담는 파일 또는 디렉터리>
+    └── <API 대역과 요청 기록>
+```
+
+Playwright의 `test.extend`로 테스트마다 새 Actor를 제공합니다. 행동이 적으면 Actor 안에 구현하고, 함께 바뀌는 행동이 늘면 기능별로 파일을 나눠 같은 Actor에 조합합니다. API 대역과 요청 기록도 테스트마다 새로 만듭니다.
+
 ## Do Not 예시
 
 ```ts
@@ -11,7 +26,7 @@ test('날짜 검증', async ({ investor }) => {
 })
 ```
 
-조작을 객체 안에 감춰도 어떤 날짜가 왜 잘못됐는지, 실행까지 막혔는지 알 수 없습니다.
+결과를 결정하는 날짜를 `fillDates` 안에 숨기지 않습니다. `checkError`로 오류 문구만 검사하면 실행 버튼이나 API 요청이 차단됐는지 확인할 수 없습니다. 잘못된 날짜를 거부하는 행동과 날짜를 수정해 다시 실행하는 행동을 한 시나리오에 넣지 않습니다.
 
 ## Do 예시
 
@@ -23,27 +38,20 @@ test('시작일이 종료일보다 늦으면 오류를 알리고 실행을 막�
 })
 ```
 
-Steady에서는 사용자 역할을 맡는 객체를 Actor라고 부릅니다. `tests/backtest/investor.ts`처럼 Playwright의 `test.extend`로 테스트마다 새 투자자를 제공합니다.
+`has...`로 사전 조건을 준비하고 `can...` 또는 `cannot...`으로 핵심 행동 하나를 검증합니다. 요소 탐색과 반복 조작, `expect`는 Actor의 행동 안에 둡니다. 요소는 역할이나 접근 가능한 이름으로 찾습니다.
 
-| 위치 | 맡길 일 |
-| --- | --- |
-| 시나리오 본문 | `has...`로 사전 조건 준비 후 `can...` 또는 `cannot...`으로 핵심 행동 하나 검증 |
-| Actor의 행동 | 역할과 접근 가능한 이름으로 요소 탐색, 반복 조작, 화면과 요청을 `expect`로 검증 |
-| `tests/backtest/api.ts` | 해당 테스트의 응답 준비와 요청 본문 기록 |
-
-`cannotRunForDates`는 날짜를 입력하고 오류 안내와 실행 불가 상태, 추가 요청이 없음을 함께 확인합니다. 세 검증은 같은 행동의 결과입니다. 날짜를 고쳐 다시 실행하는 동작은 별도 시나리오로 둡니다.
+`cannotRunForDates`는 날짜를 입력하고 오류 안내와 실행 불가 상태, 추가 요청이 없음을 함께 확인합니다.
 
 ```ts
 async function cannotRunForDates(from: string, to: string, message: string) {
+  const requestsBefore = api.requests.length
   await setDates(from, to)
   await expect(error).toContainText(message)
   await expect(run).toBeDisabled()
-  expect(api.requests).toEqual([defaults])
+  expect(api.requests).toHaveLength(requestsBefore)
 }
 ```
 
-위 예시는 첫 조회만 끝난 상황을 전제로 합니다. 이미 여러 번 실행한 시나리오라면 행동 직전의 요청 기록과 비교합니다.
-
-행동이 늘면 `configure.ts`와 `reviewTrades.ts`처럼 기능별로 나눠 같은 Actor에 조합합니다. 탭의 초점 표시는 `tests/s3d`에서 확인합니다. 차트 계산은 `tests/chartData.spec.ts`처럼 함수를 직접 호출합니다.
+탭의 초점 표시처럼 제품과 무관한 동작은 공통 UI 테스트에서 검증합니다. 차트 데이터처럼 입력값으로 결과를 구하는 계산은 함수를 직접 호출해 검증합니다.
 
 참고 자료는 [카카오의 컴포넌트 테스트](https://tech.kakao.com/posts/374)와 [Serenity/JS의 Screenplay Pattern](https://serenity-js.org/handbook/design/screenplay-pattern/), [Google의 행동 단위 테스트](https://testing.googleblog.com/2014/04/testing-on-toilet-test-behaviors-not.html), [구름의 테스트 범위와 피드백](https://tech.goorm.io/commit_14th_sketch/)입니다.
