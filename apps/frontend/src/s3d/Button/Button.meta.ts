@@ -9,7 +9,7 @@ export default {
     path: 's3d/Button',
   },
   props: {
-    variant: { type: 'fill | weak | ghost', defaultValue: 'ghost', description: '작업의 강조 수준' },
+    variant: { description: '작업의 강조 수준' },
     children: { type: 'ReactNode', description: '작업 이름 또는 아이콘' },
     'aria-pressed': { type: 'boolean', description: '토글 버튼의 선택 상태' },
     disabled: { type: 'boolean', defaultValue: 'false', description: '실행 차단 여부' },

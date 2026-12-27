@@ -46,14 +46,26 @@ git config --local core.hooksPath .githooks
 
 ## S3D Storybook
 
-저장소 루트에서 `./mise run frontend:setup`을 실행한 뒤 `apps/frontend`에서 `pnpm storybook`을 실행합니다. [Storybook](http://localhost:6006)에서 [Foundation]의 글자 크기와 줄 높이, 색상을 확인합니다. [Components]에서 컴포넌트를 고르고 [Docs]를 열면 사용 예시와 Props 표, 접근성 기준이 표시됩니다. `pnpm build-storybook`은 정적 문서를 `dist/storybook`에 만듭니다. 앱을 다시 빌드하면 `dist`를 비우므로 문서를 마지막에 빌드합니다.
+저장소 루트에서 `./mise run frontend:setup`을 실행한 뒤 `apps/frontend`에서 `pnpm storybook`을 실행합니다. [Storybook](http://localhost:6006)에서 [Foundation]의 글자 크기와 줄 높이, 색상을 확인합니다. [Components]에서 컴포넌트를 고르고 [Docs]를 열면 사용 예시와 Props 표, 접근성 기준이 표시됩니다.
+
+### 컴포넌트 변경과 문서 생성
+
+개발 서버를 실행한 상태에서 컴포넌트를 저장하면 미리보기와 Props 표가 갱신됩니다. Storybook의 Docgen이 React 컴포넌트 선언에서 속성의 타입과 필수 여부, 문자열 선택지, 매개변수 기본값을 읽습니다. 예를 들어 `Button.tsx`에서 `variant` 기본값을 변경하면 [Docs]의 기본값도 바뀝니다.
+
+| 원본 | 문서에 반영되는 내용 |
+| --- | --- |
+| 컴포넌트의 TypeScript 선언 | Props 표와 조작 가능한 입력 항목 |
+| `*.meta.ts` | 한국어 설명, 사용 기준, 접근성, 자동 추출에서 제외되는 상속 속성과 자식 컴포넌트 속성 |
+| `*.stories.tsx` | 실행할 예시, 초기 입력값, 예시에서 선택할 수 있는 항목 |
+| `sizes.css`, `theme.css` | 글자 크기와 줄 높이, 색상 |
+
+저장소 루트에서 `./mise run frontend:build`를 실행하면 카탈로그 갱신과 타입 검사 후 정적 문서와 앱을 차례로 빌드합니다. 문서는 `apps/frontend/build/storybook`에, 앱은 `apps/frontend/dist`에 저장됩니다. 문서만 빌드하려면 `apps/frontend`에서 `pnpm build-storybook`을 실행합니다.
 
 ### 컴포넌트 추가
 
 1. `src/s3d/Button`처럼 컴포넌트와 같은 폴더에 `이름.meta.ts`와 `이름.stories.tsx`를 둡니다.
-2. 메타데이터에 `satisfies ComponentMeta<typeof 이름>`을 지정합니다. 공개 Props의 이름과 타입, 설명을 기록하고 필수 항목에는 `required`, 기본값이 있는 항목에는 `defaultValue`를 추가합니다. 자식 컴포넌트의 속성은 `Item.value`처럼 적습니다.
-3. 스토리의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 실제 사용 예시를 내보냅니다. Storybook이 예시와 메타데이터로 문서를 생성합니다.
-4. 저장소 루트에서 `./mise run frontend:build`를 실행해 Props 이름과 예시 파일 유무를 검사하고 `src/s3d/index.json`을 갱신합니다.
+2. 메타데이터에 `satisfies ComponentMeta<typeof 이름>`을 지정하고 속성별 설명을 적습니다. Docgen이 읽지 못하는 속성에만 `type`, `required`, `defaultValue`를 보충합니다. 자식 컴포넌트의 속성은 `Item.value`처럼 적습니다.
+3. 스토리의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 실제 사용 예시를 내보냅니다. Storybook이 [Docs] 페이지를 생성합니다.
 
 ### 용어와 Props
 

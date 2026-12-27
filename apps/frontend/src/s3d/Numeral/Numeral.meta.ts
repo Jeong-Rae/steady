@@ -10,7 +10,7 @@ export default {
     path: 's3d/Numeral',
   },
   props: {
-    children: { type: 'ReactNode', required: true, description: '화면에 표시할 숫자와 단위' },
+    children: { description: '화면에 표시할 숫자와 단위' },
   },
   variants: { axes: {}, purpose: {} },
   relationships: {

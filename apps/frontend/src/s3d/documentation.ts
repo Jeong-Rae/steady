@@ -15,13 +15,14 @@ export function documentation({ component, props, relationships, variants, aiHin
     parameters: { docs: { description: { component: description } } },
     argTypes: mapValues(props, (prop, key) => ({
       description: prop.description,
-      options: variants.axes[key],
-      control: variants.axes[key] ? 'radio' : prop.type === 'boolean' ? 'boolean' : false as const,
+      ...(prop.type && {
+        control: prop.type === 'boolean' && !key.includes('.') ? 'boolean' : false,
+        type: { name: 'other' as const, value: prop.type, required: prop.required ?? false },
+      }),
       table: {
-        type: { summary: prop.type },
-        defaultValue: prop.defaultValue ? { summary: prop.defaultValue } : undefined,
+        ...(prop.type && { type: { summary: prop.type } }),
+        ...(prop.defaultValue && { defaultValue: { summary: prop.defaultValue } }),
       },
-      type: { name: 'other' as const, value: prop.type, required: prop.required ?? false },
     })),
   }
 }

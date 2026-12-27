@@ -9,7 +9,7 @@ export default {
     path: 's3d/UnitInput',
   },
   props: {
-    unit: { type: 'string', required: true, description: '숫자 뒤에 표시할 단위' },
+    unit: { description: '숫자 뒤에 표시할 단위' },
     value: { type: 'string | number | readonly string[]', description: '외부에서 관리하는 입력값' },
     defaultValue: { type: 'string | number | readonly string[]', description: '초기 입력값' },
     inputMode: { type: 'HTMLInputElement 입력 모드', defaultValue: 'numeric', description: '화면 키보드 종류' },

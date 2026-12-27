@@ -2,7 +2,12 @@ import { Button } from './Button'
 import { documentation } from '../documentation'
 import meta from './Button.meta'
 
-export default { component: Button, ...documentation(meta) }
+const docs = documentation(meta)
+export default {
+  component: Button,
+  ...docs,
+  argTypes: { ...docs.argTypes, asChild: { control: false } },
+}
 
 export const Primary = { args: { variant: 'fill', children: '실행', disabled: false } }
 export const Secondary = { args: { variant: 'weak', children: '다시 시도' } }

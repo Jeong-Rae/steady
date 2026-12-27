@@ -9,12 +9,12 @@ export default {
     path: 's3d/Select',
   },
   props: {
-    label: { type: 'string', required: true, description: '선택 기준을 설명하는 이름' },
-    value: { type: 'T', required: true, description: '현재 선택한 문자열 키' },
-    options: { type: 'Record<T, string>', required: true, description: '키별 표시 문구' },
-    icons: { type: 'Record<T, ReactNode>', description: '키별 아이콘' },
-    disabled: { type: 'boolean', defaultValue: 'false', description: '선택 차단 여부' },
-    onChange: { type: '(value: T) => void', required: true, description: '새로 선택한 키를 받는 함수' },
+    label: { description: '선택 기준을 설명하는 이름' },
+    value: { description: '현재 선택한 문자열 키' },
+    options: { description: '키별 표시 문구' },
+    icons: { description: '키별 아이콘' },
+    disabled: { defaultValue: 'false', description: '선택 차단 여부' },
+    onChange: { description: '새로 선택한 키를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
   relationships: {

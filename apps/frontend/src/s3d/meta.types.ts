@@ -7,8 +7,8 @@ type PropName<C extends ElementType> = keyof ComponentProps<C> | {
 }[keyof C & string]
 
 interface Prop {
-  type: string
   description: string
+  type?: string
   required?: boolean
   defaultValue?: string
 }
