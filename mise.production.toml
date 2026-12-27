@@ -4,4 +4,4 @@
 [tasks.start]
 description = "production profile is not implemented"
 depends = []
-run = "python -c \"raise SystemExit('production profile is not implemented')\""
+run = "node -e \"console.error('production profile is not implemented'); process.exit(1)\""

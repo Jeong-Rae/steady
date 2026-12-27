@@ -1,15 +1,15 @@
 # Steady 웹 클라이언트
 
-저장소 루트에서 mise Wrapper로 전체 서비스를 실행합니다. Vite가 표시하는 로컬 주소에서 백테스트 화면을 엽니다.
+저장소 루트에서 mise로 전체 서비스를 실행합니다. Vite가 표시하는 로컬 주소에서 백테스트 화면을 엽니다.
 
 ```sh
-./mise trust
-./mise install
-./mise run setup
-./mise -E local run start
+mise trust
+mise install
+mise run setup
+mise -E local-dev run start
 ```
 
-Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만 실행하려면 `./mise -E local run local:frontend`를 사용합니다.
+Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만 실행하려면 `mise -E local-dev run local:frontend`를 사용합니다.
 
 ## 평가 자산 차트
 
@@ -17,11 +17,10 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만
 
 포인터나 좌우 방향키로 거래일을 선택하면 세 모드 모두 같은 기준의 일일 손익을 표시합니다. Home과 End로 첫날과 마지막 날을 선택합니다.
 
-저장소 루트에서 다음 명령으로 조건 편집과 실행, 차트 데이터와 모드 전환을 검증합니다. Chromium은 처음 한 번만 설치합니다.
+저장소 루트에서 다음 명령으로 프런트엔드 lint와 Playwright 테스트를 실행합니다. Playwright에 필요한 Chromium도 설치합니다.
 
 ```sh
-./mise exec -- pnpm --dir apps/frontend exec playwright install chromium
-./mise exec -- pnpm --dir apps/frontend test
+mise run frontend:test
 ```
 
 ## 푸시 전 검사
@@ -32,7 +31,7 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만
 git config --local core.hooksPath .githooks
 ```
 
-푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise exec -- pnpm --dir apps/frontend run lint`를 실행합니다.
+푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `mise run frontend:lint`를 실행합니다.
 
 ## 화면 구성
 

@@ -5,7 +5,7 @@ SERVER_ADDRESS = "127.0.0.1"
 
 [tasks.start]
 description = "Start all local development services"
-depends = ["local:frontend", "local:backend"]
+run = [{ tasks = ["local:frontend", "local:backend"] }]
 
 [tasks."local:frontend"]
 dir = "apps/frontend"

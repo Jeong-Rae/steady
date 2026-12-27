@@ -4,4 +4,4 @@
 [tasks.start]
 description = "develop profile is not implemented"
 depends = []
-run = "python -c \"raise SystemExit('develop profile is not implemented')\""
+run = "node -e \"console.error('develop profile is not implemented'); process.exit(1)\""
