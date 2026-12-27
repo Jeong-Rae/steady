@@ -26,13 +26,21 @@
 .field {
   box-shadow: inset 0 0 0 0.75px var(--field-edge, var(--field-line));
 }
-.field:hover {
+.field:has(> input:disabled) {
+  opacity: 0.4;
+}
+.field:hover:where(:not(:disabled, :has(> input:disabled))) {
   box-shadow: inset 0 0 0 0.75px var(--field-hover);
 }
 .field:focus-within,
 .field[data-state='open'] {
   box-shadow: inset 0 0 0 2px var(--field-focus);
   outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field {
+    transition: box-shadow 120ms;
+  }
 }
 @media (forced-colors: active) {
   .field:focus-within,
