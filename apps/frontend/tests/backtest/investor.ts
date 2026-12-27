@@ -4,6 +4,7 @@ import { mockBacktests } from './api'
 import { configure } from './configure'
 import { exploreChart } from './exploreChart'
 import { navigate } from './navigate'
+import { reviewTrades } from './reviewTrades'
 
 async function createInvestor(page: Page) {
   const api = await mockBacktests(page)
@@ -16,6 +17,7 @@ async function createInvestor(page: Page) {
     ...configure(page, api),
     ...exploreChart(page, api.requests),
     ...navigate(page),
+    ...reviewTrades(page, api),
   }
 }
 
