@@ -17,6 +17,8 @@
 
 ## Guidebook 검색과 적용
 
+프런트엔드 지침은 `Jeong-Rae/steady` 저장소의 변경에 적용됩니다.
+
 [검색 설정](../../../.guidebook.toml)은 기존 Java와 Kotlin 확장자를 유지하고 TypeScript와 TSX, CSS, JSON을 포함합니다. Guidebook은 변경 파일 전체에서 각 `guideline.yaml`의 정규식 중 하나라도 일치하면 같은 폴더의 `content.md`를 세션당 한 번 제공합니다.
 
 올바른 코드나 주석도 검색될 수 있습니다. 변경 목적과 호출 경로를 확인한 뒤 관련 지침만 적용합니다. 예를 들어 차트 계산 테스트에서 화면 테스트 지침을 받더라도 순수 함수의 반환값만 검증한다면 Actor를 만들 필요가 없습니다.

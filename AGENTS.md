@@ -7,6 +7,11 @@
 - 요구사항을 충족하는 데 필요한 최소 범위로 구현하고 [`$minimalism`](.agents/skills/minimalism/SKILL.md)을 따릅니다.
 - 커밋과 PR을 포함한 작업 절차에는 [`$workflow`](.agents/skills/workflow/SKILL.md)를 따릅니다.
 
+## Guidebook에 지침 추가 제안
+
+- 사용자가 코드 수정 방식이나 구조를 명시적으로 지정하고, 그 지침을 다른 작업에서도 반복해서 적용할 수 있거나 해당 앱의 구조에 의존한다면 Guidebook으로 정리하자고 제안합니다. 제안에는 지침을 적용할 상황과 핵심 규칙을 담습니다.
+- 이 규칙은 Steady에서 적용합니다. 이 규칙에 따라 추가하는 지침은 `guideline.yaml`의 `scope.repositories`를 `["Jeong-Rae/steady"]`로 설정합니다.
+
 ## 프런트엔드 라이브러리
 
 - React 훅이나 컴포넌트를 직접 만들기 전에 `react-simplikit`에서 같은 기능을 제공하는지 확인하고, 있으면 사용합니다.

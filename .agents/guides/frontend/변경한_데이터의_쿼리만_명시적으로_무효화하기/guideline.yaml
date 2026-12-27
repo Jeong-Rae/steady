@@ -1,6 +1,6 @@
 id: steady-invalidation-frontend
 scope:
-  repositories: ["*"]
+  repositories: ["Jeong-Rae/steady"]
   languages: [ts, tsx]
 when: [file_changed]
 match:
