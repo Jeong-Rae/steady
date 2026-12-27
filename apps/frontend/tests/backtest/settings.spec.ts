@@ -67,3 +67,10 @@ test('좁은 화면에서 이동평균 기간을 하루씩 조절하고 투자 �
   await investor.hasResult()
   await investor.canAdjustPeriodsAtWidth(320)
 })
+
+test('선행 일봉이 부족하면 좁은 화면에서도 시작일을 수정하고 다시 실행한다', async ({ investor }) => {
+  await investor.hasPeriodFailure('DELAY_START', 'INSUFFICIENT_WARMUP', '시작일을 늦춰 주세요.')
+
+
+  await investor.canCorrectStart('시작일 수정', '2025-03-04')
+})

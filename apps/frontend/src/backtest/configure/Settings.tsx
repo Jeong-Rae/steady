@@ -1,5 +1,7 @@
 import './Settings.css'
-import { useState } from 'react'
+import { useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { flushSync } from 'react-dom'
+import type { EditAction } from '../failure'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions } from '../model'
 import { createDraft, DraftContext, invalidDraft, requestConditions } from './draft'
@@ -9,9 +11,33 @@ import { PeriodField } from './PeriodField'
 import { InitialCashField } from './InitialCashField'
 import { RunBacktestButton } from './RunBacktestButton'
 
-export function Settings({ pending, run }: { pending: boolean; run: (value: Conditions) => void }) {
+type SettingsProps = {
+  pending: boolean
+  run: (value: Conditions) => void
+  ref: Ref<(action: EditAction) => void>
+}
+
+const targets: Record<EditAction, string> = {
+  EDIT_CASH: '#initialCash',
+  EDIT_PERIODS: '#shortPeriod',
+  EDIT_STRATEGY: '[role="combobox"]',
+  EDIT_DATES: '#start',
+  DELAY_START: '#start',
+  CHECK_SETTINGS: '[role="combobox"]',
+}
+
+export function Settings({ pending, run, ref }: SettingsProps) {
+  const form = useRef<HTMLFormElement>(null)
   const [store] = useState(createDraft)
-  const [expanded, { toggle, setFalse: collapse }] = useBooleanState()
+  const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
+
+  useImperativeHandle(ref, () => (action) => {
+    flushSync(expand)
+    const target = form.current?.querySelector<HTMLElement>(targets[action])
+      ?? form.current?.querySelector<HTMLElement>('[role="combobox"]')
+    target?.focus()
+    target?.scrollIntoView({ block: 'center' })
+  }, [expand])
 
   function submit() {
     const draft = store.getState()
@@ -29,7 +55,7 @@ export function Settings({ pending, run }: { pending: boolean; run: (value: Cond
           expanded={expanded}
           toggle={toggle}
         />
-        <form id="config" action={submit}>
+        <form ref={form} id="config" action={submit}>
           <div className="field">
             <span>종목</span>
             <div className="stock">

@@ -1,3 +1,5 @@
+import { readFailure } from './failure'
+
 export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
 export type Conditions = {
   symbol: '005930'
@@ -38,12 +40,7 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
     body: JSON.stringify(request),
     signal,
   })
-  if (response.status === 422)
-    throw new Error(
-      '거래일이나 이동평균 계산에 필요한 일봉이 부족해요. 시작일을 늦추거나 기간을 조정해 주세요.',
-    )
-  if (response.status === 400) throw new Error('기간과 초기 투자금, 전략 설정을 확인해 주세요.')
-  if (!response.ok) throw new Error('서버에 연결할 수 없어요. 잠시 후 다시 실행해 주세요.')
+  if (!response.ok) throw await readFailure(response)
   const interrupted = new Error('결과를 끝까지 받지 못했어요. 다시 실행해 주세요.')
   if (!response.body) throw interrupted
 

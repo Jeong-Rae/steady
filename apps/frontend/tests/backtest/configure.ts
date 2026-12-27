@@ -129,6 +129,30 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
+    async hasPeriodFailure(action: string, code: string, suggestion: string) {
+      await page.setViewportSize({ width: 390, height: 720 })
+      const respond = api.holdNext()
+      respond({
+        status: 422,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ code, action, detail: '일봉이 부족합니다.', suggestion }),
+      })
+      await page.goto('/')
+      await expect(error).toContainText(suggestion)
+    },
+
+    async canCorrectStart(button: string, date: string) {
+      await expect(error.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
+      await error.getByRole('button', { name: button }).click()
+      await expect(start).toBeFocused()
+      await expect(start).toHaveValue(defaults.start)
+      await start.fill(date)
+      await run.click()
+      await expect(summary).toBeVisible()
+      await expect(error).toBeHidden()
+      expect(api.requests).toEqual([defaults, { ...defaults, start: date }])
+    },
+
     async canRetryAfterFailure(status: number) {
       const respond = api.holdNext()
       await page.goto('/')

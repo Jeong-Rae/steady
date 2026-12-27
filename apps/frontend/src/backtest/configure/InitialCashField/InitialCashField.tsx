@@ -25,6 +25,7 @@ export function InitialCashField() {
     <label className="field cash">
       초기 투자금
       <UnitInput
+        id="initialCash"
         unit="원"
         required
         onBlur={stopEditing}

@@ -59,6 +59,7 @@ export function PeriodField() {
           <label key={key} className="field">
             {key === 'start' ? '시작일' : '종료일'}
             <input
+              id={key}
               className={controls.field}
               type="date"
               aria-invalid={invalid}

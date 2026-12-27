@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import type { Conditions, Result } from '../../src/backtest/model'
 import { result, stream } from '../backtestFixture'
 
-type Reply = { json: Result } | { status: number }
+type Reply = { json: Result } | { status: number; body?: string; contentType?: string }
 
 export async function mockBacktests(page: Page) {
   const requests: Conditions[] = []
