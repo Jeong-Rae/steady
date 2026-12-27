@@ -1,0 +1,23 @@
+.input {
+  composes: field from '../control.module.css';
+  display: flex;
+  align-items: center;
+  color: var(--s3d-comp-unitinput-unit);
+  font-weight: 500;
+  font-size: var(--font-xs);
+  line-height: var(--leading-xs);
+}
+.input input {
+  flex: 1;
+  color: var(--s3d-comp-form-foreground);
+  font-size: var(--font-s);
+  line-height: var(--leading-s);
+  font-weight: 620;
+  outline: none;
+}
+.input input[type='number'] {
+  appearance: textfield;
+}
+.input input::-webkit-inner-spin-button {
+  appearance: none;
+}
