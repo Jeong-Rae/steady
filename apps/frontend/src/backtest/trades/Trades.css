@@ -64,9 +64,6 @@
   td {
     overflow-wrap: anywhere;
   }
-  .download-trades {
-    margin-right: -6px;
-  }
 
   @media (min-width: 961px) {
     &:has(.pages) tbody {

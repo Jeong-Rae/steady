@@ -7,7 +7,6 @@ import {
   flexRender,
   type ColumnDef,
 } from '@tanstack/react-table'
-import { DownloadTradesButton } from './DownloadTradesButton'
 import { TradePagination } from './TradePagination'
 import { side } from './side'
 import { dateText, amount, type Fill } from '../model'
@@ -57,7 +56,6 @@ export function Trades({ fills, pending }: { fills: Fill[]; pending: boolean }) 
         <h2>
           거래 내역 <small><Numeral>{fills.length}</Numeral>건</small>
         </h2>
-        {!pending && <DownloadTradesButton fills={fills} />}
       </div>
       {fills.length ? (
         <>
