@@ -10,11 +10,12 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     async canFilterTrades(side: string, cells: string[]) {
       await select(side)
       await expect(table.getByRole('cell')).toHaveText(cells)
+      await expect(table.getByRole('cell', { name: `${side} ${cells[2]}주` })).toBeVisible()
     },
 
     async canSeeAllTrades(count: number) {
       await select('전체')
-      await expect(table.getByRole('columnheader')).toHaveText(['체결일', '구분', '체결가', '수량', '거래 금액'])
+      await expect(table.getByRole('columnheader')).toHaveText(['체결일', '체결가', '체결량', '거래 금액'])
       await expect(table.getByRole('row')).toHaveCount(count + 1)
       await expect(page.getByText(/CSV/)).toHaveCount(0)
     },
