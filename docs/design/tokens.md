@@ -2,7 +2,17 @@
 
 ## 색상
 
-Base는 팔레트와 역할의 연결을 정의합니다. Semantic은 모드별 역할의 색상 단계와 불투명도를 정합니다. Component는 요소와 상태에 해당하는 Semantic을 참조합니다. [색상 시스템](colors.md)
+앱의 주요 버튼 색상을 결정하는 참조 관계입니다. [색상 시스템](colors.md)
+
+```mermaid
+flowchart LR
+    brand["Brand · a3"] --> base["Base · brand-600"]
+    palette["팔레트 · a3-600"] --> base
+    base --> semantic["Semantic · fill-brand"]
+    mode["Theme · investing"] --> semantic
+    semantic --> component["Component · button-primary-background"]
+    component --> button["Shape · 주요 버튼 배경"]
+```
 
 | CSS 접두사 | 책임 | 예시 |
 | --- | --- | --- |
@@ -11,15 +21,23 @@ Base는 팔레트와 역할의 연결을 정의합니다. Semantic은 모드별 
 | `--s3d-sem-` | 모드별 색상 역할 | `fill-brand` |
 | `--s3d-comp-` | 컴포넌트와 상태 | `button-primary-background` |
 
-`html`의 `data-s3d-brand`로 팔레트를 선택하고 `data-s3d-theme`으로 모드를 선택합니다. 포털 메뉴와 대화상자에도 같은 조합을 적용합니다. [앱 진입점](../../apps/frontend/index.html)
+| 적용 범위 | 속성 | 결정하는 값 |
+| --- | --- | --- |
+| `html`과 하위 화면·포털 | `data-s3d-brand` | 브랜드 팔레트 |
+| `html`과 하위 화면·포털 | `data-s3d-theme` | Semantic 역할의 색상 단계 |
+
+[앱 진입점](../../apps/frontend/index.html)
 
 ### 색상 추가 절차
 
-1. 색상 시스템의 Component 표에서 요소와 상태에 맞는 이름을 찾습니다. 공통 입력란처럼 역할이 같으면 `form-focus` 등 기존 토큰을 함께 씁니다. 표에 없는 상태는 `button-secondary-pressed`처럼 요소와 상태를 드러내는 이름을 붙입니다.
-2. Semantic 참조표에서 두 모드의 역할, 단계, 불투명도를 확인합니다. 예를 들어 `button-primary-hover`는 두 모드 모두 `fill-brand-hover`를 참조합니다. Standard는 브랜드 600, Investing은 700입니다.
-3. 필요한 단계가 없으면 Base 팔레트의 OKLCH에 대응하는 sRGB HEX를 `--s3d-raw-*`에 추가합니다. 브랜드 단계는 세 팔레트에 모두 추가하고 `--s3d-base-brand-*`에 연결합니다. 불투명도는 Semantic에서 `color-mix`로 따로 적용합니다.
-4. `--s3d-sem-*`에서 Base를 참조하고 `--s3d-comp-*`에서 Semantic을 참조합니다. 컴포넌트 스타일과 차트는 Component만 읽습니다. 공통 UI는 `*.meta.ts`의 `tokens.color`에도 같은 참조를 기록합니다.
-5. 프런트엔드에서 `pnpm run build`로 메타데이터와 CSS의 참조를 검사합니다. `pnpm test`로 여섯 조합의 색상과 조작 상태를 확인합니다.
+| 단계 | 입력 | 결과 |
+| --- | --- | --- |
+| 요소와 상태 확인 | 컴포넌트, 상태, CSS 속성 | Component 참조 선택. 공통 입력의 초점은 `form-focus` 재사용 |
+| 모드별 값 확인 | Semantic 참조표 | 역할·단계·불투명도 결정. `fill-brand-hover`는 Standard 600, Investing 700 |
+| 팔레트 단계 연결 | 필요한 단계의 OKLCH와 sRGB HEX | `--s3d-raw-*`에 HEX 추가. 브랜드 단계는 세 팔레트에 추가하고 `--s3d-base-brand-*`로 연결 |
+| Semantic 정의 | Base 참조와 불투명도 | `--s3d-sem-*`에 역할 추가. 불투명도는 `color-mix` 적용 |
+| Component 연결 | Semantic 참조 | `--s3d-comp-*`를 UI·차트에서 사용. 공통 UI는 `*.meta.ts`의 `tokens.color`에도 기록 |
+| 검증 | 프런트엔드의 `pnpm run build`와 `pnpm test` | 메타데이터·CSS 참조, 6가지 브랜드와 모드 조합의 색상과 조작 상태 확인 |
 
 ## 크기
 
@@ -33,4 +51,6 @@ Base는 팔레트와 역할의 연결을 정의합니다. Semantic은 모드별 
 | 여백과 간격 (`space`) | 4 | 8 | 12 | 16 | 20 |
 | 조작 영역 높이 (`height`) | 28 | 32 | 36 | 40 | 44 |
 
-너비가 960px 이하이거나 주 입력 장치가 터치인 경우 조작 높이를 xs 40px, s와 m 44px로 늘립니다.
+| 조건 | 조작 영역 높이 재지정 |
+| --- | --- |
+| 960px 이하 또는 주 입력 장치가 터치 | xs → l(40px), s·m → xl(44px) |

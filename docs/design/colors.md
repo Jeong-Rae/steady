@@ -1,6 +1,6 @@
 # Steady 색상 시스템
 
-브랜드 팔레트와 화면 모드를 독립적으로 선택합니다. 백테스트의 기본 조합은 S3D Indigo(A3)와 Investing입니다. 두 모드 모두 밝은 화면에 적용합니다.
+`Brand × Theme`에서 Brand는 팔레트를 고르고 Theme은 색상 단계를 정합니다. 기본값은 `a3 × investing`이며 두 모드는 밝은 화면에 적용합니다.
 
 | Brand | ID | Standard 500 | Investing 600 |
 |---|---|---|---|
@@ -19,9 +19,16 @@
 | `market-down` | S3D Sky Blue (`sky`) | 국내 시장 하락·매도 |
 | `brand` | 현재 Brand | 주요 액션·강조·브랜드 차트 |
 
-시장 방향과 일반 상태는 독립적인 Semantic 역할입니다. Red가 Market Up과 Danger에 함께 사용되더라도 참조 관계는 별개로 유지합니다. Green은 Success에 사용합니다.
+| 시장 | 상승 | 하락 | 보합 |
+| --- | --- | --- | --- |
+| 국내 · `data-market="kr"` | Red | Sky Blue | 중립 글자색 |
+| 미국 · `data-market="us"` | Green | Red | 중립 글자색 |
 
-미국 시장(`data-market="us"`)은 상승에 Green, 하락에 Red를 사용합니다. 국내 시장은 `data-market="kr"`로 지정합니다. 매매 배지와 오류는 각각의 역할을 유지합니다. 손익에는 색상과 부호를 함께 표시합니다.
+| 적용 대상 | 색상 규칙 |
+| --- | --- |
+| 손익 | 방향 색상과 부호를 함께 표시 |
+| 매수·매도 배지 | 각각 Red·Sky Blue 역할 사용 |
+| 오류 | 시장 방향과 별개의 `danger` 역할 사용 |
 
 ## Semantic 참조표
 
@@ -146,7 +153,11 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 
 ## Base 팔레트
 
-원본은 OKLCH로 관리합니다. sRGB 색역을 벗어나는 색은 밝기와 색상각을 유지하면서 채도를 낮춥니다. CSS에는 변환한 HEX를 적용합니다.
+| 단계 | 처리 |
+| --- | --- |
+| 저장 | OKLCH의 밝기·채도·색상각 보존 |
+| sRGB 색역 초과 | 밝기·색상각 고정, 채도 감소 |
+| CSS 적용 | 변환된 sRGB HEX 사용 |
 
 ### EPV
 
