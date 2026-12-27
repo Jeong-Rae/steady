@@ -19,7 +19,16 @@ export default {
     screenReader: 'label로 입력 항목 안내',
     triggers: ['onChange'],
   },
-  tokens: { color: { 'unitinput-border': '--field-line' } },
+  tokens: {
+    color: {
+      'form-background': '--s3d-sem-surface-default',
+      'form-foreground': '--s3d-sem-text-primary',
+      'form-border': '--s3d-sem-border-input',
+      'form-hover': '--s3d-sem-border-hover',
+      'form-focus': '--s3d-sem-border-brand-focus',
+      'unitinput-unit': '--s3d-sem-text-secondary',
+    },
+  },
   aiHints: {
     priority: 'medium',
     keywords: ['숫자', '단위'],

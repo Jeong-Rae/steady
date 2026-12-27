@@ -30,3 +30,7 @@ Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 
 | -E production run start | 실제 운영 환경 실행 (미구현) |
 
 프런트엔드는 자체 `package.json`과 `pnpm-lock.yaml`을 사용합니다. Gradle은 JVM 테스트와 빌드를 실행할 때 필요한 의존성을 내려받습니다. develop과 production은 환경 설정 및 실행 구현을 추가하기 전까지 오류로 종료합니다.
+
+## 디자인
+
+[Steady 디자인 기준](docs/design/Design.md)에서 백테스트 화면과 디자인 시스템의 사양을 확인할 수 있습니다.

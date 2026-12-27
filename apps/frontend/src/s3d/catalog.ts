@@ -18,8 +18,14 @@ for (const file of files) {
         throw Error(name + ' 용도 누락 ' + key)
     }
   }
-  for (const token of Object.keys(tokens.color)) {
-    if (!token.startsWith(name.toLowerCase() + '-') || !theme.includes('--' + token + ':'))
+  for (const [token, semantic] of Object.entries(tokens.color)) {
+    const sharedForm = (name === 'Select' || name === 'UnitInput') && token.startsWith('form-')
+    if (
+      (!sharedForm && !token.startsWith(name.toLowerCase() + '-')) ||
+      !semantic.startsWith('--s3d-sem-') ||
+      !theme.includes(semantic + ':') ||
+      !theme.includes(`--s3d-comp-${token}: var(${semantic});`)
+    )
       throw Error('색상 토큰 오류 ' + token)
   }
   if (!relationships.role || !relationships.keyboardSupport || !relationships.screenReader)

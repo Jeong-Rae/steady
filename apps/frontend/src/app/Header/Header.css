@@ -1,6 +1,6 @@
 header {
-  background: var(--canvas);
-  border-bottom: 1px solid var(--panel-line);
+  background: var(--s3d-comp-page-background);
+  border-bottom: 1px solid var(--s3d-comp-panel-border);
 }
 header .wrap {
   height: 52px;
@@ -14,7 +14,7 @@ header .wrap {
   gap: 7px;
 }
 .brand svg {
-  color: var(--brand);
+  color: var(--s3d-comp-header-logo);
 }
 @media (max-width: 640px) {
   header .wrap {
