@@ -1,0 +1,42 @@
+.option {
+  composes: control from '../control.module.css';
+}
+
+.select {
+  composes: control field from '../control.module.css';
+}
+.select::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.select[data-state='open']::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.option {
+  cursor: pointer;
+}
+.select,
+.option {
+  justify-content: space-between;
+  width: 100%;
+  color: var(--ink);
+}
+.menu {
+  background: var(--select-bg);
+  width: var(--radix-select-trigger-width);
+  border-radius: var(--radius-l);
+  padding: var(--space-xs);
+  box-shadow: inset 0 0 0 0.5px #D4D9E1, 0 16px 24px -2px #0000000F, 0 8px 56px #0000001A;
+  z-index: 2;
+}
+.option[data-highlighted] {
+  background: var(--select-highlight);
+  outline: none;
+}
+.option[data-state='checked'] {
+  color: var(--focus);
+}

@@ -4,7 +4,10 @@ import type { ComponentMeta } from './meta.types.ts'
 const root = import.meta.dirname
 const theme = readFileSync(root + '/theme.css', 'utf8')
 const catalog = []
-for (const file of readdirSync(root).filter((file) => file.endsWith('.meta.ts'))) {
+const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.meta.ts'))
+  .sort()
+for (const file of files) {
   const meta: ComponentMeta = (await import('./' + file)).default
   const { component, variants, relationships, tokens, aiHints } = meta
   const { name, category, path } = component
