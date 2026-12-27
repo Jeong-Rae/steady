@@ -41,10 +41,6 @@ run = "pnpm build"
 [tasks."backend:build"]
 run = "gradle :app:assemble :engine:assemble :backtest:assemble --parallel"
 
-[tasks.verify]
-description = "Run tests, then build all applications"
-run = [{ task = "test" }, { task = "build" }]
-
 [tasks.start]
 description = "Start services using an explicitly selected profile"
 run = "node -e \"console.error('Select an implemented profile: -E local-dev'); process.exit(1)\""

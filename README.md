@@ -25,7 +25,6 @@ Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 
 | run setup | 잠금 파일에 따라 프런트엔드 의존성 설치 |
 | run test | JVM 테스트, 프런트엔드 lint 및 Playwright 테스트 |
 | run build | 전체 빌드 산출물 생성 |
-| run verify | 테스트를 통과하면 전체 빌드 실행 |
 | -E local-dev run start | 로컬 개발 서버 병렬 실행 |
 | -E develop run start | 공유 개발 환경 실행 (미구현) |
 | -E production run start | 실제 운영 환경 실행 (미구현) |
