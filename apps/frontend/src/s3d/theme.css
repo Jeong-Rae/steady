@@ -67,7 +67,7 @@
   --action: var(--epv-700);
   --action-hover: var(--epv-800);
   --action-pressed: var(--epv-900);
-  --focus: var(--epv-900);
+  --accent-text: var(--epv-900);
 
   --ink: var(--grey-900);
   --heading: var(--grey-800);
@@ -167,7 +167,8 @@ button:disabled {
   opacity: 0.4;
   cursor: default;
 }
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+button:focus-visible:not([role='combobox']) {
+  outline: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
 }

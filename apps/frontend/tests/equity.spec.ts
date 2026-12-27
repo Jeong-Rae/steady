@@ -37,6 +37,7 @@ test('모드를 바꿔도 같은 결과에서 선택한 거래일의 손익을 �
   await chart.press('Home')
   await expect(page.getByText('일일 손익 +500,000원')).toBeVisible()
   await chart.press('ArrowRight')
+  await expect(chart).toHaveAttribute('aria-valuenow', '1')
   for (const name of ['OHLC', 'Simple', 'Range Bar']) {
     await mode(name).click()
     await expect(mode(name)).toHaveAttribute('aria-pressed', 'true')

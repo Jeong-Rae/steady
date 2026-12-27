@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   h2 small {
-    color: var(--focus);
+    color: var(--accent-text);
     font-weight: 600;
   }
   table {

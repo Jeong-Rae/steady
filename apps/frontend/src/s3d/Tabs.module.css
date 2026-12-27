@@ -19,14 +19,11 @@
   color: var(--muted);
   transition: color 200ms;
 }
-.list [role='tab']:not([data-state='active']):hover {
+.list [role='tab']:enabled:not([data-state='active']):hover {
   background: #0D194A05;
 }
 .list [data-state='active'] {
   color: var(--ink);
-}
-.list [data-state='active'],
-.list:has(> :nth-child(2):last-child)::before {
   background: var(--paper);
   box-shadow: 0 0 0 0.75px var(--overlay), 0 2px 4px var(--overlay-hover);
 }
@@ -34,6 +31,8 @@
 .list:has(> :nth-child(2):last-child) {
   &::before {
     content: '';
+    background: var(--paper);
+    box-shadow: 0 0 0 0.75px var(--overlay), 0 2px 4px var(--overlay-hover);
     position: absolute;
     inset: 2px 50% 2px 2px;
     border-radius: var(--radius-xs);
