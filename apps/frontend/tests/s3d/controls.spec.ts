@@ -68,7 +68,9 @@ test('아이콘 Select에서 마우스로 선택하면 버튼에 테두리가 �
   await expect(select).toHaveCSS('box-shadow', 'none')
 
   await select.press('Enter')
+  await expect(page.getByRole('option', { name: '오래된순' })).toBeFocused()
   await page.keyboard.press('ArrowUp')
+  await expect(page.getByRole('option', { name: '최신순' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(select).toHaveAccessibleName('정렬 아이콘: 최신순')
   await expect(select).toBeFocused()
