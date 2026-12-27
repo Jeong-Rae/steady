@@ -1,0 +1,10 @@
+id: steady-react-form-frontend
+scope:
+  repositories: ["*"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '<\w+|\b(?:if|switch|on[A-Z]\w*|action|submit|disabled|valid\w*|invalid\w*)\b|&&|\|\||\?'
+content: content.md

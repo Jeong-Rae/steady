@@ -1,0 +1,10 @@
+id: steady-dependencies-frontend
+scope:
+  repositories: ["*"]
+  languages: [ts, tsx, json]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:import|require|use[A-Z]\w*|setTimeout|Suspense|ErrorBoundary|Dialog|Modal|dependencies|devDependencies|peerDependencies|packageManager|scripts)\b|\.\.\.|<\w+'
+content: content.md

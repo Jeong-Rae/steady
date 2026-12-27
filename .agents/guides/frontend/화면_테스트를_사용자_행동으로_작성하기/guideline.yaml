@@ -1,0 +1,10 @@
+id: steady-actor-frontend
+scope:
+  repositories: ["*"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: 'playwright|\b(?:test|it|describe|expect|page|locator|fixture|mock\w*|route|click|fill|press|assert\w*)\b|getBy\w+|\b(?:has|can|cannot)[A-Z]\w*\s*\(|\.spec\b'
+content: content.md

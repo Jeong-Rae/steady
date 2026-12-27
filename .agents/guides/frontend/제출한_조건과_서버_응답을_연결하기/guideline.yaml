@@ -1,0 +1,10 @@
+id: steady-query-frontend
+scope:
+  repositories: ["*"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '(?i)query|mutation|fetch|request|response|stream|pending|loading|error|retry|abort|async|await|promise|useEffect|/api/|\.data\b'
+content: content.md

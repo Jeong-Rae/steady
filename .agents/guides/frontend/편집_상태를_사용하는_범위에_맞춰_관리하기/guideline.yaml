@@ -1,0 +1,10 @@
+id: steady-draft-frontend
+scope:
+  repositories: ["*"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:use[A-Z]\w*|create\w*|\w*Context|\w*Store|zustand|draft|state|dispatch|value|defaultValue|checked|on\w+|reset|set\w+)\b|\.Provider\b'
+content: content.md

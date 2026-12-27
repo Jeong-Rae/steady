@@ -1,0 +1,32 @@
+# 입력 검증과 제출 규칙을 함께 관리하기
+
+폼이나 조건부 표시를 바꿀 때 설치된 React 19의 안정 API를 우선 사용합니다. 폼 제출에는 `<form action={submit}>`을 먼저 검토합니다.
+
+## 작성 지침
+
+[Frontend Fundamentals](https://frontend-fundamentals.com/code-quality/code/)의 네 기준으로 변경한 코드를 읽어 봅니다.
+
+- 가독성. 복잡한 판단에 `invalidPeriods`처럼 업무 의미를 담은 이름 사용
+- 예측 가능성. 검증은 판단 결과를 반환하고 제출 함수에서 요청 실행
+- 응집도. 입력 제약과 오류 안내, 전송할 값의 변환을 같은 기능에서 관리
+- 결합도. 폼은 제출한 조건을 `run`에 전달하고 조회 방법은 페이지에서 결정
+
+## Do Not 예시
+
+```tsx
+<button disabled={draft.shortPeriod >= draft.longPeriod}>실행</button>
+```
+
+이 비교만으로는 이동평균을 사용하지 않는 전략까지 막을 수 있습니다. 제출 경로에서도 같은 제약을 지켜야 합니다.
+
+## Do 예시
+
+```tsx
+function submit() {
+  const draft = store.getState()
+  if (pending || invalidDraft(draft)) return
+  run(requestConditions(draft))
+}
+```
+
+`src/backtest/configure/draft.ts`의 `invalidDraft`를 실행 버튼과 제출 함수가 공유합니다. 매수 후 보유로 바꾸면 숨긴 이동평균 값이 잘못되어도 실행할 수 있어야 합니다. 요청 본문에서 두 기간이 빠지는지도 확인합니다.
