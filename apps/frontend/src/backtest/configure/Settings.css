@@ -1,40 +1,33 @@
 .settings {
+  --font-s: 13px;
+
   .reset {
     margin-right: -6px;
   }
-
   .toggle {
     display: none;
   }
-  form,
-  .field {
-    display: flex;
-    flex-direction: column;
-  }
   form {
-    margin-top: var(--space-xl);
-    gap: var(--space-l);
+    display: grid;
+    gap: var(--space-s);
+    padding-top: var(--space-m);
   }
   .field {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: center;
     gap: var(--space-s);
-    line-height: var(--leading-s);
-    min-width: 0;
     font-size: var(--font-s);
+    line-height: var(--leading-s);
     color: var(--s3d-comp-page-description);
     font-weight: 600;
   }
   .stock {
     display: flex;
     align-items: center;
-    height: 40px;
-    border-radius: var(--radius-m);
-    padding: 0 var(--space-m);
-    font-size: var(--font-m);
-    line-height: var(--leading-m);
-    font-weight: 600;
-    color: var(--s3d-comp-page-foreground);
     gap: var(--space-s);
-    background: var(--s3d-comp-stock-background);
+    color: var(--s3d-comp-page-foreground);
+    font-size: var(--font-m);
   }
   .samsung {
     display: grid;
@@ -44,49 +37,67 @@
     width: 30px;
     height: 30px;
     border-radius: 9px;
-    @supports (corner-shape: squircle) {
-      border-radius: 50%;
-      corner-shape: squircle;
-    }
     font-size: 5.8px;
     letter-spacing: -0.035em;
     font-weight: 880;
   }
-  .pair,
-  .dates,
+  .period-input {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, var(--height-s));
+    gap: var(--space-xs);
+  }
+  .period-input button {
+    padding: 0;
+    font-size: 18px;
+  }
+  .period-input input,
+  .cash input {
+    text-align: right;
+    margin-right: var(--space-xs);
+  }
+  .period-input:has([aria-invalid='true']) {
+    --s3d-comp-form-border: var(--s3d-comp-form-error);
+  }
+  form p,
+  .cash small {
+    font-size: var(--font-xs);
+    line-height: var(--leading-xs);
+    text-align: right;
+  }
+  .period,
+  .cash {
+    border-top: 1px solid var(--s3d-comp-panel-border);
+    padding-top: var(--space-l);
+    margin-top: var(--space-s);
+  }
+  .cash {
+    row-gap: var(--space-xs);
+  }
+  .cash small {
+    grid-column: 2;
+  }
   .presets {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-s);
-  }
-
-  .presets {
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-xs);
   }
   .presets button {
     padding: 0;
-    border-radius: var(--radius-s);
   }
-  .dates input {
-    height: var(--height-s);
-    font-weight: 500;
-    padding: 0 var(--space-s);
+  input[type='date'] {
     width: 100%;
-    font-size: var(--font-s);
-    color: var(--s3d-comp-form-foreground);
   }
-  .dates input::-webkit-calendar-picker-indicator {
+  input[type='date']::-webkit-calendar-picker-indicator {
     opacity: 0.56;
     cursor: pointer;
     padding: 0;
     margin: 0;
   }
-  .run-backtest {
-    margin-top: var(--space-xs);
-  }
-  .dates input[aria-invalid='true']:not(:focus) {
+  input[type='date'][aria-invalid='true']:not(:focus) {
     box-shadow: inset 0 0 0 1px var(--s3d-comp-form-error);
+  }
+  .run-backtest {
+    margin-top: var(--space-m);
   }
   @media (max-width: 960px) {
     &[data-open='false'] {
@@ -107,27 +118,10 @@
     form {
       padding-bottom: var(--space-s);
     }
-    .dates input {
-      font-size: var(--font-m);
-    }
   }
   @media (max-width: 380px) {
-    .dates,
-    .pair {
-      gap: 6px;
-    }
-    .dates input {
-      font-size: var(--font-xs);
-      padding: 0 var(--space-xs);
-    }
-    & .row {
-      gap: 2px;
-    }
-    & button {
+    .row button {
       padding: 0 6px;
-    }
-    & .run-backtest {
-      padding: 0 var(--space-l);
     }
   }
 }

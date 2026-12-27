@@ -21,8 +21,8 @@ export function InitialCashField() {
   }
 
   return (
-    <label className="field">
-      <span>초기 투자금 (최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 원)</span>
+    <label className="field cash">
+      초기 투자금
       <UnitInput
         unit="원"
         required
@@ -30,6 +30,7 @@ export function InitialCashField() {
         value={cash ? displayCash : ''}
         onChange={(event) => editCash(event.target.value)}
       />
+      <small>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 원</small>
     </label>
   )
 }

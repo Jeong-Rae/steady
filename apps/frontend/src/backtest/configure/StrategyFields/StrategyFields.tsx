@@ -1,3 +1,4 @@
+import { Button } from '~/Button'
 import { UnitInput } from '~/UnitInput'
 import { Select } from '~/Select'
 import { useStore } from 'zustand'
@@ -13,6 +14,7 @@ export function StrategyFields() {
     useShallow(state => pick(state, ['strategy', 'shortPeriod', 'longPeriod'])),
   )
   const update = store.setState
+  const invalid = invalidPeriods(draft)
   return (
     <>
       <div className="field">
@@ -26,22 +28,43 @@ export function StrategyFields() {
       </div>
       {draft.strategy === 'SMA_CROSSOVER' ? (
         <>
-          <div className="pair">
-            {(['shortPeriod', 'longPeriod'] as const).map((key, i) => (
-              <label key={key} className="field">
-                {i ? '장기 이동평균' : '단기 이동평균'}
-                <UnitInput
-                  unit="일"
-                  type="number"
-                  required
-                  min={1}
-                  value={draft[key] ?? ''}
-                  onChange={(e) => update({ [key]: e.target.valueAsNumber || undefined })}
-                />
-              </label>
-            ))}
-          </div>
-          {invalidPeriods(draft) ? (
+          {(['shortPeriod', 'longPeriod'] as const).map((key, i) => {
+            const label = i ? '장기 이동평균' : '단기 이동평균'
+            const days = draft[key]
+            return (
+              <div className="field" key={key}>
+                <label htmlFor={key}>{label}</label>
+                <div className="period-input">
+                  <UnitInput
+                    id={key}
+                    unit="일"
+                    type="number"
+                    required
+                    min={1}
+                    aria-invalid={invalid}
+                    value={days ?? ''}
+                    onChange={(e) => update({ [key]: e.target.valueAsNumber || undefined })}
+                  />
+                  <Button
+                    appearance="soft"
+                    aria-label={label + ' 하루 줄이기'}
+                    disabled={!days || days <= 1}
+                    onClick={() => update({ [key]: (days ?? 1) - 1 })}
+                  >
+                    −
+                  </Button>
+                  <Button
+                    appearance="soft"
+                    aria-label={label + ' 하루 늘리기'}
+                    onClick={() => update({ [key]: (days ?? 0) + 1 })}
+                  >
+                    +
+                  </Button>
+                </div>
+              </div>
+            )
+          })}
+          {invalid ? (
             <p role="alert">단기 기간을 장기 기간보다 짧게 입력해 주세요.</p>
           ) : null}
         </>

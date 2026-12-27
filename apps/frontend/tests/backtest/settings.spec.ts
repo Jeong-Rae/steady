@@ -62,3 +62,8 @@ for (const [from, to] of [['2025-01-01', '2025-01-01'], ['2021-12-20', '2026-12-
     await investor.canRunForDates(from, to)
   })
 }
+
+test('좁은 화면에서 이동평균 기간을 하루씩 조절하고 투자 기간을 선택한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.canAdjustPeriodsAtWidth(320)
+})
