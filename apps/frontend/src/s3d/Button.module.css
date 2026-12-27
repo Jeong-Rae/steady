@@ -33,7 +33,7 @@
 }
 .soft[aria-pressed='true'] {
   background: var(--tint);
-  color: var(--focus);
+  color: var(--accent-text);
   font-weight: 700;
   box-shadow: inset 0 0 0 1px var(--brand-border);
 }

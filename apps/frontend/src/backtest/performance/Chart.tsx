@@ -82,8 +82,8 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       })
     }
     chart.timeScale().fitContent()
-    chart.subscribeCrosshairMove(({ logical }) => {
-      if (logical != null && data[logical]) setCursor(logical)
+    chart.subscribeCrosshairMove(({ logical, sourceEvent }) => {
+      if (sourceEvent && logical != null && data[logical]) setCursor(logical)
     })
     inspect.current = (i) => {
       const day = data[i]

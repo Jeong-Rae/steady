@@ -38,5 +38,11 @@
   outline: none;
 }
 .option[data-state='checked'] {
-  color: var(--focus);
+  color: var(--accent-text);
+}
+@media (forced-colors: active) {
+  .option[data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
