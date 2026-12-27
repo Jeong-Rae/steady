@@ -55,21 +55,28 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 ## 데이터 갱신과 검증
 
-[금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do)의 `getStockPriceInfo_V3`에서 서울 기준 오늘까지 최근 5년을 조회합니다. 수집기는 `basDt, mkp, hipr, lopr, clpr, trqu`를 날짜와 시가, 고가, 저가, 종가, 거래량 순으로 저장합니다. 자체 수정주가 보정은 하지 않았습니다. 공급처의 과거 가격 소급 조정 여부는 확인하지 못했습니다.
+독립 Java 앱 `:price-sync`가 삼성전자(005930) 일봉을 동기화합니다. 앱을 실행할 작업 공간 루트의 [.env.example](../.env.example)을 참고해 `.env`에 한 줄씩 `이름=값` 형식으로 입력합니다. 따옴표와 `export`는 생략합니다. [application.properties](../apps/backend/price-sync/src/main/resources/application.properties)가 이 파일을 읽습니다. 같은 이름의 환경 변수가 있으면 환경 변수를 우선합니다.
 
-저장소 루트의 `.env`에 `OPEN_DATA_STOCK_SERVICE_KEY`를 설정한 뒤 Python 3.9 이상으로 실행합니다. 수집이 끝나면 [CSV](../apps/backend/engine/data/005930.csv)가 교체됩니다. 엔진은 시작할 때 파일을 읽습니다.
+| PRICE_PROVIDER | 필요한 키 | 조회 방식 |
+| --- | --- | --- |
+| `kis` (기본값) | `KIS_APP_KEY`, `KIS_APP_SECRET` | [한투 국내주식기간별시세](https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/domestic_stock/inquire_daily_itemchartprice/inquire_daily_itemchartprice.py) 실전 API에서 KRX 원주가를 100일씩 조회 |
+| `open-data` | `OPEN_DATA_STOCK_SERVICE_KEY` | [금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do)에서 페이지당 최대 500건 조회 |
 
-```sh
-(set -a && . ./.env && python3 apps/backend/collect.py)
-```
-
-Java 25에서 `./mise run backend:build`를 실행하면 두 서버의 Gradle 빌드를 실행합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise -E local-dev run local:backend`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
-
-개별 서비스는 `./mise -E local-dev run local:app` 또는 `./mise -E local-dev run local:engine`으로 실행합니다. 백엔드의 Python 파일은 수집과 수동 검증을 위한 임시 스크립트입니다. mise의 테스트 작업에서는 제외합니다. 두 서버가 실행 중일 때 수동 검증 스크립트로 전체 체결, 일별 자산, 성과 지표와 반복 실행 결과를 대조할 수 있습니다.
+한 번 갱신하려면 다음 명령을 실행합니다. 장중에는 당일 일봉이 확정되지 않았을 수 있습니다.
 
 ```sh
-python3 apps/backend/verify.py
+./mise run prices:sync
 ```
+
+정기 갱신은 별도 터미널에서 `./mise run prices:schedule`로 실행합니다. 프로세스가 실행 중이면 서울 시간 월요일부터 금요일까지 오후 6시에 갱신합니다. 실행 시각은 `.env`의 `PRICE_SYNC_CRON`에 초부터 시작하는 Spring cron 식으로 지정합니다. 설정을 바꾸면 동기화 앱을 다시 시작합니다.
+
+서울 기준 오늘까지 최근 5년을 조회합니다. 그보다 오래된 일봉은 보존합니다. 종목, 날짜, 가격, 거래량을 검증하고 기존 거래일이 빠지지 않았는지 확인한 뒤 [CSV](../apps/backend/engine/data/005930.csv)를 한 번에 교체합니다. 실패하면 기존 파일을 유지합니다. 공급처를 자동으로 전환하지 않습니다. 공급처에 따라 가격 보정 방식과 최신 거래일이 다를 수 있습니다.
+
+엔진은 백테스트마다 CSV를 한 번 읽습니다. 실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면의 날짜 입력 범위는 고정되어 있어 갱신한 최신 날짜를 선택하려면 [기간 입력란](../apps/frontend/src/backtest/configure/PeriodField.tsx)의 상한도 갱신해야 합니다.
+
+Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise -E local-dev run local:backend`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
+
+개별 서비스는 `./mise -E local-dev run local:app` 또는 `./mise -E local-dev run local:engine`으로 실행합니다.
 
 검증을 마치면 서버 실행 터미널에서 Ctrl+C로 종료합니다.
 
@@ -89,4 +96,4 @@ python3 apps/backend/verify.py
 | SMA 5일·20일 | 2022-03-22 | 76건 | 18,299,300원 | 82.99% | 52.51% |
 | SMA 10일·60일 | 2022-03-22 | 22건 | 32,174,900원 | 221.75% | 42.20% |
 
-각 요청을 두 번 실행한 결과가 같았습니다. [독립 검증 코드](../apps/backend/verify.py)는 정수 합계로 이동평균의 대소를 비교하고 CSV에서 체결과 일별 평가액을 다시 계산합니다. 세 요청 모두 모든 거래일의 가격과 자산, 체결 내역, 성과 지표가 일치했습니다.
+각 요청을 두 번 실행한 결과가 같았습니다. 검증 당시 정수 합계로 이동평균의 대소를 비교하고 CSV에서 체결과 일별 평가액을 다시 계산했습니다. 세 요청 모두 모든 거래일의 가격과 자산, 체결 내역, 성과 지표가 일치했습니다.

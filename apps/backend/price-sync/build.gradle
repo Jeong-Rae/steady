@@ -1,0 +1,20 @@
+plugins {
+    id 'java'
+    alias(libs.plugins.spring.boot)
+}
+
+dependencies {
+    implementation platform(libs.spring.boot.bom)
+    implementation libs.spring.boot.starter
+    implementation libs.jackson.databind
+    testImplementation libs.spring.boot.test
+    testRuntimeOnly libs.junit.launcher
+}
+
+test {
+    useJUnitPlatform()
+}
+
+bootRun {
+    workingDir rootProject.projectDir
+}
