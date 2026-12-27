@@ -76,7 +76,7 @@
     font-size: var(--font-s);
     color: var(--ink);
   }
-  .date input::-webkit-calendar-picker-indicator {
+  .dates input::-webkit-calendar-picker-indicator {
     opacity: 0.56;
     cursor: pointer;
     padding: 0;
@@ -85,31 +85,8 @@
   .run-backtest {
     margin-top: var(--space-xs);
   }
-  .date {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .date span {
-    position: absolute;
-    left: 10px;
-    color: var(--ink);
-    pointer-events: none;
-    letter-spacing: 0;
-  }
-  .date input:not(:focus)::-webkit-datetime-edit {
-    opacity: 0;
-  }
-  @supports not selector(input::-webkit-datetime-edit) {
-    .date span {
-      display: none;
-    }
-  }
-  .date input:focus + span {
-    display: none;
-  }
-  .date input:focus {
-    color: var(--ink);
+  .dates input[aria-invalid='true']:not(:focus) {
+    box-shadow: inset 0 0 0 1px var(--danger);
   }
   @media (max-width: 960px) {
     &[data-open='false'] {
@@ -142,10 +119,6 @@
     .dates input {
       font-size: var(--font-xs);
       padding: 0 var(--space-xs);
-    }
-    .date span {
-      font-size: var(--font-xs);
-      left: 6px;
     }
     & .row {
       gap: 2px;
