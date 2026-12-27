@@ -26,13 +26,14 @@ public final class PriceHistory {
     public TradingWindow windowFor(Backtest backtest) {
         requireCoveredPeriod(backtest.start(), backtest.end());
         var history = historyThrough(backtest.end());
-        int firstTradingDay = countDaysBefore(history, backtest.start());
+        int startIndex = countDaysBefore(history, backtest.start());
 
-        if (firstTradingDay == history.size()) {
+        boolean hasTradingDays = startIndex < history.size();
+        if (!hasTradingDays) {
             throw new UnavailableTradingPeriodException("실행 기간에 거래일이 없습니다.");
         }
 
-        return new TradingWindow(history, firstTradingDay);
+        return new TradingWindow(history, startIndex);
     }
 
     private List<Candle> historyThrough(LocalDate end) {
