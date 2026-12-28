@@ -1,13 +1,12 @@
 import '../../src/s3d/theme.css'
 import { useState } from 'react'
-import { createRoot } from 'react-dom/client'
 import { useBooleanState } from 'react-simplikit'
 import { Button } from '../../src/s3d/Button'
 import { Select } from '../../src/s3d/Select'
 import { SegmentedControl } from '../../src/s3d/SegmentedControl'
 import { UnitInput } from '../../src/s3d/UnitInput'
 
-function Controls() {
+export function Controls() {
   const [selected, { setTrue }] = useBooleanState()
   const [sort, setSort] = useState('recent')
 
@@ -34,5 +33,3 @@ function Controls() {
     </>
   )
 }
-
-createRoot(document.getElementById('root')!).render(<Controls />)
