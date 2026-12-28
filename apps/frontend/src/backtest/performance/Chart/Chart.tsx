@@ -144,6 +144,8 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
     inspect.current?.(next)
   }
 
+  const lot = result.series[index].candle.sharesPerOldShare ?? 1
+  const splitLabel = lot > 1 ? `분할 반영 · ${lot}주 단위` : '분할 반영'
   const valueFormat = stock ? format.stockPrice : format.equity
   const profit = moneyText(day.profit, format.profit)
   return (
@@ -153,6 +155,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         <Text weight="semibold">
           {stock ? '종가' : '평가 자산'} <Money value={day.value} format={valueFormat} />
         </Text>
+        {stock && <span>{splitLabel}</span>}
         {!stock && (
           <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
             일일 손익 {profit}
@@ -181,7 +184,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={index}
-        aria-valuetext={day.time + ' ' + moneyText(day.value, valueFormat) + (stock ? '' : ' 일일 손익 ' + profit)}
+        aria-valuetext={day.time + ' ' + moneyText(day.value, valueFormat) + (stock ? ' ' + splitLabel : ' 일일 손익 ' + profit)}
         onKeyDown={selectTradingDayWithKeyboard}
       />
     </>

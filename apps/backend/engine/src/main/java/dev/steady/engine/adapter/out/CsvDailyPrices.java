@@ -35,6 +35,7 @@ class CsvDailyPrices implements DailyPrices {
         var fields = row.split(",", -1);
         return new Candle(LocalDate.parse(fields[0]), Long.parseLong(fields[1]),
                 Long.parseLong(fields[2]), Long.parseLong(fields[3]),
-                Long.parseLong(fields[4]), Long.parseLong(fields[5]));
+                Long.parseLong(fields[4]), Long.parseLong(fields[5]),
+                fields.length == 7 ? Long.parseLong(fields[6]) : 1);
     }
 }

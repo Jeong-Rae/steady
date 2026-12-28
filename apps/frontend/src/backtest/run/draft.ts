@@ -17,8 +17,8 @@ export function useDraftStore() {
 
 export const maxInitialCash = 100_000_000
 
-export const firstDate = '2021-12-20'
-export const lastDate = '2026-12-17'
+export const firstDate = '2016-12-29'
+export const lastDate = '2026-12-29'
 
 export function inDateRange(date: string) {
   return date.length === 10 && date >= firstDate && date <= lastDate

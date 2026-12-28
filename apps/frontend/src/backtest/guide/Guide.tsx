@@ -1,3 +1,5 @@
+import { dateText } from '../format'
+import { firstDate, lastDate } from '../run/draft'
 import { restoreFocus } from '../dialog'
 import dialogStyles from '../dialog.module.css'
 import { portalContainer } from '~/portalContainer'
@@ -68,7 +70,8 @@ function GuideDialog({ open, onClose, trigger }: GuideDialogProps) {
             포함해요.
           </p>
           <h3>데이터와 계산 기준</h3>
-          <p>금융위원회 삼성전자 일봉 · <Numeral>2021.12.20</Numeral> ~ <Numeral>2026.12.17</Numeral></p>
+          <p>한국투자증권 삼성전자 일봉 · <Numeral>{dateText(firstDate)}</Numeral> ~ <Numeral>{dateText(lastDate)}</Numeral></p>
+          <p>삼성전자는 2018년 5월 4일부터 기존 1주가 50주로 거래됐어요. 주가와 체결 수량은 분할 후 기준으로 표시해요. 분할 전에는 50주 단위로 매수하고 거래정지일은 건너뛰어요.</p>
           <p>수수료, 세금, 배당은 반영하지 않아요. 과거 수익률이 미래 수익을 보장하지 않아요.</p>
         </Dialog.Content>
       </Dialog.Portal>

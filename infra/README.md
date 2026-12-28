@@ -12,7 +12,7 @@ gcloud auth login --no-launch-browser
 ./mise run start
 ```
 
-`pull`은 `prices/daily/`의 삼성전자(005930), Apple(AAPL), SPY, QQQ 일봉을 `.prices/<종목>.csv`로 복사합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
+`pull`은 `prices/adjusted/`의 삼성전자(005930), Apple(AAPL), SPY, QQQ 일봉을 `.prices/adjusted/<종목>.csv`로 복사합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
 
 ## 수집과 게시
 
@@ -23,7 +23,7 @@ gcloud auth login --no-launch-browser
 ./infra/scripts/prices.ts publish
 ```
 
-`collect`는 각 시장의 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 네 CSV를 버킷의 같은 이름으로 교체합니다. 하나의 파일마다 갱신되므로 게시가 끝난 뒤 내려받으세요.
+`collect`는 각 시장의 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 적용한 CSV를 버킷에 게시합니다. [환산 기준](../docs/stock-splits.md)에 따라 거래정지일을 제외합니다. 하나의 파일마다 갱신되므로 게시가 끝난 뒤 내려받으세요.
 
 ## 새 버킷과 권한 설정
 
