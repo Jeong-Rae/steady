@@ -33,6 +33,16 @@ Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 
 | -E develop run start | 공유 개발 환경 실행 (미구현) |
 | -E production run start | 실제 운영 환경 실행 (미구현) |
 
+실행할 대상을 선택하려면 다음 명령을 사용합니다. `be`는 `backend`로, `fe`는 `frontend`로도 쓸 수 있습니다.
+
+| 실행 대상 | 기본 실행 | 개발 모드 | 빌드 후 실행 |
+| --- | --- | --- | --- |
+| 전체 | `./mise run start` | `./mise run dev` | `./mise run serve` |
+| 서비스와 엔진만 | `./mise run be:start` | `./mise run be:dev` | `./mise run be:serve` |
+| 프런트엔드만 | `./mise run fe:start` | `./mise run fe:dev` | `./mise run fe:serve` |
+
+프런트엔드만 실행하면 API 요청을 `127.0.0.1:8080`으로 전달합니다. 백테스트를 실행하려면 별도 터미널에서 서비스와 엔진을 시작합니다.
+
 `dev`에서는 [개발 화면](http://127.0.0.1:5173)을 엽니다. Vite가 화면 변경을 반영합니다. Gradle이 변경된 Java 소스를 컴파일하면 Spring Boot DevTools가 해당 서버를 재시작합니다.
 
 `serve`에서는 [빌드한 화면](http://127.0.0.1:4173)을 엽니다. 변경 사항을 반영하려면 명령을 다시 실행합니다. 두 방식 모두 서비스는 8080 포트를 사용하고 엔진은 8081 포트를 사용합니다. 실행 방식을 바꾸기 전에 기존 서버를 종료합니다.
