@@ -1,0 +1,10 @@
+id: steady-implementation-names-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:interface|class|type|const|function)\s+(?:I[A-Z]\w*|\w+Impl)\b|\bclass\s+\w+\s+(?:implements|extends)\s+\w+|\bconst\s+\w+\s*:\s*\w+\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>'
+content: content.md
