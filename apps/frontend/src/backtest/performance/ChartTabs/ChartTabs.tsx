@@ -1,6 +1,6 @@
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
-import { lazy, useState } from 'react'
+import { lazy, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
@@ -54,11 +54,19 @@ const icons = mapValues(shapes, shape => (
   </svg>
 ))
 
-export function ChartTabs({ result, initial }: { result: Result; initial: number }) {
+type ChartTabsProps = {
+  result: Result
+  initial: number
+  cursor: number | undefined
+  setCursor: (index: number) => void
+  indicators: ReactNode
+}
+
+export function ChartTabs({ result, initial, cursor, setCursor, indicators }: ChartTabsProps) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
-  const [cursor, setCursor] = useState<number>()
+  const [rangeTarget, setRangeTarget] = useState<HTMLDivElement | null>(null)
   const tabs = (
     <Tabs.Root className="chart-area" value={metric} onValueChange={setMetric}>
       <div className="row chart-head">
@@ -86,39 +94,47 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
     </Tabs.Root>
   )
 
+  const expand = (
+    <Button
+      aria-haspopup="dialog"
+      onClick={({ currentTarget }) => {
+        overlay.open(({ isOpen, unmount }) => (
+          <Dialog.Root open={isOpen} onOpenChange={unmount}>
+            <Dialog.Portal container={portalContainer(currentTarget)}>
+              <Dialog.Overlay className="chart-overlay" />
+              <Dialog.Content
+                className="panel performance-chart enlarged"
+                aria-describedby={undefined}
+                onCloseAutoFocus={event => {
+                  event.preventDefault()
+                  currentTarget.focus()
+                }}
+              >
+                <div className="row chart-title">
+                  <Dialog.Title>삼성전자</Dialog.Title>
+                  <div className="value-ranges" ref={setRangeTarget} />
+                  <Dialog.Close asChild>
+                    <Button>차트 축소</Button>
+                  </Dialog.Close>
+                </div>
+                <div className="chart-area" ref={setTarget} />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        ))
+      }}
+    >
+      차트 확대
+    </Button>
+  )
+
   return (
     <>
-      <Button
-        className="expand-chart"
-        aria-haspopup="dialog"
-        onClick={({ currentTarget }) => {
-          overlay.open(({ isOpen, unmount }) => (
-            <Dialog.Root open={isOpen} onOpenChange={unmount}>
-              <Dialog.Portal container={portalContainer(currentTarget)}>
-                <Dialog.Overlay className="chart-overlay" />
-                <Dialog.Content
-                  className="panel performance-chart enlarged"
-                  aria-describedby={undefined}
-                  onCloseAutoFocus={event => {
-                    event.preventDefault()
-                    currentTarget.focus()
-                  }}
-                >
-                  <div className="row">
-                    <Dialog.Title>삼성전자</Dialog.Title>
-                    <Dialog.Close asChild>
-                      <Button>차트 축소</Button>
-                    </Dialog.Close>
-                  </div>
-                  <div className="chart-area" ref={setTarget} />
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
-          ))
-        }}
-      >
-        차트 확대
-      </Button>
+      <div className="row">
+        <h2>차트</h2>
+        {expand}
+      </div>
+      {rangeTarget && createPortal(indicators, rangeTarget)}
       {target ? createPortal(tabs, target) : tabs}
     </>
   )

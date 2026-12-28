@@ -19,3 +19,18 @@ test('매수만 체결된 경우 매도 탭에 안내를 표시한다', async ({
 
   await investor.canSeeEmptyTrades('매도', '이 기간에 매도 거래가 없어요.')
 })
+
+test('매도만 선택해도 별도 거래 요약 패널에는 전체 기간의 지표를 유지한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canReviewExperienceAfterFiltering('매도', [
+    '4거래일 중 보합 1일', '손실 25%', '수익 50%', '-250,000원', '+312,500원',
+    '미회복 · 2일 경과', '보유 2일 (50%)', '매수 1회', '매도 1회',
+  ])
+})
+
+test('처음부터 보이는 연속 손익 구간을 접고 다시 펼칠 수 있다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canToggleStreaks('손실 2025.01.03 ~ 2025.01.03', '수익 2025.01.02 ~ 2025.01.02')
+})

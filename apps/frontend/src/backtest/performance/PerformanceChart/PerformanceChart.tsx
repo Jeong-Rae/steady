@@ -1,3 +1,6 @@
+import { useMemo, useState } from 'react'
+import { dailyProfit } from '../../daily'
+import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
 import './PerformanceChart.css'
 import { ChartTabs } from '../ChartTabs'
@@ -8,24 +11,45 @@ import type { Result } from '../../result'
 type PerformanceChartProps = { request: Conditions; result: Result }
 
 export function PerformanceChart({ request, result }: PerformanceChartProps) {
+  const initial = request.initialCash
+  const [cursor, setCursor] = useState<number>()
+  const ranges = useMemo(() => {
+    const assets = result.series.map(day => day.equity)
+    const profits = assets.map((_, index) => dailyProfit(result.series, index, initial))
+    return {
+      assets: { min: Math.min(...assets), max: Math.max(...assets) },
+      profits: { min: Math.min(...profits), max: Math.max(...profits) },
+    }
+  }, [result, initial])
+  const last = result.series.length - 1
+  const index = Math.min(cursor ?? last, last)
+  const indicators = (
+    <>
+      <ValueRange label="자산 범위" range={{ ...ranges.assets, value: result.series[index].equity }} />
+      <ValueRange label="일일 손익 범위" signed range={{ ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
+    </>
+  )
   return (
-    <section className="panel performance-chart">
-      <div className="row">
-        <h2>
-          삼성전자 <small className="numeral">{request.symbol}</small>
-        </h2>
-      </div>
-      <div className="criteria">
-        <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
-        {' · '}{strategies[request.strategy]}
-        {request.shortPeriod ? (
-          <>
-            {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
-          </>
-        ) : null}
-        {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
-      </div>
-      <ChartTabs result={result} initial={request.initialCash} />
-    </section>
+    <>
+      <section className="instrument-header" aria-label="종목 정보">
+        <div>
+          <h2>삼성전자 <small className="numeral">{request.symbol}</small></h2>
+          <div className="criteria">
+            <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
+            {' · '}{strategies[request.strategy]}
+            {request.shortPeriod ? (
+              <>
+                {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
+              </>
+            ) : null}
+            {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
+          </div>
+        </div>
+        <div className="value-ranges">{indicators}</div>
+      </section>
+      <section className="panel performance-chart">
+        <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators} />
+      </section>
+    </>
   )
 }

@@ -3,7 +3,7 @@ import { Button } from '~/Button'
 import { BacktestFailure, editActions, type EditAction } from '../failure'
 import { Delay } from '@suspensive/react'
 import { PerformanceChart, Valuation } from '../performance'
-import { Trades } from '../trades'
+import { Trades, TradeSummary } from '../trades'
 import { RetryButton } from '../run'
 import type { Conditions } from '../conditions'
 import type { Result } from '../result'
@@ -44,10 +44,9 @@ export function Results({ request, data, isFetching, error, refetch, edit }: Res
   return (
     <>
       <PerformanceChart request={request} result={data} />
-      <div className="results">
-        <Trades pending={isFetching} fills={data.fills} />
-        <Valuation pending={isFetching} request={request} result={data} />
-      </div>
+      <Trades pending={isFetching} fills={data.fills} />
+      <TradeSummary result={data} initial={request.initialCash} />
+      <Valuation pending={isFetching} request={request} result={data} />
     </>
   )
 }

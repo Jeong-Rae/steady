@@ -7,7 +7,7 @@ import './Trades.css'
 
 export function Trades({ fills, pending }: { fills: Fill[]; pending: boolean }) {
   return (
-    <section className="panel trades">
+    <section className="panel trades" aria-label="거래 내역">
       <div className="row">
         <h2>
           거래 내역 <small><Numeral>{fills.length}</Numeral>건</small>
