@@ -1,0 +1,10 @@
+id: steady-request-log-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:requests|requestLog|recordedRequests|postDataJSON|waitForRequest)\b|expect\.poll\s*\(|\bpage\.route\s*\('
+content: content.md

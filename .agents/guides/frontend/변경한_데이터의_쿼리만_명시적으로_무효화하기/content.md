@@ -5,6 +5,7 @@
 ## Do Not 예시
 
 ```ts
+// 저장 실패 시에도 무관한 데이터까지 다시 조회
 useMutation({
   mutationFn: saveStrategy,
   onSettled: () => queryClient.invalidateQueries(),
@@ -18,6 +19,7 @@ useMutation({
 전략 이름을 저장하면 해당 상세와 필터별 목록이 바뀐다고 가정합니다. 조회와 저장에서 같은 키 정의를 사용합니다. 두 책임을 여러 파일로 나눴다면 키 정의를 해당 데이터 기능 안에서 공유합니다.
 
 ```ts
+// 저장에 성공한 전략의 상세 정보와 관련 목록만 갱신
 const detailKey = (id: string) => ['strategy', id] as const
 const listKey = ['strategies'] as const
 

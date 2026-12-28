@@ -1,1 +1,1 @@
-allowed_extensions = ["java", "kt", "kts", "ts", "tsx", "css", "json"]
+allowed_extensions = ["java", "kt", "kts", "ts", "tsx", "css", "json", "md", "yaml"]

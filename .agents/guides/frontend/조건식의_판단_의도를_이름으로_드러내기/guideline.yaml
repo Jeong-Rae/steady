@@ -1,0 +1,10 @@
+id: steady-condition-intent-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:if|while)\s*\([^;{}]*(?:&&|\|\|)|\.(?:some|every)\s*\(|\b(?:disabled|hidden|checked)\s*=\s*\{[^}]*(?:[<>=]|&&|\|\|)|\b(?:const|function)\s+(?:is|has|can|should|invalid)[A-Z]\w*'
+content: content.md

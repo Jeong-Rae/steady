@@ -1,8 +1,10 @@
 # JPA UUID 키 매핑하기
 
+JPA 엔티티의 UUID 키는 `java.util.UUID`로 선언하고 Hibernate의 기본 매핑을 사용합니다.
+
 ### 작성 지침
 
-JPA 엔티티의 UUID 키는 `java.util.UUID`로 선언하고 Hibernate의 기본 매핑을 사용합니다. Hibernate는 MySQL에서 `BINARY(16)`, PostgreSQL에서 `uuid`를 사용합니다. [Hibernate UUID 매핑](https://docs.hibernate.org/orm/6.3/userguide/html_single/#basic-uuid)
+Hibernate는 MySQL에서 `BINARY(16)`, PostgreSQL에서 `uuid`를 사용합니다. [Hibernate UUID 매핑](https://docs.hibernate.org/orm/6.3/userguide/html_single/#basic-uuid)
 
 UUID 키에는 `@JdbcTypeCode(SqlTypes.BINARY)`, `@Column(length = 16)`, `@Column(columnDefinition = "BINARY(16)")`을 생략합니다. 컬럼명이 필요하면 `@Column(name = "player_id")`처럼 이름만 지정합니다.
 
