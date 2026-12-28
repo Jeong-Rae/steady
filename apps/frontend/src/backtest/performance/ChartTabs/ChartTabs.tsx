@@ -1,3 +1,4 @@
+import { Panel } from '../../Panel'
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
 import { lazy, useState, type MouseEvent, type ReactNode } from 'react'
@@ -103,14 +104,14 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
   )
 
   return (
-    <>
-      <div className="row">
-        <h2>차트</h2>
-        <Button aria-haspopup="dialog" onClick={expandChart}>차트 확대</Button>
-      </div>
+    <Panel
+      className="performance-chart"
+      title="차트"
+      actions={<Button aria-haspopup="dialog" onClick={expandChart}>차트 확대</Button>}
+    >
       {rangeTarget && createPortal(indicators, rangeTarget)}
       {chartTarget ? createPortal(tabs, chartTarget) : tabs}
-    </>
+    </Panel>
   )
 }
 

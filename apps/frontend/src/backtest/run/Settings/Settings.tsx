@@ -1,3 +1,4 @@
+import { Panel } from '../../Panel'
 import './Settings.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
@@ -5,7 +6,7 @@ import type { EditAction } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions } from '../../conditions'
 import { createDraft, DraftContext, invalidDraft, requestConditions } from '../draft'
-import { SettingsHeader } from '../SettingsHeader'
+import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
 import { PeriodField } from '../PeriodField'
 import { InitialCashField } from '../InitialCashField'
@@ -49,12 +50,19 @@ export function Settings({ pending, run, ref }: SettingsProps) {
 
   return (
     <DraftContext value={store}>
-      <aside className="panel settings" data-open={expanded}>
-        <SettingsHeader
-          reset={() => store.setState(store.getInitialState(), true)}
-          expanded={expanded}
-          toggle={toggle}
-        />
+      <Panel
+        as="aside"
+        className="settings"
+        title="백테스트 설정"
+        data-open={expanded}
+        actions={
+          <SettingsActions
+            reset={() => store.setState(store.getInitialState(), true)}
+            expanded={expanded}
+            toggle={toggle}
+          />
+        }
+      >
         <form ref={form} id="config" action={submit}>
           <div className="field">
             <span>종목</span>
@@ -67,7 +75,7 @@ export function Settings({ pending, run, ref }: SettingsProps) {
           <InitialCashField />
           <RunBacktestButton pending={pending} />
         </form>
-      </aside>
+      </Panel>
     </DraftContext>
   )
 }

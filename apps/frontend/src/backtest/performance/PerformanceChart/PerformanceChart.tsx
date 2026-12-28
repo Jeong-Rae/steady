@@ -48,11 +48,9 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
         </div>
         <div className="value-ranges">{indicators}</div>
       </section>
-      <section className="panel performance-chart">
-        <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators}>
-          {children}
-        </ChartTabs>
-      </section>
+      <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators}>
+        {children}
+      </ChartTabs>
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { Panel } from '../../Panel'
 import { amount, dateText } from '../../format'
 import type { Result } from '../../result'
 import { ValueRange, won } from '../../ValueRange'
@@ -13,10 +14,7 @@ export function TradeSummary({ result, initial }: TradeSummaryProps) {
     date: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
   return (
-    <section className="panel trade-summary" aria-labelledby="trade-summary-title">
-      <div className="row">
-        <h2 id="trade-summary-title">거래 요약</h2>
-      </div>
+    <Panel className="trade-summary" title="거래 요약">
       <div className="experience">
         <div>
           <h3>
@@ -40,7 +38,7 @@ export function TradeSummary({ result, initial }: TradeSummaryProps) {
           {stats && <ExecutionPrices buy={stats.buy} sell={stats.sell} />}
         </div>
       </div>
-    </section>
+    </Panel>
   )
 }
 

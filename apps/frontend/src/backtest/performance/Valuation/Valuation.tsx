@@ -1,3 +1,4 @@
+import { Panel } from '../../Panel'
 import { Numeral } from '~/Numeral'
 import './Valuation.css'
 import type { Conditions } from '../../conditions'
@@ -11,10 +12,7 @@ export function Valuation({ request, result, pending }: ValuationProps) {
   const r = result?.cumulativeReturn
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
-    <section className="panel summary">
-      <div className="row">
-        <h2>평가가치</h2>
-      </div>
+    <Panel className="summary" title="평가가치">
       <dl aria-live="polite" aria-atomic="true">
         <div>
           <dt>투자 손익</dt>
@@ -51,6 +49,6 @@ export function Valuation({ request, result, pending }: ValuationProps) {
           </dd>
         </div>
       </dl>
-    </section>
+    </Panel>
   )
 }
