@@ -12,21 +12,21 @@
     gap: var(--space-s);
     font-size: var(--font-s);
     line-height: var(--leading-s);
-    color: var(--s3d-comp-page-description);
+    color: var(--s3d-comp-page-description-fg);
     font-weight: 600;
   }
   .stock {
     display: flex;
     align-items: center;
     gap: var(--space-s);
-    color: var(--s3d-comp-page-foreground);
+    color: var(--s3d-comp-page-fg);
     font-size: var(--font-m);
   }
   .samsung {
     display: grid;
     place-items: center;
-    background: var(--s3d-comp-stock-logo);
-    color: var(--s3d-comp-stock-foreground);
+    background: var(--s3d-comp-stock-logo-bg);
+    color: var(--s3d-comp-stock-fg);
     width: 30px;
     height: 30px;
     border-radius: 9px;
@@ -47,7 +47,7 @@
   }
   .period,
   .cash {
-    border-top: 1px solid var(--s3d-comp-panel-border);
+    border-top: 1px solid var(--s3d-comp-panel-stroke);
     padding-top: var(--space-l);
     margin-top: var(--space-s);
   }

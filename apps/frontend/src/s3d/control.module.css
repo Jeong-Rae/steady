@@ -19,22 +19,22 @@
     font-size: var(--font-s);
     line-height: var(--leading-s);
     font-weight: 600;
-    background: var(--s3d-comp-form-background);
-    color: var(--s3d-comp-form-foreground);
+    background: var(--s3d-comp-form-bg);
+    color: var(--s3d-comp-form-fg);
   }
 }
 .field {
-  box-shadow: inset 0 0 0 0.75px var(--s3d-comp-form-border);
+  box-shadow: inset 0 0 0 0.75px var(--s3d-comp-form-stroke);
 }
 .field:has(> input:disabled) {
   opacity: 0.4;
 }
 .field:hover:where(:not(:disabled, :has(> input:disabled))) {
-  box-shadow: inset 0 0 0 0.75px var(--s3d-comp-form-hover);
+  box-shadow: inset 0 0 0 0.75px var(--s3d-comp-form-stroke-hover);
 }
 .field:focus-within,
 .field[data-state='open'] {
-  box-shadow: inset 0 0 0 2px var(--s3d-comp-form-focus);
+  box-shadow: inset 0 0 0 2px var(--s3d-comp-form-stroke-focus);
   outline: none;
 }
 @media (prefers-reduced-motion: no-preference) {
