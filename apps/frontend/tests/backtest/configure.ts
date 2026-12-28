@@ -52,6 +52,15 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(run).toBeDisabled()
     },
 
+    async cannotRunWithMovingAveragePeriod(field: string, days: string, message: string) {
+      const period = page.getByRole('spinbutton', { name: field })
+      await period.fill(days)
+      await expect(period).toHaveAccessibleDescription(message)
+      await expect(error).toHaveText(message)
+      await expect(run).toBeDisabled()
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canSwitchToBuyAndHold(initialCash: number) {
       await cash.fill(String(initialCash))
       await expect(criteria).toContainText('10,000,000원')
@@ -65,7 +74,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(criteria).toContainText('매수 후 보유')
       await expect(criteria).toContainText(amount + '원')
       await expect(cash).toHaveValue(amount)
-      expect(api.requests).toEqual([defaults, {
+      await expect.poll(() => api.requests).toEqual([defaults, {
         symbol: '005930', strategy: 'BUY_AND_HOLD', initialCash,
         start: '2025-01-01', end: '2025-12-31',
       }])
