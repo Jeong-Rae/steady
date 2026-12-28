@@ -6,7 +6,9 @@
   "scripts": {
     "lint": "oxlint --deny-warnings src vite.config.ts",
     "dev": "vite",
-    "build": "node src/s3d/catalog.ts && tsc --noEmit && vite build",
+    "storybook": "node src/s3d/catalog.ts && storybook dev -p 6006 --no-open",
+    "build-storybook": "node src/s3d/catalog.ts && tsc --noEmit && storybook build -o build/storybook",
+    "build": "pnpm run build-storybook && vite build",
     "preview": "vite preview",
     "serve": "pnpm run preview",
     "test": "playwright test"
@@ -29,11 +31,14 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/react-vite": "^11.1.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
+    "storybook": "^11.1.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
   }

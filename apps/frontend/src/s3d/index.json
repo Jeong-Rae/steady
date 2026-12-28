@@ -10,22 +10,32 @@
     "priority": "high"
   },
   {
+    "name": "Numeral",
+    "category": "atoms",
+    "path": "s3d/Numeral",
+    "keywords": [
+      "숫자",
+      "금액"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "SegmentedControl",
+    "category": "molecules",
+    "path": "s3d/SegmentedControl",
+    "keywords": [
+      "탭",
+      "전환"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Select",
     "category": "molecules",
     "path": "s3d/Select",
     "keywords": [
       "목록",
       "선택"
-    ],
-    "priority": "medium"
-  },
-  {
-    "name": "Tabs",
-    "category": "molecules",
-    "path": "s3d/Tabs",
-    "keywords": [
-      "탭",
-      "전환"
     ],
     "priority": "medium"
   },

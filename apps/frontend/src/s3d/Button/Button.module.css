@@ -33,25 +33,25 @@
 .ghost:enabled:active {
   background: var(--s3d-comp-button-brand-ghost-bg-pressed);
 }
-.soft {
+.weak {
   background: var(--s3d-comp-button-neutral-weak-bg);
   color: var(--s3d-comp-button-neutral-weak-fg);
 }
-.soft:enabled:hover {
+.weak:enabled:hover {
   background: var(--s3d-comp-button-neutral-weak-bg-hover);
 }
-.soft:enabled:active {
+.weak:enabled:active {
   background: var(--s3d-comp-button-neutral-weak-bg-pressed);
 }
-.soft[aria-pressed='true'] {
+.weak[aria-pressed='true'] {
   background: var(--s3d-comp-button-brand-weak-bg);
   color: var(--s3d-comp-button-brand-weak-fg);
   font-weight: 700;
 }
-.soft[aria-pressed='true']:enabled:hover {
+.weak[aria-pressed='true']:enabled:hover {
   background: var(--s3d-comp-button-brand-weak-bg-hover);
 }
-.soft[aria-pressed='true']:enabled:active {
+.weak[aria-pressed='true']:enabled:active {
   background: var(--s3d-comp-button-brand-weak-bg-pressed);
 }
 .button:enabled:active {

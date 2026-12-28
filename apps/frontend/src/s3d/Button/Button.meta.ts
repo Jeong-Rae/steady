@@ -1,3 +1,4 @@
+import type { Button } from './Button'
 import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
@@ -8,18 +9,19 @@ export default {
     path: 's3d/Button',
   },
   props: {
-    appearance: 'fill | soft | ghost',
-    children: 'ReactNode',
-    'aria-pressed': 'boolean',
-    disabled: 'boolean',
-    type: 'button | submit | reset',
+    variant: { description: '작업의 강조 수준' },
+    children: { type: 'ReactNode', description: '작업 이름 또는 아이콘' },
+    'aria-pressed': { type: 'boolean', description: '토글 버튼의 선택 상태' },
+    disabled: { type: 'boolean', defaultValue: 'false', description: '실행 차단 여부' },
+    type: { type: 'button | submit | reset', defaultValue: 'button', description: '폼 동작' },
+    onClick: { type: 'MouseEventHandler<HTMLButtonElement>', description: '클릭할 때 실행할 함수' },
   },
   variants: {
-    axes: { appearance: ['fill', 'soft', 'ghost'] },
+    axes: { variant: ['fill', 'weak', 'ghost'] },
     purpose: {
-      'appearance.fill': '주요 작업',
-      'appearance.soft': '보조 작업',
-      'appearance.ghost': '도구 모음',
+      'variant.fill': '주요 작업',
+      'variant.weak': '보조 작업',
+      'variant.ghost': '도구 모음',
     },
   },
   relationships: {
@@ -61,9 +63,9 @@ export default {
         {
           scenario: '같은 폼에 fill 두 개',
           reason: '우선순위 혼동',
-          alternative: '보조 작업은 soft 사용',
+          alternative: '보조 작업에는 weak를 사용합니다.',
         },
       ],
     },
   },
-} satisfies ComponentMeta
+} satisfies ComponentMeta<typeof Button>

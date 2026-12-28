@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { useBooleanState } from 'react-simplikit'
 import { Button } from '../../src/s3d/Button'
 import { Select } from '../../src/s3d/Select'
-import * as Tabs from '../../src/s3d/Tabs'
+import { SegmentedControl } from '../../src/s3d/SegmentedControl'
 import { UnitInput } from '../../src/s3d/UnitInput'
 
 function Controls() {
@@ -13,12 +13,12 @@ function Controls() {
 
   return (
     <>
-      <Tabs.Root defaultValue="first">
-        <Tabs.List>
-          <Tabs.Trigger value="first">첫째</Tabs.Trigger>
-          <Tabs.Trigger value="second">둘째</Tabs.Trigger>
-        </Tabs.List>
-      </Tabs.Root>
+      <SegmentedControl defaultValue="first">
+        <SegmentedControl.List>
+          <SegmentedControl.Item value="first">첫째</SegmentedControl.Item>
+          <SegmentedControl.Item value="second">둘째</SegmentedControl.Item>
+        </SegmentedControl.List>
+      </SegmentedControl>
       <Select label="정렬" value={sort} options={{ recent: '최신순', oldest: '오래된순' }} onChange={setSort} />
       <Select
         label="정렬 아이콘"
@@ -28,9 +28,9 @@ function Controls() {
         onChange={setSort}
       />
       <UnitInput aria-label="금액" unit="원" />
-      <Button appearance="soft" aria-pressed={selected} onClick={setTrue}>선택</Button>
-      <Button appearance="fill">확인</Button>
-      <Button appearance="fill" disabled>비활성</Button>
+      <Button variant="weak" aria-pressed={selected} onClick={setTrue}>선택</Button>
+      <Button variant="fill">확인</Button>
+      <Button variant="fill" disabled>비활성</Button>
     </>
   )
 }

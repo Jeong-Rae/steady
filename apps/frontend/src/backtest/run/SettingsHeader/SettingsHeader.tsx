@@ -14,7 +14,7 @@ type ToggleProps = { expanded: boolean; toggle: () => void }
 function ToggleSettingsButton({ expanded, toggle }: ToggleProps) {
   return (
     <Button
-      appearance="soft"
+      variant="weak"
       className="toggle"
       aria-expanded={expanded}
       aria-controls="config"

@@ -3,14 +3,14 @@ import { Primitive } from '@radix-ui/react-primitive'
 import type { ComponentProps } from 'react'
 
 export function Button({
-  appearance = 'ghost',
+  variant = 'ghost',
   className = '',
   ...props
-}: ComponentProps<typeof Primitive.button> & { appearance?: 'fill' | 'ghost' | 'soft' }) {
+}: ComponentProps<typeof Primitive.button> & { variant?: 'fill' | 'ghost' | 'weak' }) {
   return (
     <Primitive.button
       type="button"
-      className={`${styles.button} ${styles[appearance]} ${className}`}
+      className={`${styles.button} ${styles[variant]} ${className}`}
       {...props}
     />
   )
