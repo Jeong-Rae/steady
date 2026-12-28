@@ -19,12 +19,12 @@
 
 ### 1. 개발용 저장소 구성
 
-개발용 버킷 하나와 접근 권한은 Google Cloud CLI(`gcloud`)를 호출하는 셸 스크립트로 관리하는 안을 권장합니다. `infra/gcp`에 스크립트와 설정 기준을 두고 Git에서 변경을 검토합니다. 별도 상태 저장소를 운영할 필요가 없습니다. 대신 스크립트가 실제 설정과 기대값을 직접 비교해야 합니다. 여러 환경에서 같은 인프라를 반복 구성하거나 변경 검토가 복잡해지면 Terraform 도입을 재검토합니다.
+개발용 버킷 하나와 접근 권한은 Google Cloud CLI(`gcloud`)를 호출하는 Python 스크립트로 관리하는 안을 권장합니다. `infra/gcp`에 스크립트와 설정 기준을 두고 Git에서 변경을 검토합니다. 별도 상태 저장소를 운영할 필요가 없습니다. 대신 스크립트가 실제 설정과 기대값을 직접 비교해야 합니다. 여러 환경에서 같은 인프라를 반복 구성하거나 변경 검토가 복잡해지면 Terraform 도입을 재검토합니다.
 
 | 단계 | 스크립트 동작 |
 | --- | --- |
 | 사전 확인 | 실행 계정과 대상 프로젝트, 버킷 이름, 권한을 받을 주체 확인 |
-| 조회 | `gcloud storage buckets describe`와 `get-iam-policy`로 설정과 권한 비교 |
+| 조회 | `gcloud storage buckets list --raw`와 `get-iam-policy`로 설정과 권한 비교 |
 | 생성 | 버킷이 없다고 확인한 경우에만 서울(`asia-northeast3`)에 Standard 버킷 생성 |
 | 권한 설정 | 개발자와 게시 담당자에게 `roles/storage.objectViewer` 부여, 게시 담당자에게만 `roles/storage.objectCreator` 추가 |
 | 검증 | 설정과 권한을 다시 조회하고 재실행 시 변경 건수가 0인지 확인 |
@@ -43,12 +43,12 @@
 
 ### 3. 개발 환경에서 내려받기
 
-[기존 mise 작업](../.config/mise/config.toml)에 다운로드 명령 `./mise run prices:pull`을 추가할 계획입니다. 기존 `prices:sync`는 시세 수집에 사용합니다. 게시와 다운로드를 분리해 일반 개발자에게 시세 공급처의 인증 정보가 필요 없도록 합니다.
+[기존 mise 작업](../.config/mise/config.toml)에 다운로드 명령 `./mise run prices:pull`을 추가할 계획입니다. 공유용 일봉은 `prices:collect`로 수집하고 `prices:publish`로 게시합니다. 기존 `prices:sync`는 저장소 CSV 갱신에 사용합니다. 게시와 다운로드를 분리해 일반 개발자에게 시세 공급처의 인증 정보가 필요 없도록 합니다.
 
 1. Git에 지정한 체크섬과 로컬 파일이 일치하면 다운로드를 생략합니다.
 2. 파일이 없거나 다르면 임시 파일로 내려받고 체크섬을 검증합니다.
 3. 검증에 성공하면 Git에서 제외한 로컬 경로에 파일을 원자적으로 교체합니다.
-4. [엔진의 prices.file 설정](../apps/backend/engine/src/main/resources/application.properties)으로 해당 파일을 읽습니다. 갱신 후에는 엔진을 재시작합니다.
+4. [엔진의 prices.file 설정](../apps/backend/engine/src/main/resources/application.properties)으로 해당 파일을 읽습니다. 엔진은 백테스트마다 CSV를 다시 읽습니다. 최초로 공유 경로로 전환할 때는 엔진을 재시작합니다.
 
 다운로드 실패 시 기존 파일을 보존합니다. 지정 버전이 없으면 실행을 중단하고 필요한 버전과 복구 명령을 안내합니다. 이전 버전으로 복구할 때는 Git의 데이터 목록을 되돌리고 다시 내려받습니다.
 
