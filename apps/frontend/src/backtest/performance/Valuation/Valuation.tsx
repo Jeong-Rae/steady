@@ -4,12 +4,12 @@ import type { Conditions } from '../../conditions'
 import { amount } from '../../format'
 import type { Result } from '../../result'
 
-type ValuationProps = { request: Conditions; result: Result; pending: boolean }
+type ValuationProps = { request: Conditions; result: Result | undefined; pending: boolean }
 
 export function Valuation({ request, result, pending }: ValuationProps) {
-  const { cumulativeReturn: r, finalEquity, maxDrawdown } = result
-  const profit = finalEquity - request.initialCash
-  const direction = profit > 0 ? 'up' : profit < 0 ? 'down' : 'flat'
+  const profit = result && result.finalEquity - request.initialCash
+  const r = result?.cumulativeReturn
+  const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
     <section className="panel summary">
       <div className="row">
@@ -19,27 +19,35 @@ export function Valuation({ request, result, pending }: ValuationProps) {
         <div>
           <dt>투자 손익</dt>
           <dd className={direction}>
-            <Numeral>{profit > 0 ? '+' : ''}{amount(profit)}</Numeral>
-            <span className="unit">원</span>
+            {profit != null ? (
+              <>
+                <Numeral>{profit > 0 ? '+' : ''}{amount(profit)}</Numeral>
+                <span className="unit">원</span>
+              </>
+            ) : '-'}
           </dd>
         </div>
         <div>
           <dt>누적 수익률</dt>
           <dd className={direction}>
-            <Numeral>{r > 0 ? '+' : ''}{(r * 100).toFixed(2)}%</Numeral>
+            {r != null ? <Numeral>{r > 0 ? '+' : ''}{(r * 100).toFixed(2)}%</Numeral> : '-'}
           </dd>
         </div>
         <div>
           <dt>{pending ? '현재 자산' : '최종 자산'}</dt>
           <dd>
-            <Numeral>{amount(finalEquity)}</Numeral>
-            <span className="unit">원</span>
+            {result ? (
+              <>
+                <Numeral>{amount(result.finalEquity)}</Numeral>
+                <span className="unit">원</span>
+              </>
+            ) : '-'}
           </dd>
         </div>
         <div>
           <dt>최대 낙폭 (MDD)</dt>
-          <dd className={maxDrawdown ? 'down' : 'flat'}>
-            <Numeral>{(-maxDrawdown * 100).toFixed(2)}%</Numeral>
+          <dd className={result?.maxDrawdown ? 'down' : 'flat'}>
+            {result ? <Numeral>{(-result.maxDrawdown * 100).toFixed(2)}%</Numeral> : '-'}
           </dd>
         </div>
       </dl>

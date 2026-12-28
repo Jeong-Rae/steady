@@ -13,6 +13,15 @@ export function configure(page: Page, api: BacktestApi) {
   const end = page.getByLabel('종료일')
   const error = page.getByRole('alert')
 
+  async function expectPanelsWithoutData() {
+    await expect(criteria).toContainText('10,000,000원')
+    for (const name of ['차트', '거래 내역', '거래 요약', '평가가치']) {
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    }
+    await expect(summary.locator('dd')).toHaveText(['-', '-', '-', '-'])
+    await expect(page.getByRole('tablist', { name: '거래 구분' })).toBeVisible()
+  }
+
   async function setDates(from: string, to: string) {
     await start.fill(from)
     await end.fill(to)
@@ -148,7 +157,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(start).toHaveValue(defaults.start)
       await start.fill(date)
       await run.click()
-      await expect(summary).toBeVisible()
+      await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
       expect(api.requests).toEqual([defaults, { ...defaults, start: date }])
     },
@@ -158,7 +167,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(cash).toBeFocused()
       await cash.fill(String(amount))
       await run.click()
-      await expect(summary).toBeVisible()
+      await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
       expect(api.requests).toEqual([defaults, { ...defaults, initialCash: amount }])
     },
@@ -169,9 +178,13 @@ export function configure(page: Page, api: BacktestApi) {
       const main = page.getByRole('main')
       await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
       await expect(main).toHaveAttribute('aria-busy', 'true')
+      await expectPanelsWithoutData()
+      await page.getByRole('tab', { name: '주가' }).click()
       respond({ status })
       await expect(error).toBeVisible()
+      await expectPanelsWithoutData()
       await page.getByRole('button', { name: '다시 시도' }).click()
+      await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
       await expect(summary).toContainText('10,375,000원')
       await expect(main).toHaveAttribute('aria-busy', 'false')
       await expect(error).toBeHidden()

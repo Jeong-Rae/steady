@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '../../daily'
 import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
@@ -8,12 +8,13 @@ import { strategies, type Conditions } from '../../conditions'
 import { dateText, amount } from '../../format'
 import type { Result } from '../../result'
 
-type PerformanceChartProps = { request: Conditions; result: Result }
+type PerformanceChartProps = { request: Conditions; result: Result | undefined; children: ReactNode }
 
-export function PerformanceChart({ request, result }: PerformanceChartProps) {
+export function PerformanceChart({ request, result, children }: PerformanceChartProps) {
   const initial = request.initialCash
   const [cursor, setCursor] = useState<number>()
   const ranges = useMemo(() => {
+    if (!result) return
     const assets = result.series.map(day => day.equity)
     const profits = assets.map((_, index) => dailyProfit(result.series, index, initial))
     return {
@@ -21,12 +22,12 @@ export function PerformanceChart({ request, result }: PerformanceChartProps) {
       profits: { min: Math.min(...profits), max: Math.max(...profits) },
     }
   }, [result, initial])
-  const last = result.series.length - 1
+  const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)
   const indicators = (
     <>
-      <ValueRange label="자산 범위" range={{ ...ranges.assets, value: result.series[index].equity }} />
-      <ValueRange label="일일 손익 범위" signed range={{ ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
+      <ValueRange label="자산 범위" range={result && ranges && { ...ranges.assets, value: result.series[index].equity }} />
+      <ValueRange label="일일 손익 범위" signed range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
     </>
   )
   return (
@@ -48,7 +49,9 @@ export function PerformanceChart({ request, result }: PerformanceChartProps) {
         <div className="value-ranges">{indicators}</div>
       </section>
       <section className="panel performance-chart">
-        <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators} />
+        <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators}>
+          {children}
+        </ChartTabs>
       </section>
     </>
   )
