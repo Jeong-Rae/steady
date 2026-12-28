@@ -8,6 +8,19 @@ test('이동평균 기간이 잘못돼도 매수 후 보유로 바꾸면 해당 
   await investor.canSwitchToBuyAndHold(5_000_000)
 })
 
+for (const [field, days, reason] of [
+  ['단기 이동평균', '', '기간을 비우면'],
+  ['장기 이동평균', '', '기간을 비우면'],
+  ['단기 이동평균', '-1', '기간에 음수를 입력하면'],
+  ['장기 이동평균', '20.5', '기간에 소수를 입력하면'],
+]) {
+  test(`${field} ${reason} 오류를 안내하고 실행을 막는다`, async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.cannotRunWithMovingAveragePeriod(field, days, '이동평균 기간을 1일 이상의 정수로 입력해 주세요.')
+  })
+}
+
 test('설정을 초기화해도 재실행 없이 직전 결과를 유지한다', async ({ investor }) => {
   await investor.hasResult()
   await investor.hasRunWithCash(5_000_000)
