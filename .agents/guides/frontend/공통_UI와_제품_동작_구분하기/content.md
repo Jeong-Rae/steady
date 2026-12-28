@@ -1,38 +1,11 @@
 # 공통 UI와 제품 동작 구분하기
 
-화면에서 필요한 동작을 제공하는 S3D 컴포넌트를 찾아 용도와 접근성 기준을 확인합니다.
+S3D 공통 컴포넌트와 공개 API를 설계할 때 [TDS Mobile](https://tossmini-docs.toss.im/tds-mobile/components/segmented-control/)과 [Vapor UI](https://vapor-ui.goorm.io/docs/components/select)의 속성 이름, 상태 제어 방식, 자식 컴포넌트 구성을 참고합니다.
 
-| 역할 | 배치 기준 |
-| --- | --- |
-| 제품 기능 | 거래 필터와 표시할 데이터, 화면 안에서의 배치 |
-| S3D 컴포넌트 | 선택 상태와 키보드 이동, 공통 외관과 사용 기준 |
-| 공통 테마 | 의미별 색상 토큰 |
+| 역할 | 책임 | 백테스트 예시 |
+| --- | --- | --- |
+| 공통 컴포넌트 | 공통 스타일과 키보드 조작, 접근성을 담당합니다. | `Select`는 `options`를 표시하고 선택한 값을 `onChange`로 전달합니다. |
+| 상위 컴포넌트 | 공통 컴포넌트에 기능별 데이터와 규칙을 적용합니다. | `StrategyFields`는 투자 전략을 선택지로 전달하고 선택한 전략에 따라 입력란을 바꿉니다. |
+| 조합 컴포넌트 | 여러 컴포넌트를 한 화면에 배치하고 동작을 연결합니다. | `Settings`는 전략, 기간, 초기 투자금을 한 폼에 모아 백테스트를 실행합니다. |
 
-## Do Not 예시
-
-```tsx
-<button className={side === 'BUY' ? 'selected' : ''}>매수</button>
-```
-
-거래 화면이 버튼의 색으로만 선택 상태를 표시하면 보조 기술에 선택 상태가 전달되지 않습니다. 방향키로 탭을 이동하는 동작도 화면에서 따로 구현해야 합니다.
-
-## Do 예시
-
-```tsx
-<Tabs.Root defaultValue="ALL">
-  <Tabs.List aria-label="거래 구분">
-    {filters.map(({ value, label }) => (
-      <Tabs.Trigger key={value} value={value}>{label}</Tabs.Trigger>
-    ))}
-  </Tabs.List>
-  {filters.map(filter => (
-    <Tabs.Content key={filter.value} value={filter.value}>
-      <TradeTable fills={fills} filter={filter} />
-    </Tabs.Content>
-  ))}
-</Tabs.Root>
-```
-
-거래 화면은 필터와 거래 데이터를 조합합니다. 선택 표시와 키보드 이동은 S3D의 `Tabs`에 맡깁니다. 제품 배치 스타일은 기능에 두고 탭의 공통 외관은 컴포넌트와 함께 관리합니다.
-
-공통 옵션을 추가하면 컴포넌트의 메타데이터에 선택 기준을 기록합니다. 색상은 의미별 테마 토큰을 컴포넌트 토큰에 연결합니다. 방향키 이동과 초점 표시는 공통 UI 테스트에서, 매수 탭을 선택했을 때 매수 거래만 보이는지는 제품 화면 테스트에서 검증합니다.
+공통 옵션을 추가하면 `*.meta.ts`에 사용 기준을 기록합니다.
