@@ -9,7 +9,7 @@ usage() {
 }
 
 if [[ $# == 1 && $1 == backend ]]; then
-  exec ./mise -E local-dev run local:backend
+  exec ./mise -E local run backend:dev
 fi
 
 if [[ $# != 2 || ( $1 != frontend && $1 != public ) ]]; then
@@ -42,4 +42,7 @@ if [[ -n ${CODESPACE_NAME:-} && -n ${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}
 fi
 
 cd -- "$worktree"
+if [[ -f .config/mise/local.toml ]]; then
+  exec ./mise -E local run frontend:dev --port "$port"
+fi
 exec ./mise -E local-dev run local:frontend --port "$port"
