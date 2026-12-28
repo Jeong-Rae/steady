@@ -1,8 +1,10 @@
 # JPA Projection 사용하기
 
+호출자가 엔티티의 일부 속성만 사용하면 Projection으로 필요한 열을 조회합니다.
+
 ### 작성 지침
 
-호출자가 엔티티의 일부 속성만 사용하면 Projection으로 필요한 열을 조회합니다. 클래스 기반 Projection은 메서드 이름으로 조회 조건을 표현할 수 있으면 Derived Query를 사용합니다. JPQL을 직접 작성해야 하면 Spring Data JPA의 DTO Query Rewriting으로 생성자 표현식을 생략합니다. 사용 중인 버전이나 쿼리에서 자동 재작성을 지원하지 않으면 JPQL 생성자 표현식(`SELECT NEW`)을 명시합니다.
+클래스 기반 Projection은 메서드 이름으로 조회 조건을 표현할 수 있으면 Derived Query를 사용합니다. JPQL을 직접 작성해야 하면 Spring Data JPA의 DTO Query Rewriting으로 생성자 표현식을 생략합니다. 사용 중인 버전이나 쿼리에서 자동 재작성을 지원하지 않으면 JPQL 생성자 표현식(`SELECT NEW`)을 명시합니다.
 
 Derived Query에서는 DTO 생성자 파라미터 이름을 엔티티 속성 이름과 일치시킵니다. DTO Query Rewriting에서는 조회 항목의 순서와 타입을 DTO 생성자와 일치시키고 SELECT 항목에 별칭을 사용하지 않습니다. [Spring Data JPA Projection](https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html#projections.dtos.query-rewriting)
 

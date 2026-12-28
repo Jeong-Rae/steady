@@ -15,6 +15,7 @@
 ## Do Not 예시
 
 ```ts
+// 고정 대기 중 응답이 도착하면 대기 중 편집을 검증할 수 없음
 await run.click()
 await page.waitForTimeout(500)
 await cash.fill('1000')
@@ -26,6 +27,7 @@ await expect(summary).toBeVisible()
 ## Do 예시
 
 ```ts
+// 제출액과 편집액을 구분해 손익 계산의 기준 금액 확인
 await investor.hasResult()
 await investor.canEditWhileRunning({
   submitted: 100_000_000,
@@ -38,6 +40,7 @@ await investor.canEditWhileRunning({
 Actor는 실행하기 전에 응답을 보류합니다. 화면이 계산 중임을 확인하면 입력을 수정하고 응답을 전달합니다.
 
 ```ts
+// 편집이 끝날 때까지 응답을 보류해 대기 상태 유지
 const respond = api.holdNext()
 await cash.fill(String(submitted))
 await run.click()
@@ -48,9 +51,9 @@ respond({ json: { ...result, finalEquity } })
 await expect(summary).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
 await expect(summary).toContainText(profit)
 await expect(cash).toHaveValue(String(draft))
-expect(api.requests).toEqual([defaults, { ...defaults, initialCash: submitted }])
+await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, initialCash: submitted }])
 ```
 
-응답 후에는 최초 조회와 재실행에 보낸 요청을 확인합니다. 재실행에 제출한 금액으로 계산한 손익이 표시되고, 대기 중에 편집한 금액이 입력란에 남아 있어야 합니다. 실패 후 재시도는 같은 조건을 다시 보내고 오류가 사라진 뒤 새 결과를 볼 수 있는지 검증합니다.
+최초 조회와 재실행에 보낸 요청을 확인할 때는 [비동기 API 요청 기록 기다리기](../비동기_API_요청_기록_기다리기/content.md)를 참고합니다. 재실행에 제출한 금액으로 계산한 손익이 표시되고, 대기 중에 편집한 금액이 입력란에 남아 있어야 합니다. 실패 후 재시도는 같은 조건을 다시 보내고 오류가 사라진 뒤 새 결과를 볼 수 있는지 검증합니다.
 
 [Playwright의 테스트 격리와 요소 탐색 기준](https://playwright.dev/docs/best-practices)을 참고합니다.
