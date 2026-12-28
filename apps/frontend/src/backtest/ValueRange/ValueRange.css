@@ -46,13 +46,8 @@
     background: var(--s3d-comp-chart-line-stroke);
   }
 }
-.performance-chart .value-ranges {
-  align-self: flex-start;
-  width: min(100%, 400px);
-  margin-bottom: var(--space-m);
-}
-
 @container (max-width: 330px) {
+  .instrument-header .value-ranges,
   .performance-chart .value-ranges {
     column-gap: 5px;
     grid-template-columns: auto auto minmax(24px, 1fr) auto;

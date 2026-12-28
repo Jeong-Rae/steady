@@ -87,8 +87,9 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     },
 
     async canInspectStrategyOnPriceChart(asset: string, profit: string) {
-      const assets = page.getByRole('meter', { name: '자산 범위' })
-      const profits = page.getByRole('meter', { name: '일일 손익 범위' })
+      const header = page.getByRole('region', { name: '종목 정보' })
+      const assets = header.getByRole('meter', { name: '자산 범위' })
+      const profits = header.getByRole('meter', { name: '일일 손익 범위' })
       await expect(assets).toHaveAttribute('aria-valuetext', asset)
       await page.getByRole('tab', { name: '주가' }).click()
       await expect(profits).toHaveAttribute('aria-valuetext', profit)
@@ -123,6 +124,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await expand.click()
       const dialog = page.getByRole('dialog')
       await expect(dialog.getByText('일일 손익 +500,000원')).toBeVisible()
+      await expect(dialog.getByRole('meter', { name: '일일 손익 범위' })).toHaveAttribute('aria-valuetext', '+500,000원')
       await dialog.getByRole('tab', { name: '주가' }).click()
       await page.keyboard.press('Escape')
       await expect(expand).toBeFocused()

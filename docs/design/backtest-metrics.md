@@ -1,23 +1,26 @@
 # 백테스트 지표 배치안
 
-차트 헤더에서는 선택한 날의 자산과 손익이 전체 기간에서 어느 위치에 있는지 확인합니다. 거래 요약 패널에서 수익과 손실의 빈도, 금액, 지속 기간을 비교합니다. 개별 체결은 거래 내역 패널에서 확인합니다.
+종목 정보 헤더에서는 선택한 날의 자산과 손익이 전체 기간에서 어느 위치에 있는지 확인합니다. 거래 요약 패널에서 수익과 손실의 빈도, 금액, 지속 기간을 비교합니다. 개별 체결은 거래 내역 패널에서 확인합니다.
 
 [평가가치](Design.md)는 투자 손익과 누적 수익률, 최종 자산, 최대 낙폭을 그대로 표시합니다. 아래 숫자는 배치를 설명하기 위한 예시입니다.
 
 ## 토스증권 참고 화면
 
-SK하이닉스 주문 화면을 연 뒤 개발자 도구 콘솔에서 각 링크 옆의 코드를 실행합니다.
+각 주문 화면을 연 뒤 개발자 도구 콘솔에서 각 링크 옆의 코드를 실행합니다.
 
 | 참고 화면 | 쿼리 선택자 |
 | --- | --- |
-| [차트 헤더의 1일 범위와 52주 범위](https://www.tossinvest.com/stocks/A000660/order) | `document.querySelector("#main-content > div > main > div > div._2x64iu1 > div.ia3qp40 > div.ia3qp42 > div > div._8u2t3p1 > div")` |
+| [SOXL 종목 정보 헤더의 배치](https://www.tossinvest.com/stocks/US20100311002/order) | `document.querySelector("#main-content > div > main > div > div._2x64iu1")` |
+| [종목 정보 헤더의 1일 범위와 52주 범위](https://www.tossinvest.com/stocks/A000660/order) | `document.querySelector("#main-content > div > main > div > div._2x64iu1 > div.ia3qp40 > div.ia3qp42 > div > div._8u2t3p1 > div")` |
 | [일별 손익에 참고한 투자자별 매매 동향](https://www.tossinvest.com/stocks/A000660/order) | `document.querySelector("#stock-content > div.h546ee0 > div > div > div > div._14b51l90 > div > div:nth-child(4) > div > div > div.sa1m6r0 > div > div > div.xu9lio0")` |
 
 투자자별 매매 동향의 원본 선택자가 `null`을 반환하면 `document.querySelector("#stock-content .xu9lio0")`로 개인과 외국인, 기관의 막대를 찾습니다. 화면 구조나 클래스 이름이 바뀌면 위 항목명으로 위치를 다시 확인합니다.
 
-## 차트 헤더
+## 종목 정보 헤더
 
-종목과 실행 조건 아래에 두 줄로 표시합니다. 토스증권의 1일 범위와 52주 범위처럼 막대 양끝에 최솟값과 최댓값을 두고 점으로 선택한 값을 표시합니다.
+Steady 헤더 아래에서 왼쪽에 종목명과 종목 코드, 실행 조건을 표시합니다. 오른쪽에는 자산 범위와 일일 손익 범위를 두 줄로 표시합니다. 공간이 부족하면 범위를 실행 조건 아래에 배치합니다. 차트를 확대하면 확대 화면에서도 두 범위를 확인할 수 있습니다.
+
+토스증권의 1일 범위와 52주 범위처럼 막대 양끝에 최솟값과 최댓값을 두고 점으로 선택한 값을 표시합니다.
 
 ```text
 자산 범위       820만 원 ───────────●──── 1,380만 원

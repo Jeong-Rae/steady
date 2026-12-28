@@ -1,7 +1,6 @@
-import { dailyProfit } from '../../daily'
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
-import { lazy, useMemo, useState } from 'react'
+import { lazy, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
@@ -9,7 +8,6 @@ import { Suspense } from '@suspensive/react'
 import * as Tabs from '~/Tabs'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
-import { ValueRange } from '../../ValueRange'
 import { modes } from '../equity'
 import type { Result } from '../../result'
 
@@ -56,27 +54,21 @@ const icons = mapValues(shapes, shape => (
   </svg>
 ))
 
-export function ChartTabs({ result, initial }: { result: Result; initial: number }) {
+type ChartTabsProps = {
+  result: Result
+  initial: number
+  cursor: number | undefined
+  setCursor: (index: number) => void
+  indicators: ReactNode
+}
+
+export function ChartTabs({ result, initial, cursor, setCursor, indicators }: ChartTabsProps) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
-  const [cursor, setCursor] = useState<number>()
-  const ranges = useMemo(() => {
-    const assets = result.series.map(day => day.equity)
-    const profits = assets.map((_, index) => dailyProfit(result.series, index, initial))
-    return {
-      assets: { min: Math.min(...assets), max: Math.max(...assets) },
-      profits: { min: Math.min(...profits), max: Math.max(...profits) },
-    }
-  }, [result, initial])
-  const last = result.series.length - 1
-  const index = Math.min(cursor ?? last, last)
+  const [rangeTarget, setRangeTarget] = useState<HTMLDivElement | null>(null)
   const tabs = (
     <Tabs.Root className="chart-area" value={metric} onValueChange={setMetric}>
-      <div className="value-ranges">
-        <ValueRange label="자산 범위" range={{ ...ranges.assets, value: result.series[index].equity }} />
-        <ValueRange label="일일 손익 범위" signed range={{ ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
-      </div>
       <div className="row chart-head">
         <Tabs.List aria-label="차트 선택">
           <Tabs.Trigger value="equity">자산 추이</Tabs.Trigger>
@@ -102,39 +94,47 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
     </Tabs.Root>
   )
 
+  const expand = (
+    <Button
+      aria-haspopup="dialog"
+      onClick={({ currentTarget }) => {
+        overlay.open(({ isOpen, unmount }) => (
+          <Dialog.Root open={isOpen} onOpenChange={unmount}>
+            <Dialog.Portal container={portalContainer(currentTarget)}>
+              <Dialog.Overlay className="chart-overlay" />
+              <Dialog.Content
+                className="panel performance-chart enlarged"
+                aria-describedby={undefined}
+                onCloseAutoFocus={event => {
+                  event.preventDefault()
+                  currentTarget.focus()
+                }}
+              >
+                <div className="row chart-title">
+                  <Dialog.Title>삼성전자</Dialog.Title>
+                  <div className="value-ranges" ref={setRangeTarget} />
+                  <Dialog.Close asChild>
+                    <Button>차트 축소</Button>
+                  </Dialog.Close>
+                </div>
+                <div className="chart-area" ref={setTarget} />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        ))
+      }}
+    >
+      차트 확대
+    </Button>
+  )
+
   return (
     <>
-      <Button
-        className="expand-chart"
-        aria-haspopup="dialog"
-        onClick={({ currentTarget }) => {
-          overlay.open(({ isOpen, unmount }) => (
-            <Dialog.Root open={isOpen} onOpenChange={unmount}>
-              <Dialog.Portal container={portalContainer(currentTarget)}>
-                <Dialog.Overlay className="chart-overlay" />
-                <Dialog.Content
-                  className="panel performance-chart enlarged"
-                  aria-describedby={undefined}
-                  onCloseAutoFocus={event => {
-                    event.preventDefault()
-                    currentTarget.focus()
-                  }}
-                >
-                  <div className="row">
-                    <Dialog.Title>삼성전자</Dialog.Title>
-                    <Dialog.Close asChild>
-                      <Button>차트 축소</Button>
-                    </Dialog.Close>
-                  </div>
-                  <div className="chart-area" ref={setTarget} />
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
-          ))
-        }}
-      >
-        차트 확대
-      </Button>
+      <div className="row">
+        <h2>차트</h2>
+        {expand}
+      </div>
+      {rangeTarget && createPortal(indicators, rangeTarget)}
       {target ? createPortal(tabs, target) : tabs}
     </>
   )

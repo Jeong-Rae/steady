@@ -1,6 +1,6 @@
 @media (min-width: 961px) {
   .backtest > .summary {
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
   }
   .backtest > .trade-summary {
     grid-column: 2 / -1;
