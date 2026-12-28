@@ -65,3 +65,18 @@ run = "gradle :app:serve"
 
 ["engine:serve"]
 run = "gradle :engine:serve"
+
+["infra:check"]
+run = "python3 infra/gcp/storage.py check"
+
+["infra:setup"]
+run = "python3 infra/gcp/storage.py setup"
+
+["prices:collect"]
+run = "python3 infra/gcp/prices.py collect"
+
+["prices:publish"]
+run = "python3 infra/gcp/prices.py publish"
+
+["prices:pull"]
+run = "python3 infra/gcp/prices.py pull"

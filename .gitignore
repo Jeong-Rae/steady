@@ -7,3 +7,5 @@ dist/
 build/
 
 /.mise-wrapper/
+/.prices/
+/infra/gcp/__pycache__/
