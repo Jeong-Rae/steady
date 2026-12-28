@@ -54,11 +54,22 @@ git config --local core.hooksPath .githooks
 
 ## S3D Storybook
 
-저장소 루트에서 `./mise run frontend:setup`을 실행한 뒤 `apps/frontend`에서 `pnpm storybook`을 실행합니다. [Storybook](http://localhost:6006)의 [Components]에서 컴포넌트를 선택하면 [Docs]에서 사용 예시와 속성, 접근성 기준을 확인할 수 있습니다.
+저장소 루트에서 실행
+
+```bash
+./mise run frontend:setup
+cd apps/frontend
+pnpm storybook
+```
+
+[Storybook](http://localhost:6006) > [Components] > 컴포넌트 선택 > [Docs]
 
 [공통 컴포넌트와 API 설계 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)에 따라 `src/s3d`에 컴포넌트와 다음 파일을 함께 둡니다.
 
 - `*.meta.ts`에 `satisfies ComponentMeta<typeof 이름>`을 지정하고 속성별 설명을 적습니다. Docgen이 읽지 못하는 속성에만 `type`, `required`, `defaultValue`를 보충합니다. 자식 속성은 `Item.value`처럼 적습니다.
 - `*.stories.tsx`의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 사용 예시를 내보냅니다.
 
-`./mise run frontend:build`는 컴포넌트 목록을 갱신하고 타입을 검사한 뒤 Storybook과 앱을 빌드합니다. 문서만 빌드하려면 `apps/frontend`에서 `pnpm build-storybook`을 실행합니다. 결과는 `build/storybook`에 저장됩니다.
+| 빌드 대상 | 실행 위치 | 명령어 |
+| --- | --- | --- |
+| Storybook과 앱 | 저장소 루트 | `./mise run frontend:build` |
+| Storybook만 (`build/storybook`) | `apps/frontend` | `pnpm build-storybook` |
