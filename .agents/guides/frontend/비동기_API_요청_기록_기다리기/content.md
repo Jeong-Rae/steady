@@ -7,7 +7,7 @@
 ```ts
 await submit.click()
 await expect(summary).toContainText(query)
-// 화면이 먼저 바뀌면 대역에 아직 초기 요청만 남아 있어 검증이 실패합니다.
+// 화면이 먼저 갱신되면 초기 요청만 남아 검증 실패
 expect(api.requests).toEqual([initial, { query }])
 ```
 
@@ -16,7 +16,7 @@ expect(api.requests).toEqual([initial, { query }])
 ```ts
 await submit.click()
 await expect(summary).toContainText(query)
-// 기록을 매번 다시 읽어 제출한 요청이 도착한 뒤 본문과 순서를 확인합니다.
+// 제출한 요청이 기록될 때까지 대기한 뒤 본문과 순서 검증
 await expect.poll(() => api.requests).toEqual([initial, { query }])
 ```
 

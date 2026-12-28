@@ -1,7 +1,5 @@
 # JPA 쿼리 키워드 대문자로 작성하기
 
-## 작성 지침
-
 SQL/JPQL의 `SELECT`, `FROM`, `WHERE`, `JOIN`, `AND` 같은 키워드는 대문자로 씁니다.
 
 ## Do Not 예시

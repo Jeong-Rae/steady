@@ -14,7 +14,7 @@
 ## Do Not 예시
 
 ```tsx
-// 버튼에서만 검사하면 다른 경로로 제출할 때 유효하지 않은 값이 전송될 수 있습니다.
+// 버튼에서만 검사하면 다른 제출 경로로 잘못된 값 전송 가능
 <button disabled={draft.shortPeriod >= draft.longPeriod}>실행</button>
 ```
 
@@ -23,7 +23,7 @@
 ## Do 예시
 
 ```tsx
-// 버튼과 제출 함수가 같은 조건을 확인하므로 마지막 입력까지 검증한 뒤 전송합니다.
+// 버튼과 제출 함수가 검증 규칙을 공유해 마지막 입력까지 확인
 const invalid = useStore(store, invalidDraft)
 
 function submit() {

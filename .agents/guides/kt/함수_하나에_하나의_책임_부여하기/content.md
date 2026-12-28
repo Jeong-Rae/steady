@@ -7,7 +7,7 @@
 ## Do Not 예시
 
 ```kotlin
-// 카드 배분 방법이 라운드 진행 순서와 섞여 있어 다음 단계를 찾기 어렵습니다.
+// 카드 배분 절차에 가려진 라운드 진행 순서
 fun startRound() {
     deck.shuffle()
 
@@ -28,7 +28,7 @@ fun startRound() {
 ## Do 예시
 
 ```kotlin
-// 카드 배분을 별도 함수에 맡겨 라운드가 진행되는 순서를 바로 읽을 수 있습니다.
+// 카드 배분 함수를 분리해 라운드 진행 순서 명시
 fun startRound() {
     prepareDeck()
     dealInitialCards()

@@ -20,7 +20,7 @@ Playwright의 `test.extend`로 테스트마다 새 Actor를 제공합니다. 행
 ## Do Not 예시
 
 ```ts
-// 입력값과 기대 결과가 숨어 있어 어떤 날짜가 거부되는지 알 수 없습니다.
+// 입력값이 숨겨져 어떤 날짜가 거부되는지 확인하기 어려움
 test('날짜 검증', async ({ investor }) => {
   await investor.fillDates()
   await investor.checkError()
@@ -32,7 +32,7 @@ test('날짜 검증', async ({ investor }) => {
 ## Do 예시
 
 ```ts
-// 시작일과 종료일을 함께 적어 거부되는 이유를 시나리오에서 확인할 수 있습니다.
+// 시작일과 종료일을 함께 명시해 거부 사유 확인
 test('시작일이 종료일보다 늦으면 오류를 알리고 실행을 막는다', async ({ investor }) => {
   await investor.hasResult()
 
@@ -45,7 +45,7 @@ test('시작일이 종료일보다 늦으면 오류를 알리고 실행을 막�
 `cannotRunForDates`는 날짜를 입력하고 오류 안내와 실행 불가 상태, 추가 요청이 없음을 함께 확인합니다.
 
 ```ts
-// 오류 안내와 함께 실행 차단도 확인해 잘못된 입력이 전송되는 문제를 잡습니다.
+// 실행 차단까지 검증해 잘못된 입력의 전송 감지
 async function cannotRunForDates(from: string, to: string, message: string) {
   const requestsBefore = api.requests.length
   await setDates(from, to)

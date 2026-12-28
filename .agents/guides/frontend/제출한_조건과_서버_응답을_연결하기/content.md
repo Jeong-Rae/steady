@@ -5,7 +5,7 @@
 ## Do Not 예시
 
 ```tsx
-// 응답을 별도로 복사하면 재조회 중 두 저장소의 결과와 오류가 어긋날 수 있습니다.
+// 응답 복사로 재조회 시 두 저장소의 결과와 오류가 달라질 위험
 useEffect(() => {
   store.setState({ data, isFetching, error })
 }, [store, data, isFetching, error])
@@ -18,7 +18,7 @@ useEffect(() => {
 조회 기능의 훅에서 제출한 조건으로 조회 키를 만듭니다. 결과 화면에는 조회 결과와 그 결과에 대응하는 제출 조건을 함께 전달합니다. 같은 조건으로 다시 실행해도 요청을 보내야 하는 경우에는 키가 같을 때 직접 재조회합니다. 아래 예시는 응답을 한 번에 받는 경우입니다.
 
 ```ts
-// 제출한 조건으로 조회 키를 만들면 초안을 편집해도 기존 결과와 조건의 연결이 유지됩니다.
+// 제출 조건을 조회 키로 사용해 초안과 실행 결과 분리
 const [request, setRequest] = useState(defaults)
 const { data, isFetching, error, refetch } = useQuery({
   queryKey: backtestKey(request),

@@ -5,7 +5,7 @@
 ## Do Not 예시
 
 ```tsx
-// 매도만 남기면 앞선 매수가 빠지고 초안을 읽으면 재실행 전에 기준 금액까지 바뀝니다.
+// 매수 누락으로 보유 기간 왜곡, 초안 편집으로 기준 금액 변경
 const fills = result.fills.filter(fill => fill.side === side)
 return <TradeSummary result={{ ...result, fills }} initial={draft.initialCash} />
 ```
@@ -13,7 +13,7 @@ return <TradeSummary result={{ ...result, fills }} initial={draft.initialCash} /
 ## Do 예시
 
 ```tsx
-// 전체 결과와 제출한 투자금을 요약에 전달하므로 탭을 바꿔도 보유 기간과 손익은 유지됩니다.
+// 전체 결과와 제출한 투자금을 사용해 탭 전환 후에도 보유 기간과 손익 유지
 <Trades pending={isFetching} fills={result?.fills} />
 <TradeSummary result={result} initial={request.initialCash} />
 ```

@@ -19,7 +19,7 @@
 거래 표가 실행 기능의 내부 저장소에서 편집 중인 조건을 읽으면 재실행 전에도 직전 거래의 표시 기준이 바뀔 수 있습니다.
 
 ```tsx
-// 편집 중인 초안을 읽으면 다시 실행하기 전에도 이전 결과의 기준 금액이 바뀝니다.
+// 초안 수정만으로 직전 결과의 기준 금액까지 변경
 function TradeSummary({ fills }: { fills: Fill[] }) {
   const draft = useDraftStore()
   const cash = useStore(draft, state => state.initialCash)
@@ -32,7 +32,7 @@ function TradeSummary({ fills }: { fills: Fill[] }) {
 화면이 거래 내역과 해당 실행에 제출한 투자금을 함께 전달합니다. 거래 요약은 입력 폼의 구조나 저장소를 몰라도 됩니다.
 
 ```tsx
-// 결과와 함께 제출한 투자금을 전달하면 초안을 고쳐도 기존 요약은 유지됩니다.
+// 제출한 투자금을 사용해 초안 편집 중에도 기존 요약 유지
 <Summary fills={result.fills} initialCash={request.initialCash} />
 ```
 

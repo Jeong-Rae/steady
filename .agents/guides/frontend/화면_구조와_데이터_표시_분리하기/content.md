@@ -25,11 +25,11 @@ function OrdersPage() {
     queryFn: () => fetchOrders(status),
   })
 
-  // 조건을 바꿔 조회할 때마다 필터까지 사라져 다음 조건을 선택할 수 없습니다.
+  // 조회 중 필터까지 사라져 조건 변경 불가
   if (error) return <ErrorNotice error={error} />
   if (!data) return <Loading />
 
-  // 요청 분기와 합계 계산, 행 표시를 모두 읽어야 화면의 구성을 알 수 있습니다.
+  // 요청 분기와 계산, 행 표시가 섞여 화면 순서 파악이 어려움
   return (
     <section>
       <h2>주문</h2>
@@ -48,7 +48,7 @@ function OrdersPage() {
 ```tsx
 function OrdersPage() {
   const [status, setStatus] = useState('all')
-  // 필터는 결과 영역 밖에 있어 응답을 기다리는 동안에도 사용할 수 있습니다.
+  // 필터를 결과 영역 밖에 두어 응답 대기 중에도 조건 변경 가능
   return (
     <section>
       <h2>주문</h2>
@@ -58,7 +58,7 @@ function OrdersPage() {
   )
 }
 
-// 캐시와 요청에 같은 조건을 사용하므로 다른 상태의 주문이 섞이지 않습니다.
+// 조회 키와 요청에 같은 조건을 사용해 상태별 주문 목록 분리
 function useOrders(status: string) {
   return useQuery({
     queryKey: ['orders', status],
@@ -70,7 +70,7 @@ function OrderResults({ status }: { status: string }) {
   const { data, error } = useOrders(status)
   if (error) return <ErrorNotice error={error} />
   if (!data) return <Loading />
-  // 응답이 도착한 뒤에만 빈 목록을 판단해 대기 중에 주문이 없다고 안내하지 않습니다.
+  // 응답 후에만 빈 목록을 판단해 대기 중 잘못된 안내 방지
   if (data.length === 0) return <p>주문이 없습니다.</p>
 
   return (
@@ -81,7 +81,7 @@ function OrderResults({ status }: { status: string }) {
   )
 }
 
-// 합계 계산과 행 서식을 각각 바꿔도 요청 처리와 화면 배치는 그대로 유지됩니다.
+// 합계와 행 서식을 분리해 요청 처리와 독립적으로 변경 가능
 function OrderTotal({ orders }: { orders: Order[] }) {
   return <p>합계 {amount(sumBy(orders, order => order.total))}원</p>
 }

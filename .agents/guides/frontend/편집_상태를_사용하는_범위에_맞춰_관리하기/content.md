@@ -5,7 +5,7 @@
 ## Do Not 예시
 
 ```tsx
-// 모듈에 둔 저장소는 다른 폼에서도 같은 초안을 공유하므로 편집 내용이 섞입니다.
+// 모듈 전역 저장소를 공유해 서로 다른 폼의 초안이 섞임
 const store = createDraft()
 
 function useInitialCash() {
@@ -21,7 +21,7 @@ function useInitialCash() {
 여러 필드가 함께 편집하는 조건은 기능별 Zustand 저장소에 둡니다. 폼 인스턴스마다 저장소를 한 번 만들고 React 19 Context로 전달합니다. 폼의 입력 규칙과 저장소는 해당 기능 안에 둡니다.
 
 ```tsx
-// 폼마다 저장소를 한 번 만들어 다른 폼의 편집 내용과 분리합니다.
+// 폼마다 저장소를 생성해 초안 분리
 const [store] = useState(createDraft)
 return <DraftContext value={store}>{children}</DraftContext>
 ```
@@ -29,7 +29,7 @@ return <DraftContext value={store}>{children}</DraftContext>
 폼에서 공유하는 `useDraftStore`는 `use(DraftContext)`로 저장소를 읽고 제공 범위를 벗어나면 오류를 알립니다. 각 필드에서는 필요한 값만 구독합니다.
 
 ```tsx
-// 투자금만 구독하면 기간을 바꿀 때 이 필드가 다시 렌더링되지 않습니다.
+// 투자금만 구독해 기간 변경 시 불필요한 렌더링 방지
 const store = useDraftStore()
 const cash = useStore(store, draft => draft.initialCash)
 ```
