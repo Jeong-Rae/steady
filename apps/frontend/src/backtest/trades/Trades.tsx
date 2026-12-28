@@ -1,3 +1,4 @@
+import { Panel } from '../Panel'
 import { Numeral } from '~/Numeral'
 import { SegmentedControl } from '~/SegmentedControl'
 import type { Fill } from '../result'
@@ -9,12 +10,11 @@ type TradesProps = { fills: Fill[] | undefined; pending: boolean }
 
 export function Trades({ fills, pending }: TradesProps) {
   return (
-    <section className="panel trades" aria-label="거래 내역">
-      <div className="row">
-        <h2>
-          거래 내역 {fills && <small><Numeral>{fills.length}</Numeral>건</small>}
-        </h2>
-      </div>
+    <Panel
+      className="trades"
+      title="거래 내역"
+      caption={fills && <><Numeral>{fills.length}</Numeral>건</>}
+    >
       <SegmentedControl defaultValue="ALL" className="trade-list">
         <SegmentedControl.List aria-label="거래 구분">
           {filters.map(({ value, label }) => (
@@ -27,7 +27,7 @@ export function Trades({ fills, pending }: TradesProps) {
           </SegmentedControl.Content>
         ))}
       </SegmentedControl>
-    </section>
+    </Panel>
   )
 }
 

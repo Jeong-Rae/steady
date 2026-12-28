@@ -1,4 +1,4 @@
-import './SettingsHeader.css'
+import './SettingsActions.css'
 import { Button } from '~/Button'
 
 function ResetSettingsButton({ reset }: { reset: () => void }) {
@@ -25,12 +25,11 @@ function ToggleSettingsButton({ expanded, toggle }: ToggleProps) {
   )
 }
 
-export function SettingsHeader({ reset, ...toggleProps }: ToggleProps & { reset: () => void }) {
+export function SettingsActions({ reset, ...toggleProps }: ToggleProps & { reset: () => void }) {
   return (
-    <div className="row">
-      <h2>백테스트 설정</h2>
+    <>
       <ResetSettingsButton reset={reset} />
       <ToggleSettingsButton {...toggleProps} />
-    </div>
+    </>
   )
 }
