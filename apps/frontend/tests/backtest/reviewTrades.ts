@@ -7,6 +7,23 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('tab', { name, exact: true }).click()
 
   return {
+    async canSelectWhileLoading(side: string, headings: string[], cells: string[]) {
+      const respond = api.holdNext()
+      await page.goto('/')
+      await select(side)
+
+      const summary = page.getByRole('region', { name: '거래 요약' })
+      const panel = page.getByRole('tabpanel', { name: side })
+      await expect(summary.getByRole('heading', { level: 3 })).toHaveText(headings)
+      await expect(panel).toBeEmpty()
+
+      respond({ json: result })
+      await expect(panel.getByRole('cell')).toHaveText(cells)
+      await expect(summary.getByRole('heading', { level: 3 })).toHaveText([
+        /일별 손익.*4거래일 중 보합 1일/, ...headings.slice(1),
+      ])
+    },
+
     async canToggleStreaks(loss: string, gain: string) {
       const summary = page.getByRole('region', { name: '거래 요약' })
       const toggle = summary.getByText('연속 손익 구간')
