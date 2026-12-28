@@ -17,6 +17,25 @@ export default {
     onChange: { description: '새로 선택한 키를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
+  behavior: {
+    initial: '목록 닫힘',
+    states: {
+      '목록 닫힘': '선택 상자에 value에 해당하는 문구나 아이콘을 표시합니다.',
+      '목록 열림': '선택 목록이 보이고 현재 선택한 항목에 초점이 있습니다.',
+      '다른 항목에 초점': '초점이 이동해도 선택값은 확정 전까지 유지됩니다.',
+    },
+    transitions: [
+      { from: '목록 닫힘', event: 'Enter', to: '목록 열림', effect: '선택 항목에 초점' },
+      { from: '목록 열림', event: 'ArrowDown', to: '다른 항목에 초점', effect: '선택 유지' },
+      { from: '다른 항목에 초점', event: 'Enter', to: '목록 닫힘', effect: '새 값 표시와 초점 복원' },
+      { from: '다른 항목에 초점', event: 'Escape', to: '목록 닫힘', effect: '기존 값과 초점 복원' },
+      { from: '목록 닫힘', event: 'Enter', to: '목록 열림', condition: '강제 색상', effect: '항목 초점 테두리 표시' },
+      { from: '목록 닫힘', event: '클릭', to: '목록 열림', condition: '동작 줄이기', effect: '애니메이션 생략' },
+      { from: '목록 열림', event: '다른 항목 클릭', to: '목록 닫힘', condition: '아이콘', effect: '새 값 표시와 초점 테두리 숨김' },
+      { from: '다른 항목에 초점', event: 'Enter', to: '목록 닫힘', condition: '아이콘에서 마우스 선택 후', effect: '새 값과 초점 테두리 표시' },
+      { from: '목록 닫힘', event: '클릭 시도', to: '목록 닫힘', condition: 'disabled', effect: '선택 유지' },
+    ],
+  } as const,
   relationships: {
     role: 'combobox',
     keyboardSupport: 'Arrow keys, Enter, Esc',
