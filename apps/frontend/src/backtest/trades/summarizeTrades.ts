@@ -75,7 +75,7 @@ function prices(fills: Fill[]) {
   }
 }
 
-export function experience(result: Result, initial: number) {
+export function summarizeTrades(result: Result, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
   const [buys, sells] = partition(fills, fill => fill.side === 'BUY')

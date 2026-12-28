@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { result } from '../backtestFixture'
-import { experience } from '../../src/backtest/trades/experience'
+import { summarizeTrades } from '../../src/backtest/trades/summarizeTrades'
 
 function series(...values: number[]) {
   return values.map((equity, i) => ({ equity, candle: { ...result.series[0].candle, date: String(i) } }))
@@ -8,7 +8,7 @@ function series(...values: number[]) {
 
 test('첫날은 원금과 비교하고 보합에서 연속 손실이 끝난다', () => {
   const days = series(90, 85, 85, 80, 95, 100)
-  const stats = experience({ ...result, series: days, fills: [] }, 100)
+  const stats = summarizeTrades({ ...result, series: days, fills: [] }, 100)
 
   expect(stats.loss.longest).toEqual({ start: 0, end: 1, days: 2, total: -15 })
   expect(stats.gain.longest).toEqual({ start: 4, end: 5, days: 2, total: 20 })
@@ -21,13 +21,13 @@ test('첫날은 원금과 비교하고 보합에서 연속 손실이 끝난다',
 
 test('가장 큰 하락률을 기준으로 저점 이후 회복하지 못한 거래일을 센다', () => {
   const days = series(200, 160, 200, 120, 180, 190)
-  const stats = experience({ ...result, series: days, fills: [] }, 100)
+  const stats = summarizeTrades({ ...result, series: days, fills: [] }, 100)
 
   expect(stats.drop).toEqual({ peak: 200, start: 2, low: 3, end: -1, days: 2 })
 })
 
 test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없다', () => {
-  const stats = experience({ ...result, series: series(100, 100), fills: [] }, 100)
+  const stats = summarizeTrades({ ...result, series: series(100, 100), fills: [] }, 100)
 
   expect(stats.days).toBe(2)
   expect(stats.flat).toBe(2)
@@ -40,7 +40,7 @@ test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없
 })
 
 test('체결 수량으로 매수가를 가중 평균하고 진행 중인 보유 기간은 분리한다', () => {
-  const stats = experience({ ...result, series: series(100, 100, 100, 100), fills: [
+  const stats = summarizeTrades({ ...result, series: series(100, 100, 100, 100), fills: [
     { date: '0', side: 'BUY', quantity: 3, price: 10 },
     { date: '1', side: 'SELL', quantity: 3, price: 10 },
     { date: '2', side: 'BUY', quantity: 1, price: 30 },

@@ -1,6 +1,6 @@
 import './Results.css'
 import { Button } from '~/Button'
-import { BacktestFailure, editActions, type EditAction } from '../failure'
+import { BacktestFailure, editActions, type Action, type EditAction } from '../failure'
 import { Delay } from '@suspensive/react'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades, TradeSummary } from '../trades'
@@ -38,13 +38,7 @@ function ResultMessage({ error, refetch, edit }: Pick<ResultsProps, 'error' | 'r
     return (
       <div className="message" role="alert">
         {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
-        {action === 'RETRY' ? (
-          <RetryButton retry={refetch} />
-        ) : action === 'RELOAD' ? (
-          <Button variant="weak" onClick={() => window.location.reload()}>새로고침</Button>
-        ) : (
-          <Button variant="weak" onClick={() => edit(action)}>{editActions[action]}</Button>
-        )}
+        <FailureActionButton action={action} refetch={refetch} edit={edit} />
       </div>
     )
   }
@@ -53,4 +47,15 @@ function ResultMessage({ error, refetch, edit }: Pick<ResultsProps, 'error' | 'r
       <output className="message">백테스트 결과를 계산하고 있어요.</output>
     </Delay>
   )
+}
+
+function FailureActionButton({ action, refetch, edit }: Pick<ResultsProps, 'refetch' | 'edit'> & { action: Action }) {
+  switch (action) {
+    case 'RETRY':
+      return <RetryButton retry={refetch} />
+    case 'RELOAD':
+      return <Button variant="weak" onClick={() => window.location.reload()}>새로고침</Button>
+    default:
+      return <Button variant="weak" onClick={() => edit(action)}>{editActions[action]}</Button>
+  }
 }

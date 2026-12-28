@@ -43,14 +43,35 @@ export function dateRangeError({ start, end }: Pick<Conditions, 'start' | 'end'>
 
 type StrategyDraft = Pick<Conditions, 'strategy' | 'shortPeriod' | 'longPeriod'>
 
-export function invalidPeriods({ strategy, shortPeriod, longPeriod }: StrategyDraft) {
-  return strategy === 'SMA_CROSSOVER' && !!shortPeriod && !!longPeriod && shortPeriod >= longPeriod
+function isValidMovingAveragePeriod(days: number | undefined): days is number {
+  return days !== undefined && Number.isInteger(days) && days >= 1
+}
+
+export function movingAveragePeriodError({ strategy, shortPeriod, longPeriod }: StrategyDraft) {
+  if (strategy !== 'SMA_CROSSOVER') return
+
+  const invalidShortPeriod = !isValidMovingAveragePeriod(shortPeriod)
+  const invalidLongPeriod = !isValidMovingAveragePeriod(longPeriod)
+  if (invalidShortPeriod || invalidLongPeriod) {
+    return {
+      shortPeriod: invalidShortPeriod,
+      longPeriod: invalidLongPeriod,
+      message: '이동평균 기간을 1일 이상의 정수로 입력해 주세요.',
+    }
+  }
+  if (shortPeriod >= longPeriod) {
+    return {
+      shortPeriod: true,
+      longPeriod: true,
+      message: '단기 기간을 장기 기간보다 짧게 입력해 주세요.',
+    }
+  }
 }
 
 export function invalidDraft(draft: Conditions) {
   const { initialCash } = draft
-  return !!dateRangeError(draft) || invalidPeriods(draft) || !Number.isSafeInteger(initialCash) ||
-    initialCash < 1 || initialCash > maxInitialCash
+  const invalidInitialCash = !Number.isSafeInteger(initialCash) || initialCash < 1 || initialCash > maxInitialCash
+  return !!dateRangeError(draft) || !!movingAveragePeriodError(draft) || invalidInitialCash
 }
 
 export function requestConditions(draft: Conditions) {
