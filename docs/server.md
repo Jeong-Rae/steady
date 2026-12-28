@@ -5,7 +5,7 @@
 ```sh
 ./mise trust
 ./mise install
-./mise -E local-dev run local:backend
+./mise run backend:dev
 ```
 
 두 서버에 시작 완료 로그가 표시되면 다른 터미널에서 요청을 실행합니다. 다음 요청은 삼성전자에 1,000만 원을 투자했을 때 5일선과 20일선의 교차에 따른 성과를 계산합니다.
@@ -95,9 +95,9 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 엔진은 백테스트마다 CSV를 한 번 읽습니다. 실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면의 날짜 입력 범위는 고정되어 있어 갱신한 최신 날짜를 선택하려면 [실행 조건](../apps/frontend/src/backtest/run/draft.ts)의 `lastDate`도 갱신해야 합니다.
 
-Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise -E local-dev run local:backend`으로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
+Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise run backend:dev`로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 
-개별 서비스는 `./mise -E local-dev run local:app` 또는 `./mise -E local-dev run local:engine`으로 실행합니다.
+개별 서비스는 `./mise run app:dev` 또는 `./mise run engine:dev`로 실행합니다.
 
 검증을 마치면 서버 실행 터미널에서 Ctrl+C로 종료합니다.
 
