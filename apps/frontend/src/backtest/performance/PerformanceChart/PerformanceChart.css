@@ -12,13 +12,8 @@
     font-size: 17px;
     line-height: 24px;
   }
-  small, .criteria {
-    color: var(--s3d-comp-page-caption-fg);
-    font-size: var(--font-xs);
-    line-height: var(--leading-xs);
-    font-weight: 500;
-  }
   .criteria {
+    color: var(--s3d-comp-page-caption-fg);
     margin-top: 2px;
     word-break: keep-all;
   }

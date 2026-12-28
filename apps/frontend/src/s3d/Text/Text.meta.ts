@@ -6,13 +6,15 @@ export default {
     name: 'Text',
     category: 'atoms',
     type: 'display',
-    description: '문장 안에서 글자 크기와 줄 높이, 굵기를 지정합니다.',
+    description: '글자 크기와 줄 높이, 굵기를 지정합니다.',
     path: 's3d/Text',
   },
   props: {
+    as: { description: '내용의 역할에 맞는 HTML 요소', defaultValue: 'span' },
+    className: { description: '색상이나 배치를 지정할 CSS 클래스' },
     children: { description: '표시할 내용' },
-    size: { description: '글자 크기와 줄 높이에 함께 적용할 단계', defaultValue: '부모 값 상속' },
-    weight: { description: '글자 굵기', defaultValue: '부모 값 상속' },
+    size: { description: '글자 크기와 줄 높이에 함께 적용할 단계', defaultValue: '요소의 기존 스타일' },
+    weight: { description: '글자 굵기', defaultValue: '요소의 기존 스타일' },
   },
   variants: {
     axes: {
@@ -34,11 +36,13 @@ export default {
   behavior: {
     initial: '부모 스타일 상속',
     states: {
-      '부모 스타일 상속': '지정하지 않은 속성은 부모 값을 따릅니다.',
+      '제목 표시': '지정한 클래스와 글자 스타일을 제목 요소에 적용합니다.',
+      '부모 스타일 상속': '기본 span은 부모의 글자 스타일을 따릅니다.',
       '굵기 지정': '글자 크기와 줄 높이를 유지하고 굵기만 바꿉니다.',
       '크기 지정': '글자 크기와 줄 높이에 같은 단계의 토큰을 적용합니다.',
     },
     transitions: [
+      { from: '부모 스타일 상속', event: '제목으로 변경', to: '제목 표시' },
       { from: '부모 스타일 상속', event: 'weight 지정', to: '굵기 지정' },
       { from: '부모 스타일 상속', event: 'size 지정', to: '크기 지정' },
     ],
