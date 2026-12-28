@@ -1,0 +1,10 @@
+id: steady-backtest-trades-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\b(?:Trades|TradeSummary|TradeTable|TradeFilter|FilteredTrades|reviewTrades|fills|closingShares)\b|체결가|매수 횟수|매도 체결|보유 기간'
+content: content.md

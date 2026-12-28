@@ -1,0 +1,10 @@
+id: steady-view-structure-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '<(?:section|article|main|h[1-6]|Suspense|ErrorBoundary)\b|\b(?:isLoading|isPending|isFetching|isError|fallback)\b|\{\w+\s*&&\s*<[A-Z]'
+content: content.md

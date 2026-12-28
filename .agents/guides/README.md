@@ -14,7 +14,7 @@ Agent Guidebook은 [허용한 확장자](../../.guidebook.toml)의 파일이 바
 
 ## Steady에서 자동으로 제공되는 범위
 
-저장소 범위와 검색 조건을 모두 확인합니다. Java 32개와 Kotlin 1개, 프런트엔드 10개는 Steady에서 검색할 수 있습니다. 다음 문서는 필요할 때 직접 열어 봅니다.
+저장소 범위와 검색 조건을 모두 확인합니다. Java 32개와 Kotlin 1개, 프런트엔드 13개는 Steady에서 검색할 수 있습니다. 다음 문서는 필요할 때 직접 열어 봅니다.
 
 - Java의 Javadoc 지침 1개는 `Jeong-Rae/MasterServer` 전용
 - Kotlin의 가이드북 지침 4개는 `Jeong-Rae/LyghtKit` 전용
