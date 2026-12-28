@@ -14,11 +14,14 @@ export default {
   },
   variants: { axes: {}, purpose: {} },
   behavior: {
-    initial: '전달받은 숫자 표시',
-    transitions: {
-      update: { from: '전달받은 숫자 표시', event: 'children 변경', to: '전달받은 숫자 표시', effect: '새 숫자로 교체' },
+    initial: '숫자 표시',
+    states: {
+      '숫자 표시': 'children으로 전달한 숫자와 부호를 그대로 표시합니다.',
     },
-  },
+    transitions: [
+      { from: '숫자 표시', event: 'children 변경', to: '숫자 표시', effect: '새 숫자로 교체' },
+    ],
+  } as const,
   relationships: {
     role: '텍스트',
     keyboardSupport: '키보드 조작 없음',

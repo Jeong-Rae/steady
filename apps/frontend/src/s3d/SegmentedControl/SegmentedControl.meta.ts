@@ -20,13 +20,17 @@ export default {
   },
   variants: { axes: {}, purpose: {} },
   behavior: {
-    initial: 'value 또는 defaultValue에 해당하는 탭 선택',
-    transitions: {
-      next: { from: '첫 탭 선택', event: 'ArrowRight', condition: '탭 2개', to: '둘째 탭 선택', effect: '초점과 선택 표시 이동' },
-      home: { from: '둘째 탭 선택', event: 'Home', condition: '동작 줄이기', to: '첫 탭 선택', effect: '선택 표시 즉시 이동' },
-      skip: { from: '첫 탭 선택', event: 'ArrowRight', condition: '둘째 탭 비활성, 탭 2개', to: '첫 탭 선택', effect: '선택 유지' },
+    initial: '첫 탭 선택',
+    states: {
+      '첫 탭 선택': '첫 탭에 선택 표시가 있고 첫 탭의 내용이 보입니다.',
+      '둘째 탭 선택': '둘째 탭에 선택 표시가 있고 둘째 탭의 내용이 보입니다.',
     },
-  },
+    transitions: [
+      { from: '첫 탭 선택', event: 'ArrowRight', to: '둘째 탭 선택', effect: '둘째 탭으로 초점 이동' },
+      { from: '둘째 탭 선택', event: 'Home', to: '첫 탭 선택', condition: '동작 줄이기', effect: '첫 탭으로 즉시 이동' },
+      { from: '첫 탭 선택', event: 'ArrowRight', to: '첫 탭 선택', condition: '둘째 탭 비활성', effect: '선택 변경 차단' },
+    ],
+  } as const,
   relationships: {
     role: 'tablist',
     keyboardSupport: 'Arrow keys, Home, End',

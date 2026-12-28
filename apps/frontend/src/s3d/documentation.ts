@@ -9,9 +9,12 @@ export function documentation({ component, props, behavior, relationships, varia
     ...aiHints.usage.antiPatterns.map(({ scenario, reason, alternative }) =>
       `**피할 상황** · ${scenario} (${reason})\n\n**대안** · ${alternative}`),
     `**접근성** · ${relationships.role} · ${relationships.keyboardSupport} · ${relationships.screenReader}`,
-    '### 상태 전이',
+    '### UI 상태',
     `초기 상태는 **${behavior.initial}**입니다.`,
-    Object.values(behavior.transitions).map(({ from, event, condition, to, effect }) =>
+    Object.entries(behavior.states).map(([state, description]) =>
+      `- **${state}** · ${description}`).join('\n'),
+    '### 상태 전이',
+    behavior.transitions.map(({ from, event, condition, to, effect }) =>
       `- **${from}** > ${event}${condition ? ' (' + condition + ')' : ''} > **${to}**${effect ? ' (' + effect + ')' : ''}`).join('\n'),
   ].join('\n\n')
 

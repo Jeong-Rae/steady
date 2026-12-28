@@ -25,7 +25,14 @@ export interface ComponentMeta<C extends ElementType = never> {
   variants: { axes: Record<string, readonly string[]>; purpose: Record<string, string> }
   behavior: {
     initial: string
-    transitions: Record<string, { from: string; event: string; condition?: string; to: string; effect?: string }>
+    states: Record<string, string>
+    transitions: readonly {
+      from: string
+      event: string
+      to: string
+      condition?: string
+      effect?: string
+    }[]
   }
   relationships: { role: string; keyboardSupport: string; screenReader: string; triggers: string[] }
   tokens: { color: Record<string, string> }
