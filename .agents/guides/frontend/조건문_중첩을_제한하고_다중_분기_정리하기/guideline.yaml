@@ -1,0 +1,10 @@
+id: steady-branching-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\bswitch\s*\(|\belse\s+if\s*\(|\bif\s*\([^{};]*\)\s*\{\s*if\s*\(|\?\s*\([^?;]*\)\s*:\s*\w+\s*===|\s\?\s+[^;,{}?]*:\s*[^;,{}?]+\s\?\s|\bif\s*\([^;{}]*\)\s*return\b[^;{}\n]*\s+if\s*\('
+content: content.md
