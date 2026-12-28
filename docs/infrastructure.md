@@ -19,21 +19,25 @@
 
 ### 1. 개발용 저장소 구성
 
-인프라를 코드로 관리하는 방식(IaC)으로 Terraform을 제안합니다. `infra/terraform`에서 서울 리전의 개발용 Standard 버킷과 접근 권한을 정의합니다. 공개 접근을 차단하고 버킷 단위로 권한을 관리합니다.
+개발용 버킷 하나와 접근 권한은 Google Cloud CLI(`gcloud`)를 호출하는 셸 스크립트로 관리하는 안을 권장합니다. `infra/gcp`에 스크립트와 설정 기준을 두고 Git에서 변경을 검토합니다. 별도 상태 저장소를 운영할 필요가 없습니다. 대신 스크립트가 실제 설정과 기대값을 직접 비교해야 합니다. 여러 환경에서 같은 인프라를 반복 구성하거나 변경 검토가 복잡해지면 Terraform 도입을 재검토합니다.
 
-- 개발자는 객체 읽기만 허용하고 게시 담당자에게 새 객체 생성 권한 추가
-- 인프라 관리 권한은 별도로 부여하고 개발 환경에서는 개인별 단기 인증 사용
-- Terraform 상태는 접근을 제한한 별도 원격 저장소에 보관하고 Git에서 제외
-- 기존 상태 저장소가 없으면 별도 Terraform 구성으로 먼저 생성하고 초기 상태 이전
-- 인증 정보와 시세 원본은 Terraform 변수와 상태에서 제외
+| 단계 | 스크립트 동작 |
+| --- | --- |
+| 사전 확인 | 실행 계정과 대상 프로젝트, 버킷 이름, 권한을 받을 주체 확인 |
+| 조회 | `gcloud storage buckets describe`와 `get-iam-policy`로 설정과 권한 비교 |
+| 생성 | 버킷이 없다고 확인한 경우에만 서울(`asia-northeast3`)에 Standard 버킷 생성 |
+| 권한 설정 | 개발자와 게시 담당자에게 `roles/storage.objectViewer` 부여, 게시 담당자에게만 `roles/storage.objectCreator` 추가 |
+| 검증 | 설정과 권한을 다시 조회하고 재실행 시 변경 건수가 0인지 확인 |
 
-적용 전에 대상 프로젝트와 결제 계정, 권한을 부여할 주체를 확인합니다. 변경 계획을 검토하고 적용한 뒤 다시 계획을 실행해 차이가 없는지 확인합니다. 익명 조회와 개발자의 쓰기, 게시 담당자의 기존 파일 덮어쓰기가 모두 거부되어야 합니다.
+[버킷 생성](https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/create) 시 `--public-access-prevention`과 `--uniform-bucket-level-access`를 지정합니다. 조회 권한이 없거나 통신에 실패하면 중단합니다. 기존 버킷의 소속 프로젝트와 위치, 접근 설정이 다르면 차이를 보고하고 중단합니다. [누락된 권한만 추가](https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/add-iam-policy-binding)하고 예상 밖의 권한은 검토 대상으로 표시합니다. 버킷 삭제와 권한 일괄 교체는 수행하지 않습니다.
+
+[상위 프로젝트에서 상속한 권한](https://docs.cloud.google.com/storage/docs/access-control/iam)은 버킷 정책 조회 결과에 포함되지 않으므로 별도로 확인합니다. 인프라 관리 권한과 개발자 권한을 분리하고 개인별 단기 인증을 사용합니다. 익명 조회와 개발자 계정의 쓰기, 게시 담당자의 기존 파일 덮어쓰기가 모두 거부되는지 검증합니다.
 
 ### 2. 삼성전자 일봉 수집과 게시
 
 시세 공급처가 개발 환경 간 저장과 공유를 허용하는지 확인합니다. 게시 담당자는 [기존 수집기](../apps/backend/price-sync/src/main/java/dev/steady/prices/PriceSync.java)를 한 번 실행해 최근 5년 일봉을 임시 경로에 받습니다. 갱신할 때는 이전 버전을 임시 경로에 먼저 복사해 기존 거래일 누락 검사도 수행합니다.
 
-거래일과 중복, 가격 범위, 통화와 가격 조정 기준을 검증합니다. 검증한 CSV만 `prices/KRX/005930/<버전>.csv`에 새 객체로 올립니다. 같은 날 정정한 데이터에도 새 버전을 부여합니다.
+거래일과 중복, 가격 범위, 통화와 가격 조정 기준을 검증합니다. 검증한 CSV만 `prices/KRX/005930/<버전>.csv`에 새 객체로 올립니다. 게시 명령에는 [생성 조건](https://docs.cloud.google.com/storage/docs/request-preconditions)인 `gcloud storage cp --if-generation-match=0`을 사용해 같은 이름의 파일이 있으면 업로드를 거부합니다. 같은 날 정정한 데이터에도 새 버전을 부여합니다.
 
 업로드한 파일의 SHA-256 체크섬을 원본과 대조합니다. 일치하면 객체 경로와 체크섬, 출처, 통화, 조정 방식, 기간, 행 수를 Git의 데이터 목록에 기록합니다. 이 목록이 반영된 커밋부터 새 버전을 사용합니다. 수집이나 게시에 실패하면 기존 목록과 파일을 유지합니다.
 
