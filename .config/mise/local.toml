@@ -1,0 +1,67 @@
+[start]
+description = "Start local development servers"
+depends = ["dev"]
+
+[dev]
+description = "Start local development servers with automatic reload"
+depends = ["frontend:dev", "backend:dev"]
+
+["frontend:dev"]
+alias = ["fe:dev", "frontend:start", "fe:start"]
+description = "Start Vite in development mode"
+dir = "apps/frontend"
+depends = ["frontend:setup"]
+run = "pnpm dev"
+
+["backend:dev"]
+alias = ["be:dev", "backend:start", "be:start"]
+description = "Start the app and engine in development mode"
+depends = ["app:dev", "engine:dev"]
+
+# Compile once before bootRun and the watcher access the same class directories.
+["backend:classes"]
+hide = true
+run = "gradle :app:classes :backtest:classes :engine:classes"
+
+["backend:watch"]
+hide = true
+depends = ["backend:classes"]
+run = "gradle :app:classes :backtest:classes :engine:classes --continuous"
+
+["app:dev"]
+depends = ["app:bootRun", "backend:watch"]
+
+["app:bootRun"]
+hide = true
+depends = ["backend:classes"]
+run = "gradle :app:dev"
+
+["engine:dev"]
+depends = ["engine:bootRun", "backend:watch"]
+
+["engine:bootRun"]
+hide = true
+depends = ["backend:classes"]
+run = "gradle :engine:dev"
+
+[serve]
+description = "Build and serve local applications"
+depends = ["frontend:serve", "backend:serve"]
+
+["backend:serve"]
+alias = ["be:serve"]
+description = "Build and run the app and engine JARs"
+depends = ["app:serve", "engine:serve"]
+
+["frontend:serve"]
+alias = ["fe:serve"]
+description = "Build and preview the frontend"
+dir = "apps/frontend"
+depends = ["frontend:build"]
+run = "pnpm run serve"
+
+["app:serve"]
+run = "gradle :app:serve"
+
+["engine:serve"]
+run = "gradle :engine:serve"

@@ -1,25 +1,22 @@
+import { closingShares, dailyProfit } from '../daily'
 import type { Result } from '../result'
 
 export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
 export type Mode = keyof typeof modes | 'price'
 
-export function chartData({ series, fills }: Result, initial: number, mode: Mode) {
-  let shares = 0
-  let nextFill = 0
+export function chartData(result: Result, initial: number, mode: Mode) {
+  const { series } = result
+  const shares = mode === 'candle' ? closingShares(result) : undefined
   return series.map(({ candle, equity }, i) => {
     const time = candle.date
-    const previous = series[i - 1]?.equity ?? initial
-    const profit = equity - previous
+    const profit = dailyProfit(series, i, initial)
     const value = mode === 'price' ? candle.close : equity
-    if (mode === 'candle') {
+    if (shares) {
       // 시가 체결 후에는 보유 수량이 일정하므로 종가와의 차이만 마감 평가액에 반영합니다.
-      while (fills[nextFill]?.date === time) {
-        const fill = fills[nextFill++]
-        shares += fill.side === 'BUY' ? fill.quantity : -fill.quantity
-      }
-      const at = (price: number) => equity + shares * (price - candle.close)
+      const at = (price: number) => equity + shares[i] * (price - candle.close)
       return { time, value, profit, open: at(candle.open), high: at(candle.high), low: at(candle.low), close: equity }
     }
+    const previous = equity - profit
     return {
       time, value, profit,
       open: previous,

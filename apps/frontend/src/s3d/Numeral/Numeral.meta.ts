@@ -10,13 +10,13 @@ export default {
     path: 's3d/Numeral',
   },
   props: {
-    children: { description: '화면에 표시할 숫자와 단위' },
+    children: { description: '부호와 퍼센트 기호를 포함한 숫자' },
   },
   variants: { axes: {}, purpose: {} },
   relationships: {
     role: '텍스트',
     keyboardSupport: '키보드 조작 없음',
-    screenReader: '숫자와 함께 단위를 표시합니다.',
+    screenReader: '한글 단위는 Numeral 바깥에 표시합니다.',
     triggers: [],
   },
   tokens: { color: {} },

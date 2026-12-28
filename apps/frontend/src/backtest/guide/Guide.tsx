@@ -1,3 +1,4 @@
+import { portalContainer } from '~/portalContainer'
 import './Guide.css'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Numeral } from '~/Numeral'
@@ -25,7 +26,7 @@ type GuideDialogProps = { open: boolean; close: () => void; trigger: HTMLButtonE
 function GuideDialog({ open, close, trigger }: GuideDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={close}>
-      <Dialog.Portal>
+      <Dialog.Portal container={portalContainer(trigger)}>
         <Dialog.Overlay className="guide-overlay" />
         <Dialog.Content
           className="panel guide"

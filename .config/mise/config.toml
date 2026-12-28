@@ -41,12 +41,18 @@ run = "pnpm build"
 [tasks."backend:build"]
 run = "gradle :app:assemble :engine:assemble :backtest:assemble :price-sync:assemble --parallel"
 
-[tasks.start]
-description = "Start services using an explicitly selected profile"
-run = "node -e \"console.error('Select an implemented profile: -E local-dev'); process.exit(1)\""
-
 [tasks."prices:sync"]
 run = "gradle :price-sync:bootRun --args=--prices.cron=-"
 
 [tasks."prices:schedule"]
 run = "gradle :price-sync:bootRun"
+
+[vars]
+profile = "{{ mise_env | default(value=['local']) | first }}"
+
+[env]
+SPRING_PROFILES_ACTIVE = "{{ vars.profile }}"
+SERVER_ADDRESS = "127.0.0.1"
+
+[task_config]
+includes = ["{{ config_root }}/.config/mise/{{ vars.profile }}.toml"]

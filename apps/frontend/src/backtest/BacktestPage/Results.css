@@ -1,15 +1,17 @@
-.results {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-m);
+@media (min-width: 961px) {
+  .backtest > .summary {
+    grid-area: 3 / 1;
+  }
+  .backtest > .trade-summary {
+    grid-column: 2 / -1;
+  }
 }
 .backtest > .message {
   grid-column: 2 / -1;
   justify-content: center;
   gap: 18px;
   font-size: var(--font-s);
-  color: var(--s3d-comp-page-description);
+  color: var(--s3d-comp-page-description-fg);
   min-height: 220px;
   display: flex;
   align-items: center;

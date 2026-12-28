@@ -24,12 +24,12 @@ export default {
   },
   tokens: {
     color: {
-      'form-background': '--s3d-sem-surface-default',
-      'form-foreground': '--s3d-sem-text-primary',
-      'form-border': '--s3d-sem-border-input',
-      'form-hover': '--s3d-sem-border-hover',
-      'form-focus': '--s3d-sem-border-brand-focus',
-      'unitinput-unit': '--s3d-sem-text-secondary',
+      'form-bg': '--s3d-sem-bg-surface',
+      'form-fg': '--s3d-sem-fg-neutral',
+      'form-stroke': '--s3d-sem-stroke-neutral-weak',
+      'form-stroke-hover': '--s3d-sem-stroke-neutral-weak-hover',
+      'form-stroke-focus': '--s3d-sem-stroke-brand-focus',
+      'unitinput-unit-fg': '--s3d-sem-fg-neutral-muted',
     },
   },
   aiHints: {

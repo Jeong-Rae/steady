@@ -5,8 +5,10 @@
   min-width: 0;
   padding-bottom: 0;
   h2 small {
-    color: var(--s3d-comp-trades-count);
-    font-weight: 600;
+    color: var(--s3d-comp-trades-count-fg);
+    font-size: var(--font-s);
+    font-weight: 500;
+    line-height: var(--leading-s);
   }
   .trade-list {
     display: flex;

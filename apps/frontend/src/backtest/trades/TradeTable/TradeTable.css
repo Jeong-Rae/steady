@@ -6,43 +6,46 @@
     white-space: nowrap;
     font-size: var(--font-s);
     line-height: var(--leading-s);
-    color: var(--s3d-comp-page-foreground);
-    border-top: 1px solid var(--s3d-comp-panel-border);
+    color: var(--s3d-comp-page-fg);
+    border-top: 1px solid var(--s3d-comp-panel-stroke);
   }
   td,
   th {
     height: 36px;
     padding: 0 6px;
-    border-bottom: 1px solid var(--s3d-comp-panel-border);
-    font-weight: 600;
+    border-bottom: 1px solid var(--s3d-comp-panel-stroke);
+    font-weight: 500;
   }
   th {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--s3d-comp-panel-background);
-    color: var(--s3d-comp-page-caption);
+    background: var(--s3d-comp-panel-bg);
+    color: var(--s3d-comp-page-caption-fg);
   }
   tr > :first-child {
     text-align: left;
     padding-left: var(--space-m);
   }
+  td:first-child {
+    color: var(--s3d-comp-page-description-fg);
+  }
   tr > :last-child {
     padding-right: var(--space-m);
   }
   tbody tr:hover {
-    background: var(--s3d-comp-trades-hover);
+    background: var(--s3d-comp-trades-bg-hover);
   }
   .buy {
-    color: var(--s3d-comp-badge-buy);
+    color: var(--s3d-comp-badge-buy-fg);
   }
   .sell {
-    color: var(--s3d-comp-badge-sell);
+    color: var(--s3d-comp-badge-sell-fg);
   }
   p {
     text-align: center;
     padding: var(--space-xl);
-    color: var(--s3d-comp-page-caption);
+    color: var(--s3d-comp-page-caption-fg);
     font-size: var(--font-s);
   }
 }

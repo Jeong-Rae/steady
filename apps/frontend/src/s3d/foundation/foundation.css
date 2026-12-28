@@ -4,12 +4,12 @@
   line-height: 1.6;
 }
 .foundation section {
-  border-top: 1px solid var(--s3d-sem-border-default);
+  border-top: 1px solid var(--s3d-sem-stroke-neutral-subtle);
   padding: var(--space-xl) 0;
 }
 .foundation code {
   font-size: var(--font-s);
-  color: var(--s3d-sem-text-secondary);
+  color: var(--s3d-sem-fg-neutral-muted);
   overflow-wrap: anywhere;
 }
 .swatch {
@@ -20,6 +20,6 @@
 }
 .swatch span {
   height: 40px;
-  border: 1px solid var(--s3d-sem-border-default);
+  border: 1px solid var(--s3d-sem-stroke-neutral-subtle);
   border-radius: var(--radius-m);
 }

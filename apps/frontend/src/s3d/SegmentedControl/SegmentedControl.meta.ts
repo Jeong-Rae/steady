@@ -27,13 +27,13 @@ export default {
   },
   tokens: {
     color: {
-      'segmentedcontrol-background': '--s3d-sem-fill-neutral',
-      'segmentedcontrol-border': '--s3d-sem-border-default',
-      'segmentedcontrol-foreground': '--s3d-sem-text-tertiary',
-      'segmentedcontrol-hover': '--s3d-sem-fill-neutral-hover',
-      'segmentedcontrol-active-background': '--s3d-sem-surface-raised',
-      'segmentedcontrol-active-foreground': '--s3d-sem-text-primary',
-      'segmentedcontrol-shadow': '--s3d-sem-shadow-default',
+      'segmentedcontrol-bg': '--s3d-sem-bg-neutral-weak',
+      'segmentedcontrol-stroke': '--s3d-sem-stroke-neutral-subtle',
+      'segmentedcontrol-fg': '--s3d-sem-fg-neutral-subtle',
+      'segmentedcontrol-bg-hover': '--s3d-sem-bg-neutral-weak-hover',
+      'segmentedcontrol-bg-selected': '--s3d-sem-bg-surface-raised',
+      'segmentedcontrol-fg-selected': '--s3d-sem-fg-neutral',
+      'segmentedcontrol-shadow-bg': '--s3d-sem-bg-shadow',
     },
   },
   aiHints: {

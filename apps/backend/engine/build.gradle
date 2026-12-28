@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation platform(libs.spring.boot.bom)
+    developmentOnly libs.spring.boot.devtools
     implementation libs.spring.boot.webmvc
     implementation libs.ta4j.core
     testImplementation libs.spring.boot.test
