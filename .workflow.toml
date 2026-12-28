@@ -4,4 +4,4 @@ target = "main"
 prefix = "std-"
 
 [finish]
-command = ["sh", "./mise", "run", "test"]
+command = ["sh", "./mise", "run", "--quiet", "--output", "summary", "test"]

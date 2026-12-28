@@ -29,7 +29,7 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만
 | S3D 스타일과 키보드 동작 | `tests/s3d/**/*.test.tsx` | Vitest Browser Mode와 Chromium | `pnpm test:s3d` |
 | 제품 화면의 사용자 시나리오 | `tests/**/*.spec.ts` | Playwright Test와 Chromium | `pnpm test:scenario` |
 
-S3D 테스트는 컴포넌트를 직접 렌더링합니다. Playwright는 빌드한 앱을 `127.0.0.1:65194`에서 실행합니다. 백테스트 시나리오는 API 대역으로 응답과 요청 기록을 관리합니다.
+S3D 테스트는 컴포넌트를 직접 렌더링합니다. Playwright는 테스트를 실행할 때마다 `127.0.0.1`의 빈 포트에 미리보기 서버를 띄웁니다. 백테스트 시나리오는 API 대역으로 응답과 요청 기록을 관리합니다.
 
 ## 푸시 전 검사
 
@@ -54,33 +54,22 @@ git config --local core.hooksPath .githooks
 
 ## S3D Storybook
 
-저장소 루트에서 `./mise run frontend:setup`을 실행한 뒤 `apps/frontend`에서 `pnpm storybook`을 실행합니다. [Storybook](http://localhost:6006)에서 [Foundation]의 글자 크기와 줄 높이, 색상을 확인합니다. [Components]에서 컴포넌트를 고르고 [Docs]를 열면 사용 예시와 Props 표, 접근성 기준이 표시됩니다.
+저장소 루트에서 실행
 
-### 컴포넌트 변경과 문서 생성
+```bash
+./mise run frontend:setup
+cd apps/frontend
+pnpm storybook
+```
 
-개발 서버를 실행한 상태에서 컴포넌트를 저장하면 미리보기와 Props 표가 갱신됩니다. Storybook의 Docgen이 React 컴포넌트 선언에서 속성의 타입과 필수 여부, 문자열 선택지, 매개변수 기본값을 읽습니다. 예를 들어 `Button.tsx`에서 `variant` 기본값을 변경하면 [Docs]의 기본값도 바뀝니다.
+[Storybook](http://localhost:6006) > [Components] > 컴포넌트 선택 > [Docs]
 
-| 원본 | 문서에 반영되는 내용 |
-| --- | --- |
-| 컴포넌트의 TypeScript 선언 | Props 표와 조작 가능한 입력 항목 |
-| `*.meta.ts` | 한국어 설명, 사용 기준, 접근성, 자동 추출에서 제외되는 상속 속성과 자식 컴포넌트 속성 |
-| `*.stories.tsx` | 실행할 예시, 초기 입력값, 예시에서 선택할 수 있는 항목 |
-| `sizes.css`, `theme.css` | 글자 크기와 줄 높이, 색상 |
+[공통 컴포넌트와 API 설계 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)에 따라 `src/s3d`에 컴포넌트와 다음 파일을 함께 둡니다.
 
-저장소 루트에서 `./mise run frontend:build`를 실행하면 카탈로그 갱신과 타입 검사 후 정적 문서와 앱을 차례로 빌드합니다. 문서는 `apps/frontend/build/storybook`에, 앱은 `apps/frontend/dist`에 저장됩니다. 문서만 빌드하려면 `apps/frontend`에서 `pnpm build-storybook`을 실행합니다.
+- `*.meta.ts`에 `satisfies ComponentMeta<typeof 이름>`을 지정하고 속성별 설명을 적습니다. Docgen이 읽지 못하는 속성에만 `type`, `required`, `defaultValue`를 보충합니다. 자식 속성은 `Item.value`처럼 적습니다.
+- `*.stories.tsx`의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 사용 예시를 내보냅니다.
 
-### 컴포넌트 추가
-
-1. `src/s3d/Button`처럼 컴포넌트와 같은 폴더에 `이름.meta.ts`와 `이름.stories.tsx`를 둡니다.
-2. 메타데이터에 `satisfies ComponentMeta<typeof 이름>`을 지정하고 속성별 설명을 적습니다. Docgen이 읽지 못하는 속성에만 `type`, `required`, `defaultValue`를 보충합니다. 자식 컴포넌트의 속성은 `Item.value`처럼 적습니다.
-3. 스토리의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 실제 사용 예시를 내보냅니다. Storybook이 [Docs] 페이지를 생성합니다.
-
-### 용어와 Props
-
-[TDS Segmented Control](https://tossmini-docs.toss.im/tds-mobile/components/segmented-control/)과 [TDS Button](https://tossmini-docs.toss.im/tds-mobile/components/button/)의 용어를 참고했습니다. S3D에서 지원하는 속성은 각 컴포넌트의 [Docs]에서 확인합니다.
-
-| 기존 | 변경 | 사용 기준 |
+| 빌드 대상 | 실행 위치 | 명령어 |
 | --- | --- | --- |
-| `Tabs.Root` | `SegmentedControl` | 외부에서 선택값을 관리하면 `value`와 `onChange`를 함께 사용합니다. 내부에서 관리하면 `defaultValue`를 지정합니다. |
-| `Tabs.Trigger` | `SegmentedControl.Item` | `List` 안에 배치하고 같은 `value`로 `Content`와 연결합니다. |
-| `Button appearance="soft"` | `Button variant="weak"` | 주요 작업에는 `fill`, 보조 작업에는 `weak`, 도구 모음에는 기본값인 `ghost`를 사용합니다. |
+| Storybook과 앱 | 저장소 루트 | `./mise run frontend:build` |
+| Storybook만 (`build/storybook`) | `apps/frontend` | `pnpm build-storybook` |
