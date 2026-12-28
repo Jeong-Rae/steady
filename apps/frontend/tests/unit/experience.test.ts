@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from 'vitest'
 import { result } from '../backtestFixture'
 import { experience } from '../../src/backtest/trades/experience'
 
@@ -29,6 +29,8 @@ test('가장 큰 하락률을 기준으로 저점 이후 회복하지 못한 거
 test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없다', () => {
   const stats = experience({ ...result, series: series(100, 100), fills: [] }, 100)
 
+  expect(stats.days).toBe(2)
+  expect(stats.flat).toBe(2)
   expect(stats.loss.days).toBe(0)
   expect(stats.gain.average).toBeUndefined()
   expect(stats.loss.average).toBeUndefined()
