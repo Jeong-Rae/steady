@@ -17,6 +17,20 @@ export default {
     onChange: { description: '새로 선택한 키를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
+  behavior: {
+    initial: '목록 닫힘, value 표시',
+    transitions: {
+      open: { from: '목록 닫힘', event: 'Enter', to: '목록 열림', effect: '선택 항목에 초점' },
+      move: { from: '목록 열림', event: 'ArrowDown', condition: '다음 항목 있음', to: '다른 항목에 초점', effect: '선택 유지' },
+      commit: { from: '다른 항목에 초점', event: 'Enter', condition: '상위에서 value 갱신', to: '목록 닫힘', effect: '새 값 표시, 초점 복원' },
+      cancel: { from: '다른 항목에 초점', event: 'Escape', to: '목록 닫힘', effect: '기존 값 유지, 초점 복원' },
+      contrast: { from: '목록 닫힘', event: 'Enter', condition: '강제 색상', to: '목록 열림', effect: '선택 항목에 초점 테두리 표시' },
+      instant: { from: '목록 닫힘', event: '클릭', condition: '동작 줄이기', to: '목록 열림', effect: '애니메이션 생략' },
+      pointer: { from: '목록 열림', event: '다른 항목 클릭', condition: '아이콘, 상위에서 value 갱신', to: '목록 닫힘', effect: '새 값 표시, 초점 테두리 숨김' },
+      keyboard: { from: '다른 항목에 초점', event: 'Enter', condition: '아이콘, 마우스로 선택한 뒤 키보드 사용', to: '목록 닫힘', effect: '새 값과 초점 테두리 표시' },
+      blocked: { from: '목록 닫힘', event: '클릭 시도', condition: 'disabled', to: '목록 닫힘', effect: '선택 유지' },
+    },
+  },
   relationships: {
     role: 'combobox',
     keyboardSupport: 'Arrow keys, Enter, Esc',

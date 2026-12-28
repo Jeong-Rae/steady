@@ -24,6 +24,19 @@ export default {
       'variant.ghost': '도구 모음',
     },
   },
+  behavior: {
+    initial: '대기',
+    transitions: {
+      focus: { from: '대기', event: '키보드 초점 진입', condition: 'fill', to: '초점 테두리 표시' },
+      hover: { from: '대기', event: '포인터 진입', condition: 'fill', to: '호버' },
+      press: { from: '호버', event: '마우스 버튼 누름', condition: 'fill', to: '누름' },
+      pressWeak: { from: '미선택', event: '마우스 버튼 누름', condition: 'weak', to: '누름 유지, 미선택' },
+      select: { from: '누름 유지, 미선택', event: '마우스 버튼 놓기', condition: 'weak, 상위에서 aria-pressed를 true로 변경', to: '선택, 호버' },
+      keep: { from: '선택, 호버', event: 'Space', condition: 'weak, 상위에서 선택 유지', to: '선택, 호버' },
+      leave: { from: '선택, 호버', event: '포인터 이탈', condition: 'weak', to: '선택' },
+      blocked: { from: '비활성', event: '클릭 시도', condition: 'disabled', to: '비활성', effect: '실행 차단' },
+    },
+  },
   relationships: {
     role: 'button',
     keyboardSupport: 'Enter, Space',

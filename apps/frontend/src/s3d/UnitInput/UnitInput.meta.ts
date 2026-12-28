@@ -16,6 +16,14 @@ export default {
     onChange: { type: 'ChangeEventHandler<HTMLInputElement>', description: '입력 이벤트를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
+  behavior: {
+    initial: '초점 없음, 초기값과 단위 표시',
+    transitions: {
+      focus: { from: '초점 없음', event: '초점 진입', condition: '강제 색상', to: '입력란과 단위 전체에 테두리 표시' },
+      edit: { from: '빈 입력란', event: '숫자 입력', condition: '외부에서 값을 제어하지 않음', to: '값 표시', effect: '단위 유지' },
+      controlled: { from: '값 표시', event: '숫자 입력', condition: '상위에서 value 유지', to: '값 표시', effect: '입력 이벤트 전달, 기존 값 유지' },
+    },
+  },
   relationships: {
     role: 'textbox / spinbutton',
     keyboardSupport: '숫자 키, 방향키',

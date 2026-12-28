@@ -13,6 +13,12 @@ export default {
     children: { description: '부호와 퍼센트 기호를 포함한 숫자' },
   },
   variants: { axes: {}, purpose: {} },
+  behavior: {
+    initial: '전달받은 숫자 표시',
+    transitions: {
+      update: { from: '전달받은 숫자 표시', event: 'children 변경', to: '전달받은 숫자 표시', effect: '새 숫자로 교체' },
+    },
+  },
   relationships: {
     role: '텍스트',
     keyboardSupport: '키보드 조작 없음',

@@ -1,7 +1,7 @@
 import { mapValues } from 'es-toolkit'
 import type { ComponentMeta } from './meta.types'
 
-export function documentation({ component, props, relationships, variants, aiHints }: ComponentMeta) {
+export function documentation({ component, props, behavior, relationships, variants, aiHints }: ComponentMeta) {
   const description = [
     component.description,
     `\`import { ${component.name} } from '~/${component.name}'\``,
@@ -9,6 +9,10 @@ export function documentation({ component, props, relationships, variants, aiHin
     ...aiHints.usage.antiPatterns.map(({ scenario, reason, alternative }) =>
       `**피할 상황** · ${scenario} (${reason})\n\n**대안** · ${alternative}`),
     `**접근성** · ${relationships.role} · ${relationships.keyboardSupport} · ${relationships.screenReader}`,
+    '### 상태 전이',
+    `초기 상태는 **${behavior.initial}**입니다.`,
+    Object.values(behavior.transitions).map(({ from, event, condition, to, effect }) =>
+      `- **${from}** > ${event}${condition ? ' (' + condition + ')' : ''} > **${to}**${effect ? ' (' + effect + ')' : ''}`).join('\n'),
   ].join('\n\n')
 
   return {
