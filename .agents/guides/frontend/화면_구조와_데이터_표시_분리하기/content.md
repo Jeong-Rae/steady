@@ -20,10 +20,7 @@
 ```tsx
 function OrdersPage() {
   const [status, setStatus] = useState('all')
-  const { data, error } = useQuery({
-    queryKey: ['orders', status],
-    queryFn: () => fetchOrders(status),
-  })
+  const { data, error } = useQuery({ queryKey: ['orders', status], ... })
 
   // 조회 중 필터까지 사라져 조건 변경 불가
   if (error) return <ErrorNotice error={error} />
@@ -34,10 +31,8 @@ function OrdersPage() {
     <section>
       <h2>주문</h2>
       <OrderFilter value={status} onChange={setStatus} />
-      {data.length > 0 && <p>합계 {amount(sumBy(data, order => order.total))}원</p>}
-      {data.length === 0 ? <p>주문이 없습니다.</p> : (
-        <ul>{data.map(order => <li key={order.id}>{order.name} {amount(order.total)}원</li>)}</ul>
-      )}
+      {data.length > 0 && <p>합계 {sumBy(data, ...)}원</p>}
+      {data.length === 0 ? <p>주문이 없습니다.</p> : <ul>{data.map(order => <li>...</li>)}</ul>}
     </section>
   )
 }
@@ -59,14 +54,14 @@ function OrdersPage() {
 }
 
 // 조회 키와 요청에 같은 조건을 사용해 상태별 주문 목록 분리
-function useOrders(status: string) {
+function useOrders(status) {
   return useQuery({
     queryKey: ['orders', status],
     queryFn: () => fetchOrders(status),
   })
 }
 
-function OrderResults({ status }: { status: string }) {
+function OrderResults({ status }) {
   const { data, error } = useOrders(status)
   if (error) return <ErrorNotice error={error} />
   if (!data) return <Loading />
@@ -82,19 +77,8 @@ function OrderResults({ status }: { status: string }) {
 }
 
 // 합계와 행 서식을 분리해 요청 처리와 독립적으로 변경 가능
-function OrderTotal({ orders }: { orders: Order[] }) {
-  return <p>합계 {amount(sumBy(orders, order => order.total))}원</p>
-}
-
-function OrderList({ orders }: { orders: Order[] }) {
-  return (
-    <ul>
-      {orders.map(order => (
-        <li key={order.id}>{order.name} {amount(order.total)}원</li>
-      ))}
-    </ul>
-  )
-}
+function OrderTotal({ orders }) { return <p>합계 {sumBy(orders, ...)}원</p> }
+function OrderList({ orders }) { return <ul>{orders.map(...)}</ul> }
 ```
 
 여러 패널이 한 응답을 공유하면 공통 상위에서 조회하고 각 패널에는 필요한 값만 전달합니다. 이미 받은 결과를 표시하면서 갱신하는 경우에는 요청 중이라는 이유만으로 화면을 비우지 않습니다. 렌더링 중 대기하거나 오류를 던지는 영역은 `@suspensive/react`의 Suspense와 ErrorBoundary로 감쌉니다.

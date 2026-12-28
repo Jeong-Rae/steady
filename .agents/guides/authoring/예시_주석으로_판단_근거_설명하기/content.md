@@ -9,18 +9,40 @@
 - 같은 상황을 다룬 Do Not과 Do 예시를 짝지어 제시합니다. 해당 코드 가까이에 그 언어의 주석 문법으로 판단 근거를 적습니다.
 - 주석은 핵심만 담은 개조식 문장으로 씁니다. Do Not에는 문제가 발생하는 조건과 결과를, Do에는 해결 방법과 효과를 담습니다. 코드가 하는 일을 그대로 반복하지 않습니다.
 
+## 예시에서 보여 줄 범위
+
+작성법과 흐름을 한눈에 이해할 수 있도록 예시를 의사 코드로 작성해도 됩니다. 독립적으로 실행되거나 컴파일될 필요는 없습니다.
+
+- 비교에 필요 없는 선언이나 중간 처리는 `...` 또는 `// ... 생략`으로 줄입니다. 생략으로 문법이 완성되지 않아도 됩니다.
+- 호출 관계가 잘 드러난다면 서로 다른 파일의 클래스나 함수를 한 코드 블록에 모아 호출 순서대로 배치해도 됩니다.
+- 판단의 근거가 되는 조건과 호출, 값의 전달 과정은 남깁니다. 문법 자체를 설명할 때는 해당 구문을 정확히 씁니다.
+
 ## Do Not 예시
 
-```ts
-// 화면이 먼저 갱신되면 요청 기록이 늦어 검증 실패
-expect(api.requests).toEqual(expected)
+```java
+class Checkout {
+    Money total(Order order) {
+        // 호출자가 할인 조건까지 판단해 정책 변경 시 함께 수정
+        return order.isEligible() ? order.price().minus(...) : order.price();
+    }
+}
 ```
 
 ## Do 예시
 
-```ts
-// 요청이 기록될 때까지 기다려 화면 갱신 순서에 따른 실패 방지
-await expect.poll(() => api.requests).toEqual(expected)
+```java
+class Checkout {
+    // 할인 정책이 바뀌어도 결제 흐름 유지
+    Money total(Order order) { return order.total(); }
+}
+
+class Order {
+    // 할인 조건과 금액 계산을 한곳에서 관리
+    Money total() {
+        return isEligible() ? price.minus(...) : price;
+    }
+    // ... 할인 계산 세부 구현 생략
+}
 ```
 
 ## 검색 조건 검증
