@@ -1,47 +1,12 @@
 # Steady 컴포넌트와 시스템 사양
 
-## 사양 표기법
-
-| 표기 | 읽는 법 | 예 |
-| --- | --- | --- |
-| `State × Event → State` | 현재 상태에서 이벤트를 받으면 다음 상태로 전이 | `닫힘 × Enter → 열림` |
-| `State → Shape` | 상태를 모양으로 표현 | `열림 → 펼쳐진 메뉴와 위쪽 화살표` |
-| `Shape → Shape` | 상태 전이 전후의 시각적 변화 | `아래쪽 화살표 → 위쪽 화살표` |
-| `A + B` | 같은 시점에 함께 적용되는 상태 또는 모양 | `선택 + 키보드 초점` |
-| `크기 / 줄 높이` | 글자 크기와 줄 높이 | `14px / 20px` |
-
-전이표는 바뀌는 상태만 적습니다. 나머지 상태는 유지합니다. Shape는 배경과 선, 글자, 위치, 크기 등 화면에서 관찰할 수 있는 표현입니다. 전략 선택의 초점과 메뉴 열림처럼 서로 다른 상태에 같은 모양을 적용할 수 있습니다.
-
 ## 공통 UI
 
-| 컴포넌트 | 용도 | 변형과 사용 기준 |
-| --- | --- | --- |
-| [Button](../../apps/frontend/src/s3d/Button/Button.meta.ts) | 작업 실행·선택 | `fill` 주요 작업, `weak` 보조 작업·유지되는 선택, `ghost` 도구 |
-| [Select](../../apps/frontend/src/s3d/Select/Select.meta.ts) | 목록에서 한 값 선택 | 선택 기준을 이름으로 제공 |
-| [UnitInput](../../apps/frontend/src/s3d/UnitInput/UnitInput.meta.ts) | 단위가 있는 숫자 입력 | 값과 단위를 함께 표시, 입력란에 별도 이름 제공 |
-| [SegmentedControl](../../apps/frontend/src/s3d/SegmentedControl/SegmentedControl.meta.ts) | 같은 영역에서 패널 전환 | 탭과 패널을 연결, 방향키로 탐색 |
-| [Numeral](../../apps/frontend/src/s3d/Numeral/Numeral.meta.ts) | 숫자 표시 | Pretendard 고정 폭 숫자 세로 103%, 부호·퍼센트 포함, 한글 단위는 바깥에 배치 |
-
-| 관리 대상 | 위치 |
-| --- | --- |
-| 변형·키보드 조작·색상 참조 | 각 컴포넌트의 `*.meta.ts` |
-| 빌드 시 메타데이터 검사와 목록 생성 | [catalog.ts](../../apps/frontend/src/s3d/catalog.ts) |
-| 생성된 공통 UI 목록 | [index.json](../../apps/frontend/src/s3d/index.json) |
-| 사용 예시와 Props 표 | [S3D Storybook](../../apps/frontend/README.md#s3d-storybook) |
+[공통 컴포넌트와 API 설계 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md) · [S3D 컴포넌트 목록](../../apps/frontend/src/s3d/index.json) · [Storybook 사용 예시와 속성](../../apps/frontend/README.md#s3d-storybook)
 
 ## 상태 전이
 
-```mermaid
-stateDiagram-v2
-    [*] --> Closed
-    state "닫힘" as Closed
-    state "열림" as Open
-    Closed --> Open: 트리거 활성화
-    Open --> Open: 후보 탐색
-    Open --> Closed: 항목 확정 또는 Esc
-```
-
-| 대상 | 현재 State | Event | 다음 State | Shape → Shape |
+| 대상 | 현재 상태 | 이벤트 | 다음 상태 | 화면 변화 |
 | --- | --- | --- | --- | --- |
 | 주요 버튼 | 기본 | 포인터 진입 | 마우스 올림 | 기본 배경 → 마우스 올림 배경 |
 | 버튼 | 마우스 올림 | 누름 | 누르는 중 | 마우스 올림 배경 → 눌림 배경, 즉시 |
@@ -63,7 +28,7 @@ stateDiagram-v2
 
 ## 상태별 표현
 
-| 대상 | State | Shape |
+| 대상 | 상태 | 화면 표시 |
 | --- | --- | --- |
 | 주요 버튼 | 키보드 초점 | 2px 브랜드 외곽선 |
 | 나머지 버튼·탭 | 키보드 초점 | 2px 밑줄, 선택 표시와 함께 적용 |
