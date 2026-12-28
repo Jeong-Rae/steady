@@ -46,7 +46,7 @@ export function TradeSummary({ result, initial }: { result: Result; initial: num
             <Comparison label="하루 최대" left={loss.extreme} right={gain.extreme} money />
             <Comparison label="최장 연속" left={loss.longest.days} right={gain.longest.days} />
           </div>
-          <details>
+          <details open>
             <summary>연속 손익 구간</summary>
             {[loss, gain].map(({ longest }, i) => (
               <div className="row" key={i}>

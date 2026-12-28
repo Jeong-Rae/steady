@@ -7,6 +7,20 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('tab', { name, exact: true }).click()
 
   return {
+    async canToggleStreaks(loss: string, gain: string) {
+      const summary = page.getByRole('region', { name: '거래 요약' })
+      const toggle = summary.getByText('연속 손익 구간')
+      async function expectStreaks(visible: boolean) {
+        await expect(summary.getByText(loss)).toBeVisible({ visible })
+        await expect(summary.getByText(gain)).toBeVisible({ visible })
+      }
+      await expectStreaks(true)
+      await toggle.click()
+      await expectStreaks(false)
+      await toggle.click()
+      await expectStreaks(true)
+    },
+
     async canReviewExperienceAfterFiltering(side: string, expected: string[]) {
       await select(side)
       const summary = page.getByRole('region', { name: '거래 요약' })
