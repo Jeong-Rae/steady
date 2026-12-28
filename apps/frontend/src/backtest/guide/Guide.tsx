@@ -1,5 +1,5 @@
 import { portalContainer } from '~/portalContainer'
-import './Guide.css'
+import styles from './Guide.module.css'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Numeral } from '~/Numeral'
 import { overlay } from 'overlay-kit'
@@ -8,7 +8,7 @@ import { Button } from '~/Button'
 export function Guide() {
   return (
     <Button
-      className="guide-trigger"
+      className={styles['guide-trigger']}
       aria-haspopup="dialog"
       onClick={({ currentTarget }) => {
         overlay.open(({ isOpen, unmount }) => (
@@ -27,9 +27,9 @@ function GuideDialog({ open, close, trigger }: GuideDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={close}>
       <Dialog.Portal container={portalContainer(trigger)}>
-        <Dialog.Overlay className="guide-overlay" />
+        <Dialog.Overlay className={styles['guide-overlay']} />
         <Dialog.Content
-          className="panel guide"
+          className={`panel ${styles.guide}`}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             trigger.focus()

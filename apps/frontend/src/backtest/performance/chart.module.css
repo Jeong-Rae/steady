@@ -1,3 +1,7 @@
+.value-ranges {
+  composes: value-ranges from '../ValueRange/ValueRange.module.css';
+}
+
 .instrument-header {
   grid-area: 1 / 1 / 2 / -1;
   display: flex;
@@ -163,5 +167,13 @@
   .chart-title {
     padding-bottom: var(--space-s);
     border-bottom: 1px solid var(--s3d-comp-panel-stroke);
+  }
+}
+
+@container (max-width: 330px) {
+  .instrument-header .value-ranges,
+  .performance-chart .value-ranges {
+    column-gap: 5px;
+    grid-template-columns: auto auto minmax(24px, 1fr) auto;
   }
 }

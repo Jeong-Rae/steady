@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '../../daily'
 import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
-import './PerformanceChart.css'
+import styles from '../chart.module.css'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
 import { dateText, amount } from '../../format'
@@ -32,10 +32,10 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
   )
   return (
     <>
-      <section className="instrument-header" aria-label="종목 정보">
+      <section className={styles['instrument-header']} aria-label="종목 정보">
         <div>
           <h2>삼성전자 <small className="numeral">{request.symbol}</small></h2>
-          <div className="criteria">
+          <section className={styles.criteria} aria-label="실행 조건">
             <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
             {' · '}{strategies[request.strategy]}
             {request.shortPeriod ? (
@@ -44,9 +44,9 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
               </>
             ) : null}
             {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
-          </div>
+          </section>
         </div>
-        <div className="value-ranges">{indicators}</div>
+        <div className={styles['value-ranges']}>{indicators}</div>
       </section>
       <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators}>
         {children}

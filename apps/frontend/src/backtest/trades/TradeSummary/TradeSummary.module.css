@@ -1,3 +1,7 @@
+.value-ranges {
+  composes: value-ranges from '../../ValueRange/ValueRange.module.css';
+}
+
 .trade-summary {
   container-type: inline-size;
 }
@@ -29,7 +33,7 @@
     cursor: pointer;
     margin-top: 4px;
   }
-  h3, .row {
+  h3, :global(.row) {
     display: flex;
     align-items: baseline;
     justify-content: space-between;

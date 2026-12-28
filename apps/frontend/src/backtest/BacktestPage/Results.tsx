@@ -1,4 +1,4 @@
-import './Results.css'
+import styles from './Results.module.css'
 import { Button } from '~/Button'
 import { BacktestFailure, editActions, type Action, type EditAction } from '../failure'
 import { Delay } from '@suspensive/react'
@@ -25,8 +25,8 @@ export function Results({ request, data, isFetching, error, refetch, edit }: Res
         <ResultMessage error={error} refetch={refetch} edit={edit} />
       </PerformanceChart>
       <Trades pending={isFetching} fills={result?.fills} />
-      <TradeSummary result={result} initial={request.initialCash} />
-      <Valuation pending={isFetching} request={request} result={result} />
+      <TradeSummary className={styles['trade-summary']} result={result} initial={request.initialCash} />
+      <Valuation className={styles.valuation} pending={isFetching} request={request} result={result} />
     </>
   )
 }
@@ -36,7 +36,7 @@ function ResultMessage({ error, refetch, edit }: Pick<ResultsProps, 'error' | 'r
     const action = error instanceof BacktestFailure ? error.action : 'RETRY'
 
     return (
-      <div className="message" role="alert">
+      <div className={styles.message} role="alert">
         {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
         <FailureActionButton action={action} refetch={refetch} edit={edit} />
       </div>
@@ -44,7 +44,7 @@ function ResultMessage({ error, refetch, edit }: Pick<ResultsProps, 'error' | 'r
   }
   return (
     <Delay ms={150}>
-      <output className="message">백테스트 결과를 계산하고 있어요.</output>
+      <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
     </Delay>
   )
 }

@@ -46,16 +46,16 @@ export function exploreChart(page: Page, requests: Conditions[]) {
         }
       }, result)
       await page.goto('/')
-      await expect(page.locator('.summary')).toContainText('10,500,000원')
-      await expect(page.locator('.trades tbody tr')).toHaveCount(1)
+      await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,500,000원')
+      await expect(page.getByRole('table', { name: '거래 내역' }).locator('tbody tr')).toHaveCount(1)
       await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     },
 
     async canSeeCompletedStream() {
       await page.evaluate(() => window.dispatchEvent(new Event('finish')))
       await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
-      await expect(page.locator('.summary')).toContainText('10,375,000원')
-      await expect(page.locator('.trades tbody tr')).toHaveCount(2)
+      await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,375,000원')
+      await expect(page.getByRole('table', { name: '거래 내역' }).locator('tbody tr')).toHaveCount(2)
       await expect(page.getByRole('slider')).toHaveAttribute('aria-valuemax', '3')
     },
 
@@ -138,7 +138,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     async canRerunWithoutLosingCandle(finalEquity: string) {
       await selectMode('캔들')
       await page.getByRole('button', { name: '백테스트 실행' }).click()
-      await expect(page.locator('.summary dd').filter({ hasText: finalEquity })).toBeVisible()
+      await expect(page.getByRole('region', { name: '평가가치' }).locator('dd').filter({ hasText: finalEquity })).toBeVisible()
       await expect(page.getByText(/^시작 [\d,]+원$/)).toBeVisible()
       expect(requests).toEqual([defaults, defaults])
     },

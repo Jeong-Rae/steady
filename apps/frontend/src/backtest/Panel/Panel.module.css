@@ -1,14 +1,14 @@
-.backtest .panel {
+.panel:global(.panel) {
   padding-top: 0;
   box-shadow: inset 0 0 0 1px var(--s3d-comp-panel-stroke);
 }
-.backtest .panel > .row {
+.panel:global(.panel) > :global(.row) {
   min-height: 45px;
   margin-inline: calc(1px - var(--space-m));
   padding-inline: var(--space-m);
   border-bottom: 1px solid var(--s3d-comp-panel-stroke);
 }
-.backtest .panel h2 {
+.panel:global(.panel) h2 {
   padding: var(--space-xs) var(--space-s);
   border-radius: var(--radius-s);
   background: var(--s3d-comp-panel-title-bg);
@@ -18,7 +18,7 @@
   font-weight: 600;
   gap: var(--space-xs);
 }
-.backtest .panel h2 small {
+.panel:global(.panel) h2 small {
   font-size: var(--font-xs);
   line-height: var(--leading-xs);
 }

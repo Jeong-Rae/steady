@@ -1,9 +1,9 @@
-import './SettingsActions.css'
+import styles from '../settings.module.css'
 import { Button } from '~/Button'
 
 function ResetSettingsButton({ reset }: { reset: () => void }) {
   return (
-    <Button className="reset" aria-label="설정 초기화" onClick={reset}>
+    <Button className={styles.reset} aria-label="설정 초기화" onClick={reset}>
       초기화
     </Button>
   )
@@ -15,7 +15,7 @@ function ToggleSettingsButton({ expanded, toggle }: ToggleProps) {
   return (
     <Button
       variant="weak"
-      className="toggle"
+      className={styles.toggle}
       aria-expanded={expanded}
       aria-controls="config"
       onClick={toggle}

@@ -1,4 +1,4 @@
-import './InitialCashField.css'
+import styles from '../settings.module.css'
 import { useBooleanState } from 'react-simplikit'
 import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
@@ -22,7 +22,7 @@ export function InitialCashField() {
   }
 
   return (
-    <label className="field cash">
+    <label className={`${styles.field} ${styles.cash}`}>
       초기 투자금
       <UnitInput
         id="initialCash"

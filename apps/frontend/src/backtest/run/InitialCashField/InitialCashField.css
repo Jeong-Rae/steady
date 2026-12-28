@@ -1,8 +1,0 @@
-.settings {
-  .cash {
-    row-gap: var(--space-xs);
-  }
-  .cash small {
-    grid-column: 2;
-  }
-}

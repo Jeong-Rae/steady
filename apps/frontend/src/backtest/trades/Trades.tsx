@@ -4,18 +4,18 @@ import { SegmentedControl } from '~/SegmentedControl'
 import type { Fill } from '../result'
 import { filters, type TradeFilter } from './filters'
 import { TradeTable } from './TradeTable'
-import './Trades.css'
+import styles from './Trades.module.css'
 
 type TradesProps = { fills: Fill[] | undefined; pending: boolean }
 
 export function Trades({ fills, pending }: TradesProps) {
   return (
     <Panel
-      className="trades"
+      className={styles.trades}
       title="거래 내역"
       caption={fills && <><Numeral>{fills.length}</Numeral>건</>}
     >
-      <SegmentedControl defaultValue="ALL" className="trade-list">
+      <SegmentedControl defaultValue="ALL" className={styles['trade-list']}>
         <SegmentedControl.List aria-label="거래 구분">
           {filters.map(({ value, label }) => (
             <SegmentedControl.Item key={value} value={value}>{label}</SegmentedControl.Item>

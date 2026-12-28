@@ -3,19 +3,19 @@ import { amount, dateText } from '../../format'
 import type { Result } from '../../result'
 import { ValueRange, won } from '../../ValueRange'
 import { summarizeTrades } from '../summarizeTrades'
-import './TradeSummary.css'
+import styles from './TradeSummary.module.css'
 
 type Stats = ReturnType<typeof summarizeTrades>
-type TradeSummaryProps = { result: Result | undefined; initial: number }
+type TradeSummaryProps = { className?: string; result: Result | undefined; initial: number }
 
-export function TradeSummary({ result, initial }: TradeSummaryProps) {
+export function TradeSummary({ className = '', result, initial }: TradeSummaryProps) {
   const stats = result && {
     ...summarizeTrades(result, initial),
     date: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
   return (
-    <Panel className="trade-summary" title="거래 요약">
-      <div className="experience">
+    <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
+      <div className={styles.experience}>
         <div>
           <h3>
             일별 손익
@@ -55,8 +55,8 @@ function DailyProfit({ loss, gain, days, date }: Pick<Stats, 'loss' | 'gain' | '
   ]
   return (
     <>
-      <div className="comparisons">
-        <div className="comparison">
+      <div className={styles.comparisons}>
+        <div className={styles.comparison}>
           <span></span><span>손실 {percent(loss.days, days)}</span><span></span><span>수익 {percent(gain.days, days)}</span>
         </div>
         <Comparison label="일수" left={loss.days} right={gain.days} />
@@ -84,10 +84,10 @@ function Comparison({ label, left, right, money = false }: {
   const width = (n = 0) => Math.abs(n) / max * 50 + '%'
   const display = (n?: number) => n == null ? '-' : money ? won(n, true) : amount(n) + '일'
   return (
-    <div className="comparison">
+    <div className={styles.comparison}>
       <span>{label}</span>
       <span className="down">{display(left)}</span>
-      <span className="comparison-track" aria-hidden="true">
+      <span className={styles['comparison-track']} aria-hidden="true">
         <i style={{ width: width(left) }} />
         <i style={{ width: width(right) }} />
       </span>
@@ -135,7 +135,7 @@ function HoldingPeriod({ held, days }: Pick<Stats, 'held' | 'days'>) {
         <span>보유 {amount(held.days)}일 ({percent(held.days, days)})</span>
         <span>현금만 {amount(days - held.days)}일 ({percent(days - held.days, days)})</span>
       </div>
-      <div className="holding-track"><i style={{ width: held.days / days * 100 + '%' }} /></div>
+      <div className={styles['holding-track']}><i style={{ width: held.days / days * 100 + '%' }} /></div>
       <div className="row">
         <span>평균 보유 기간</span>
         {period ? amount(Math.round(period.average * 10) / 10) + '일' : '-'}
@@ -149,7 +149,7 @@ function HoldingPeriod({ held, days }: Pick<Stats, 'held' | 'days'>) {
 function ExecutionPrices({ buy, sell }: Pick<Stats, 'buy' | 'sell'>) {
   return (
     <>
-      <div className="value-ranges">
+      <div className={styles['value-ranges']}>
         <ValueRange label={'매수 ' + amount(buy.count) + '회'} range={buy.range} />
         <ValueRange label={'매도 ' + amount(sell.count) + '회'} range={sell.range} />
       </div>

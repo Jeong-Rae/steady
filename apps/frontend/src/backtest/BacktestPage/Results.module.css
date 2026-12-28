@@ -1,12 +1,12 @@
 @media (min-width: 961px) {
-  .backtest > .summary {
+  .valuation {
     grid-area: 3 / 1;
   }
-  .backtest > .trade-summary {
+  .trade-summary {
     grid-column: 2 / -1;
   }
 }
-.performance-chart .message {
+.message {
   justify-content: center;
   gap: 18px;
   font-size: var(--font-s);

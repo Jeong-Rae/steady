@@ -37,7 +37,7 @@ export function navigate(page: Page) {
       await expect(page.getByLabel('시작일')).toHaveValue('2025-10-01')
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
-      await expect(page.locator('.criteria')).toContainText('2025.10.01')
+      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2025.10.01')
       await fitsScreen()
     },
   }

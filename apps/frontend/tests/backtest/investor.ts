@@ -12,7 +12,7 @@ async function createInvestor(page: Page) {
     async hasResult(finalEquity = result.finalEquity) {
       api.replyNext({ ...result, finalEquity })
       await page.goto('/')
-      await expect(page.locator('.summary')).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
+      await expect(page.getByRole('region', { name: '평가가치' })).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
     },
     ...configure(page, api),
     ...exploreChart(page, api.requests),
