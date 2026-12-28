@@ -1,10 +1,13 @@
 # 삼성전자 백테스트 서버
 
-저장소 루트에서 Mise Wrapper로 두 서버를 실행합니다. 저장된 일봉을 사용하므로 API 키 없이 재현할 수 있습니다.
+저장소 루트에서 Mise Wrapper로 두 서버를 실행합니다. 공유 일봉을 사용하므로 KIS API 키는 필요하지 않습니다.
+
+엔진을 처음 실행하거나 데이터 버전이 바뀌면 [개발용 일봉 공유](../infra/gcp/README.md)에 따라 Google Cloud CLI에 로그인하고 `STEADY_BUCKET`을 설정합니다. 이미 지정 버전을 받았다면 오프라인에서도 실행할 수 있습니다.
 
 ```sh
 ./mise trust
 ./mise install
+./mise run prices:pull
 ./mise run backend:dev
 ```
 
