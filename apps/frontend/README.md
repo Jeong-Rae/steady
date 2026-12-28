@@ -29,7 +29,7 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만
 | S3D 스타일과 키보드 동작 | `tests/s3d/**/*.test.tsx` | Vitest Browser Mode와 Chromium | `pnpm test:s3d` |
 | 제품 화면의 사용자 시나리오 | `tests/**/*.spec.ts` | Playwright Test와 Chromium | `pnpm test:scenario` |
 
-S3D 테스트는 컴포넌트를 직접 렌더링합니다. Playwright는 테스트를 실행할 때마다 `127.0.0.1`의 빈 포트에 미리보기 서버를 띄웁니다. 백테스트 시나리오는 API 대역으로 응답과 요청 기록을 관리합니다.
+S3D 테스트는 [선언적 UI 상태 머신](src/s3d/README.md)에 따라 실제 컴포넌트의 이벤트 전후 상태를 검증합니다. Playwright는 테스트를 실행할 때마다 `127.0.0.1`의 빈 포트에 미리보기 서버를 띄웁니다. 백테스트 시나리오는 API 대역으로 응답과 요청 기록을 관리합니다.
 
 ## 푸시 전 검사
 
