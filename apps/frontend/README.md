@@ -17,11 +17,19 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만
 
 포인터나 좌우 방향키로 거래일을 선택하면 네 가지 모양 모두 같은 기준의 일일 손익을 표시합니다. Home과 End로 첫날과 마지막 날을 선택합니다.
 
-저장소 루트에서 다음 명령으로 프런트엔드 lint와 Playwright 테스트를 실행합니다. Playwright에 필요한 Chromium도 설치합니다.
+## 프런트엔드 테스트
 
-```sh
-./mise run frontend:test
-```
+저장소 루트에서 `./mise run frontend:test`를 실행하면 의존성과 Chromium을 설치하고 lint, Vitest, Playwright Test를 차례로 실행합니다.
+
+테스트를 따로 실행할 때는 `apps/frontend`에서 다음 명령을 사용합니다.
+
+| 검증 대상 | 파일 | 실행 환경 | 명령 |
+| --- | --- | --- | --- |
+| 순수 계산과 상태 변경 | `tests/unit/**/*.test.ts` | Vitest와 Node.js | `pnpm test:unit` |
+| S3D 스타일과 키보드 동작 | `tests/s3d/**/*.test.tsx` | Vitest Browser Mode와 Chromium | `pnpm test:s3d` |
+| 제품 화면의 사용자 시나리오 | `tests/**/*.spec.ts` | Playwright Test와 Chromium | `pnpm test:scenario` |
+
+S3D 테스트는 컴포넌트를 직접 렌더링합니다. 백테스트 시나리오는 빌드한 앱을 열고 API 대역으로 응답과 요청 기록을 관리합니다.
 
 ## 푸시 전 검사
 
