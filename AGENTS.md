@@ -7,10 +7,13 @@
 - 요구사항을 충족하는 데 필요한 최소 범위로 구현하고 [`$minimalism`](.agents/skills/minimalism/SKILL.md)을 따릅니다.
 - 커밋과 PR을 포함한 작업 절차에는 [`$workflow`](.agents/skills/workflow/SKILL.md)를 따릅니다.
 
-## Guidebook에 지침 추가 제안
+## Guidebook 지침과 제안서
 
-- 사용자가 코드 수정 방식이나 구조를 명시적으로 지정하고, 그 지침을 다른 작업에서도 반복해서 적용할 수 있거나 해당 앱의 구조에 의존한다면 Guidebook으로 정리하자고 제안합니다. 제안에는 지침을 적용할 상황과 핵심 규칙을 담습니다.
-- 이 규칙은 Steady에서 적용합니다. 이 규칙에 따라 추가하는 지침은 `guideline.yaml`의 `scope.repositories`를 `["Jeong-Rae/steady"]`로 설정합니다.
+- 프런트엔드 작업을 시작할 때 [프런트엔드 작업 가이드](.agents/guides/frontend/README.md)에서 해당 작업의 지침을 읽습니다.
+- 사용자가 코드 개선 방식을 직접 지시하거나, 작업 또는 조사 중에 재사용할 만한 프런트엔드 코드 규칙이나 Steady에서 반드시 지켜야 할 규칙을 만들거나 발견하면 저장소 루트의 `guides/suggestion/`에 Markdown 제안서를 작성합니다.
+- 제안서에는 규칙을 적용할 상황과 핵심 규칙, 근거가 된 사용자 지시나 코드 사례를 기록합니다.
+- 제안서를 작성하기 전에 `git rev-parse --git-path info/exclude`가 가리키는 파일에 `/guides/suggestion/`이 없다면 추가합니다. 제안서는 로컬에 보관합니다.
+- 제안한 지침을 Guidebook에 등록할 때는 `guideline.yaml`의 `scope.repositories`를 `["Jeong-Rae/steady"]`로 설정합니다.
 
 ## 프런트엔드 라이브러리
 
