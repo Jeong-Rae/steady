@@ -135,7 +135,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(start).toHaveAttribute('aria-invalid', 'false')
       await run.click()
       await expect(criteria).toContainText(from.replaceAll('-', '.') + ' ~ ' + to.replaceAll('-', '.'))
-      expect(api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
     async hasFailure(status: number, action: string, code: string, suggestion: string) {
