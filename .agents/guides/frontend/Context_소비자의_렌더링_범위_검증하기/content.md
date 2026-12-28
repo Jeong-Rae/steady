@@ -5,6 +5,7 @@
 ## Do Not 예시
 
 ```tsx
+// 매번 새 객체를 전달하면 투자금만 바꿔도 기간 필드가 새 Context 값을 받습니다.
 <DraftContext value={{ draft, setDraft }}>
   <InitialCashField />
   <PeriodField />
@@ -16,6 +17,7 @@
 ## Do 예시
 
 ```tsx
+// 저장소 참조가 유지되므로 초안을 편집할 때 모든 소비자에게 새 Context 값이 전달되지 않습니다.
 const [store] = useState(createDraft)
 return <DraftContext value={store}>{children}</DraftContext>
 ```
@@ -23,6 +25,7 @@ return <DraftContext value={store}>{children}</DraftContext>
 폼을 제공하는 컴포넌트에서 폼마다 저장소 참조를 유지합니다. 날짜 필드는 `use(DraftContext)`로 저장소를 얻고 시작일과 종료일만 구독합니다.
 
 ```ts
+// 두 날짜가 같으면 이전 선택 결과를 재사용해 다른 필드의 변경을 건너뜁니다.
 const dates = useStore(store, useShallow(state => pick(state, ['start', 'end'])))
 ```
 

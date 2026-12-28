@@ -11,6 +11,7 @@
 ## Do Not 예시
 
 ```tsx
+// 같은 열기와 닫기 동작을 화면마다 구현하면 중복된 함수를 관리해야 합니다.
 const [expanded, setExpanded] = useState(false)
 const toggle = () => setExpanded(value => !value)
 const collapse = () => setExpanded(false)
@@ -19,6 +20,7 @@ const collapse = () => setExpanded(false)
 ## Do 예시
 
 ```tsx
+// 설치된 훅이 전환과 닫기를 제공하므로 각 화면에 같은 조작 함수를 작성할 필요가 없습니다.
 import { useBooleanState } from 'react-simplikit'
 
 const [expanded, { toggle, setFalse: collapse }] = useBooleanState()
@@ -27,6 +29,7 @@ const [expanded, { toggle, setFalse: collapse }] = useBooleanState()
 전략별 전송 규칙은 기능에 남겨 둡니다. 속성을 제외하는 처리만 공통 함수에 맡깁니다.
 
 ```ts
+// 전략별로 보낼 필드는 이 함수가 결정하고 속성 제외는 기존 유틸리티에 맡깁니다.
 function requestConditions(draft: Conditions) {
   return draft.strategy === 'SMA_CROSSOVER' ? draft : omit(draft, ['shortPeriod', 'longPeriod'])
 }

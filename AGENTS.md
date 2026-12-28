@@ -13,6 +13,7 @@
 - 사용자가 코드 개선 방식을 직접 지시하거나, 작업 또는 조사 중에 재사용할 만한 프런트엔드 코드 규칙이나 Steady에서 반드시 지켜야 할 규칙을 만들거나 발견하면 저장소 루트의 `.agents/guides/suggestion/`에 Markdown 제안서를 작성합니다.
 - 제안서에는 적용 상황, 핵심 규칙, 근거가 된 사용자 지시나 코드 사례를 기록합니다. 여러 화면에 적용할 코드 작성 방법과 특정 도메인의 데이터나 동작에 의존하는 개선안을 구분합니다.
 - 제안서를 작성하기 전에 `git rev-parse --git-path info/exclude`가 가리키는 파일에 `/.agents/guides/suggestion/`이 없다면 추가합니다. 제안서는 로컬에 보관합니다.
+- Guidebook을 작성하거나 수정할 때는 [가이드 작성 지침](.agents/guides/authoring/예시_주석으로_판단_근거_설명하기/content.md)을 읽고 Do Not과 Do 코드 예시에 각각 판단 근거를 주석으로 답니다.
 - Guidebook에 등록할 때는 공통 작성 방법과 도메인별 개선안을 각각 필요한 코드에서 찾을 수 있도록 지침과 검색 조건을 나눕니다. `guideline.yaml`의 `scope.repositories`를 `["Jeong-Rae/steady"]`로 설정합니다.
 
 ## 프런트엔드 라이브러리

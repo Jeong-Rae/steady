@@ -5,15 +5,15 @@
 ## Do Not 예시
 
 ```tsx
+// 매도만 남기면 앞선 매수가 빠지고 초안을 읽으면 재실행 전에 기준 금액까지 바뀝니다.
 const fills = result.fills.filter(fill => fill.side === side)
 return <TradeSummary result={{ ...result, fills }} initial={draft.initialCash} />
 ```
 
-매도만 남기면 앞선 매수가 빠져 주식 보유 기간을 계산할 수 없습니다. 편집 중인 투자금을 사용하면 재실행 전에도 원금 대비 손익이 바뀝니다.
-
 ## Do 예시
 
 ```tsx
+// 전체 결과와 제출한 투자금을 요약에 전달하므로 탭을 바꿔도 보유 기간과 손익은 유지됩니다.
 <Trades pending={isFetching} fills={result?.fills} />
 <TradeSummary result={result} initial={request.initialCash} />
 ```

@@ -7,16 +7,16 @@
 ```ts
 await submit.click()
 await expect(summary).toContainText(query)
+// 화면이 먼저 바뀌면 대역에 아직 초기 요청만 남아 있어 검증이 실패합니다.
 expect(api.requests).toEqual([initial, { query }])
 ```
-
-화면이 먼저 갱신되면 기록에는 초기 요청만 남아 있을 수 있습니다. 고정된 시간만큼 기다려도 기록이 끝났다는 보장은 없습니다.
 
 ## Do 예시
 
 ```ts
 await submit.click()
 await expect(summary).toContainText(query)
+// 기록을 매번 다시 읽어 제출한 요청이 도착한 뒤 본문과 순서를 확인합니다.
 await expect.poll(() => api.requests).toEqual([initial, { query }])
 ```
 

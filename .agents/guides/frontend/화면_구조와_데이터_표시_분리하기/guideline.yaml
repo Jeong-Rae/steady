@@ -1,10 +1,10 @@
 id: steady-view-structure-frontend
 scope:
   repositories: ["Jeong-Rae/steady"]
-  languages: [tsx]
+  languages: [ts, tsx]
 when: [file_changed]
 match:
   any:
     - regex:
-        pattern: '<(?:section|article|main|h[1-6]|Suspense|ErrorBoundary)\b|\b(?:isLoading|isPending|isFetching|isError|fallback)\b|\{\w+\s*&&\s*<[A-Z]'
+        pattern: '<(?:section|article|main|h[1-6]|Suspense|ErrorBoundary)\b|<[A-Z]\w*(?:\s+\w+=|\s*/>)|\b(?:isLoading|isPending|isFetching|isError|fallback|use(?:Suspense)?Query|useQueries|function\s+use[A-Z]\w*)\b'
 content: content.md

@@ -11,6 +11,7 @@
 ## Do Not 예시
 
 ```tsx
+// 색상만 바뀌면 화면 읽기 프로그램은 어떤 거래 구분이 선택됐는지 알 수 없습니다.
 <button className={side === 'BUY' ? 'selected' : ''}>매수</button>
 ```
 
@@ -19,6 +20,7 @@
 ## Do 예시
 
 ```tsx
+// 탭과 본문에 같은 값을 연결하면 공통 UI가 선택 상태와 키보드 이동을 함께 관리합니다.
 <Tabs.Root defaultValue="ALL">
   <Tabs.List aria-label="거래 구분">
     {filters.map(({ value, label }) => (

@@ -15,6 +15,7 @@
 ## Do Not 예시
 
 ```ts
+// 일정 시간만 기다리면 응답이 먼저 도착해 대기 중 편집을 검증하지 못할 수 있습니다.
 await run.click()
 await page.waitForTimeout(500)
 await cash.fill('1000')
@@ -26,6 +27,7 @@ await expect(summary).toBeVisible()
 ## Do 예시
 
 ```ts
+// 제출 금액과 편집 금액을 다르게 지정해야 어느 값으로 손익을 계산했는지 구별할 수 있습니다.
 await investor.hasResult()
 await investor.canEditWhileRunning({
   submitted: 100_000_000,
@@ -38,6 +40,7 @@ await investor.canEditWhileRunning({
 Actor는 실행하기 전에 응답을 보류합니다. 화면이 계산 중임을 확인하면 입력을 수정하고 응답을 전달합니다.
 
 ```ts
+// 응답을 보류해 편집을 마치기 전에 요청이 끝나는 경우를 방지합니다.
 const respond = api.holdNext()
 await cash.fill(String(submitted))
 await run.click()
