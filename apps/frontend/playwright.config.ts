@@ -1,15 +1,13 @@
 import { defineConfig } from '@playwright/test'
 
-const port = 65194
-const baseURL = `http://127.0.0.1:${port}`
-
 export default defineConfig({
   testDir: 'tests',
   testMatch: '**/*.spec.ts',
   outputDir: 'node_modules/.cache/playwright-results',
   webServer: {
-    command: `pnpm exec vite build --config tests/vite.config.ts && pnpm exec vite preview --config tests/vite.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
-    url: baseURL,
+    command: 'pnpm exec vite build --config tests/vite.config.ts && pnpm exec vite preview --config tests/vite.config.ts --port 0',
+    env: { FORCE_COLOR: '0' },
+    wait: { stdout: /Local:\s+(?<preview_url>http:\/\/127\.0\.0\.1:\d+\/)/ },
   },
-  use: { baseURL },
+  use: { baseURL: process.env.PREVIEW_URL },
 })

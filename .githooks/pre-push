@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 cd "$(git rev-parse --show-toplevel)"
-exec ./mise run frontend:lint
+exec ./mise run --quiet --output summary frontend:lint
