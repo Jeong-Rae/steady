@@ -1,15 +1,15 @@
 import { amount, dateText } from '../../format'
 import type { Result } from '../../result'
 import { ValueRange, won } from '../../ValueRange'
-import { experience } from '../experience'
+import { summarizeTrades } from '../summarizeTrades'
 import './TradeSummary.css'
 
-type Stats = ReturnType<typeof experience>
+type Stats = ReturnType<typeof summarizeTrades>
 type TradeSummaryProps = { result: Result | undefined; initial: number }
 
 export function TradeSummary({ result, initial }: TradeSummaryProps) {
   const stats = result && {
-    ...experience(result, initial),
+    ...summarizeTrades(result, initial),
     date: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
   return (

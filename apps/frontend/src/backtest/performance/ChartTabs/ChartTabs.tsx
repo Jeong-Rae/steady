@@ -1,6 +1,6 @@
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
-import { lazy, useState, type ReactNode } from 'react'
+import { lazy, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
@@ -8,7 +8,7 @@ import { ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
-import { modes } from '../equity'
+import { modes, type Mode } from '../equity'
 import type { Result } from '../../result'
 
 const Chart = lazy(() => import('../Chart'))
@@ -54,20 +54,32 @@ const icons = mapValues(shapes, shape => (
   </svg>
 ))
 
-type ChartTabsProps = {
+type ChartBodyProps = {
   result: Result | undefined
   children: ReactNode
   initial: number
   cursor: number | undefined
   setCursor: (index: number) => void
-  indicators: ReactNode
 }
 
-export function ChartTabs({ result, initial, cursor, setCursor, indicators, children }: ChartTabsProps) {
+export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicators: ReactNode }) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
-  const [target, setTarget] = useState<HTMLDivElement | null>(null)
+  const [chartTarget, setChartTarget] = useState<HTMLDivElement | null>(null)
   const [rangeTarget, setRangeTarget] = useState<HTMLDivElement | null>(null)
+
+  function expandChart({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+    overlay.open(({ isOpen, unmount }) => (
+      <ExpandedChartDialog
+        open={isOpen}
+        close={unmount}
+        trigger={currentTarget}
+        setChartTarget={setChartTarget}
+        setRangeTarget={setRangeTarget}
+      />
+    ))
+  }
+
   const tabs = (
     <SegmentedControl className="chart-area" value={metric} onChange={setMetric}>
       <div className="row chart-head">
@@ -80,16 +92,7 @@ export function ChartTabs({ result, initial, cursor, setCursor, indicators, chil
         )}
       </div>
       <SegmentedControl.Content value={metric}>
-        {result ? (
-          <ErrorBoundary fallback={<div className="chart" role="alert">차트를 표시할 수 없어요.</div>}>
-            <Suspense fallback={<div className="chart" aria-busy="true" />}>
-              <Chart mode={metric === 'price' ? 'price' : mode} result={result}
-                initial={initial} cursor={cursor} setCursor={setCursor} />
-            </Suspense>
-          </ErrorBoundary>
-        ) : (
-          <div className="chart">{children}</div>
-        )}
+        <ChartBody {...chart} mode={metric === 'price' ? 'price' : mode} />
       </SegmentedControl.Content>
       <small className="attribution">
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
@@ -99,48 +102,61 @@ export function ChartTabs({ result, initial, cursor, setCursor, indicators, chil
     </SegmentedControl>
   )
 
-  const expand = (
-    <Button
-      aria-haspopup="dialog"
-      onClick={({ currentTarget }) => {
-        overlay.open(({ isOpen, unmount }) => (
-          <Dialog.Root open={isOpen} onOpenChange={unmount}>
-            <Dialog.Portal container={portalContainer(currentTarget)}>
-              <Dialog.Overlay className="chart-overlay" />
-              <Dialog.Content
-                className="panel performance-chart enlarged"
-                aria-describedby={undefined}
-                onCloseAutoFocus={event => {
-                  event.preventDefault()
-                  currentTarget.focus()
-                }}
-              >
-                <div className="row chart-title">
-                  <Dialog.Title>삼성전자</Dialog.Title>
-                  <div className="value-ranges" ref={setRangeTarget} />
-                  <Dialog.Close asChild>
-                    <Button>차트 축소</Button>
-                  </Dialog.Close>
-                </div>
-                <div className="chart-area" ref={setTarget} />
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
-        ))
-      }}
-    >
-      차트 확대
-    </Button>
-  )
-
   return (
     <>
       <div className="row">
         <h2>차트</h2>
-        {expand}
+        <Button aria-haspopup="dialog" onClick={expandChart}>차트 확대</Button>
       </div>
       {rangeTarget && createPortal(indicators, rangeTarget)}
-      {target ? createPortal(tabs, target) : tabs}
+      {chartTarget ? createPortal(tabs, chartTarget) : tabs}
     </>
+  )
+}
+
+function ChartBody({ result, children, mode, initial, cursor, setCursor }: ChartBodyProps & { mode: Mode }) {
+  if (!result) return <div className="chart">{children}</div>
+
+  return (
+    <ErrorBoundary fallback={<div className="chart" role="alert">차트를 표시할 수 없어요.</div>}>
+      <Suspense fallback={<div className="chart" aria-busy="true" />}>
+        <Chart mode={mode} result={result} initial={initial} cursor={cursor} setCursor={setCursor} />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
+type ExpandedChartDialogProps = {
+  open: boolean
+  close: () => void
+  trigger: HTMLButtonElement
+  setChartTarget: (node: HTMLDivElement | null) => void
+  setRangeTarget: (node: HTMLDivElement | null) => void
+}
+
+function ExpandedChartDialog({ open, close, trigger, setChartTarget, setRangeTarget }: ExpandedChartDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={close}>
+      <Dialog.Portal container={portalContainer(trigger)}>
+        <Dialog.Overlay className="chart-overlay" />
+        <Dialog.Content
+          className="panel performance-chart enlarged"
+          aria-describedby={undefined}
+          onCloseAutoFocus={event => {
+            event.preventDefault()
+            trigger.focus()
+          }}
+        >
+          <div className="row chart-title">
+            <Dialog.Title>삼성전자</Dialog.Title>
+            <div className="value-ranges" ref={setRangeTarget} />
+            <Dialog.Close asChild>
+              <Button>차트 축소</Button>
+            </Dialog.Close>
+          </div>
+          <div className="chart-area" ref={setChartTarget} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

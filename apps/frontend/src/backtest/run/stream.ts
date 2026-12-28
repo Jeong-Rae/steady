@@ -23,7 +23,10 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
     } catch {
       throw interrupted
     }
-    if (step?.start !== received || !step.series?.length || !Array.isArray(step.fills)) throw interrupted
+    const isNextStep = step?.start === received
+    const hasSeries = !!step?.series?.length
+    const hasFillList = Array.isArray(step?.fills)
+    if (!isNextStep || !hasSeries || !hasFillList) throw interrupted
     received += step.series.length
     yield step
     if (step.complete) return

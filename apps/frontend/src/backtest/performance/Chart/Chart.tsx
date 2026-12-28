@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
@@ -60,49 +60,54 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     }
     const values = data.map(({ time, value }) => ({ time, value }))
     const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
-    function draw() {
-      if (stock) {
-        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('line-stroke') })
-        line.setData(values)
-        return { series: line, recolor: () => line.applyOptions({ color: color('line-stroke') }) }
+    function drawSeries() {
+      switch (mode) {
+        case 'price': {
+          const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('line-stroke') })
+          line.setData(values)
+          return { series: line, recolor: () => line.applyOptions({ color: color('line-stroke') }) }
+        }
+        case 'area': {
+          const colors = () => ({ lineColor: color('line-stroke'), topColor: color('area-bg') })
+          const area = chart.addSeries(AreaSeries, { ...lineOptions, ...colors(), bottomColor: 'transparent' })
+          area.setData(values)
+          return { series: area, recolor: () => area.applyOptions(colors()) }
+        }
+        case 'baseline': {
+          const colors = () => ({
+            topLineColor: color('up-stroke'),
+            topFillColor1: color('up-area-bg'),
+            bottomLineColor: color('down-stroke'),
+            bottomFillColor2: color('down-area-bg'),
+          })
+          const baseline = chart.addSeries(BaselineSeries, {
+            ...lineOptions,
+            ...colors(),
+            baseValue: { type: 'price', price: initial },
+            topFillColor2: 'transparent',
+            bottomFillColor1: 'transparent',
+          })
+          baseline.setData(values)
+          return { series: baseline, recolor: () => baseline.applyOptions(colors()) }
+        }
+        case 'range':
+        case 'candle': {
+          const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
+          function recolor() {
+            const up = color('up-stroke')
+            const down = color('down-stroke')
+            const flat = color('flat-stroke')
+            bars.setData(data.map(({ time, open, high, low, close }) => {
+              const fill = close > open ? up : close < open ? down : flat
+              return { time, open, high, low, close, color: fill, wickColor: fill }
+            }))
+          }
+          recolor()
+          return { series: bars, recolor }
+        }
       }
-      if (mode === 'area') {
-        const colors = () => ({ lineColor: color('line-stroke'), topColor: color('area-bg') })
-        const area = chart.addSeries(AreaSeries, { ...lineOptions, ...colors(), bottomColor: 'transparent' })
-        area.setData(values)
-        return { series: area, recolor: () => area.applyOptions(colors()) }
-      }
-      if (mode === 'baseline') {
-        const colors = () => ({
-          topLineColor: color('up-stroke'),
-          topFillColor1: color('up-area-bg'),
-          bottomLineColor: color('down-stroke'),
-          bottomFillColor2: color('down-area-bg'),
-        })
-        const baseline = chart.addSeries(BaselineSeries, {
-          ...lineOptions,
-          ...colors(),
-          baseValue: { type: 'price', price: initial },
-          topFillColor2: 'transparent',
-          bottomFillColor1: 'transparent',
-        })
-        baseline.setData(values)
-        return { series: baseline, recolor: () => baseline.applyOptions(colors()) }
-      }
-      const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
-      function recolor() {
-        const up = color('up-stroke')
-        const down = color('down-stroke')
-        const flat = color('flat-stroke')
-        bars.setData(data.map(({ time, open, high, low, close }) => {
-          const fill = close > open ? up : close < open ? down : flat
-          return { time, open, high, low, close, color: fill, wickColor: fill }
-        }))
-      }
-      recolor()
-      return { series: bars, recolor }
     }
-    const { series, recolor } = draw()
+    const { series, recolor } = drawSeries()
     const observer = new MutationObserver(recolor)
     for (let scope: HTMLElement | null = node; scope; scope = scope.parentElement) {
       observer.observe(scope, { attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'] })
@@ -128,6 +133,28 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       chart.remove()
     }
   }, [data, initial, mode, stock, setCursor])
+
+  function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    let next: number
+    switch (event.key) {
+      case 'Home':
+        next = 0
+        break
+      case 'End':
+        next = last
+        break
+      case 'ArrowLeft':
+        next = index - 1
+        break
+      case 'ArrowRight':
+        next = index + 1
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    inspect.current?.(clamp(next, 0, last))
+  }
 
   const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
   return (
@@ -164,13 +191,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
         aria-valuemax={last}
         aria-valuenow={index}
         aria-valuetext={day.time + ' ' + amount(day.value) + '원' + (stock ? '' : ' 일일 손익 ' + profit)}
-        onKeyDown={(event) => {
-          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-          event.preventDefault()
-          const next = event.key === 'Home' ? 0 : event.key === 'End' ? last
-            : index + (event.key === 'ArrowLeft' ? -1 : 1)
-          inspect.current?.(clamp(next, 0, last))
-        }}
+        onKeyDown={selectTradingDayWithKeyboard}
       />
     </>
   )
