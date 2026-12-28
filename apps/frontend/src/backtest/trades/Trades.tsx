@@ -5,12 +5,12 @@ import { filters } from './filters'
 import { TradeTable } from './TradeTable'
 import './Trades.css'
 
-export function Trades({ fills, pending }: { fills: Fill[]; pending: boolean }) {
+export function Trades({ fills, pending }: { fills: Fill[] | undefined; pending: boolean }) {
   return (
     <section className="panel trades" aria-label="거래 내역">
       <div className="row">
         <h2>
-          거래 내역 <small><Numeral>{fills.length}</Numeral>건</small>
+          거래 내역 {fills && <small><Numeral>{fills.length}</Numeral>건</small>}
         </h2>
       </div>
       <SegmentedControl defaultValue="ALL" className="trade-list">
@@ -21,7 +21,7 @@ export function Trades({ fills, pending }: { fills: Fill[]; pending: boolean }) 
         </SegmentedControl.List>
         {filters.map(filter => (
           <SegmentedControl.Content key={filter.value} value={filter.value}>
-            <TradeTable fills={fills} pending={pending} filter={filter} />
+            {fills && <TradeTable fills={fills} pending={pending} filter={filter} />}
           </SegmentedControl.Content>
         ))}
       </SegmentedControl>

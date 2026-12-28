@@ -18,11 +18,25 @@ type ResultsProps = {
 }
 
 export function Results({ request, data, isFetching, error, refetch, edit }: ResultsProps) {
+  const result = error ? undefined : data
+  return (
+    <>
+      <PerformanceChart request={request} result={result}>
+        <ResultMessage error={error} refetch={refetch} edit={edit} />
+      </PerformanceChart>
+      <Trades pending={isFetching} fills={result?.fills} />
+      <TradeSummary result={result} initial={request.initialCash} />
+      <Valuation pending={isFetching} request={request} result={result} />
+    </>
+  )
+}
+
+function ResultMessage({ error, refetch, edit }: Pick<ResultsProps, 'error' | 'refetch' | 'edit'>) {
   if (error) {
     const action = error instanceof BacktestFailure ? error.action : 'RETRY'
 
     return (
-      <div className="panel message" role="alert">
+      <div className="message" role="alert">
         {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
         {action === 'RETRY' ? (
           <RetryButton retry={refetch} />
@@ -34,19 +48,9 @@ export function Results({ request, data, isFetching, error, refetch, edit }: Res
       </div>
     )
   }
-  if (!data) {
-    return (
-      <Delay ms={150}>
-        <output className="panel message">백테스트 결과를 계산하고 있어요.</output>
-      </Delay>
-    )
-  }
   return (
-    <>
-      <PerformanceChart request={request} result={data} />
-      <Trades pending={isFetching} fills={data.fills} />
-      <TradeSummary result={data} initial={request.initialCash} />
-      <Valuation pending={isFetching} request={request} result={data} />
-    </>
+    <Delay ms={150}>
+      <output className="message">백테스트 결과를 계산하고 있어요.</output>
+    </Delay>
   )
 }

@@ -4,7 +4,7 @@ import { lazy, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
-import { Suspense } from '@suspensive/react'
+import { ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
@@ -55,14 +55,15 @@ const icons = mapValues(shapes, shape => (
 ))
 
 type ChartTabsProps = {
-  result: Result
+  result: Result | undefined
+  children: ReactNode
   initial: number
   cursor: number | undefined
   setCursor: (index: number) => void
   indicators: ReactNode
 }
 
-export function ChartTabs({ result, initial, cursor, setCursor, indicators }: ChartTabsProps) {
+export function ChartTabs({ result, initial, cursor, setCursor, indicators, children }: ChartTabsProps) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
@@ -78,14 +79,18 @@ export function ChartTabs({ result, initial, cursor, setCursor, indicators }: Ch
           <Select label="차트 모양" value={mode} options={modes} icons={icons} onChange={setMode} />
         )}
       </div>
-      <Suspense fallback={<div className="chart" aria-busy="true" />}>
-        <SegmentedControl.Content value="equity">
-          <Chart mode={mode} result={result} initial={initial} cursor={cursor} setCursor={setCursor} />
-        </SegmentedControl.Content>
-        <SegmentedControl.Content value="price">
-          <Chart mode="price" result={result} initial={initial} cursor={cursor} setCursor={setCursor} />
-        </SegmentedControl.Content>
-      </Suspense>
+      <SegmentedControl.Content value={metric}>
+        {result ? (
+          <ErrorBoundary fallback={<div className="chart" role="alert">차트를 표시할 수 없어요.</div>}>
+            <Suspense fallback={<div className="chart" aria-busy="true" />}>
+              <Chart mode={metric === 'price' ? 'price' : mode} result={result}
+                initial={initial} cursor={cursor} setCursor={setCursor} />
+            </Suspense>
+          </ErrorBoundary>
+        ) : (
+          <div className="chart">{children}</div>
+        )}
+      </SegmentedControl.Content>
       <small className="attribution">
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
         <a href="https://www.tradingview.com/">TradingView, Inc.</a>{' '}

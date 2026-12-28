@@ -6,19 +6,13 @@
     grid-column: 2 / -1;
   }
 }
-.backtest > .message {
-  grid-column: 2 / -1;
+.performance-chart .message {
   justify-content: center;
   gap: 18px;
   font-size: var(--font-s);
   color: var(--s3d-comp-page-description-fg);
-  min-height: 220px;
+  height: 100%;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-}
-@media (max-width: 960px) {
-  .backtest > .message {
-    grid-column: 1;
-  }
 }
