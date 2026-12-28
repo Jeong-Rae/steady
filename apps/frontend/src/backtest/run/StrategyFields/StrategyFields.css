@@ -9,6 +9,6 @@
     font-size: 18px;
   }
   .period-input:has([aria-invalid='true']) {
-    --s3d-comp-form-border: var(--s3d-comp-form-error);
+    --s3d-comp-form-stroke: var(--s3d-comp-form-stroke-error);
   }
 }

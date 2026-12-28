@@ -1,3 +1,4 @@
+import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
 import { lazy, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -12,9 +13,9 @@ import type { Result } from '../../result'
 
 const Chart = lazy(() => import('../Chart'))
 
-const up = 'var(--s3d-comp-chart-up)'
-const down = 'var(--s3d-comp-chart-down)'
-const line = 'var(--s3d-comp-chart-line)'
+const up = 'var(--s3d-comp-chart-up-stroke)'
+const down = 'var(--s3d-comp-chart-down-stroke)'
+const line = 'var(--s3d-comp-chart-line-stroke)'
 
 const shapes = {
   range: (
@@ -39,7 +40,7 @@ const shapes = {
   ),
   baseline: (
     <>
-      <path stroke="var(--s3d-comp-chart-label)" strokeDasharray="2 2" d="M2 9H16" />
+      <path stroke="var(--s3d-comp-chart-label-fg)" strokeDasharray="2 2" d="M2 9H16" />
       <path stroke={down} d="M2 9L5 14L9 9" />
       <path stroke={up} d="M9 9L13 4L16 7" />
     </>
@@ -93,7 +94,7 @@ export function ChartTabs({ result, initial }: { result: Result; initial: number
         onClick={({ currentTarget }) => {
           overlay.open(({ isOpen, unmount }) => (
             <Dialog.Root open={isOpen} onOpenChange={unmount}>
-              <Dialog.Portal>
+              <Dialog.Portal container={portalContainer(currentTarget)}>
                 <Dialog.Overlay className="chart-overlay" />
                 <Dialog.Content
                   className="panel performance-chart enlarged"

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { portalContainer } from '../portalContainer'
+import { useRef, useState, type ReactNode } from 'react'
 import { useBooleanState } from 'react-simplikit'
 import styles from './Select.module.css'
 import * as R from '@radix-ui/react-select'
@@ -18,11 +19,21 @@ export function Select<T extends string>({
   icons?: Record<T, ReactNode>
   onChange: (value: T) => void
 }) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [container, setContainer] = useState<HTMLElement>()
   const [pointerSelected, { setTrue: markPointerSelection, setFalse: clearPointerSelection }] = useBooleanState()
 
   return (
-    <R.Root disabled={disabled} value={value} onValueChange={onChange}>
+    <R.Root
+      disabled={disabled}
+      value={value}
+      onValueChange={onChange}
+      onOpenChange={open => {
+        if (open && trigger.current) setContainer(portalContainer(trigger.current))
+      }}
+    >
       <R.Trigger
+        ref={trigger}
         aria-label={icons ? label + ': ' + options[value] : label}
         title={icons && label + ': ' + options[value]}
         data-pointer-selected={pointerSelected || undefined}
@@ -32,7 +43,7 @@ export function Select<T extends string>({
       >
         {icons ? icons[value] : <R.Value />}
       </R.Trigger>
-      <R.Portal>
+      <R.Portal container={container}>
         <R.Content
           className={styles.menu}
           data-icons={icons ? '' : undefined}

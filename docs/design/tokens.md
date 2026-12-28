@@ -6,20 +6,37 @@
 
 ```mermaid
 flowchart LR
-    brand["Brand · a3"] --> base["Base · brand-600"]
-    palette["팔레트 · a3-600"] --> base
-    base --> semantic["Semantic · fill-brand"]
+    brand["Brand · s3d-indigo"] --> base["Base · brand-600"]
+    palette["팔레트 · s3d-indigo-600"] --> base
+    base --> semantic["Semantic · bg-brand-solid"]
     mode["Theme · investing"] --> semantic
-    semantic --> component["Component · button-primary-background"]
+    semantic --> component["Component · button-brand-solid-bg"]
     component --> button["Shape · 주요 버튼 배경"]
 ```
 
 | CSS 접두사 | 책임 | 예시 |
 | --- | --- | --- |
-| `--s3d-raw-` | 팔레트의 색상값 | `a3-600` |
+| `--s3d-raw-` | 팔레트의 색상값 | `s3d-indigo-600` |
 | `--s3d-base-` | 팔레트 역할과 단계 연결 | `brand-600` |
-| `--s3d-sem-` | 모드별 색상 역할 | `fill-brand` |
-| `--s3d-comp-` | 컴포넌트와 상태 | `button-primary-background` |
+| `--s3d-sem-` | 모드별 색상 역할 | `bg-brand-solid` |
+| `--s3d-comp-` | 컴포넌트와 상태 | `button-brand-solid-bg` |
+
+### 이름과 참조 규칙
+
+```text
+--s3d-raw-{palette}-{step}
+--s3d-base-{role}-{step}
+--s3d-sem-{property}-{role}[-{variant}][-{state}]
+--s3d-comp-{component}[-{role}][-{variant}][-{slot}]-{property}[-{state}]
+```
+
+배경에는 `bg`, 글자와 아이콘에는 `fg`, 경계선과 차트 선에는 `stroke`를 씁니다. 기본 상태는 생략합니다. 컴포넌트 안에서 부분을 구별할 때만 `slot`을 붙입니다. 예를 들어 차트의 선은 `chart-line-stroke`, 영역은 `chart-area-bg`입니다.
+
+Semantic은 Base에서 색상 단계를 선택합니다. 화면과 차트는 Component 토큰을 사용합니다. 새 변형은 실제로 사용하는 조합만 구현합니다.
+
+### 적용 범위
+
+브랜드와 테마는 각각 가장 가까운 상위 설정을 따릅니다. 포털은 같은 설정을 상속하도록 해당 범위 안에 엽니다.
 
 | 적용 범위 | 속성 | 결정하는 값 |
 | --- | --- | --- |
@@ -32,8 +49,8 @@ flowchart LR
 
 | 단계 | 입력 | 결과 |
 | --- | --- | --- |
-| 요소와 상태 확인 | 컴포넌트, 상태, CSS 속성 | Component 참조 선택. 공통 입력의 초점은 `form-focus` 재사용 |
-| 모드별 값 확인 | Semantic 참조표 | 역할·단계·불투명도 결정. `fill-brand-hover`는 Standard 600, Investing 700 |
+| 요소와 상태 확인 | 컴포넌트, 상태, CSS 속성 | Component 참조 선택. 공통 입력의 초점은 `form-stroke-focus` 재사용 |
+| 모드별 값 확인 | Semantic 참조표 | 역할·단계·불투명도 결정. `bg-brand-solid-hover`는 Standard 600, Investing 700 |
 | 팔레트 단계 연결 | 필요한 단계의 OKLCH와 sRGB HEX | `--s3d-raw-*`에 HEX 추가. 브랜드 단계는 세 팔레트에 추가하고 `--s3d-base-brand-*`로 연결 |
 | Semantic 정의 | Base 참조와 불투명도 | `--s3d-sem-*`에 역할 추가. 불투명도는 `color-mix` 적용 |
 | Component 연결 | Semantic 참조 | `--s3d-comp-*`를 UI·차트에서 사용. 공통 UI는 `*.meta.ts`의 `tokens.color`에도 기록 |

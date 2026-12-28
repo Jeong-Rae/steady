@@ -1,11 +1,11 @@
 # Steady 색상 시스템
 
-`Brand × Theme`에서 Brand는 팔레트를 고르고 Theme은 색상 단계를 정합니다. 기본값은 `a3 × investing`이며 두 모드는 밝은 화면에 적용합니다.
+`Brand × Theme`에서 Brand는 팔레트를 고르고 Theme은 색상 단계를 정합니다. 기본값은 `s3d-indigo × investing`이며 두 모드는 밝은 화면에 적용합니다.
 
 | Brand | ID | Standard 500 | Investing 600 |
 |---|---|---|---|
 | EPV | `epv` | `#7B80FF` | `#706EFF` |
-| S3D Indigo (A3) | `a3` | `#5769E3` | `#4C59D7` |
+| S3D Indigo | `s3d-indigo` | `#5769E3` | `#4C59D7` |
 | Deep Indigo | `deep` | `#3E488D` | `#374087` |
 
 ## 팔레트 역할과 시장 색상
@@ -36,120 +36,130 @@
 
 | Semantic token | Standard | Investing |
 |---|---|---|
-| `surface-canvas` | `neutral-100` | `neutral-100` |
-| `surface-default` | `#FFFFFF` | `#FFFFFF` |
-| `surface-raised` | `#FFFFFF` | `#FFFFFF` |
-| `text-primary` | `neutral-900` | `neutral-900` |
-| `text-secondary` | `neutral-700` | `neutral-700` |
-| `text-tertiary` | `neutral-600` | `neutral-600` |
-| `text-placeholder` | `neutral-500` | `neutral-500` |
-| `border-default` | `neutral-200` | `neutral-200` |
-| `border-input` | `neutral-300` | `neutral-300` |
-| `fill-brand` | `brand-500` | `brand-600` |
-| `fill-brand-hover` | `brand-600` | `brand-700` |
-| `fill-brand-pressed` | `brand-600` | `brand-800` |
-| `fill-brand-disabled` | `brand-300` / 70% | `brand-300` / 70% |
-| `fill-brand-strong` | `brand-600` | `brand-700` |
-| `fill-brand-weak` | `brand-300` / 15% | `brand-300` / 15% |
-| `fill-brand-weak-hover` | `brand-300` / 34% | `brand-300` / 34% |
-| `fill-brand-weak-pressed` | `brand-300` / 34% | `brand-300` / 34% |
-| `fill-brand-subtle` | `brand-500` / 9% | `brand-600` / 9% |
-| `text-brand` | `brand-500` | `brand-600` |
-| `text-on-brand` | `#FFFFFF` | `#FFFFFF` |
-| `fill-transparent` | `transparent` | `transparent` |
-| `border-brand-focus` | `brand-500` | `brand-600` |
-| `fill-neutral` | `neutral-100` | `neutral-100` |
-| `fill-neutral-hover` | `neutral-200` | `neutral-200` |
-| `text-on-neutral` | `neutral-700` | `neutral-700` |
-| `chart-brand` | `brand-500` | `brand-600` |
-| `chart-brand-area` | `brand-500` / 12% | `brand-600` / 12% |
-| `fill-success` | `success-500` | `success-600` |
-| `fill-success-hover` | `success-600` | `success-700` |
-| `fill-success-pressed` | `success-600` | `success-800` |
-| `fill-success-weak` | `success-300` / 15% | `success-300` / 15% |
-| `text-success` | `success-500` | `success-600` |
-| `text-on-success` | `#FFFFFF` | `#FFFFFF` |
-| `chart-success` | `success-500` | `success-600` |
-| `fill-danger` | `danger-500` | `danger-600` |
-| `fill-danger-hover` | `danger-600` | `danger-700` |
-| `fill-danger-pressed` | `danger-600` | `danger-800` |
-| `fill-danger-weak` | `danger-300` / 15% | `danger-300` / 15% |
-| `text-danger` | `danger-500` | `danger-600` |
-| `text-on-danger` | `#FFFFFF` | `#FFFFFF` |
-| `chart-danger` | `danger-500` | `danger-600` |
-| `fill-market-up` | `market-up-500` | `market-up-600` |
-| `fill-market-up-hover` | `market-up-600` | `market-up-700` |
-| `fill-market-up-pressed` | `market-up-600` | `market-up-800` |
-| `fill-market-up-weak` | `market-up-300` / 15% | `market-up-300` / 15% |
-| `text-market-up` | `market-up-500` | `market-up-600` |
-| `text-on-market-up` | `#FFFFFF` | `#FFFFFF` |
-| `chart-market-up` | `market-up-500` | `market-up-600` |
-| `fill-market-down` | `market-down-500` | `market-down-600` |
-| `fill-market-down-hover` | `market-down-600` | `market-down-700` |
-| `fill-market-down-pressed` | `market-down-600` | `market-down-800` |
-| `fill-market-down-weak` | `market-down-300` / 15% | `market-down-300` / 15% |
-| `text-market-down` | `market-down-500` | `market-down-600` |
-| `text-on-market-down` | `#FFFFFF` | `#FFFFFF` |
-| `chart-market-down` | `market-down-500` | `market-down-600` |
+| `bg-canvas` | `neutral-100` | `neutral-100` |
+| `bg-surface` | `#FFFFFF` | `#FFFFFF` |
+| `bg-surface-raised` | `#FFFFFF` | `#FFFFFF` |
+| `fg-neutral` | `neutral-900` | `neutral-900` |
+| `fg-neutral-muted` | `neutral-700` | `neutral-700` |
+| `fg-neutral-subtle` | `neutral-600` | `neutral-600` |
+| `fg-placeholder` | `neutral-500` | `neutral-500` |
+| `stroke-neutral-subtle` | `neutral-200` | `neutral-200` |
+| `stroke-neutral-weak` | `neutral-300` | `neutral-300` |
+| `stroke-neutral-weak-hover` | `neutral-500` | `neutral-500` |
+| `bg-brand-solid` | `brand-500` | `brand-600` |
+| `bg-brand-solid-hover` | `brand-600` | `brand-700` |
+| `bg-brand-solid-pressed` | `brand-600` | `brand-800` |
+| `bg-brand-solid-disabled` | `brand-300` / 70% | `brand-300` / 70% |
+| `bg-brand-strong` | `brand-600` | `brand-700` |
+| `bg-brand-weak` | `brand-300` / 15% | `brand-300` / 15% |
+| `bg-brand-weak-hover` | `brand-300` / 34% | `brand-300` / 34% |
+| `bg-brand-weak-pressed` | `brand-300` / 34% | `brand-300` / 34% |
+| `bg-brand-subtle` | `brand-500` / 9% | `brand-600` / 9% |
+| `fg-brand` | `brand-500` | `brand-600` |
+| `fg-on-brand-solid` | `#FFFFFF` | `#FFFFFF` |
+| `bg-transparent` | `transparent` | `transparent` |
+| `stroke-brand-focus` | `brand-500` | `brand-600` |
+| `bg-neutral-weak` | `neutral-100` | `neutral-100` |
+| `bg-neutral-weak-hover` | `neutral-200` | `neutral-200` |
+| `bg-neutral-weak-pressed` | `neutral-300` | `neutral-300` |
+| `fg-on-neutral-weak` | `neutral-700` | `neutral-700` |
+| `stroke-brand-solid` | `brand-500` | `brand-600` |
+| `bg-success-solid` | `success-500` | `success-600` |
+| `bg-success-solid-hover` | `success-600` | `success-700` |
+| `bg-success-solid-pressed` | `success-600` | `success-800` |
+| `bg-success-weak` | `success-300` / 15% | `success-300` / 15% |
+| `fg-success` | `success-500` | `success-600` |
+| `fg-on-success-solid` | `#FFFFFF` | `#FFFFFF` |
+| `stroke-success` | `success-500` | `success-600` |
+| `bg-danger-solid` | `danger-500` | `danger-600` |
+| `bg-danger-solid-hover` | `danger-600` | `danger-700` |
+| `bg-danger-solid-pressed` | `danger-600` | `danger-800` |
+| `bg-danger-weak` | `danger-300` / 15% | `danger-300` / 15% |
+| `fg-danger` | `danger-500` | `danger-600` |
+| `fg-on-danger-solid` | `#FFFFFF` | `#FFFFFF` |
+| `stroke-danger` | `danger-500` | `danger-600` |
+| `bg-market-up-solid` | `market-up-500` | `market-up-600` |
+| `bg-market-up-solid-hover` | `market-up-600` | `market-up-700` |
+| `bg-market-up-solid-pressed` | `market-up-600` | `market-up-800` |
+| `bg-market-up-weak` | `market-up-300` / 15% | `market-up-300` / 15% |
+| `fg-market-up` | `market-up-500` | `market-up-600` |
+| `fg-on-market-up-solid` | `#FFFFFF` | `#FFFFFF` |
+| `stroke-market-up` | `market-up-500` | `market-up-600` |
+| `bg-market-down-solid` | `market-down-500` | `market-down-600` |
+| `bg-market-down-solid-hover` | `market-down-600` | `market-down-700` |
+| `bg-market-down-solid-pressed` | `market-down-600` | `market-down-800` |
+| `bg-market-down-weak` | `market-down-300` / 15% | `market-down-300` / 15% |
+| `fg-market-down` | `market-down-500` | `market-down-600` |
+| `fg-on-market-down-solid` | `#FFFFFF` | `#FFFFFF` |
+| `stroke-market-down` | `market-down-500` | `market-down-600` |
 
 ## Component Tokens
 
-Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
+두 테마에서 같은 Component 토큰은 같은 Semantic 토큰을 참조합니다. 차트 영역은 해당 선 색상의 불투명도를 12%로 낮춰 표시합니다. 아래 표에는 설계 단계의 변형도 포함합니다.
 
-| Component token | Semantic 참조 |
+| Component token | 참조 |
 |---|---|
-| `button-primary-background` | `fill-brand` |
-| `button-primary-hover` | `fill-brand-hover` |
-| `button-primary-pressed` | `fill-brand-pressed` |
-| `button-primary-disabled` | `fill-brand-disabled` |
-| `button-primary-foreground` | `text-on-brand` |
-| `button-primary-focus` | `border-brand-focus` |
-| `button-strong-background` | `fill-brand-strong` |
-| `button-strong-foreground` | `text-on-brand` |
-| `button-strong-focus` | `border-brand-focus` |
-| `button-weak-background` | `fill-brand-weak` |
-| `button-weak-hover` | `fill-brand-weak-hover` |
-| `button-weak-pressed` | `fill-brand-weak-pressed` |
-| `button-weak-foreground` | `text-brand` |
-| `button-weak-focus` | `border-brand-focus` |
-| `button-ghost-background` | `fill-transparent` |
-| `button-ghost-hover` | `fill-brand-weak` |
-| `button-ghost-foreground` | `text-brand` |
-| `button-ghost-focus` | `border-brand-focus` |
-| `button-secondary-background` | `fill-neutral` |
-| `button-secondary-hover` | `fill-neutral-hover` |
-| `button-secondary-foreground` | `text-on-neutral` |
-| `badge-weak-background` | `fill-brand-weak` |
-| `badge-weak-foreground` | `text-brand` |
-| `badge-fill-background` | `fill-brand` |
-| `badge-fill-foreground` | `text-on-brand` |
-| `button-follow-background` | `fill-brand-subtle` |
-| `button-follow-foreground` | `text-brand` |
-| `form-background` | `surface-default` |
-| `form-foreground` | `text-primary` |
-| `form-placeholder` | `text-placeholder` |
-| `form-border` | `border-input` |
-| `form-focus` | `border-brand-focus` |
-| `chart-line` | `chart-brand` |
-| `chart-area` | `chart-brand-area` |
-| `chart-up` | `chart-market-up` |
-| `chart-down` | `chart-market-down` |
-| `button-success-background` | `fill-success` |
-| `button-success-hover` | `fill-success-hover` |
-| `button-success-pressed` | `fill-success-pressed` |
-| `button-success-foreground` | `text-on-success` |
-| `button-danger-background` | `fill-danger` |
-| `button-danger-hover` | `fill-danger-hover` |
-| `button-danger-pressed` | `fill-danger-pressed` |
-| `button-danger-foreground` | `text-on-danger` |
-| `button-market-up-background` | `fill-market-up` |
-| `button-market-up-hover` | `fill-market-up-hover` |
-| `button-market-up-pressed` | `fill-market-up-pressed` |
-| `button-market-up-foreground` | `text-on-market-up` |
-| `button-market-down-background` | `fill-market-down` |
-| `button-market-down-hover` | `fill-market-down-hover` |
-| `button-market-down-pressed` | `fill-market-down-pressed` |
-| `button-market-down-foreground` | `text-on-market-down` |
+| `button-brand-solid-bg` | `bg-brand-solid` |
+| `button-brand-solid-bg-hover` | `bg-brand-solid-hover` |
+| `button-brand-solid-bg-pressed` | `bg-brand-solid-pressed` |
+| `button-brand-solid-bg-disabled` | `bg-brand-solid-disabled` |
+| `button-brand-solid-fg` | `fg-on-brand-solid` |
+| `button-brand-solid-stroke-focus` | `stroke-brand-focus` |
+| `button-brand-strong-bg` | `bg-brand-strong` |
+| `button-brand-strong-fg` | `fg-on-brand-solid` |
+| `button-brand-strong-stroke-focus` | `stroke-brand-focus` |
+| `button-brand-weak-bg` | `bg-brand-weak` |
+| `button-brand-weak-bg-hover` | `bg-brand-weak-hover` |
+| `button-brand-weak-bg-pressed` | `bg-brand-weak-pressed` |
+| `button-brand-weak-fg` | `fg-brand` |
+| `button-brand-weak-stroke-focus` | `stroke-brand-focus` |
+| `button-brand-ghost-bg` | `bg-transparent` |
+| `button-brand-ghost-bg-hover` | `bg-brand-weak` |
+| `button-brand-ghost-fg` | `fg-brand` |
+| `button-brand-ghost-stroke-focus` | `stroke-brand-focus` |
+| `button-neutral-weak-bg` | `bg-neutral-weak` |
+| `button-neutral-weak-bg-hover` | `bg-neutral-weak-hover` |
+| `button-neutral-weak-fg` | `fg-on-neutral-weak` |
+| `badge-brand-weak-bg` | `bg-brand-weak` |
+| `badge-brand-weak-fg` | `fg-brand` |
+| `badge-brand-solid-bg` | `bg-brand-solid` |
+| `badge-brand-solid-fg` | `fg-on-brand-solid` |
+| `button-brand-subtle-bg` | `bg-brand-subtle` |
+| `button-brand-subtle-fg` | `fg-brand` |
+| `badge-buy-fg` | `fg-market-up` |
+| `badge-buy-bg` | `bg-market-up-weak` |
+| `badge-sell-fg` | `fg-market-down` |
+| `badge-sell-bg` | `bg-market-down-weak` |
+| `page-bg` | `bg-canvas` |
+| `page-fg` | `fg-neutral` |
+| `panel-bg` | `bg-surface` |
+| `form-bg` | `bg-surface` |
+| `form-fg` | `fg-neutral` |
+| `form-placeholder-fg` | `fg-placeholder` |
+| `form-stroke` | `stroke-neutral-weak` |
+| `form-stroke-focus` | `stroke-brand-focus` |
+| `chart-line-stroke` | `stroke-brand-solid` |
+| `chart-area-bg` | `chart-line-stroke` / 12% |
+| `chart-up-area-bg` | `chart-up-stroke` / 12% |
+| `chart-down-area-bg` | `chart-down-stroke` / 12% |
+| `chart-up-stroke` | `stroke-market-up` |
+| `chart-down-stroke` | `stroke-market-down` |
+| `button-success-solid-bg` | `bg-success-solid` |
+| `button-success-solid-bg-hover` | `bg-success-solid-hover` |
+| `button-success-solid-bg-pressed` | `bg-success-solid-pressed` |
+| `button-success-solid-fg` | `fg-on-success-solid` |
+| `button-danger-solid-bg` | `bg-danger-solid` |
+| `button-danger-solid-bg-hover` | `bg-danger-solid-hover` |
+| `button-danger-solid-bg-pressed` | `bg-danger-solid-pressed` |
+| `button-danger-solid-fg` | `fg-on-danger-solid` |
+| `button-market-up-solid-bg` | `bg-market-up-solid` |
+| `button-market-up-solid-bg-hover` | `bg-market-up-solid-hover` |
+| `button-market-up-solid-bg-pressed` | `bg-market-up-solid-pressed` |
+| `button-market-up-solid-fg` | `fg-on-market-up-solid` |
+| `button-market-down-solid-bg` | `bg-market-down-solid` |
+| `button-market-down-solid-bg-hover` | `bg-market-down-solid-hover` |
+| `button-market-down-solid-bg-pressed` | `bg-market-down-solid-pressed` |
+| `button-market-down-solid-fg` | `fg-on-market-down-solid` |
 
 ## Base 팔레트
 
@@ -176,9 +186,9 @@ Component 토큰은 두 Theme에서 동일한 Semantic을 참조합니다.
 | 800 | `#5C4AF1` | 0.5363238269 | 0.2375903537 | 279.59205941 |
 | 900 | `#5243D2` | 0.4910979559 | 0.2096252395 | 280.08539421 |
 
-### S3D Indigo (A3)
+### S3D Indigo
 
-팔레트 ID: `a3` · 브랜드
+팔레트 ID: `s3d-indigo` · 브랜드
 
 | Step | sRGB HEX | OKLCH L | C | H(°) |
 |---:|---|---:|---:|---:|
