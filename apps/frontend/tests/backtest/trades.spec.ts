@@ -1,5 +1,14 @@
 import { test } from './investor'
 
+test('응답 전에 매도를 선택하면 요약 항목을 유지하고 매도 체결만 채운다', async ({ investor }) => {
+  await investor.canSelectWhileLoading({
+    side: '매도',
+    headings: ['일별 손익', '원금과 비교', '최대 낙폭과 회복', '주식 보유', '체결가 범위와 평균'],
+    dailyProfit: /일별 손익.*4거래일 중 보합 1일/,
+    cells: ['2025.01.06', '125', '83,000원', '10,375,000원'],
+  })
+})
+
 test('거래 구분을 바꾸면 해당 체결과 거래 금액만 표시한다', async ({ investor }) => {
   await investor.hasResult()
 

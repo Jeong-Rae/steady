@@ -1,5 +1,5 @@
 import { closingShares, dailyProfit } from '../daily'
-import { mean, sumBy } from 'es-toolkit'
+import { mean, partition, sumBy } from 'es-toolkit'
 import type { Fill, Point, Result } from '../result'
 
 function outcomes(profits: number[], direction: 1 | -1) {
@@ -78,11 +78,14 @@ function prices(fills: Fill[]) {
 export function experience(result: Result, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
-  const buys = fills.filter(fill => fill.side === 'BUY')
-  const sells = fills.filter(fill => fill.side === 'SELL')
+  const [buys, sells] = partition(fills, fill => fill.side === 'BUY')
+  const gain = outcomes(profits, 1)
+  const loss = outcomes(profits, -1)
   return {
-    gain: outcomes(profits, 1),
-    loss: outcomes(profits, -1),
+    days: series.length,
+    flat: series.length - gain.days - loss.days,
+    gain,
+    loss,
     above: series.filter(day => day.equity > initial).length,
     below: series.filter(day => day.equity < initial).length,
     drop: drawdown(series, initial),
