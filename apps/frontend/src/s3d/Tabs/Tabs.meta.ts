@@ -17,13 +17,13 @@ export default {
   },
   tokens: {
     color: {
-      'tabs-background': '--s3d-sem-fill-neutral',
-      'tabs-border': '--s3d-sem-border-default',
-      'tabs-foreground': '--s3d-sem-text-tertiary',
-      'tabs-hover': '--s3d-sem-fill-neutral-hover',
-      'tabs-active-background': '--s3d-sem-surface-raised',
-      'tabs-active-foreground': '--s3d-sem-text-primary',
-      'tabs-shadow': '--s3d-sem-shadow-default',
+      'tabs-bg': '--s3d-sem-bg-neutral-weak',
+      'tabs-stroke': '--s3d-sem-stroke-neutral-subtle',
+      'tabs-fg': '--s3d-sem-fg-neutral-subtle',
+      'tabs-bg-hover': '--s3d-sem-bg-neutral-weak-hover',
+      'tabs-bg-selected': '--s3d-sem-bg-surface-raised',
+      'tabs-fg-selected': '--s3d-sem-fg-neutral',
+      'tabs-shadow-bg': '--s3d-sem-bg-shadow',
     },
   },
   aiHints: {

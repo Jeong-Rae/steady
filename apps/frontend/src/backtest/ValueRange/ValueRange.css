@@ -16,7 +16,7 @@
   align-items: center;
   text-align: right;
   span:first-child {
-    color: var(--s3d-comp-page-caption);
+    color: var(--s3d-comp-page-caption-fg);
     text-align: left;
     white-space: nowrap;
   }
@@ -27,7 +27,7 @@
 .range-track {
   position: relative;
   height: 4px;
-  background: var(--s3d-comp-panel-border);
+  background: var(--s3d-comp-panel-stroke);
   border-radius: 4px;
   meter {
     position: absolute;
@@ -43,7 +43,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--s3d-comp-chart-line);
+    background: var(--s3d-comp-chart-line-stroke);
   }
 }
 .performance-chart .value-ranges {

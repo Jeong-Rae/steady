@@ -7,15 +7,15 @@
   gap: var(--space-s) var(--space-xl);
   @container (min-width: 851px) {
     > div:nth-child(-n+2) { grid-row: span 2; }
-    > div:last-child { border-top: 1px solid var(--s3d-comp-panel-border); }
+    > div:last-child { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   @container (max-width: 850px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    > div:nth-child(n+3) { border-top: 1px solid var(--s3d-comp-panel-border); }
+    > div:nth-child(n+3) { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   @container (max-width: 570px) {
     grid-template-columns: minmax(0, 1fr);
-    > div + div { border-top: 1px solid var(--s3d-comp-panel-border); }
+    > div + div { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   font-size: 12px;
   font-weight: 500;
@@ -23,7 +23,7 @@
   font-variant-numeric: tabular-nums;
   small, summary, .comparison > :first-child, .comparison:first-child {
     font-size: inherit;
-    color: var(--s3d-comp-page-caption);
+    color: var(--s3d-comp-page-caption-fg);
   }
   summary {
     cursor: pointer;
@@ -41,7 +41,7 @@
     padding: 10px 0 5px;
     &:not(:first-child) {
       margin-top: 10px;
-      border-top: 1px solid var(--s3d-comp-panel-border);
+      border-top: 1px solid var(--s3d-comp-panel-stroke);
     }
     small { font-size: 12px; }
   }
@@ -67,12 +67,12 @@
   position: relative;
   height: 6px;
   border-radius: 6px;
-  background: var(--s3d-comp-panel-border);
+  background: var(--s3d-comp-panel-stroke);
   overflow: hidden;
   i {
     display: block;
     height: 100%;
-    background: var(--s3d-comp-chart-line);
+    background: var(--s3d-comp-chart-line-stroke);
   }
 }
 .holding-track { margin: 6px 0; }
@@ -80,10 +80,10 @@
   position: absolute;
   right: 50%;
   border-radius: 6px 0 0 6px;
-  background: var(--s3d-comp-chart-down);
+  background: var(--s3d-comp-chart-down-stroke);
   + i {
     left: 50%;
     border-radius: 0 6px 6px 0;
-    background: var(--s3d-comp-chart-up);
+    background: var(--s3d-comp-chart-up-stroke);
   }
 }

@@ -47,8 +47,8 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
     const chart = createChart(node, {
       autoSize: true,
-      layout: { colorParsers: [parseColor], textColor: color('label'), fontFamily: style.fontFamily },
-      grid: { vertLines: { visible: false }, horzLines: { color: color('grid') } },
+      layout: { colorParsers: [parseColor], textColor: color('label-fg'), fontFamily: style.fontFamily },
+      grid: { vertLines: { visible: false }, horzLines: { color: color('grid-stroke') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
       localization: { locale: 'ko-KR', priceFormatter: axisAmount },
@@ -62,22 +62,22 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
     function draw() {
       if (stock) {
-        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('line') })
+        const line = chart.addSeries(LineSeries, { ...lineOptions, color: color('line-stroke') })
         line.setData(values)
-        return { series: line, recolor: () => line.applyOptions({ color: color('line') }) }
+        return { series: line, recolor: () => line.applyOptions({ color: color('line-stroke') }) }
       }
       if (mode === 'area') {
-        const colors = () => ({ lineColor: color('line'), topColor: color('area') })
+        const colors = () => ({ lineColor: color('line-stroke'), topColor: color('area-bg') })
         const area = chart.addSeries(AreaSeries, { ...lineOptions, ...colors(), bottomColor: 'transparent' })
         area.setData(values)
         return { series: area, recolor: () => area.applyOptions(colors()) }
       }
       if (mode === 'baseline') {
         const colors = () => ({
-          topLineColor: color('up'),
-          topFillColor1: color('area-up'),
-          bottomLineColor: color('down'),
-          bottomFillColor2: color('area-down'),
+          topLineColor: color('up-stroke'),
+          topFillColor1: color('up-area-bg'),
+          bottomLineColor: color('down-stroke'),
+          bottomFillColor2: color('down-area-bg'),
         })
         const baseline = chart.addSeries(BaselineSeries, {
           ...lineOptions,
@@ -91,9 +91,9 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       }
       const bars = chart.addSeries(CandlestickSeries, { ...options, borderVisible: false })
       function recolor() {
-        const up = color('up')
-        const down = color('down')
-        const flat = color('flat')
+        const up = color('up-stroke')
+        const down = color('down-stroke')
+        const flat = color('flat-stroke')
         bars.setData(data.map(({ time, open, high, low, close }) => {
           const fill = close > open ? up : close < open ? down : flat
           return { time, open, high, low, close, color: fill, wickColor: fill }
@@ -104,12 +104,12 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     }
     const { series, recolor } = draw()
     const observer = new MutationObserver(recolor)
-    observer.observe(document.documentElement, {
-      attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'],
-    })
+    for (let scope: HTMLElement | null = node; scope; scope = scope.parentElement) {
+      observer.observe(scope, { attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'] })
+    }
     if (!stock) {
       series.createPriceLine({
-        price: initial, color: color('label'), lineStyle: LineStyle.Dashed,
+        price: initial, color: color('label-fg'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
       })
     }

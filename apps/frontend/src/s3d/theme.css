@@ -3,11 +3,11 @@
 @layer reset, controls;
 
 :root {
-  --s3d-raw-a3-300: #879FFF;
-  --s3d-raw-a3-500: #5769E3;
-  --s3d-raw-a3-600: #4C59D7;
-  --s3d-raw-a3-700: #424BC7;
-  --s3d-raw-a3-800: #393FB1;
+  --s3d-raw-s3d-indigo-300: #879FFF;
+  --s3d-raw-s3d-indigo-500: #5769E3;
+  --s3d-raw-s3d-indigo-600: #4C59D7;
+  --s3d-raw-s3d-indigo-700: #424BC7;
+  --s3d-raw-s3d-indigo-800: #393FB1;
   --s3d-raw-epv-300: #9AA6FF;
   --s3d-raw-epv-500: #7B80FF;
   --s3d-raw-epv-600: #706EFF;
@@ -39,12 +39,12 @@
 }
 
 :root,
-[data-s3d-theme] {
-  --s3d-base-brand-300: var(--s3d-raw-a3-300);
-  --s3d-base-brand-500: var(--s3d-raw-a3-500);
-  --s3d-base-brand-600: var(--s3d-raw-a3-600);
-  --s3d-base-brand-700: var(--s3d-raw-a3-700);
-  --s3d-base-brand-800: var(--s3d-raw-a3-800);
+[data-s3d-brand="s3d-indigo"] {
+  --s3d-base-brand-300: var(--s3d-raw-s3d-indigo-300);
+  --s3d-base-brand-500: var(--s3d-raw-s3d-indigo-500);
+  --s3d-base-brand-600: var(--s3d-raw-s3d-indigo-600);
+  --s3d-base-brand-700: var(--s3d-raw-s3d-indigo-700);
+  --s3d-base-brand-800: var(--s3d-raw-s3d-indigo-800);
 }
 
 [data-s3d-brand="epv"] {
@@ -87,162 +87,173 @@
 }
 
 :root,
+[data-s3d-brand],
 [data-s3d-theme] {
-  --s3d-sem-surface-canvas: var(--s3d-base-neutral-100);
-  --s3d-sem-surface-default: var(--s3d-base-white);
-  --s3d-sem-surface-raised: var(--s3d-base-white);
-  --s3d-sem-text-primary: var(--s3d-base-neutral-900);
-  --s3d-sem-text-secondary: var(--s3d-base-neutral-700);
-  --s3d-sem-text-tertiary: var(--s3d-base-neutral-600);
-  --s3d-sem-border-default: var(--s3d-base-neutral-200);
-  --s3d-sem-border-input: var(--s3d-base-neutral-300);
-  --s3d-sem-border-hover: var(--s3d-base-neutral-500);
-  --s3d-sem-fill-neutral: var(--s3d-base-neutral-100);
-  --s3d-sem-fill-neutral-pressed: var(--s3d-base-neutral-300);
-  --s3d-sem-fill-neutral-hover: var(--s3d-base-neutral-200);
-  --s3d-sem-text-on-neutral: var(--s3d-base-neutral-700);
-  --s3d-sem-text-on-brand: var(--s3d-base-white);
-  --s3d-sem-fill-samsung: var(--s3d-base-samsung);
-  --s3d-sem-fill-transparent: transparent;
-  --s3d-sem-fill-brand-disabled: color-mix(in srgb, var(--s3d-base-brand-300) 70%, transparent);
-  --s3d-sem-fill-brand-weak: color-mix(in srgb, var(--s3d-base-brand-300) 15%, transparent);
-  --s3d-sem-fill-brand-weak-hover: color-mix(in srgb, var(--s3d-base-brand-300) 34%, transparent);
-  --s3d-sem-fill-brand-weak-pressed: color-mix(in srgb, var(--s3d-base-brand-300) 34%, transparent);
-  --s3d-sem-fill-market-up-weak: color-mix(in srgb, var(--s3d-base-market-up-300) 15%, transparent);
-  --s3d-sem-fill-market-down-weak: color-mix(in srgb, var(--s3d-base-market-down-300) 15%, transparent);
-  --s3d-sem-shadow-light: color-mix(in srgb, var(--s3d-base-black) 6%, transparent);
-  --s3d-sem-shadow-default: color-mix(in srgb, var(--s3d-base-black) 10%, transparent);
-  --s3d-sem-overlay-scrim: color-mix(in srgb, var(--s3d-base-neutral-900) 38%, transparent);
+  --s3d-sem-bg-canvas: var(--s3d-base-neutral-100);
+  --s3d-sem-bg-surface: var(--s3d-base-white);
+  --s3d-sem-bg-surface-raised: var(--s3d-base-white);
+  --s3d-sem-fg-neutral: var(--s3d-base-neutral-900);
+  --s3d-sem-fg-neutral-muted: var(--s3d-base-neutral-700);
+  --s3d-sem-fg-neutral-subtle: var(--s3d-base-neutral-600);
+  --s3d-sem-stroke-neutral-subtle: var(--s3d-base-neutral-200);
+  --s3d-sem-stroke-neutral-weak: var(--s3d-base-neutral-300);
+  --s3d-sem-stroke-neutral-weak-hover: var(--s3d-base-neutral-500);
+  --s3d-sem-bg-neutral-weak: var(--s3d-base-neutral-100);
+  --s3d-sem-bg-neutral-weak-pressed: var(--s3d-base-neutral-300);
+  --s3d-sem-bg-neutral-weak-hover: var(--s3d-base-neutral-200);
+  --s3d-sem-fg-on-neutral-weak: var(--s3d-base-neutral-700);
+  --s3d-sem-fg-on-brand-solid: var(--s3d-base-white);
+  --s3d-sem-bg-samsung: var(--s3d-base-samsung);
+  --s3d-sem-bg-transparent: transparent;
+  --s3d-sem-bg-brand-solid-disabled: color-mix(in srgb, var(--s3d-base-brand-300) 70%, transparent);
+  --s3d-sem-bg-brand-weak: color-mix(in srgb, var(--s3d-base-brand-300) 15%, transparent);
+  --s3d-sem-bg-brand-weak-hover: color-mix(in srgb, var(--s3d-base-brand-300) 34%, transparent);
+  --s3d-sem-bg-brand-weak-pressed: color-mix(in srgb, var(--s3d-base-brand-300) 34%, transparent);
+  --s3d-sem-bg-market-up-weak: color-mix(in srgb, var(--s3d-base-market-up-300) 15%, transparent);
+  --s3d-sem-bg-market-down-weak: color-mix(in srgb, var(--s3d-base-market-down-300) 15%, transparent);
+  --s3d-sem-bg-shadow-light: color-mix(in srgb, var(--s3d-base-black) 6%, transparent);
+  --s3d-sem-bg-shadow: color-mix(in srgb, var(--s3d-base-black) 10%, transparent);
+  --s3d-sem-bg-scrim: color-mix(in srgb, var(--s3d-base-neutral-900) 38%, transparent);
 }
 
 :root,
+[data-s3d-brand],
 [data-s3d-theme] {
-  --s3d-sem-fill-brand: var(--s3d-base-brand-500);
-  --s3d-sem-text-brand: var(--s3d-base-brand-500);
-  --s3d-sem-border-brand-focus: var(--s3d-base-brand-500);
-  --s3d-sem-chart-brand: var(--s3d-base-brand-500);
-  --s3d-sem-text-danger: var(--s3d-base-danger-500);
-  --s3d-sem-text-market-up: var(--s3d-base-market-up-500);
-  --s3d-sem-text-market-down: var(--s3d-base-market-down-500);
-  --s3d-sem-chart-market-up: var(--s3d-base-market-up-500);
-  --s3d-sem-chart-market-down: var(--s3d-base-market-down-500);
-  --s3d-sem-text-market-us-up: var(--s3d-base-market-us-up-500);
-  --s3d-sem-fill-brand-hover: var(--s3d-base-brand-600);
-  --s3d-sem-fill-brand-pressed: var(--s3d-base-brand-600);
+  --s3d-sem-bg-brand-solid: var(--s3d-base-brand-500);
+  --s3d-sem-fg-brand: var(--s3d-base-brand-500);
+  --s3d-sem-stroke-brand-focus: var(--s3d-base-brand-500);
+  --s3d-sem-stroke-brand-solid: var(--s3d-base-brand-500);
+  --s3d-sem-fg-danger: var(--s3d-base-danger-500);
+  --s3d-sem-fg-market-up: var(--s3d-base-market-up-500);
+  --s3d-sem-fg-market-down: var(--s3d-base-market-down-500);
+  --s3d-sem-stroke-market-up: var(--s3d-base-market-up-500);
+  --s3d-sem-stroke-market-down: var(--s3d-base-market-down-500);
+  --s3d-sem-fg-market-us-up: var(--s3d-base-market-us-up-500);
+  --s3d-sem-stroke-market-us-up: var(--s3d-base-market-us-up-500);
+  --s3d-sem-bg-brand-solid-hover: var(--s3d-base-brand-600);
+  --s3d-sem-bg-brand-solid-pressed: var(--s3d-base-brand-600);
 }
 
-[data-s3d-theme="investing"] {
-  --s3d-sem-fill-brand: var(--s3d-base-brand-600);
-  --s3d-sem-text-brand: var(--s3d-base-brand-600);
-  --s3d-sem-border-brand-focus: var(--s3d-base-brand-600);
-  --s3d-sem-chart-brand: var(--s3d-base-brand-600);
-  --s3d-sem-text-danger: var(--s3d-base-danger-600);
-  --s3d-sem-text-market-up: var(--s3d-base-market-up-600);
-  --s3d-sem-text-market-down: var(--s3d-base-market-down-600);
-  --s3d-sem-chart-market-up: var(--s3d-base-market-up-600);
-  --s3d-sem-chart-market-down: var(--s3d-base-market-down-600);
-  --s3d-sem-text-market-us-up: var(--s3d-base-market-us-up-600);
-  --s3d-sem-fill-brand-hover: var(--s3d-base-brand-700);
-  --s3d-sem-fill-brand-pressed: var(--s3d-base-brand-800);
+@scope ([data-s3d-theme="investing"]) to ([data-s3d-theme]) {
+  :scope,
+  [data-s3d-brand] {
+    --s3d-sem-bg-brand-solid: var(--s3d-base-brand-600);
+    --s3d-sem-fg-brand: var(--s3d-base-brand-600);
+    --s3d-sem-stroke-brand-focus: var(--s3d-base-brand-600);
+    --s3d-sem-stroke-brand-solid: var(--s3d-base-brand-600);
+    --s3d-sem-fg-danger: var(--s3d-base-danger-600);
+    --s3d-sem-fg-market-up: var(--s3d-base-market-up-600);
+    --s3d-sem-fg-market-down: var(--s3d-base-market-down-600);
+    --s3d-sem-stroke-market-up: var(--s3d-base-market-up-600);
+    --s3d-sem-stroke-market-down: var(--s3d-base-market-down-600);
+    --s3d-sem-fg-market-us-up: var(--s3d-base-market-us-up-600);
+    --s3d-sem-stroke-market-us-up: var(--s3d-base-market-us-up-600);
+    --s3d-sem-bg-brand-solid-hover: var(--s3d-base-brand-700);
+    --s3d-sem-bg-brand-solid-pressed: var(--s3d-base-brand-800);
+  }
 }
 
 :root,
+[data-s3d-brand],
 [data-s3d-theme] {
-  --s3d-comp-button-primary-background: var(--s3d-sem-fill-brand);
-  --s3d-comp-button-primary-hover: var(--s3d-sem-fill-brand-hover);
-  --s3d-comp-button-primary-pressed: var(--s3d-sem-fill-brand-pressed);
-  --s3d-comp-button-primary-disabled: var(--s3d-sem-fill-brand-disabled);
-  --s3d-comp-button-primary-foreground: var(--s3d-sem-text-on-brand);
-  --s3d-comp-button-primary-focus: var(--s3d-sem-border-brand-focus);
-  --s3d-comp-button-secondary-background: var(--s3d-sem-fill-neutral);
-  --s3d-comp-button-secondary-pressed: var(--s3d-sem-fill-neutral-pressed);
-  --s3d-comp-button-secondary-hover: var(--s3d-sem-fill-neutral-hover);
-  --s3d-comp-button-secondary-foreground: var(--s3d-sem-text-on-neutral);
-  --s3d-comp-button-weak-background: var(--s3d-sem-fill-brand-weak);
-  --s3d-comp-button-weak-hover: var(--s3d-sem-fill-brand-weak-hover);
-  --s3d-comp-button-weak-pressed: var(--s3d-sem-fill-brand-weak-pressed);
-  --s3d-comp-button-weak-foreground: var(--s3d-sem-text-brand);
-  --s3d-comp-button-ghost-background: var(--s3d-sem-fill-transparent);
-  --s3d-comp-button-ghost-hover: var(--s3d-sem-fill-brand-weak);
-  --s3d-comp-button-ghost-pressed: var(--s3d-sem-fill-brand-weak-pressed);
-  --s3d-comp-button-ghost-foreground: var(--s3d-sem-text-brand);
-  --s3d-comp-form-background: var(--s3d-sem-surface-default);
-  --s3d-comp-form-foreground: var(--s3d-sem-text-primary);
-  --s3d-comp-form-border: var(--s3d-sem-border-input);
-  --s3d-comp-form-hover: var(--s3d-sem-border-hover);
-  --s3d-comp-form-focus: var(--s3d-sem-border-brand-focus);
-  --s3d-comp-form-error: var(--s3d-sem-text-danger);
-  --s3d-comp-unitinput-unit: var(--s3d-sem-text-secondary);
-  --s3d-comp-select-icon: var(--s3d-sem-text-tertiary);
-  --s3d-comp-select-background: var(--s3d-sem-surface-raised);
-  --s3d-comp-select-highlight: var(--s3d-sem-fill-neutral);
-  --s3d-comp-select-selected: var(--s3d-sem-text-brand);
-  --s3d-comp-select-shadow: var(--s3d-sem-shadow-default);
-  --s3d-comp-select-shadow-light: var(--s3d-sem-shadow-light);
-  --s3d-comp-tabs-background: var(--s3d-sem-fill-neutral);
-  --s3d-comp-tabs-border: var(--s3d-sem-border-default);
-  --s3d-comp-tabs-foreground: var(--s3d-sem-text-tertiary);
-  --s3d-comp-tabs-hover: var(--s3d-sem-fill-neutral-hover);
-  --s3d-comp-tabs-active-background: var(--s3d-sem-surface-raised);
-  --s3d-comp-tabs-active-foreground: var(--s3d-sem-text-primary);
-  --s3d-comp-tabs-shadow: var(--s3d-sem-shadow-default);
-  --s3d-comp-chart-line: var(--s3d-sem-chart-brand);
-  --s3d-comp-chart-label: var(--s3d-sem-text-tertiary);
-  --s3d-comp-chart-grid: var(--s3d-sem-border-default);
-  --s3d-comp-chart-flat: var(--s3d-sem-text-secondary);
-  --s3d-comp-page-background: var(--s3d-sem-surface-canvas);
-  --s3d-comp-page-foreground: var(--s3d-sem-text-primary);
-  --s3d-comp-page-description: var(--s3d-sem-text-secondary);
-  --s3d-comp-page-caption: var(--s3d-sem-text-tertiary);
-  --s3d-comp-page-error: var(--s3d-sem-text-danger);
-  --s3d-comp-link-foreground: var(--s3d-sem-text-brand);
-  --s3d-comp-header-logo: var(--s3d-sem-text-brand);
-  --s3d-comp-panel-background: var(--s3d-sem-surface-default);
-  --s3d-comp-panel-border: var(--s3d-sem-border-default);
-  --s3d-comp-panel-title: var(--s3d-sem-fill-neutral);
-  --s3d-comp-dialog-background: var(--s3d-sem-surface-raised);
-  --s3d-comp-dialog-overlay: var(--s3d-sem-overlay-scrim);
-  --s3d-comp-stock-background: var(--s3d-sem-fill-neutral);
-  --s3d-comp-stock-logo: var(--s3d-sem-fill-samsung);
-  --s3d-comp-stock-foreground: var(--s3d-sem-text-on-brand);
-  --s3d-comp-trades-count: var(--s3d-sem-text-secondary);
-  --s3d-comp-trades-hover: var(--s3d-sem-fill-neutral);
-  --s3d-comp-badge-buy: var(--s3d-sem-text-market-up);
-  --s3d-comp-badge-sell: var(--s3d-sem-text-market-down);
-  --s3d-comp-badge-buy-background: var(--s3d-sem-fill-market-up-weak);
-  --s3d-comp-badge-sell-background: var(--s3d-sem-fill-market-down-weak);
-  --s3d-comp-change-flat: var(--s3d-sem-text-secondary);
+  --s3d-comp-button-brand-solid-bg: var(--s3d-sem-bg-brand-solid);
+  --s3d-comp-button-brand-solid-bg-hover: var(--s3d-sem-bg-brand-solid-hover);
+  --s3d-comp-button-brand-solid-bg-pressed: var(--s3d-sem-bg-brand-solid-pressed);
+  --s3d-comp-button-brand-solid-bg-disabled: var(--s3d-sem-bg-brand-solid-disabled);
+  --s3d-comp-button-brand-solid-fg: var(--s3d-sem-fg-on-brand-solid);
+  --s3d-comp-button-brand-solid-stroke-focus: var(--s3d-sem-stroke-brand-focus);
+  --s3d-comp-button-neutral-weak-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-button-neutral-weak-bg-pressed: var(--s3d-sem-bg-neutral-weak-pressed);
+  --s3d-comp-button-neutral-weak-bg-hover: var(--s3d-sem-bg-neutral-weak-hover);
+  --s3d-comp-button-neutral-weak-fg: var(--s3d-sem-fg-on-neutral-weak);
+  --s3d-comp-button-brand-weak-bg: var(--s3d-sem-bg-brand-weak);
+  --s3d-comp-button-brand-weak-bg-hover: var(--s3d-sem-bg-brand-weak-hover);
+  --s3d-comp-button-brand-weak-bg-pressed: var(--s3d-sem-bg-brand-weak-pressed);
+  --s3d-comp-button-brand-weak-fg: var(--s3d-sem-fg-brand);
+  --s3d-comp-button-brand-ghost-bg: var(--s3d-sem-bg-transparent);
+  --s3d-comp-button-brand-ghost-bg-hover: var(--s3d-sem-bg-brand-weak);
+  --s3d-comp-button-brand-ghost-bg-pressed: var(--s3d-sem-bg-brand-weak-pressed);
+  --s3d-comp-button-brand-ghost-fg: var(--s3d-sem-fg-brand);
+  --s3d-comp-form-bg: var(--s3d-sem-bg-surface);
+  --s3d-comp-form-fg: var(--s3d-sem-fg-neutral);
+  --s3d-comp-form-stroke: var(--s3d-sem-stroke-neutral-weak);
+  --s3d-comp-form-stroke-hover: var(--s3d-sem-stroke-neutral-weak-hover);
+  --s3d-comp-form-stroke-focus: var(--s3d-sem-stroke-brand-focus);
+  --s3d-comp-form-stroke-error: var(--s3d-sem-fg-danger);
+  --s3d-comp-unitinput-unit-fg: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-select-icon-fg: var(--s3d-sem-fg-neutral-subtle);
+  --s3d-comp-select-bg: var(--s3d-sem-bg-surface-raised);
+  --s3d-comp-select-bg-highlighted: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-select-fg-selected: var(--s3d-sem-fg-brand);
+  --s3d-comp-select-shadow-bg: var(--s3d-sem-bg-shadow);
+  --s3d-comp-select-shadow-light-bg: var(--s3d-sem-bg-shadow-light);
+  --s3d-comp-tabs-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-tabs-stroke: var(--s3d-sem-stroke-neutral-subtle);
+  --s3d-comp-tabs-fg: var(--s3d-sem-fg-neutral-subtle);
+  --s3d-comp-tabs-bg-hover: var(--s3d-sem-bg-neutral-weak-hover);
+  --s3d-comp-tabs-bg-selected: var(--s3d-sem-bg-surface-raised);
+  --s3d-comp-tabs-fg-selected: var(--s3d-sem-fg-neutral);
+  --s3d-comp-tabs-shadow-bg: var(--s3d-sem-bg-shadow);
+  --s3d-comp-chart-line-stroke: var(--s3d-sem-stroke-brand-solid);
+  --s3d-comp-chart-label-fg: var(--s3d-sem-fg-neutral-subtle);
+  --s3d-comp-chart-grid-stroke: var(--s3d-sem-stroke-neutral-subtle);
+  --s3d-comp-chart-flat-stroke: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-page-bg: var(--s3d-sem-bg-canvas);
+  --s3d-comp-page-fg: var(--s3d-sem-fg-neutral);
+  --s3d-comp-page-description-fg: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-page-caption-fg: var(--s3d-sem-fg-neutral-subtle);
+  --s3d-comp-page-error-fg: var(--s3d-sem-fg-danger);
+  --s3d-comp-link-fg: var(--s3d-sem-fg-brand);
+  --s3d-comp-header-logo-fg: var(--s3d-sem-fg-brand);
+  --s3d-comp-panel-bg: var(--s3d-sem-bg-surface);
+  --s3d-comp-panel-stroke: var(--s3d-sem-stroke-neutral-subtle);
+  --s3d-comp-panel-title-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-dialog-bg: var(--s3d-sem-bg-surface-raised);
+  --s3d-comp-dialog-overlay-bg: var(--s3d-sem-bg-scrim);
+  --s3d-comp-stock-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-stock-logo-bg: var(--s3d-sem-bg-samsung);
+  --s3d-comp-stock-fg: var(--s3d-sem-fg-on-brand-solid);
+  --s3d-comp-trades-count-fg: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-trades-bg-hover: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-badge-buy-fg: var(--s3d-sem-fg-market-up);
+  --s3d-comp-badge-sell-fg: var(--s3d-sem-fg-market-down);
+  --s3d-comp-badge-buy-bg: var(--s3d-sem-bg-market-up-weak);
+  --s3d-comp-badge-sell-bg: var(--s3d-sem-bg-market-down-weak);
+  --s3d-comp-change-flat-fg: var(--s3d-sem-fg-neutral-muted);
 }
 
 :root,
 [data-s3d-theme],
 [data-market="kr"] {
-  --s3d-comp-change-up: var(--s3d-sem-text-market-up);
-  --s3d-comp-change-down: var(--s3d-sem-text-market-down);
-  --s3d-comp-chart-up: var(--s3d-sem-chart-market-up);
-  --s3d-comp-chart-down: var(--s3d-sem-chart-market-down);
+  --s3d-comp-change-up-fg: var(--s3d-sem-fg-market-up);
+  --s3d-comp-change-down-fg: var(--s3d-sem-fg-market-down);
+  --s3d-comp-chart-up-stroke: var(--s3d-sem-stroke-market-up);
+  --s3d-comp-chart-down-stroke: var(--s3d-sem-stroke-market-down);
 }
 
-[data-market="us"] {
-  --s3d-comp-change-up: var(--s3d-sem-text-market-us-up);
-  --s3d-comp-change-down: var(--s3d-sem-text-market-up);
-  --s3d-comp-chart-up: var(--s3d-sem-text-market-us-up);
-  --s3d-comp-chart-down: var(--s3d-sem-chart-market-up);
+@scope ([data-market="us"]) to ([data-market]) {
+  :scope,
+  [data-s3d-theme] {
+    --s3d-comp-change-up-fg: var(--s3d-sem-fg-market-us-up);
+    --s3d-comp-change-down-fg: var(--s3d-sem-fg-market-up);
+    --s3d-comp-chart-up-stroke: var(--s3d-sem-stroke-market-us-up);
+    --s3d-comp-chart-down-stroke: var(--s3d-sem-stroke-market-up);
+  }
 }
 
 :root,
 [data-market],
 [data-s3d-theme],
 [data-s3d-brand] {
-  --s3d-comp-chart-area: color-mix(in srgb, var(--s3d-comp-chart-line) 12%, transparent);
-  --s3d-comp-chart-area-up: color-mix(in srgb, var(--s3d-comp-chart-up) 12%, transparent);
-  --s3d-comp-chart-area-down: color-mix(in srgb, var(--s3d-comp-chart-down) 12%, transparent);
+  --s3d-comp-chart-area-bg: color-mix(in srgb, var(--s3d-comp-chart-line-stroke) 12%, transparent);
+  --s3d-comp-chart-up-area-bg: color-mix(in srgb, var(--s3d-comp-chart-up-stroke) 12%, transparent);
+  --s3d-comp-chart-down-area-bg: color-mix(in srgb, var(--s3d-comp-chart-down-stroke) 12%, transparent);
 }
 
 :root {
   font-family: 'Pretendard Variable', sans-serif;
-  color: var(--s3d-comp-page-foreground);
-  background: var(--s3d-comp-page-background);
+  color: var(--s3d-comp-page-fg);
+  background: var(--s3d-comp-page-bg);
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   word-break: keep-all;
@@ -276,7 +287,7 @@ input[type='date']::-webkit-datetime-edit {
   }
 }
 a {
-  color: var(--s3d-comp-link-foreground);
+  color: var(--s3d-comp-link-fg);
 }
 button {
   cursor: pointer;

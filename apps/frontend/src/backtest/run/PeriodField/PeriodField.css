@@ -17,6 +17,6 @@
     margin: 0;
   }
   input[type='date'][aria-invalid='true']:not(:focus) {
-    box-shadow: inset 0 0 0 1px var(--s3d-comp-form-error);
+    box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke-error);
   }
 }
