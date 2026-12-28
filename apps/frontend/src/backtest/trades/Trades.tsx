@@ -1,5 +1,5 @@
 import { Panel } from '../Panel'
-import { Numeral } from '~/Numeral'
+import { ScrollArea } from '~/ScrollArea'
 import { SegmentedControl } from '~/SegmentedControl'
 import type { Fill } from '../result'
 import { filters, type TradeFilter } from './filters'
@@ -10,11 +10,7 @@ type TradesProps = { fills: Fill[] | undefined; pending: boolean }
 
 export function Trades({ fills, pending }: TradesProps) {
   return (
-    <Panel
-      className="trades"
-      title="거래 내역"
-      caption={fills && <><Numeral>{fills.length}</Numeral>건</>}
-    >
+    <Panel className="trades" title="거래 내역">
       <SegmentedControl defaultValue="ALL" className="trade-list">
         <SegmentedControl.List aria-label="거래 구분">
           {filters.map(({ value, label }) => (
@@ -36,5 +32,9 @@ function FilteredTrades({ fills, pending, filter }: TradesProps & { filter: Trad
 
   const rows = filter.value === 'ALL' ? fills : fills.filter(fill => fill.side === filter.value)
   if (!rows.length) return <p>{pending ? '아직' : '이 기간에'} {filter.subject}가 없어요.</p>
-  return <TradeTable fills={rows} />
+  return (
+    <ScrollArea label="거래 표">
+      <TradeTable fills={rows} />
+    </ScrollArea>
+  )
 }

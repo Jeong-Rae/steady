@@ -4,12 +4,6 @@
   flex-direction: column;
   min-width: 0;
   padding-bottom: 0;
-  h2 small {
-    color: var(--s3d-comp-trades-count-fg);
-    font-size: var(--font-s);
-    font-weight: 500;
-    line-height: var(--leading-s);
-  }
   .trade-list {
     display: flex;
     flex-direction: column;
@@ -20,10 +14,9 @@
   [role='tabpanel'] {
     flex: 1 0 0;
     min-height: calc(6 * 36px);
-    overflow: auto;
+    overflow: hidden;
     margin-inline: calc(1px - var(--space-m));
     border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-    scrollbar-width: thin;
     outline-offset: -3px;
   }
   @media (max-width: 960px) {

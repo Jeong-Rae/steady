@@ -20,6 +20,16 @@
     "priority": "medium"
   },
   {
+    "name": "ScrollArea",
+    "category": "molecules",
+    "path": "s3d/ScrollArea",
+    "keywords": [
+      "스크롤",
+      "오버레이"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "SegmentedControl",
     "category": "molecules",
     "path": "s3d/SegmentedControl",

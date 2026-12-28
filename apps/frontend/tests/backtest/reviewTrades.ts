@@ -67,20 +67,41 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(page.getByText(/CSV/)).toHaveCount(0)
     },
 
-    async hasBuyTrades(count: number) {
+    async hasBuyTrades(count: number, withSale = false) {
       const fills = Array.from({ length: count }, (_, i) => ({
         ...result.fills[0], date: '2025-01-' + (10 + i),
       }))
+      if (withSale) fills.push(result.fills[1])
       api.replyNext({ ...result, fills })
       await page.goto('/')
-      await expect(table.getByRole('row')).toHaveCount(count + 1)
+      await expect(table.getByRole('row')).toHaveCount(fills.length + 1)
+    },
+
+    async canKeepTradeLayout(longTab: string, shortTab: string) {
+      const viewport = page.getByRole('region', { name: '거래 표' })
+      const overflow = () => viewport.evaluate(el => el.scrollHeight > el.clientHeight)
+      const layout = () => table.getByRole('columnheader').evaluateAll(headers =>
+        headers.map(header => header.getBoundingClientRect().right),
+      )
+      await expect(page.getByRole('heading', { name: '거래 내역', exact: true })).toBeVisible()
+      await select(longTab)
+      await expect.poll(overflow).toBe(true)
+      const positions = await layout()
+
+      await select(shortTab)
+      await expect.poll(overflow).toBe(false)
+      expect(await layout()).toEqual(positions)
+
+      await select(longTab)
+      await expect.poll(overflow).toBe(true)
+      expect(await layout()).toEqual(positions)
     },
 
     async canScrollTradesAtWidth(width: number) {
       await page.setViewportSize({ width, height: 720 })
       const panel = page.getByRole('tabpanel', { name: '전체' })
       await panel.scrollIntoViewIfNeeded()
-      await panel.evaluate(el => el.scrollTo(el.scrollWidth, el.scrollHeight))
+      await panel.getByRole('region', { name: '거래 표' }).evaluate(el => el.scrollTo(el.scrollWidth, el.scrollHeight))
       await expect(panel.getByRole('columnheader', { name: '거래금액' })).toBeInViewport()
       await expect(panel.getByRole('cell').last()).toBeInViewport()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

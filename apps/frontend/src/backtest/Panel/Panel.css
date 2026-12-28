@@ -18,7 +18,3 @@
   font-weight: 600;
   gap: var(--space-xs);
 }
-.backtest .panel h2 small {
-  font-size: var(--font-xs);
-  line-height: var(--leading-xs);
-}
