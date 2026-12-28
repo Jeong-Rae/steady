@@ -17,6 +17,16 @@ record PriceSync(PriceSource source, Path file) {
         System.out.printf("%s ~ %s 일봉 %d건 저장%n", rows.firstKey(), rows.lastKey(), rows.size());
     }
 
+    void snapshot(LocalDate end) throws IOException, InterruptedException {
+        var start = end.minusYears(10);
+        var rows = fetchRows(start, end);
+        if (rows.firstKey().isAfter(start.plusDays(10)) || rows.lastKey().isBefore(end.minusDays(10))) {
+            throw new IOException("10년 일봉의 시작일과 종료일을 확인하세요. " + file);
+        }
+        replaceCsv(rows);
+        System.out.printf("%s %s ~ %s 일봉 %d건 저장%n", file.getFileName(), rows.firstKey(), rows.lastKey(), rows.size());
+    }
+
     private SortedMap<LocalDate, String> fetchRows(LocalDate start, LocalDate end)
             throws IOException, InterruptedException {
         var rows = new TreeMap<LocalDate, String>();

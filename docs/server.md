@@ -2,12 +2,12 @@
 
 저장소 루트에서 Mise Wrapper로 두 서버를 실행합니다. 공유 일봉을 사용하므로 KIS API 키는 필요하지 않습니다.
 
-엔진을 처음 실행하거나 데이터 버전이 바뀌면 [개발용 일봉 공유](../infra/gcp/README.md)에 따라 Google Cloud CLI에 로그인하고 `STEADY_BUCKET`을 설정합니다. 이미 지정 버전을 받았다면 오프라인에서도 실행할 수 있습니다.
+엔진을 처음 실행하거나 데이터 버전이 바뀌면 [개발용 일봉 공유](../infra/README.md)에 따라 Google Cloud CLI에 로그인하고 `STEADY_BUCKET`을 설정합니다. 이미 지정 버전을 받았다면 오프라인에서도 실행할 수 있습니다.
 
 ```sh
 ./mise trust
 ./mise install
-./mise run prices:pull
+./infra/scripts/prices.py pull
 ./mise run backend:dev
 ```
 
@@ -25,7 +25,7 @@ Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트입�
 
 앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
 
-엔진은 백테스트마다 일봉 CSV를 읽습니다. 기본 경로는 `apps/backend/engine/data`입니다. [개발용 일봉 공유](../infra/gcp/README.md)를 시작하면 Gradle의 엔진 실행 작업은 Git에 지정한 버전을 검증하고 `.prices/005930.csv`를 사용합니다.
+엔진은 백테스트마다 일봉 CSV를 읽습니다. 기본 경로는 `apps/backend/engine/data`입니다. [개발용 일봉 공유](../infra/README.md)를 시작하면 Gradle의 엔진 실행 작업은 Git에 지정한 버전을 검증하고 `.prices/005930.csv`를 사용합니다.
 
 ## HTTP 계약
 
@@ -86,7 +86,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 | `kis` (기본값) | `KIS_APP_KEY`, `KIS_APP_SECRET` | [한투 국내주식기간별시세](https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/domestic_stock/inquire_daily_itemchartprice/inquire_daily_itemchartprice.py) 실전 API에서 KRX 원주가를 100일씩 조회 |
 | `open-data` | `OPEN_DATA_STOCK_SERVICE_KEY` | [금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do)에서 페이지당 최대 500건 조회 |
 
-기존 저장소 CSV를 한 번 갱신하려면 다음 명령을 실행합니다. 공유용 파일을 수집할 때는 `./mise run prices:collect`를 사용합니다. 장중에는 당일 일봉이 확정되지 않았을 수 있습니다.
+기존 저장소 CSV를 한 번 갱신하려면 다음 명령을 실행합니다. 공유용 파일을 수집할 때는 `./infra/scripts/prices.py collect`를 사용합니다. 장중에는 당일 일봉이 확정되지 않았을 수 있습니다.
 
 ```sh
 ./mise run prices:sync

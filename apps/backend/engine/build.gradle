@@ -44,16 +44,16 @@ tasks.register('serve', Exec) {
 }
 
 // Keep local development independent of Google Cloud credentials.
-def manifestFile = rootProject.file('infra/gcp/005930.json')
+def manifestFile = rootProject.file('infra/prices.json')
 def sharedPrices = rootProject.file('.prices/005930.csv')
 [bootRunTask, tasks.named('serve')].each { server ->
     server.configure {
         doFirst {
             if (manifestFile.exists()) {
-                def expected = new groovy.json.JsonSlurper().parse(manifestFile).sha256
+                def expected = new groovy.json.JsonSlurper().parse(manifestFile)['005930'].sha256
                 def digest = MessageDigest.getInstance('SHA-256')
                 if (!sharedPrices.isFile() || digest.digest(sharedPrices.bytes).encodeHex().toString() != expected) {
-                    throw new GradleException('지정한 일봉이 없습니다. ./mise run prices:pull 을 실행하세요.')
+                    throw new GradleException('지정한 일봉이 없습니다. ./infra/scripts/prices.py pull 을 실행하세요.')
                 }
                 environment 'PRICES_FILE', sharedPrices.absolutePath
             }

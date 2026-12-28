@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Manage the private development bucket through the Google Cloud CLI."""
 import json
 import os

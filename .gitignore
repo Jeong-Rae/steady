@@ -8,4 +8,4 @@ build/
 
 /.mise-wrapper/
 /.prices/
-/infra/gcp/__pycache__/
+/infra/scripts/__pycache__/

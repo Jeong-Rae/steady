@@ -12,7 +12,7 @@
 
 Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 내려받고 SHA-256을 확인한 뒤 `.mise-wrapper/`에 보관합니다. Wrapper로 실행하면 프로젝트에 지정된 Gradle과 다른 개발 도구를 사용합니다. Linux와 macOS에서는 `curl`과 SHA-256 도구가 필요합니다. Windows PowerShell에서는 `./mise` 대신 `.\mise.cmd`를 사용합니다.
 
-엔진을 처음 실행하거나 데이터 버전이 바뀌면 [개발용 일봉 공유](infra/gcp/README.md)에 따라 Google Cloud CLI에 로그인하고 `STEADY_BUCKET`을 설정합니다. 이미 지정 버전을 받았다면 오프라인에서도 실행할 수 있습니다.
+엔진을 처음 실행하거나 데이터 버전이 바뀌면 [개발용 일봉 공유](infra/README.md)에 따라 Google Cloud CLI에 로그인하고 `STEADY_BUCKET`을 설정합니다. 이미 지정 버전을 받았다면 오프라인에서도 실행할 수 있습니다.
 
 ```sh
 ./mise trust
@@ -20,7 +20,7 @@ Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 
 ./mise run setup
 ./mise run test
 ./mise run build
-./mise run prices:pull
+./infra/scripts/prices.py pull
 ./mise run start
 ```
 
