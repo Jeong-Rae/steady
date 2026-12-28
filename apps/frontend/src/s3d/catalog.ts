@@ -5,12 +5,13 @@ const root = import.meta.dirname
 const theme = readFileSync(root + '/theme.css', 'utf8')
 const catalog = []
 const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.meta.ts'))
   .sort()
-for (const file of files) {
+for (const file of files.filter(file => file.endsWith('.meta.ts'))) {
   const meta: ComponentMeta = (await import('./' + file)).default
   const { component, variants, relationships, tokens, aiHints } = meta
   const { name, category, path } = component
+  if (!files.includes(name + '/' + name + '.stories.tsx'))
+    throw Error(name + ' Storybook 예시 누락')
   for (const [axis, options] of Object.entries(variants.axes)) {
     for (const option of options) {
       const key = axis + '.' + option

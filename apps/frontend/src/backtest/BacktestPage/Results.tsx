@@ -27,9 +27,9 @@ export function Results({ request, data, isFetching, error, refetch, edit }: Res
         {action === 'RETRY' ? (
           <RetryButton retry={refetch} />
         ) : action === 'RELOAD' ? (
-          <Button appearance="soft" onClick={() => window.location.reload()}>새로고침</Button>
+          <Button variant="weak" onClick={() => window.location.reload()}>새로고침</Button>
         ) : (
-          <Button appearance="soft" onClick={() => edit(action)}>{editActions[action]}</Button>
+          <Button variant="weak" onClick={() => edit(action)}>{editActions[action]}</Button>
         )}
       </div>
     )

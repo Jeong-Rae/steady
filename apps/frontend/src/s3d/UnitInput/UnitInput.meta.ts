@@ -1,3 +1,4 @@
+import type { UnitInput } from './UnitInput'
 import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
@@ -8,9 +9,11 @@ export default {
     path: 's3d/UnitInput',
   },
   props: {
-    unit: 'string',
-    value: 'string | number',
-    onChange: 'ChangeEventHandler<HTMLInputElement>',
+    unit: { description: '숫자 뒤에 표시할 단위' },
+    value: { type: 'string | number | readonly string[]', description: '외부에서 관리하는 입력값' },
+    defaultValue: { type: 'string | number | readonly string[]', description: '초기 입력값' },
+    inputMode: { type: 'HTMLInputElement 입력 모드', defaultValue: 'numeric', description: '화면 키보드 종류' },
+    onChange: { type: 'ChangeEventHandler<HTMLInputElement>', description: '입력 이벤트를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
   relationships: {
@@ -39,4 +42,4 @@ export default {
       antiPatterns: [],
     },
   },
-} satisfies ComponentMeta
+} satisfies ComponentMeta<typeof UnitInput>

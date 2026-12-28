@@ -59,7 +59,7 @@ src/
     format.ts
   s3d/
     Button/
-    Tabs/
+    SegmentedControl/
 ```
 
 - **앱**은 전역 제공자와 공통 레이아웃을 구성합니다. 헤더에 이용 가이드가 필요하면 앱에서 `<Header><Guide /></Header>`를 조합합니다.

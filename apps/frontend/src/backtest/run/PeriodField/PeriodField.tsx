@@ -25,7 +25,7 @@ function PeriodButton({ dates, update, months }: PeriodProps & { months: number 
   const start = inDateRange(dates.end) ? periodStart(dates.end, months) : ''
   return (
     <Button
-      appearance="soft"
+      variant="weak"
       disabled={!inDateRange(start)}
       aria-pressed={inDateRange(start) && start === dates.start}
       onClick={() => update({ start })}

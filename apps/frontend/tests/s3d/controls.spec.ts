@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/tests/s3d/index.html')
 })
 
-test('Tabs는 선택 표시를 옮기고 키보드 초점을 밑줄로 구분한다', async ({ page }) => {
+test('SegmentedControl은 선택 표시를 옮기고 키보드 초점을 밑줄로 구분한다', async ({ page }) => {
   const list = page.getByRole('tablist')
   const first = page.getByRole('tab', { name: '첫째' })
   const second = page.getByRole('tab', { name: '둘째' })
@@ -84,7 +84,7 @@ test('UnitInput은 강제 색상에서도 입력란 전체에 초점이 보인�
   await expect(cash.locator('..')).toHaveCSS('outline-style', 'solid')
 })
 
-test('Button의 soft 스타일은 누르는 순간과 선택 상태를 구분한다', async ({ page }) => {
+test('Button의 weak 스타일은 누르는 순간과 선택 상태를 구분한다', async ({ page }) => {
   const button = page.getByRole('button', { name: '선택' })
 
   await button.hover()

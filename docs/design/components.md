@@ -16,17 +16,18 @@
 
 | 컴포넌트 | 용도 | 변형과 사용 기준 |
 | --- | --- | --- |
-| [Button](../../apps/frontend/src/s3d/Button/Button.meta.ts) | 작업 실행·선택 | `fill` 주요 작업, `soft` 보조 작업·유지되는 선택, `ghost` 도구 |
+| [Button](../../apps/frontend/src/s3d/Button/Button.meta.ts) | 작업 실행·선택 | `fill` 주요 작업, `weak` 보조 작업·유지되는 선택, `ghost` 도구 |
 | [Select](../../apps/frontend/src/s3d/Select/Select.meta.ts) | 목록에서 한 값 선택 | 선택 기준을 이름으로 제공 |
 | [UnitInput](../../apps/frontend/src/s3d/UnitInput/UnitInput.meta.ts) | 단위가 있는 숫자 입력 | 값과 단위를 함께 표시, 입력란에 별도 이름 제공 |
-| [Tabs](../../apps/frontend/src/s3d/Tabs/Tabs.meta.ts) | 같은 영역에서 패널 전환 | 탭과 패널을 연결, 방향키로 탐색 |
-| [Numeral](../../apps/frontend/src/s3d/Numeral/Numeral.tsx) | 숫자 표시 | Pretendard 고정 폭 숫자 세로 103%, 부호·퍼센트 포함, 한글 단위는 바깥에 배치 |
+| [SegmentedControl](../../apps/frontend/src/s3d/SegmentedControl/SegmentedControl.meta.ts) | 같은 영역에서 패널 전환 | 탭과 패널을 연결, 방향키로 탐색 |
+| [Numeral](../../apps/frontend/src/s3d/Numeral/Numeral.meta.ts) | 숫자 표시 | Pretendard 고정 폭 숫자 세로 103%, 부호·퍼센트 포함, 한글 단위는 바깥에 배치 |
 
 | 관리 대상 | 위치 |
 | --- | --- |
 | 변형·키보드 조작·색상 참조 | 각 컴포넌트의 `*.meta.ts` |
 | 빌드 시 메타데이터 검사와 목록 생성 | [catalog.ts](../../apps/frontend/src/s3d/catalog.ts) |
 | 생성된 공통 UI 목록 | [index.json](../../apps/frontend/src/s3d/index.json) |
+| 사용 예시와 Props 표 | [S3D Storybook](../../apps/frontend/README.md#s3d-storybook) |
 
 ## 상태 전이
 

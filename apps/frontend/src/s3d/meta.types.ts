@@ -1,12 +1,27 @@
-export interface ComponentMeta {
+import type { ComponentProps, ElementType } from 'react'
+
+type PropName<C extends ElementType> = keyof ComponentProps<C> | {
+  [K in keyof C & string]: C[K] extends ElementType
+    ? `${K}.${keyof ComponentProps<C[K]> & string}`
+    : never
+}[keyof C & string]
+
+interface Prop {
+  description: string
+  type?: string
+  required?: boolean
+  defaultValue?: string
+}
+
+export interface ComponentMeta<C extends ElementType = never> {
   component: {
     name: string
     category: 'atoms' | 'molecules'
-    type: 'interactive' | 'input'
+    type: 'interactive' | 'input' | 'display'
     description: string
     path: string
   }
-  props: Record<string, string>
+  props: [C] extends [never] ? Record<string, Prop> : Partial<Record<PropName<C>, Prop>>
   variants: { axes: Record<string, readonly string[]>; purpose: Record<string, string> }
   relationships: { role: string; keyboardSupport: string; screenReader: string; triggers: string[] }
   tokens: { color: Record<string, string> }
