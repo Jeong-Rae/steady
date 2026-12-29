@@ -1,5 +1,5 @@
 .value-ranges {
-  composes: value-ranges from '../../ValueRange/ValueRange.module.css';
+  composes: value-ranges from '../../value-ranges.module.css';
 }
 
 .trade-summary {

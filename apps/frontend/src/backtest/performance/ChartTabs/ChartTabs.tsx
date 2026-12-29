@@ -1,4 +1,4 @@
-import styles from '../chart.module.css'
+import styles from './ChartTabs.module.css'
 import { Panel } from '../../Panel'
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'

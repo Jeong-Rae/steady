@@ -1,0 +1,25 @@
+.reset {
+  margin-right: -6px;
+}
+.toggle {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .toggle {
+    display: flex;
+  }
+  .reset {
+    margin: 0 6px 0 auto;
+  }
+  .reset[data-open='false'] {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .reset,
+  .toggle {
+    padding: 0 6px;
+  }
+}

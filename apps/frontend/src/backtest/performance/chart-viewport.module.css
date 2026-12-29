@@ -1,0 +1,10 @@
+.chart {
+  flex: 1;
+  min-height: clamp(240px, 34vh, 360px);
+}
+
+@media (max-width: 640px) {
+  .chart {
+    min-height: 190px;
+  }
+}

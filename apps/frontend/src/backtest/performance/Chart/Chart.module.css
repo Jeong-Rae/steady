@@ -1,0 +1,45 @@
+.daily {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: var(--space-m) 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.initial-line {
+  margin-left: auto;
+  font-size: var(--font-xs);
+  color: var(--s3d-comp-page-caption-fg);
+}
+.initial-line::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  margin-right: var(--space-xs);
+  vertical-align: middle;
+  border-top: 2px dashed currentColor;
+}
+
+.daily time,
+.ohlc {
+  color: var(--s3d-comp-page-caption-fg);
+  font-weight: 500;
+}
+.ohlc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  gap: 4px;
+  width: 100%;
+  line-height: 1.6;
+}
+
+@container (max-width: 560px) {
+  .daily {
+    font-size: var(--font-xs);
+  }
+  .ohlc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-wrap: anywhere;
+  }
+}

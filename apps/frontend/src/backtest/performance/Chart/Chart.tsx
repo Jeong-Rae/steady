@@ -1,4 +1,5 @@
-import styles from '../chart.module.css'
+import viewport from '../chart-viewport.module.css'
+import styles from './Chart.module.css'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
@@ -180,7 +181,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       </div>
       <div
         ref={container}
-        className={styles.chart}
+        className={viewport.chart}
         onPointerMoveCapture={() => { exploring.current = true }}
         onPointerDownCapture={() => { exploring.current = true }}
         onPointerLeave={() => { exploring.current = false }}

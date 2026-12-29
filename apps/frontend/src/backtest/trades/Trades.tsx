@@ -35,6 +35,6 @@ function FilteredTrades({ fills, pending, filter }: TradesProps & { filter: Trad
   if (!fills) return null
 
   const rows = filter.value === 'ALL' ? fills : fills.filter(fill => fill.side === filter.value)
-  if (!rows.length) return <p>{pending ? '아직' : '이 기간에'} {filter.subject}가 없어요.</p>
+  if (!rows.length) return <p className={styles.empty}>{pending ? '아직' : '이 기간에'} {filter.subject}가 없어요.</p>
   return <TradeTable fills={rows} />
 }

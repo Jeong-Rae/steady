@@ -1,4 +1,5 @@
-import styles from '../settings.module.css'
+import fieldStyles from '../field.module.css'
+import styles from './PeriodField.module.css'
 import { Numeral } from '~/Numeral'
 import controls from '~/control.module.css'
 import { pick } from 'es-toolkit'
@@ -45,7 +46,7 @@ export function PeriodField() {
   const error = dateRangeError(dates)
   return (
     <>
-      <div className={`${styles.field} ${styles.period}`}>
+      <div className={styles.period}>
         <span>투자 기간</span>
         <div className={styles.presets}>
           {[3, 6, 12, 36].map((months) => (
@@ -56,7 +57,7 @@ export function PeriodField() {
       {(['start', 'end'] as const).map(key => {
         const invalid = error?.[key] ?? false
         return (
-          <label key={key} className={styles.field}>
+          <label key={key} className={styles.date}>
             {key === 'start' ? '시작일' : '종료일'}
             <input
               id={key}
@@ -73,7 +74,7 @@ export function PeriodField() {
           </label>
         )
       })}
-      {error && <p id="period-error" role="alert">{error.message}</p>}
+      {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}
     </>
   )
 }
