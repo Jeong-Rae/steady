@@ -1,3 +1,4 @@
+import { OverlayProvider } from 'overlay-kit'
 import { expect, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -11,12 +12,17 @@ testTransitions(meta, () => {
   const recent = page.getByRole('option', { name: '최신순' })
   const oldest = page.getByRole('option', { name: '오래된순' })
   const change = vi.fn()
+  let descriptions = false
   let icon = false
   let disabled = false
   let pointerSelected = false
 
   async function mount() {
-    await render(<Sort icon={icon} disabled={disabled} onChange={change} />)
+    await render(
+      <OverlayProvider>
+        <Sort descriptions={descriptions} icon={icon} disabled={disabled} onChange={change} />
+      </OverlayProvider>,
+    )
 
     if (disabled) return
 
@@ -39,6 +45,10 @@ testTransitions(meta, () => {
     conditions: {
       '강제 색상': () => commands.emulateMedia({ forcedColors: 'active' }),
       '동작 줄이기': () => commands.emulateMedia({ reducedMotion: 'reduce' }),
+
+      도움말() {
+        descriptions = true
+      },
 
       아이콘() {
         icon = true
@@ -98,6 +108,7 @@ testTransitions(meta, () => {
         await expect.element(menu).toBeVisible()
         await expect.element(recent).toHaveFocus()
         await expect.element(recent).toHaveAttribute('aria-selected', 'true')
+        if (descriptions) await expect.element(page.getByRole('tooltip')).toHaveTextContent('최근 거래부터')
 
         if (!matchMedia('(forced-colors: active)').matches) {
           await expect.element(recent).toHaveStyle('color: rgb(76, 89, 215)')
@@ -121,6 +132,16 @@ testTransitions(meta, () => {
     },
 
     effects: {
+      async '초점 항목 설명 표시'() {
+        await expect.element(page.getByRole('tooltip')).toHaveTextContent('첫 거래부터')
+        expect(change).not.toHaveBeenCalled()
+      },
+
+      async '설명 닫기'() {
+        await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
+        await expect.element(select).toHaveFocus()
+      },
+
       async '선택 항목에 초점'() {
         await expect.element(menu).toHaveStyle('animation-duration: 0.14s')
       },

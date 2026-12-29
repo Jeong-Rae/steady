@@ -17,14 +17,33 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     async canCompareChartModes(descriptions: Record<string, string>, choice: string) {
       await shape.click()
 
+      const bubble = page.getByRole('tooltip')
+      await expect(page.getByRole('listbox')).toBeVisible()
+      await expect(bubble).toBeHidden()
       for (const [name, description] of Object.entries(descriptions)) {
         const option = page.getByRole('option', { name, exact: true })
-        await expect(option.getByText(description)).toBeVisible()
+        await option.hover()
+        await expect(bubble).toContainText(description)
         await expect(option).toHaveAccessibleDescription(new RegExp(description))
       }
 
+      await page.getByRole('listbox').hover({ position: { x: 4, y: 20 } })
+      await expect(bubble).toBeHidden()
       await page.getByRole('option', { name: choice }).click()
+      await expect(bubble).toBeHidden()
       await expect(shape).toHaveAccessibleName('차트 모양: ' + choice)
+    },
+
+    async canPreviewChartMode(name: string, description: string, current: string) {
+      await shape.tap()
+      const option = page.getByRole('option', { name, exact: true })
+      await option.locator('[data-help]').tap()
+
+      await expect(page.getByRole('tooltip')).toContainText(description)
+      await expect(option).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('tooltip')).toBeHidden()
+      await expect(shape).toHaveAccessibleName('차트 모양: ' + current)
     },
 
     async hasBrowserWithout(feature: 'ReadableStream.asyncIterator' | 'TextDecoderStream') {

@@ -1,3 +1,4 @@
+import { OverlayProvider } from 'overlay-kit'
 import { useArgs } from 'storybook/preview-api'
 import type { StoryObj } from '@storybook/react-vite'
 import { Select } from './Select'
@@ -35,6 +36,7 @@ export const IconSort: typeof Sort = {
 }
 
 export const WithDescriptions: typeof Sort = {
+  decorators: [Story => <OverlayProvider><Story /></OverlayProvider>],
   ...IconSort,
   args: {
     ...IconSort.args,

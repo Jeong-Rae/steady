@@ -1,11 +1,12 @@
 .bubble {
-  position: relative;
-  display: inline-block;
-  max-width: min(100%, 228px);
-  padding: 6px 10px;
+  z-index: 3;
+  pointer-events: none;
+  max-width: min(216px, 100vw - 16px);
+  padding: var(--space-s) var(--space-m);
   border-radius: var(--radius-m);
   color: var(--s3d-comp-helpbubble-fg);
   background: var(--s3d-comp-helpbubble-bg);
+  box-shadow: 0 4px 12px var(--s3d-comp-helpbubble-shadow-bg);
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;
@@ -13,13 +14,6 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.bubble::before {
-  content: '';
-  position: absolute;
-  top: calc(50% - 4px);
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  background: inherit;
+.arrow {
+  fill: var(--s3d-comp-helpbubble-bg);
 }

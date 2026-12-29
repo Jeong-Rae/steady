@@ -70,3 +70,13 @@ test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선
     베이스라인: '초기 투자금',
   }, '캔들')
 })
+
+test.describe('터치 화면', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 720 } })
+
+  test('물음표를 눌러 차트 모양을 바꾸지 않고 설명을 확인한다', async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.canPreviewChartMode('캔들', '최고·최저', '영역')
+  })
+})

@@ -6,11 +6,12 @@ export default {
     name: 'HelpBubble',
     category: 'atoms',
     type: 'display',
-    description: '항목 오른쪽에 짧은 설명을 표시합니다. 쉼표와 마침표 뒤의 공백에서 줄을 바꿉니다.',
+    description: '기준 요소 옆에 짧은 설명을 띄웁니다. 쉼표와 마침표 뒤의 공백에서 줄을 바꿉니다.',
     path: 's3d/HelpBubble',
   },
   props: {
-    id: { description: '항목의 aria-describedby에 연결할 식별자' },
+    anchor: { description: '말풍선이 가리킬 요소', required: true },
+    side: { description: '공간이 충분할 때 말풍선을 표시할 방향', defaultValue: 'right' },
     description: { description: '항목을 이해하는 데 필요한 짧은 설명' },
   },
   variants: { axes: {}, purpose: {} },
@@ -20,15 +21,16 @@ export default {
     transitions: [],
   } as const,
   relationships: {
-    role: '텍스트',
+    role: 'tooltip',
     keyboardSupport: '키보드 조작 없음',
-    screenReader: 'aria-describedby로 연결한 항목의 설명을 읽습니다.',
+    screenReader: '기준 요소에도 같은 설명을 제공합니다.',
     triggers: [],
   },
   tokens: {
     color: {
-      'helpbubble-bg': '--s3d-sem-bg-neutral-weak',
-      'helpbubble-fg': '--s3d-sem-fg-on-neutral-weak',
+      'helpbubble-bg': '--s3d-sem-bg-neutral-solid',
+      'helpbubble-fg': '--s3d-sem-fg-on-neutral-solid',
+      'helpbubble-shadow-bg': '--s3d-sem-bg-shadow',
     },
   },
   aiHints: {
