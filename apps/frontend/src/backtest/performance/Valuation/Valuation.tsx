@@ -1,54 +1,75 @@
+import type { ReactNode } from 'react'
 import { Panel } from '../../Panel'
-import { Numeral } from '~/Numeral'
-import './Valuation.css'
-import type { Conditions } from '../../conditions'
-import { amount } from '../../format'
+import { Money } from '../../Money'
+import { Percentage } from '../../Percentage'
+import { Text } from '~/Text'
+import styles from './Valuation.module.css'
+import { format } from '../../format'
 import type { Result } from '../../result'
 
-type ValuationProps = { request: Conditions; result: Result | undefined; pending: boolean }
+type ValuationProps = { className?: string; initialCash: number; result: Result | undefined; pending: boolean }
 
-export function Valuation({ request, result, pending }: ValuationProps) {
-  const profit = result && result.finalEquity - request.initialCash
-  const r = result?.cumulativeReturn
+export function Valuation({ className = '', initialCash, result, pending }: ValuationProps) {
+  const profit = result && result.finalEquity - initialCash
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
-    <Panel className="summary" title="평가가치">
+    <Panel className={`${styles.summary} ${className}`} title="평가가치">
       <dl aria-live="polite" aria-atomic="true">
-        <div>
-          <dt>투자 손익</dt>
-          <dd className={direction}>
-            {profit != null ? (
-              <>
-                <Numeral>{profit > 0 ? '+' : ''}{amount(profit)}</Numeral>
-                <span className="unit">원</span>
-              </>
-            ) : '-'}
-          </dd>
-        </div>
-        <div>
-          <dt>누적 수익률</dt>
-          <dd className={direction}>
-            {r != null ? <Numeral>{r > 0 ? '+' : ''}{(r * 100).toFixed(2)}%</Numeral> : '-'}
-          </dd>
-        </div>
-        <div>
-          <dt>{pending ? '현재 자산' : '최종 자산'}</dt>
-          <dd>
-            {result ? (
-              <>
-                <Numeral>{amount(result.finalEquity)}</Numeral>
-                <span className="unit">원</span>
-              </>
-            ) : '-'}
-          </dd>
-        </div>
-        <div>
-          <dt>최대 낙폭 (MDD)</dt>
-          <dd className={result?.maxDrawdown ? 'down' : 'flat'}>
-            {result ? <Numeral>{(-result.maxDrawdown * 100).toFixed(2)}%</Numeral> : '-'}
-          </dd>
-        </div>
+        <InvestmentProfit value={profit} direction={direction} />
+        <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
+        <Equity value={result?.finalEquity} pending={pending} />
+        <MaxDrawdown depth={result?.maxDrawdown} />
       </dl>
     </Panel>
+  )
+}
+
+type ValuationItemProps = { label: string; direction?: Direction; children: ReactNode }
+
+function ValuationItem({ label, direction, children }: ValuationItemProps) {
+  return (
+    <div>
+      <Text as="dt" size="s" weight="medium">{label}</Text>
+      <Text as="dd" size="xl" weight="bold" className={direction}>{children}</Text>
+    </div>
+  )
+}
+
+type Direction = 'up' | 'down' | 'flat'
+type ProfitProps = { value: number | undefined; direction: Direction }
+type ReturnProps = { ratio: number | undefined; direction: Direction }
+type EquityProps = { value: number | undefined; pending: boolean }
+type DrawdownProps = { depth: number | undefined }
+
+function InvestmentProfit({ value, direction }: ProfitProps) {
+  return (
+    <ValuationItem label="투자 손익" direction={direction}>
+      <Money value={value} format={format.profit} unitClassName={styles.unit} />
+    </ValuationItem>
+  )
+}
+
+function CumulativeReturn({ ratio, direction }: ReturnProps) {
+  return (
+    <ValuationItem label="누적 수익률" direction={direction}>
+      <Percentage ratio={ratio} format={format.returnRate} />
+    </ValuationItem>
+  )
+}
+
+function Equity({ value, pending }: EquityProps) {
+  return (
+    <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
+      <Money value={value} format={format.equity} unitClassName={styles.unit} />
+    </ValuationItem>
+  )
+}
+
+function MaxDrawdown({ depth }: DrawdownProps) {
+  const ratio = depth == null ? undefined : -depth
+  return (
+    <ValuationItem label="최대 낙폭 (MDD)" direction={depth ? 'down' : 'flat'}>
+      <Percentage ratio={ratio} format={format.drawdown} />
+    </ValuationItem>
   )
 }

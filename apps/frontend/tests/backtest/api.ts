@@ -1,3 +1,5 @@
+/// <reference lib="es2024.promise" />
+
 import type { Page } from '@playwright/test'
 import type { Conditions } from '../../src/backtest/conditions'
 import type { Result } from '../../src/backtest/result'
@@ -10,8 +12,9 @@ export async function mockBacktests(page: Page) {
   let next: Reply | Promise<Reply> | undefined
   await page.route('**/api/backtests/stream', async route => {
     requests.push(route.request().postDataJSON())
-    const reply = await next ?? { json: result }
+    const reserved = next
     next = undefined
+    const reply = await reserved ?? { json: result }
     await route.fulfill('json' in reply ? stream(reply.json) : reply)
   })
 

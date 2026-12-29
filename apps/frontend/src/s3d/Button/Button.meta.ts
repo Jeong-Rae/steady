@@ -11,7 +11,8 @@ export default {
   props: {
     variant: { description: '작업의 강조 수준' },
     children: { type: 'ReactNode', description: '작업 이름 또는 아이콘' },
-    'aria-pressed': { type: 'boolean', description: '토글 버튼의 선택 상태' },
+    pressed: { type: 'boolean', description: 'weak 버튼의 선택 상태. 생략하면 일반 버튼으로 표시합니다.' },
+    'aria-pressed': { type: 'boolean | "mixed"', description: '표준 눌림 상태. pressed와 함께 지정할 수 없습니다.' },
     disabled: { type: 'boolean', defaultValue: 'false', description: '실행 차단 여부' },
     type: { type: 'button | submit | reset', defaultValue: 'button', description: '폼 동작' },
     onClick: { type: 'MouseEventHandler<HTMLButtonElement>', description: '클릭할 때 실행할 함수' },
@@ -33,7 +34,7 @@ export default {
       '누름': '마우스 버튼을 누르는 동안 눌린 배경색을 표시합니다.',
       '미선택': 'weak 버튼의 aria-pressed가 false입니다.',
       '미선택 누름': '버튼을 누르는 동안 선택값은 그대로입니다.',
-      '선택 호버': '상위에서 aria-pressed를 true로 설정했고 포인터가 버튼 위에 있습니다.',
+      '선택 호버': '상위에서 pressed를 true로 설정했고 포인터가 버튼 위에 있습니다.',
       '선택': '포인터가 떠난 뒤에도 선택 표시를 유지합니다.',
       '비활성': 'disabled가 설정되어 클릭을 차단합니다.',
     },

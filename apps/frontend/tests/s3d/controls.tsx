@@ -11,7 +11,7 @@ export function Toggle({ onClick }: { onClick: () => void }) {
     onClick()
   }
 
-  return <Button variant="weak" aria-pressed={selected} onClick={select}>선택</Button>
+  return <Button variant="weak" pressed={selected} onClick={select}>선택</Button>
 }
 
 export function Sort({ icon, disabled, onChange }: {
@@ -19,9 +19,9 @@ export function Sort({ icon, disabled, onChange }: {
   disabled: boolean
   onChange: (value: string) => void
 }) {
-  const [sort, setSort] = useState('recent')
+  const [sort, setSort] = useState<'recent' | 'oldest'>('recent')
 
-  function change(value: string) {
+  function change(value: 'recent' | 'oldest') {
     setSort(value)
     onChange(value)
   }

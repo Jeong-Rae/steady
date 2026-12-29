@@ -2,9 +2,10 @@ import * as Radix from '@radix-ui/react-tabs'
 import type { ComponentProps } from 'react'
 import styles from './SegmentedControl.module.css'
 
-type Props = Pick<ComponentProps<typeof Radix.Root>, 'value' | 'defaultValue' | 'children' | 'className'> & {
-  onChange?: (value: string) => void
-}
+type Props = Omit<ComponentProps<typeof Radix.Root>, 'value' | 'defaultValue' | 'onValueChange' | 'onChange'> & (
+  | { value: string; defaultValue?: never; onChange: (value: string) => void }
+  | { value?: never; defaultValue: string; onChange?: (value: string) => void }
+)
 
 export function SegmentedControl({ onChange, ...props }: Props) {
   return <Radix.Root {...props} onValueChange={onChange} />

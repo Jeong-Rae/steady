@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@12.16.1",
   "scripts": {
-    "lint": "oxlint --deny-warnings src vite.config.ts",
+    "lint": "oxlint --deny-warnings src .storybook tests *.config.ts",
     "dev": "vite",
     "storybook": "node src/s3d/catalog.ts && storybook dev -p 6006 --no-open",
     "build-storybook": "node src/s3d/catalog.ts && tsc --noEmit && storybook build -o build/storybook",

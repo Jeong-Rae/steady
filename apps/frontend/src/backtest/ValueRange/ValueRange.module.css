@@ -1,0 +1,37 @@
+.value-range {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  text-align: right;
+  span:first-child {
+    color: var(--s3d-comp-page-caption-fg);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .single-value {
+    grid-column: 2 / -1;
+  }
+}
+.range-track {
+  position: relative;
+  height: 4px;
+  background: var(--s3d-comp-panel-stroke);
+  border-radius: 4px;
+  meter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  i {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--s3d-comp-chart-line-stroke);
+  }
+}

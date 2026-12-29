@@ -1,0 +1,22 @@
+.guide {
+  position: fixed;
+  z-index: 2;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, 92%);
+  max-height: 88dvh;
+  overflow: auto;
+}
+.guide h3 {
+  margin: var(--space-xl) 0 6px;
+  font-size: 17px;
+}
+.guide-trigger {
+  margin-right: -10px;
+}
+@media (max-width: 640px) {
+  .guide-trigger {
+    font-size: var(--font-s);
+    gap: 5px;
+  }
+}

@@ -1,0 +1,28 @@
+.value-ranges {
+  composes: ranges from '../chart-ranges.module.css';
+}
+
+.instrument-header {
+  grid-area: 1 / 1 / 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-xl);
+  padding-inline: var(--space-m);
+  container-type: inline-size;
+  h2 {
+    gap: var(--space-s);
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .criteria {
+    color: var(--s3d-comp-page-caption-fg);
+    margin-top: 2px;
+    word-break: keep-all;
+  }
+  .value-ranges {
+    width: min(100%, 360px);
+    min-width: 0;
+  }
+}

@@ -1,5 +1,7 @@
+import { restoreFocus } from '../dialog'
+import dialogStyles from '../dialog.module.css'
 import { portalContainer } from '~/portalContainer'
-import './Guide.css'
+import styles from './Guide.module.css'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Numeral } from '~/Numeral'
 import { overlay } from 'overlay-kit'
@@ -8,11 +10,11 @@ import { Button } from '~/Button'
 export function Guide() {
   return (
     <Button
-      className="guide-trigger"
+      className={styles['guide-trigger']}
       aria-haspopup="dialog"
       onClick={({ currentTarget }) => {
         overlay.open(({ isOpen, unmount }) => (
-          <GuideDialog open={isOpen} close={unmount} trigger={currentTarget} />
+          <GuideDialog open={isOpen} onClose={unmount} trigger={currentTarget} />
         ))
       }}
     >
@@ -21,19 +23,16 @@ export function Guide() {
   )
 }
 
-type GuideDialogProps = { open: boolean; close: () => void; trigger: HTMLButtonElement }
+type GuideDialogProps = { open: boolean; onClose: () => void; trigger: HTMLButtonElement }
 
-function GuideDialog({ open, close, trigger }: GuideDialogProps) {
+function GuideDialog({ open, onClose, trigger }: GuideDialogProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={close}>
+    <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal container={portalContainer(trigger)}>
-        <Dialog.Overlay className="guide-overlay" />
+        <Dialog.Overlay className={dialogStyles.overlay} />
         <Dialog.Content
-          className="panel guide"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault()
-            trigger.focus()
-          }}
+          className={`panel ${styles.guide}`}
+          onCloseAutoFocus={restoreFocus(trigger)}
         >
           <div className="row">
             <Dialog.Title>백테스트 이용 가이드</Dialog.Title>

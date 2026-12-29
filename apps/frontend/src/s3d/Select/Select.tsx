@@ -14,11 +14,12 @@ export function Select<T extends string>({
 }: {
   label: string
   disabled?: boolean
-  value: T
+  value: NoInfer<T>
   options: Record<T, string>
-  icons?: Record<T, ReactNode>
-  onChange: (value: T) => void
+  icons?: Record<NoInfer<T>, ReactNode>
+  onChange: (value: NoInfer<T>) => void
 }) {
+  const iconLabel = icons && label + ': ' + options[value]
   const trigger = useRef<HTMLButtonElement>(null)
   const [container, setContainer] = useState<HTMLElement>()
   const [pointerSelected, { setTrue: markPointerSelection, setFalse: clearPointerSelection }] = useBooleanState()
@@ -34,8 +35,8 @@ export function Select<T extends string>({
     >
       <R.Trigger
         ref={trigger}
-        aria-label={icons ? label + ': ' + options[value] : label}
-        title={icons && label + ': ' + options[value]}
+        aria-label={iconLabel ?? label}
+        title={iconLabel}
         data-pointer-selected={pointerSelected || undefined}
         onBlur={clearPointerSelection}
         onKeyDown={clearPointerSelection}

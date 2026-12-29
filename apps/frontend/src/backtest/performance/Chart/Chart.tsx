@@ -1,10 +1,13 @@
+import viewport from '../chart-viewport.module.css'
+import styles from './Chart.module.css'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
-import { clamp } from 'es-toolkit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
-import { amount, dateText } from '../../format'
+import { Money } from '../../Money'
+import { Text } from '~/Text'
+import { amount, dateText, format, moneyText } from '../../format'
 import type { Result } from '../../result'
-import { chartData, type Mode } from '../equity'
+import { chartData, tradingDayForKey, type Mode } from '../equity'
 
 // Lightweight Charts가 직접 읽지 못하는 디자인 토큰(OKLCH, color-mix)을 변환합니다.
 function parseColor(color: string): [number, number, number, number] {
@@ -27,16 +30,16 @@ function axisAmount(value: number) {
 
 type Props = {
   result: Result
-  initial: number
+  initialCash: number
   mode: Mode
   cursor: number | undefined
-  setCursor: (index: number) => void
+  onCursorChange: (index: number) => void
 }
 
-export default function Chart({ result, initial, mode, cursor, setCursor }: Props) {
+export default function Chart({ result, initialCash, mode, cursor, onCursorChange }: Props) {
   const inspect = useRef<(index: number) => void>(undefined)
   const exploring = useRef(false)
-  const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
+  const data = useMemo(() => chartData(result, initialCash, mode), [result, initialCash, mode])
   const last = data.length - 1
   const index = Math.min(cursor ?? last, last)
   const day = data[index]
@@ -83,7 +86,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
           const baseline = chart.addSeries(BaselineSeries, {
             ...lineOptions,
             ...colors(),
-            baseValue: { type: 'price', price: initial },
+            baseValue: { type: 'price', price: initialCash },
             topFillColor2: 'transparent',
             bottomFillColor1: 'transparent',
           })
@@ -114,72 +117,60 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     }
     if (!stock) {
       series.createPriceLine({
-        price: initial, color: color('label-fg'), lineStyle: LineStyle.Dashed,
+        price: initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
       })
     }
     chart.timeScale().fitContent()
     chart.subscribeCrosshairMove(({ logical, sourceEvent }) => {
       // 메뉴가 닫히면서 포인터 아래에 차트가 나타날 때는 선택한 거래일을 유지합니다.
-      if (sourceEvent && exploring.current && logical != null && data[logical]) setCursor(logical)
+      if (sourceEvent && exploring.current && logical != null && data[logical]) onCursorChange(logical)
     })
     inspect.current = (i) => {
       const day = data[i]
-      setCursor(i)
+      onCursorChange(i)
       chart.setCrosshairPosition(day.value, day.time, series)
     }
     return () => {
       observer.disconnect()
       chart.remove()
     }
-  }, [data, initial, mode, stock, setCursor])
+  }, [data, initialCash, mode, stock, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
-    let next: number
-    switch (event.key) {
-      case 'Home':
-        next = 0
-        break
-      case 'End':
-        next = last
-        break
-      case 'ArrowLeft':
-        next = index - 1
-        break
-      case 'ArrowRight':
-        next = index + 1
-        break
-      default:
-        return
-    }
+    const next = tradingDayForKey(event.key, index, last)
+    if (next == null) return
     event.preventDefault()
-    inspect.current?.(clamp(next, 0, last))
+    inspect.current?.(next)
   }
 
-  const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
+  const valueFormat = stock ? format.stockPrice : format.equity
+  const profit = moneyText(day.profit, format.profit)
   return (
     <>
-      <div className="daily">
+      <div className={styles.daily}>
         <time>{dateText(day.time)}</time>
-        <strong>{stock ? '종가' : '평가 자산'} {amount(day.value)}원</strong>
+        <Text weight="semibold">
+          {stock ? '종가' : '평가 자산'} <Money value={day.value} format={valueFormat} />
+        </Text>
         {!stock && (
           <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
             일일 손익 {profit}
           </span>
         )}
-        {!stock && <span className="initial-line">초기 투자금</span>}
+        {!stock && <span className={styles['initial-line']}>초기 투자금</span>}
         {mode === 'candle' && (
-          <div className="ohlc">
-            <span>시작 {amount(day.open)}원</span>
-            <span>최고 {amount(day.high)}원</span>
-            <span>최저 {amount(day.low)}원</span>
-            <span>마감 {amount(day.close)}원</span>
+          <div className={styles.ohlc}>
+            <span>시작 {moneyText(day.open, format.stockPrice)}</span>
+            <span>최고 {moneyText(day.high, format.stockPrice)}</span>
+            <span>최저 {moneyText(day.low, format.stockPrice)}</span>
+            <span>마감 {moneyText(day.close, format.stockPrice)}</span>
           </div>
         )}
       </div>
       <div
         ref={container}
-        className="chart"
+        className={viewport.chart}
         onPointerMoveCapture={() => { exploring.current = true }}
         onPointerDownCapture={() => { exploring.current = true }}
         onPointerLeave={() => { exploring.current = false }}
@@ -190,7 +181,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={index}
-        aria-valuetext={day.time + ' ' + amount(day.value) + '원' + (stock ? '' : ' 일일 손익 ' + profit)}
+        aria-valuetext={day.time + ' ' + moneyText(day.value, valueFormat) + (stock ? '' : ' 일일 손익 ' + profit)}
         onKeyDown={selectTradingDayWithKeyboard}
       />
     </>

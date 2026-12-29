@@ -1,13 +1,23 @@
 export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
-export type Conditions = {
+
+type CommonConditions = {
   symbol: '005930'
-  strategy: keyof typeof strategies
   start: string
   end: string
   initialCash: number
+}
+
+export type Draft = CommonConditions & {
+  strategy: keyof typeof strategies
   shortPeriod?: number
   longPeriod?: number
 }
+
+export type Conditions = CommonConditions & (
+  | { strategy: 'SMA_CROSSOVER'; shortPeriod: number; longPeriod: number }
+  | { strategy: 'BUY_AND_HOLD'; shortPeriod?: never; longPeriod?: never }
+)
+
 export const defaults: Conditions = {
   symbol: '005930',
   strategy: 'SMA_CROSSOVER',

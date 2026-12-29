@@ -1,4 +1,4 @@
-import './Results.css'
+import styles from './Results.module.css'
 import { Button } from '~/Button'
 import { BacktestFailure, editActions, type Action, type EditAction } from '../failure'
 import { Delay } from '@suspensive/react'
@@ -10,52 +10,52 @@ import type { Result } from '../result'
 
 type ResultsProps = {
   request: Conditions
-  isFetching: boolean
-  data: Result | undefined
-  error: Error | null
-  refetch: () => void
-  edit: (action: EditAction) => void
-}
+  pending: boolean
+  onRetry: () => void
+  onEdit: (action: EditAction) => void
+} & (
+  | { error: null; result: Result | undefined }
+  | { error: Error; result: undefined }
+)
 
-export function Results({ request, data, isFetching, error, refetch, edit }: ResultsProps) {
-  const result = error ? undefined : data
+export function Results({ request, result, pending, error, onRetry, onEdit }: ResultsProps) {
   return (
     <>
       <PerformanceChart request={request} result={result}>
-        <ResultMessage error={error} refetch={refetch} edit={edit} />
+        <ResultMessage error={error} onRetry={onRetry} onEdit={onEdit} />
       </PerformanceChart>
-      <Trades pending={isFetching} fills={result?.fills} />
-      <TradeSummary result={result} initial={request.initialCash} />
-      <Valuation pending={isFetching} request={request} result={result} />
+      <Trades pending={pending} fills={result?.fills} />
+      <TradeSummary className={styles['trade-summary']} result={result} initialCash={request.initialCash} />
+      <Valuation className={styles.valuation} pending={pending} initialCash={request.initialCash} result={result} />
     </>
   )
 }
 
-function ResultMessage({ error, refetch, edit }: Pick<ResultsProps, 'error' | 'refetch' | 'edit'>) {
+function ResultMessage({ error, onRetry, onEdit }: Pick<ResultsProps, 'error' | 'onRetry' | 'onEdit'>) {
   if (error) {
     const action = error instanceof BacktestFailure ? error.action : 'RETRY'
 
     return (
-      <div className="message" role="alert">
+      <div className={styles.message} role="alert">
         {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
-        <FailureActionButton action={action} refetch={refetch} edit={edit} />
+        <FailureActionButton action={action} onRetry={onRetry} onEdit={onEdit} />
       </div>
     )
   }
   return (
     <Delay ms={150}>
-      <output className="message">백테스트 결과를 계산하고 있어요.</output>
+      <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
     </Delay>
   )
 }
 
-function FailureActionButton({ action, refetch, edit }: Pick<ResultsProps, 'refetch' | 'edit'> & { action: Action }) {
+function FailureActionButton({ action, onRetry, onEdit }: Pick<ResultsProps, 'onRetry' | 'onEdit'> & { action: Action }) {
   switch (action) {
     case 'RETRY':
-      return <RetryButton retry={refetch} />
+      return <RetryButton onRetry={onRetry} />
     case 'RELOAD':
       return <Button variant="weak" onClick={() => window.location.reload()}>새로고침</Button>
     default:
-      return <Button variant="weak" onClick={() => edit(action)}>{editActions[action]}</Button>
+      return <Button variant="weak" onClick={() => onEdit(action)}>{editActions[action]}</Button>
   }
 }
