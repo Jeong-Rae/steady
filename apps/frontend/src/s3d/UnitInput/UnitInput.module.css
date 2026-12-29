@@ -3,9 +3,6 @@
   display: flex;
   align-items: center;
   color: var(--s3d-comp-unitinput-unit-fg);
-  font-weight: 500;
-  font-size: var(--font-xs);
-  line-height: var(--leading-xs);
 }
 .input input {
   flex: 1;

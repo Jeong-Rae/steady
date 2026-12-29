@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Text } from '~/Text'
 import './Panel.css'
 
 type PanelProps = {
@@ -14,7 +15,10 @@ export function Panel({ as: Container = 'section', className, title, caption, ac
   return (
     <Container className={`panel ${className}`} aria-label={title} {...props}>
       <div className="row">
-        <h2>{title}{caption != null && <small>{caption}</small>}</h2>
+        <Text as="h2" size="s" weight="semibold">
+          {title}
+          {caption != null && <Text as="small" size="xs" weight="medium">{caption}</Text>}
+        </Text>
         {actions}
       </div>
       {children}

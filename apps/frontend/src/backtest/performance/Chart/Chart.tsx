@@ -2,6 +2,8 @@ import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
+import { Numeral } from '~/Numeral'
+import { Text } from '~/Text'
 import { amount, dateText } from '../../format'
 import type { Result } from '../../result'
 import { chartData, type Mode } from '../equity'
@@ -161,7 +163,9 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     <>
       <div className="daily">
         <time>{dateText(day.time)}</time>
-        <strong>{stock ? '종가' : '평가 자산'} {amount(day.value)}원</strong>
+        <Text weight="semibold">
+          {stock ? '종가' : '평가 자산'} <Numeral>{amount(day.value)}</Numeral>원
+        </Text>
         {!stock && (
           <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
             일일 손익 {profit}

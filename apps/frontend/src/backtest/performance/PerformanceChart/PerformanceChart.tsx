@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '../../daily'
 import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
+import { Text } from '~/Text'
 import './PerformanceChart.css'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
@@ -34,8 +35,10 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
     <>
       <section className="instrument-header" aria-label="종목 정보">
         <div>
-          <h2>삼성전자 <small className="numeral">{request.symbol}</small></h2>
-          <div className="criteria">
+          <h2>
+            삼성전자 <Text as="small" size="xs" weight="medium" className="numeral">{request.symbol}</Text>
+          </h2>
+          <Text as="div" className="criteria" size="xs" weight="medium">
             <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
             {' · '}{strategies[request.strategy]}
             {request.shortPeriod ? (
@@ -44,7 +47,7 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
               </>
             ) : null}
             {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
-          </div>
+          </Text>
         </div>
         <div className="value-ranges">{indicators}</div>
       </section>

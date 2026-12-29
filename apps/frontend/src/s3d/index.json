@@ -40,6 +40,17 @@
     "priority": "medium"
   },
   {
+    "name": "Text",
+    "category": "atoms",
+    "path": "s3d/Text",
+    "keywords": [
+      "텍스트",
+      "타이포그래피",
+      "글자 굵기"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "UnitInput",
     "category": "molecules",
     "path": "s3d/UnitInput",
