@@ -1,0 +1,41 @@
+.root,
+.viewport {
+  height: 100%;
+  max-height: inherit;
+  overflow: hidden;
+}
+.viewport {
+  outline-offset: -3px;
+}
+.track {
+  display: flex;
+  z-index: 2;
+  padding: 3px;
+  touch-action: none;
+  user-select: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms;
+
+  &[data-orientation='vertical'] {
+    width: 12px;
+  }
+  &[data-orientation='horizontal'] {
+    height: 12px;
+    flex-direction: column;
+  }
+  &[data-state='visible'],
+  .root:hover &:has(.thumb) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+.thumb {
+  flex: 1;
+  border-radius: 6px;
+  background: var(--s3d-comp-scrollarea-thumb);
+  opacity: 0.55;
+}

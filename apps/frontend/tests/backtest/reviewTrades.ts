@@ -6,6 +6,7 @@ import type { BacktestApi } from './api'
 export function reviewTrades(page: Page, api: BacktestApi) {
   const summary = page.getByRole('region', { name: '거래 요약' })
   const trades = page.getByRole('region', { name: '거래 내역' })
+  const viewport = trades.getByRole('region', { name: '거래 목록' })
   const items = trades.getByRole('listitem')
 
   async function expectTrade(side: string, details: string[]) {
@@ -98,23 +99,41 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults])
     },
 
-    async hasBuyTrades(count: number) {
+    async hasBuyTrades(count: number, withSale = false) {
       const fills = Array.from({ length: count }, (_, i) => ({
         ...result.fills[0], date: '2025-01-' + (10 + i),
       }))
+      if (withSale) fills.push(result.fills[1])
       api.replyNext({ ...result, fills })
       await page.goto('/')
-      await expect(items).toHaveCount(count)
+      await expect(items).toHaveCount(fills.length)
+    },
+
+    async canKeepTradeLayout(longTab: string, shortTab: string) {
+      const overflow = () => viewport.evaluate(el => el.scrollHeight > el.clientHeight)
+      const amountEdge = () => items.first().getByText('거래금액').evaluate(el => el.getBoundingClientRect().right)
+
+      await expect(trades.getByRole('heading', { name: '거래 내역', exact: true })).toBeVisible()
+      await select(longTab)
+      await expect.poll(overflow).toBe(true)
+      const edge = await amountEdge()
+
+      await select(shortTab)
+      await expect.poll(overflow).toBe(false)
+      expect(await amountEdge()).toBe(edge)
+
+      await select(longTab)
+      await expect.poll(overflow).toBe(true)
+      expect(await amountEdge()).toBe(edge)
     },
 
     async canScrollTradesAtWidth(width: number, lastDate: string, total: string) {
       await page.setViewportSize({ width, height: 720 })
-      const panel = page.getByRole('tabpanel', { name: '전체' })
-      await panel.scrollIntoViewIfNeeded()
-      await panel.evaluate(el => el.scrollTo(0, el.scrollHeight))
+      await viewport.scrollIntoViewIfNeeded()
+      await viewport.evaluate(el => el.scrollTo(0, el.scrollHeight))
       await expect(items.last().getByText(total, { exact: true })).toBeInViewport()
       await expect(items.last().getByText(lastDate)).toBeInViewport()
-      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(await viewport.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 

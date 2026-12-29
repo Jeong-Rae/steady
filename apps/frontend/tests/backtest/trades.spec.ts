@@ -68,3 +68,9 @@ test('처음부터 보이는 연속 손익 구간을 접고 다시 펼칠 수 �
 
   await investor.canToggleStreaks('손실 2025.01.03 ~ 2025.01.03', '수익 2025.01.02 ~ 2025.01.02')
 })
+
+test('스크롤이 필요한 매수 탭과 한 건인 매도 탭을 오가도 열 위치가 유지된다', async ({ investor }) => {
+  await investor.hasBuyTrades(20, true)
+
+  await investor.canKeepTradeLayout('매수', '매도')
+})
