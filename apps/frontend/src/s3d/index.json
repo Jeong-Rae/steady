@@ -31,7 +31,7 @@
   },
   {
     "name": "HelpBubble",
-    "category": "molecules",
+    "category": "atoms",
     "path": "s3d/HelpBubble",
     "keywords": [
       "도움말",

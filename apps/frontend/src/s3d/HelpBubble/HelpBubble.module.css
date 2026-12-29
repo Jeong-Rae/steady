@@ -1,51 +1,25 @@
-.trigger,
-.close {
-  display: grid;
-  place-items: center;
-  width: var(--height-s);
-  height: var(--height-s);
-  border-radius: 50%;
-}
-.trigger {
-  color: var(--s3d-comp-helpbubble-icon-fg);
-}
-.trigger:is(:hover, [aria-expanded='true']) {
-  color: var(--s3d-comp-helpbubble-active-fg);
-}
-button.trigger:focus-visible,
-button.close:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -3px;
-}
 .bubble {
-  z-index: 3;
-  width: min(288px, var(--radix-popover-content-available-width));
-  padding: var(--space-m) var(--space-l) var(--space-l);
-  border-radius: var(--radius-xl);
+  position: relative;
+  display: inline-block;
+  max-width: min(100%, 228px);
+  padding: 6px 10px;
+  border-radius: var(--radius-m);
   color: var(--s3d-comp-helpbubble-fg);
   background: var(--s3d-comp-helpbubble-bg);
-  box-shadow: 0 6px 20px var(--s3d-comp-helpbubble-shadow-bg);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: pre-line;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.title {
-  margin: 0;
-  padding-right: var(--height-s);
-  font-size: var(--font-m);
-  line-height: var(--leading-m);
-  font-weight: 700;
-}
-.description {
-  color: inherit;
-  margin: var(--space-xs) 0 0;
-  font-size: var(--font-s);
-  line-height: var(--leading-s);
-  font-weight: 500;
-}
-.close {
+.bubble::before {
+  content: '';
   position: absolute;
-  top: calc(24px - var(--height-s) / 2);
-  right: var(--space-xs);
-}
-.arrow {
-  fill: var(--s3d-comp-helpbubble-bg);
+  top: calc(50% - 4px);
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: inherit;
 }

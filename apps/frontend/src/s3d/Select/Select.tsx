@@ -1,5 +1,6 @@
+import { HelpBubble } from '../HelpBubble'
 import { portalContainer } from '../portalContainer'
-import { useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useBooleanState } from 'react-simplikit'
 import styles from './Select.module.css'
 import * as R from '@radix-ui/react-select'
@@ -10,6 +11,7 @@ export function Select<T extends string>({
   value,
   options,
   icons,
+  descriptions,
   onChange,
 }: {
   label: string
@@ -17,8 +19,10 @@ export function Select<T extends string>({
   value: NoInfer<T>
   options: Record<T, string>
   icons?: Record<NoInfer<T>, ReactNode>
+  descriptions?: Record<NoInfer<T>, string>
   onChange: (value: NoInfer<T>) => void
 }) {
+  const id = useId()
   const iconLabel = icons && label + ': ' + options[value]
   const trigger = useRef<HTMLButtonElement>(null)
   const [container, setContainer] = useState<HTMLElement>()
@@ -48,6 +52,7 @@ export function Select<T extends string>({
         <R.Content
           className={styles.menu}
           data-icons={icons ? '' : undefined}
+          data-descriptions={descriptions ? '' : undefined}
           position="popper"
           sideOffset={icons ? 8 : 6}
           collisionPadding={8}
@@ -57,12 +62,14 @@ export function Select<T extends string>({
               <R.Item
                 key={key}
                 value={key}
+                aria-describedby={descriptions ? id + key : undefined}
                 className={styles.option}
                 onPointerUp={icons ? markPointerSelection : undefined}
               >
                 {icons?.[key]}
                 <R.ItemText>{options[key]}</R.ItemText>
-                <R.ItemIndicator>
+                {descriptions && <HelpBubble id={id + key} description={descriptions[key]} />}
+                <R.ItemIndicator className={styles.check}>
                   <span aria-hidden="true">✓</span>
                 </R.ItemIndicator>
               </R.Item>

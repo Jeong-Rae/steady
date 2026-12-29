@@ -98,8 +98,6 @@
   --s3d-sem-stroke-neutral-subtle: var(--s3d-base-neutral-200);
   --s3d-sem-stroke-neutral-weak: var(--s3d-base-neutral-300);
   --s3d-sem-stroke-neutral-weak-hover: var(--s3d-base-neutral-500);
-  --s3d-sem-bg-neutral-solid: var(--s3d-base-neutral-900);
-  --s3d-sem-fg-on-neutral-solid: var(--s3d-base-white);
   --s3d-sem-bg-neutral-weak: var(--s3d-base-neutral-100);
   --s3d-sem-bg-neutral-weak-pressed: var(--s3d-base-neutral-300);
   --s3d-sem-bg-neutral-weak-hover: var(--s3d-base-neutral-200);
@@ -189,11 +187,8 @@
   --s3d-comp-form-stroke-error: var(--s3d-sem-fg-danger);
   --s3d-comp-unitinput-unit-fg: var(--s3d-sem-fg-neutral-muted);
   --s3d-comp-select-icon-fg: var(--s3d-sem-fg-neutral-subtle);
-  --s3d-comp-helpbubble-bg: var(--s3d-sem-bg-neutral-solid);
-  --s3d-comp-helpbubble-fg: var(--s3d-sem-fg-on-neutral-solid);
-  --s3d-comp-helpbubble-icon-fg: var(--s3d-sem-fg-neutral-subtle);
-  --s3d-comp-helpbubble-active-fg: var(--s3d-sem-fg-brand);
-  --s3d-comp-helpbubble-shadow-bg: var(--s3d-sem-bg-shadow);
+  --s3d-comp-helpbubble-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-helpbubble-fg: var(--s3d-sem-fg-on-neutral-weak);
   --s3d-comp-select-bg: var(--s3d-sem-bg-surface-raised);
   --s3d-comp-select-bg-highlighted: var(--s3d-sem-bg-neutral-weak);
   --s3d-comp-select-fg-selected: var(--s3d-sem-fg-brand);

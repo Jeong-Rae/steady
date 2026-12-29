@@ -60,24 +60,13 @@ test('분할 전후 거래일을 이동하면 환산 종가와 당시 주문 단
   await investor.canInspectSplitPrices('2018-04-27 53,000원 분할 반영 · 50주 단위', '2018-05-04 51,900원 분할 반영')
 })
 
-for (const [mode, explanation] of [
-  ['영역', '장이 끝날 때의 자산'],
-  ['레인지바', '직전 거래일'],
-  ['캔들', '장중 최고·최저 평가액'],
-  ['베이스라인', '초기 투자금'],
-  ['주가', '거래일별 종가'],
-]) {
-  test(mode + ' 차트를 선택하면 해당 차트를 읽는 법을 확인할 수 있다', async ({ investor }) => {
-    await investor.hasResult()
-    await investor.hasChartMode(mode)
-
-    await investor.canReadChartHelp(mode, explanation)
-  })
-}
-
-test('확대 차트에서 Escape를 누르면 도움말만 닫힌다', async ({ investor }) => {
+test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선택할 수 있다', async ({ investor }) => {
   await investor.hasResult()
-  await investor.hasExpandedChart()
 
-  await investor.canReadChartHelp('영역', '장이 끝날 때의 자산')
+  await investor.canCompareChartModes({
+    레인지바: '하루 손익',
+    캔들: '최고·최저',
+    영역: '마감 평가액',
+    베이스라인: '초기 투자금',
+  }, '캔들')
 })

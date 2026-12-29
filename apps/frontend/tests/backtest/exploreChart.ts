@@ -14,25 +14,17 @@ export function exploreChart(page: Page, requests: Conditions[]) {
   const opening = page.getByText(/시작 10,125,000원/)
 
   return {
-    async canReadChartHelp(name: string, explanation: string) {
-      const help = page.getByRole('button', { name: name + ' 도움말' })
-      await help.click()
+    async canCompareChartModes(descriptions: Record<string, string>, choice: string) {
+      await shape.click()
 
-      const bubble = page.getByRole('dialog', { name, exact: true })
-      await expect(bubble).toContainText(explanation)
-      await page.keyboard.press('Escape')
-      await expect(bubble).toBeHidden()
-      await expect(help).toBeFocused()
-    },
+      for (const [name, description] of Object.entries(descriptions)) {
+        const option = page.getByRole('option', { name, exact: true })
+        await expect(option.getByText(description)).toBeVisible()
+        await expect(option).toHaveAccessibleDescription(new RegExp(description))
+      }
 
-    async hasExpandedChart() {
-      await expand.click()
-      await expect(page.getByRole('button', { name: '차트 축소' })).toBeVisible()
-    },
-
-    async hasChartMode(name: string) {
-      if (name === '주가') await page.getByRole('tab', { name }).click()
-      else await selectMode(name)
+      await page.getByRole('option', { name: choice }).click()
+      await expect(shape).toHaveAccessibleName('차트 모양: ' + choice)
     },
 
     async hasBrowserWithout(feature: 'ReadableStream.asyncIterator' | 'TextDecoderStream') {

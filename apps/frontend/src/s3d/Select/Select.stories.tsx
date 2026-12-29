@@ -33,3 +33,11 @@ export const IconSort: typeof Sort = {
   ...Sort,
   args: { ...Sort.args, icons: { recent: '↓', oldest: '↑' } },
 }
+
+export const WithDescriptions: typeof Sort = {
+  ...IconSort,
+  args: {
+    ...IconSort.args,
+    descriptions: { recent: '최근 거래부터 보여 줘요.', oldest: '첫 거래부터 보여 줘요.' },
+  },
+}

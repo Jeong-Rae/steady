@@ -11,7 +11,6 @@ import { overlay } from 'overlay-kit'
 import { ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
-import { HelpBubble } from '~/HelpBubble'
 import { Select } from '~/Select'
 import { modes, type Mode } from '../equity'
 import type { Result } from '../../result'
@@ -22,12 +21,11 @@ const up = 'var(--s3d-comp-chart-up-stroke)'
 const down = 'var(--s3d-comp-chart-down-stroke)'
 const line = 'var(--s3d-comp-chart-line-stroke)'
 
-const descriptions: Record<Mode, string> = {
-  area: '매일 장이 끝날 때의 자산을 이은 선이에요. 자산이 늘거나 줄어든 시기를 볼 수 있어요.',
-  range: '막대가 길수록 직전 거래일보다 자산이 많이 늘거나 줄었어요. 첫날은 초기 투자금과 비교해요.',
-  candle: '몸통은 장 시작부터 마감까지의 자산 변화를, 꼬리는 장중 최고·최저 평가액을 보여 줘요.',
-  baseline: '초기 투자금이 기준선이에요. 선 위는 수익이 난 기간이고 아래는 손실이 난 기간이에요.',
-  price: '삼성전자의 거래일별 종가를 이었어요. 주가와 내 자산이 같은 시기에 올랐는지 비교해 보세요.',
+const descriptions = {
+  range: '직전 거래일과 비교해요. 막대 길이는 하루 손익이에요.',
+  candle: '몸통은 시작·마감 평가액을, 꼬리는 최고·최저를 나타내요.',
+  area: '매일 마감 평가액을 이었어요. 자산 흐름을 볼 수 있어요.',
+  baseline: '초기 투자금보다 높으면 수익, 낮으면 손실이에요.',
 }
 
 const shapes = {
@@ -93,7 +91,6 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
     ))
   }
 
-  const chartMode = metric === 'price' ? 'price' : mode
   const tabs = (
     <SegmentedControl className={styles['chart-area']} value={metric} onChange={setMetric}>
       <div className={`row ${styles['chart-head']}`}>
@@ -102,15 +99,18 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
           <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
         </SegmentedControl.List>
         {metric === 'equity' && (
-          <Select label="차트 모양" value={mode} options={modes} icons={icons} onChange={setMode} />
+          <Select
+            label="차트 모양"
+            value={mode}
+            options={modes}
+            icons={icons}
+            descriptions={descriptions}
+            onChange={setMode}
+          />
         )}
-        <HelpBubble
-          title={chartMode === 'price' ? '주가' : modes[chartMode]}
-          description={descriptions[chartMode]}
-        />
       </div>
       <SegmentedControl.Content value={metric}>
-        <ChartBody {...chart} mode={chartMode} />
+        <ChartBody {...chart} mode={metric === 'price' ? 'price' : mode} />
       </SegmentedControl.Content>
       <small className={styles.attribution}>
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}

@@ -13,6 +13,7 @@ export default {
     value: { description: 'options에 있는 현재 선택 키' },
     options: { description: '키별 표시 문구' },
     icons: { description: '아이콘 모드를 사용하면 모든 선택지의 아이콘을 지정합니다.' },
+    descriptions: { description: '선택 전에 비교할 수 있도록 각 항목 옆에 표시할 설명' },
     disabled: { defaultValue: 'false', description: '선택 차단 여부' },
     onChange: { description: '새로 선택한 키를 받는 함수' },
   },

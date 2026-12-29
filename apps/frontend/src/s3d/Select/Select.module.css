@@ -91,6 +91,20 @@
   justify-content: flex-start;
   border-radius: var(--radius-m);
 }
-.menu[data-icons] .option > span + span {
+.menu[data-icons] .check {
   margin-left: auto;
+}
+
+.menu[data-descriptions] {
+  width: min(368px, var(--radix-select-content-available-width));
+  max-height: var(--radix-select-content-available-height);
+}
+.menu[data-descriptions] .option {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) 14px;
+  gap: 6px;
+  padding: 6px;
+}
+.menu[data-descriptions][data-icons] .option {
+  grid-template-columns: 18px 5em minmax(0, 1fr) 14px;
 }
