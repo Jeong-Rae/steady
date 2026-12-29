@@ -1,7 +1,7 @@
 import { Panel } from '../../Panel'
-import { amount, dateText } from '../../format'
+import { amount, dateText, format, moneyText, percentageText } from '../../format'
 import type { Result } from '../../result'
-import { ValueRange, won } from '../../ValueRange'
+import { ValueRange } from '../../ValueRange'
 import { summarizeTrades } from '../summarizeTrades'
 import styles from './TradeSummary.module.css'
 
@@ -43,7 +43,7 @@ export function TradeSummary({ className = '', result, initial }: TradeSummaryPr
 }
 
 function percent(count: number, days: number) {
-  return amount(Math.round(count / days * 1000) / 10) + '%'
+  return percentageText(days ? count / days : undefined, { format: format.dayShare })
 }
 
 type TradingDate = { date: (index: number) => string }
@@ -69,7 +69,7 @@ function DailyProfit({ loss, gain, days, date }: Pick<Stats, 'loss' | 'gain' | '
         {streaks.map(({ label, longest }) => (
           <div className={styles.row} key={label}>
             <span>{label} {longest.days > 0 && date(longest.start) + ' ~ ' + date(longest.end)}</span>
-            {longest.days ? won(longest.total, true) : '-'}
+            {longest.days ? moneyText(longest.total, format.dailyProfit) : '-'}
           </div>
         ))}
       </details>
@@ -82,7 +82,7 @@ function Comparison({ label, left, right, money = false }: {
 }) {
   const max = Math.max(Math.abs(left ?? 0), right ?? 0, 1)
   const width = (n = 0) => Math.abs(n) / max * 50 + '%'
-  const display = (n?: number) => n == null ? '-' : money ? won(n, true) : amount(n) + '일'
+  const display = (n?: number) => n == null ? '-' : money ? moneyText(n, format.dailyProfit) : amount(n) + '일'
   return (
     <div className={styles.comparison}>
       <span>{label}</span>
@@ -150,12 +150,12 @@ function ExecutionPrices({ buy, sell }: Pick<Stats, 'buy' | 'sell'>) {
   return (
     <>
       <div className={styles['value-ranges']}>
-        <ValueRange label={'매수 ' + amount(buy.count) + '회'} range={buy.range} />
-        <ValueRange label={'매도 ' + amount(sell.count) + '회'} range={sell.range} />
+        <ValueRange label={'매수 ' + amount(buy.count) + '회'} format={format.executionPrice} range={buy.range} />
+        <ValueRange label={'매도 ' + amount(sell.count) + '회'} format={format.executionPrice} range={sell.range} />
       </div>
       <div className={styles.row}>
-        <span>평균 매수가 {buy.range ? won(buy.range.value) : '-'}</span>
-        <span>평균 매도가 {sell.range ? won(sell.range.value) : '-'}</span>
+        <span>평균 매수가 {moneyText(buy.range?.value, format.executionPrice)}</span>
+        <span>평균 매도가 {moneyText(sell.range?.value, format.executionPrice)}</span>
       </div>
     </>
   )

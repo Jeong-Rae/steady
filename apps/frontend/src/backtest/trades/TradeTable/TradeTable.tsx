@@ -1,3 +1,4 @@
+import { Money } from '../../Money'
 import { Numeral } from '~/Numeral'
 import { amount, dateText } from '../../format'
 import type { Fill } from '../../result'
@@ -30,8 +31,8 @@ function TradeRow({ fill }: { fill: Fill }) {
       <td className={side === 'BUY' ? styles.buy : styles.sell} aria-label={`${label} ${amount(quantity)}주`} title={label}>
         <Numeral>{amount(quantity)}</Numeral>
       </td>
-      <td><Numeral>{amount(price)}</Numeral>원</td>
-      <td><Numeral>{amount(price * quantity)}</Numeral>원</td>
+      <td><Money value={price} unit="원" /></td>
+      <td><Money value={price * quantity} unit="원" /></td>
     </tr>
   )
 }

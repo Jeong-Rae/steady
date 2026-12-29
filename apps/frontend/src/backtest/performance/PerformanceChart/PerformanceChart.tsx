@@ -1,3 +1,4 @@
+import { Money } from '../../Money'
 import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '../../daily'
 import { ValueRange } from '../../ValueRange'
@@ -6,7 +7,7 @@ import { Text } from '~/Text'
 import styles from './PerformanceChart.module.css'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
-import { dateText, amount } from '../../format'
+import { dateText, format } from '../../format'
 import type { Result } from '../../result'
 
 type PerformanceChartProps = { request: Conditions; result: Result | undefined; children: ReactNode }
@@ -27,8 +28,8 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
   const index = Math.min(cursor ?? last, last)
   const indicators = (
     <>
-      <ValueRange label="자산 범위" range={result && ranges && { ...ranges.assets, value: result.series[index].equity }} />
-      <ValueRange label="일일 손익 범위" signed range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
+      <ValueRange label="자산 범위" format={format.assetRange} range={result && ranges && { ...ranges.assets, value: result.series[index].equity }} />
+      <ValueRange label="일일 손익 범위" format={format.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
     </>
   )
   return (
@@ -47,7 +48,7 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
                   {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
                 </>
               ) : null}
-              {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
+              {' · '}<Money value={request.initialCash} format={format.equity} />
             </Text>
           </section>
         </div>

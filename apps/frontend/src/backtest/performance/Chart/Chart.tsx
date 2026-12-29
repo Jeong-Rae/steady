@@ -4,9 +4,9 @@ import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
-import { Numeral } from '~/Numeral'
+import { Money } from '../../Money'
 import { Text } from '~/Text'
-import { amount, dateText } from '../../format'
+import { amount, dateText, format, moneyText } from '../../format'
 import type { Result } from '../../result'
 import { chartData, type Mode } from '../equity'
 
@@ -160,13 +160,14 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     inspect.current?.(clamp(next, 0, last))
   }
 
-  const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
+  const valueFormat = stock ? format.stockPrice : format.equity
+  const profit = moneyText(day.profit, format.profit)
   return (
     <>
       <div className={styles.daily}>
         <time>{dateText(day.time)}</time>
         <Text weight="semibold">
-          {stock ? '종가' : '평가 자산'} <Numeral>{amount(day.value)}</Numeral>원
+          {stock ? '종가' : '평가 자산'} <Money value={day.value} format={valueFormat} />
         </Text>
         {!stock && (
           <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
@@ -176,10 +177,10 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
         {!stock && <span className={styles['initial-line']}>초기 투자금</span>}
         {mode === 'candle' && (
           <div className={styles.ohlc}>
-            <span>시작 {amount(day.open)}원</span>
-            <span>최고 {amount(day.high)}원</span>
-            <span>최저 {amount(day.low)}원</span>
-            <span>마감 {amount(day.close)}원</span>
+            <span>시작 {moneyText(day.open, format.stockPrice)}</span>
+            <span>최고 {moneyText(day.high, format.stockPrice)}</span>
+            <span>최저 {moneyText(day.low, format.stockPrice)}</span>
+            <span>마감 {moneyText(day.close, format.stockPrice)}</span>
           </div>
         )}
       </div>
@@ -196,7 +197,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={index}
-        aria-valuetext={day.time + ' ' + amount(day.value) + '원' + (stock ? '' : ' 일일 손익 ' + profit)}
+        aria-valuetext={day.time + ' ' + moneyText(day.value, valueFormat) + (stock ? '' : ' 일일 손익 ' + profit)}
         onKeyDown={selectTradingDayWithKeyboard}
       />
     </>
