@@ -12,7 +12,7 @@ gcloud auth login --no-launch-browser
 ./mise run start
 ```
 
-`pull`은 `prices/adjusted/`의 삼성전자(005930), Apple(AAPL), SPY, QQQ 일봉을 `.prices/adjusted/<종목>.csv`로 복사합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
+`pull`은 거래소별 종목 경로에서 `adjusted.csv`만 내려받아 `.prices/adjusted/<종목>.csv`로 저장합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
 
 ## 수집과 게시
 
@@ -23,7 +23,14 @@ gcloud auth login --no-launch-browser
 ./infra/scripts/prices.ts publish
 ```
 
-`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 원주가를 `prices/daily/`에, 환산본을 `prices/adjusted/`에 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
+`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 `prices/<거래소>/<종목>/` 아래에 원주가를 `raw.csv`로, 환산본을 `adjusted.csv`로 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
+
+| 종목 | 버킷 내 경로 |
+| --- | --- |
+| 삼성전자 | `prices/KRX/005930/` |
+| Apple | `prices/NAS/AAPL/` |
+| QQQ | `prices/NAS/QQQ/` |
+| SPY | `prices/AMS/SPY/` |
 
 ## 분할 이력 갱신
 
