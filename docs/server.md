@@ -1,13 +1,10 @@
-# 삼성전자 백테스트 서버
+# 로컬 일봉 백테스트 서버
 
-저장소 루트에서 Mise Wrapper로 두 서버를 실행합니다. 공유 일봉을 사용하므로 KIS API 키는 필요하지 않습니다.
-
-엔진을 처음 실행하거나 공유 일봉을 갱신할 때는 [개발용 일봉 공유](../infra/README.md)에 따라 Google Cloud CLI에 로그인합니다. 내려받은 뒤에는 오프라인에서도 실행할 수 있습니다.
+저장소 루트의 `.prices/adjusted/`에 분할을 반영한 `005930.csv`, `AAPL.csv`, `SPY.csv`, `QQQ.csv`를 준비합니다. 다른 위치를 사용하면 `PRICES_ADJUSTED_DIRECTORY`에 절대 경로를 지정합니다. 엔진이 시작할 때 모든 파일을 읽으므로 로컬 파일만으로 실행할 수 있습니다.
 
 ```sh
 ./mise trust
 ./mise install
-./infra/scripts/prices.ts pull
 ./mise run backend:dev
 ```
 
@@ -25,13 +22,21 @@ Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트입�
 
 앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
 
-Gradle로 실행한 엔진은 백테스트마다 저장소 루트의 `.prices/adjusted/005930.csv`를 읽습니다.
+엔진은 종목별 일봉을 메모리에 보관합니다. 파일이 누락되거나 거래일이 정렬되지 않은 경우 시작 로그에서 해당 경로를 확인합니다. 갱신한 파일은 엔진을 다시 시작하면 반영됩니다.
+
+다음 요청은 2016년 12월 28일부터 2026년 12월 28일까지 AAPL을 1만 달러로 매수 후 보유합니다. 로컬 CSV의 첫 거래일과 마지막 거래일에 맞춰 기간을 지정합니다.
+
+```sh
+curl http://127.0.0.1:8080/api/backtests \
+  -H 'Content-Type: application/json' \
+  -d '{"symbol":"AAPL","strategy":"BUY_AND_HOLD","start":"2016-12-28","end":"2026-12-28","initialCash":10000}'
+```
 
 ## HTTP 계약
 
 Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다.
 
-- `symbol`은 문자열 `005930`입니다. `initialCash`는 1원부터 1억 원까지 정수로 받습니다.
+- `symbol`은 `005930`(KRW), `AAPL`, `SPY`, `QQQ`(USD) 중 하나입니다. `initialCash`는 해당 통화 기준 1부터 1억까지 정수로 받습니다. 환율 변환은 적용하지 않습니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
 - `BUY_AND_HOLD`는 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
@@ -40,28 +45,30 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 매수 수량은 현금으로 살 수 있는 최대 수량을 `sharesPerOldShare`의 배수로 내립니다. 삼성전자는 2018년 4월 27일까지 환산 50주, 5월 4일부터 1주 단위입니다. 분할일에 보유 수량을 다시 늘리지 않습니다. 매도 시 전량을 팔고 마지막 날 보유분은 종가로 평가합니다. 공매도, 차입, 분할 체결은 없습니다. 배당, 수수료, 세금, 슬리피지는 반영하지 않습니다.
 
-성공하면 HTTP 200으로 종목과 통화(`KRW`), 다음 결과를 반환합니다.
+성공하면 HTTP 200으로 종목과 통화(`KRW` 또는 `USD`), 다음 결과를 반환합니다.
 
 | 필드 | 의미 |
 |---|---|
-| finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(원) |
+| finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(종목 통화) |
 | cumulativeReturn | 최종 손익을 초기 투자금으로 나눈 비율 |
 | maxDrawdown | 초기 투자금을 포함한 누적 최고 자산 대비 하락률의 최댓값(양수 또는 0) |
 | series | 거래일별 candle(date, open, high, low, close, volume, sharesPerOldShare)과 종가 기준 equity |
-| fills | 체결 순서별 date, side(BUY 또는 SELL), 분할 반영 price(원), quantity(주) |
+| fills | 체결 순서별 date, side(BUY 또는 SELL), 분할 반영 price(종목 통화), quantity(주) |
 
-요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다. ## 백테스트 오류와 복구 방법
+요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다.
+
+## 백테스트 오류와 복구 방법
 
 두 서버는 요청을 거부할 때 `application/problem+json`으로 HTTP 상태(`status`), 오류 원인(`code`), 설명(`detail`)을 반환합니다. 앱은 사용자가 할 수 있는 조치(`action`)와 안내 문구(`suggestion`)를 추가합니다. 일반 실행과 스트림 시작 전 오류에 같은 규칙을 적용합니다.
 
 | HTTP | 원인 코드 | 앱의 권장 행동 | 화면에서 할 수 있는 일 |
 | --- | --- | --- | --- |
 | 400 | `MALFORMED_REQUEST` | `CHECK_SETTINGS` | 입력 형식과 전략 설정 확인 |
-| 400 | `UNSUPPORTED_SYMBOL` | `RELOAD` | 페이지를 새로고침해 삼성전자(005930)로 실행 |
+| 400 | `UNSUPPORTED_SYMBOL` | `RELOAD` | 지원하는 종목 코드로 실행 |
 | 400 | `MISSING_STRATEGY`, `UNEXPECTED_PERIODS` | `EDIT_STRATEGY` | 전략 선택과 이동평균 사용 여부 확인 |
 | 400 | `MISSING_PERIODS`, `INVALID_PERIODS` | `EDIT_PERIODS` | 0 < 단기 < 장기 조건에 맞게 수정 |
 | 400 | `MISSING_DATES`, `REVERSED_DATES` | `EDIT_DATES` | 시작일과 종료일 입력 순서 확인 |
-| 400 | `INVALID_CASH` | `EDIT_CASH` | 초기 투자금을 1원부터 1억 원까지 입력 |
+| 400 | `INVALID_CASH` | `EDIT_CASH` | 종목 통화 기준 1부터 1억까지 입력 |
 | 422 | `OUTSIDE_HISTORY`, `NO_TRADING_DAYS` | `EDIT_DATES` | 수집 범위 안에서 거래일을 포함하는 기간 선택 |
 | 422 | `INSUFFICIENT_WARMUP` | `DELAY_START` | 시작일을 늦추거나 장기 이동평균 기간 단축 |
 | 422 | `UNAVAILABLE_PERIOD` | `EDIT_DATES` | 엔진이 세부 사유를 제공하지 않으면 기간 확인 |
@@ -69,7 +76,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 도메인의 `InvalidBacktestException`과 `UnavailableTradingPeriodException`은 위반된 조건을 구분합니다. 엔진의 웹 핸들러는 사유를 코드로 변환합니다. 앱의 `HttpTradingEngine`은 엔진의 422 응답에서 아는 코드만 읽고, `Recovery`가 앱에서 안내할 행동을 결정합니다. 화면은 지원하는 행동만 실행합니다. 이전 응답이나 알 수 없는 행동은 HTTP 상태에 따라 설정 확인 또는 재시도로 안내합니다.
 
-엔진이 CSV 로딩이나 시뮬레이션 중 실패하면 500과 `SIMULATION_FAILED`를 반환합니다. 앱은 엔진 장애와 통신 실패를 `BacktestEngineUnavailableException`으로 감싸 502로 전달합니다. 앱은 엔진 호출마다 `X-Request-Id`를 보냅니다. 장애 응답의 `requestId`로 두 서버의 로그에서 원인 예외와 호출 경로를 찾을 수 있습니다. 엔진에 요청이 도달하기 전에 연결이 실패한 경우에는 앱 로그를 확인합니다.
+엔진이 시뮬레이션 중 실패하면 500과 `SIMULATION_FAILED`를 반환합니다. 앱은 엔진 장애와 통신 실패를 `BacktestEngineUnavailableException`으로 감싸 502로 전달합니다. 앱은 엔진 호출마다 `X-Request-Id`를 보냅니다. 장애 응답의 `requestId`로 두 서버의 로그에서 원인 예외와 호출 경로를 찾을 수 있습니다. 엔진에 요청이 도달하기 전에 연결이 실패한 경우에는 앱 로그를 확인합니다.
 
 스트림 전송이 시작된 뒤에는 HTTP 상태를 바꿀 수 없습니다. 화면은 완료 표시가 없거나 구간 순서가 어긋나면 같은 조건으로 다시 실행하도록 안내합니다.
 
@@ -77,7 +84,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 엔진에서 `TradingStrategy.signalAtOpen`을 구현합니다. 첫 거래일의 인덱스는 0입니다. 전략은 시가에 적용할 매수, 매도 또는 보유 신호를 반환합니다. 종가를 이용하는 전략은 직전 거래일까지 확정된 정보로 신호를 계산합니다.
 
-엔진의 `Strategy`에 전략 코드를 추가하고 `TradingStrategies.prepare`에 생성 방법을 추가합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 원화 금액은 `Won`으로 계산하며 주식 수량은 정수입니다.
+엔진의 `Strategy`에 전략 코드를 추가하고 `TradingStrategies.prepare`에 생성 방법을 추가합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 금액은 `BigDecimal` 기반의 `Money`로 계산하며 주식 수량은 정수입니다.
 
 ## 데이터 갱신과 검증
 
@@ -108,7 +115,7 @@ Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화
 
 ## 라이브러리 선택
 
-[ta4j 0.18](https://github.com/ta4j/ta4j/tree/0.18)은 MIT 라이선스의 Java 라이브러리로 일봉과 이동평균 지표, 교차 규칙을 조합할 수 있습니다. [Backtesting.py](https://github.com/kernc/backtesting.py)는 AGPL-3.0 라이선스로 OHLCV 데이터 프레임과 사용자 정의 전략, 주문 시뮬레이션을 지원합니다. Java 서버에서 직접 지표와 규칙을 확장할 수 있는 ta4j를 선택했습니다. 체결 수량과 원화 잔액, 자산 평가는 엔진의 Portfolio가 계산합니다.
+[ta4j 0.18](https://github.com/ta4j/ta4j/tree/0.18)은 MIT 라이선스의 Java 라이브러리로 일봉과 이동평균 지표, 교차 규칙을 조합할 수 있습니다. [Backtesting.py](https://github.com/kernc/backtesting.py)는 AGPL-3.0 라이선스로 OHLCV 데이터 프레임과 사용자 정의 전략, 주문 시뮬레이션을 지원합니다. Java 서버에서 직접 지표와 규칙을 확장할 수 있는 ta4j를 선택했습니다. 체결 수량과 현금 잔액, 자산 평가는 엔진의 Portfolio가 계산합니다.
 
 ## 2026년 12월 20일 검증 결과
 

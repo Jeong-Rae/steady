@@ -8,16 +8,30 @@ import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
 import dev.steady.engine.domain.portfolio.Fill;
+import java.math.BigDecimal;
 
 record Investor(RunSimulationUsecase simulations) {
     void canRunBacktest(Backtest request, Fill expectedFill, long expectedFinalEquity) {
         var result = simulations.run(request);
 
-        assertThat(result.symbol()).isEqualTo(request.symbol());
+        assertThat(result.symbol()).isEqualTo(request.instrument().symbol());
         assertThat(result.series().getFirst().candle().date()).isEqualTo(request.start());
-        assertThat(result.series().getLast().equity()).isEqualTo(expectedFinalEquity);
+        assertThat(result.series().getLast().equity()).isEqualByComparingTo(BigDecimal.valueOf(expectedFinalEquity));
         assertThat(result.fills()).containsExactly(expectedFill);
-        assertThat(result.finalEquity()).isEqualTo(expectedFinalEquity);
+        assertThat(result.finalEquity()).isEqualByComparingTo(BigDecimal.valueOf(expectedFinalEquity));
+    }
+
+    void canInvestInUsMarket(Backtest request, long quantity, BigDecimal expectedEquity) {
+        var result = simulations.run(request);
+
+        assertThat(result.symbol()).isEqualTo(request.instrument().symbol());
+        assertThat(result.currency()).isEqualTo("USD");
+        assertThat(result.fills()).singleElement().satisfies(fill -> {
+            assertThat(fill.date()).isEqualTo(request.start());
+            assertThat(fill.quantity()).isEqualTo(quantity);
+        });
+        assertThat(result.series().getLast().candle().date()).isEqualTo(request.end());
+        assertThat(result.finalEquity()).isEqualByComparingTo(expectedEquity);
     }
 
     void cannotRunBacktest(Backtest request, Reason reason) {

@@ -10,6 +10,14 @@ public final class PriceHistory {
 
     public PriceHistory(List<Candle> candles) {
         this.candles = List.copyOf(candles);
+        if (candles.isEmpty()) {
+            throw new IllegalArgumentException("일봉이 없습니다.");
+        }
+        for (int i = 1; i < candles.size(); i++) {
+            if (!candles.get(i).date().isAfter(candles.get(i - 1).date())) {
+                throw new IllegalArgumentException("거래일은 중복 없이 오름차순이어야 합니다.");
+            }
+        }
     }
 
     public Candle firstTradingDay() {

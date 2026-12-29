@@ -6,9 +6,12 @@ import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Rea
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.strategy.StrategySelection;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
@@ -25,8 +28,8 @@ class SimulationAcceptanceTest {
 
     @DynamicPropertySource
     static void useDailyPricesFixture(DynamicPropertyRegistry properties) throws IOException {
-        var csv = new ClassPathResource("simulation/daily-prices.csv").getFile();
-        properties.add("prices.file", csv::getAbsolutePath);
+        var csv = new ClassPathResource("simulation/005930.csv").getFile();
+        properties.add("prices.adjusted-directory", csv::getParent);
     }
 
     @Test
@@ -36,7 +39,7 @@ class SimulationAcceptanceTest {
                 StrategySelection.buyAndHold());
 
 
-        investor.canRunBacktest(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, 10, 2), 24);
+        investor.canRunBacktest(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, BigDecimal.valueOf(10), 2), 24);
     }
 
     @Test
@@ -57,6 +60,18 @@ class SimulationAcceptanceTest {
         var request = new Backtest("005930", crossover, nextDay, 25, StrategySelection.smaCrossover(1, 2));
 
 
-        investor.canRunBacktest(request, new Fill(nextDay, Fill.Side.BUY, 10, 2), 31);
+        investor.canRunBacktest(request, new Fill(nextDay, Fill.Side.BUY, BigDecimal.valueOf(10), 2), 31);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"AAPL,16,4868.1744", "QQQ,4,1229.0536", "SPY,2,654.4668"})
+    void 미국_종목은_당시_주문_단위로_매수하고_10년_뒤_달러로_평가한다(
+            String symbol, long shares, BigDecimal finalEquity) {
+        var investor = new Investor(simulations);
+        var start = LocalDate.of(2016, 12, 29);
+        var request = new Backtest(symbol, start, start.plusYears(10), 500, StrategySelection.buyAndHold());
+
+
+        investor.canInvestInUsMarket(request, shares, finalEquity);
     }
 }

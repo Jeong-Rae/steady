@@ -61,7 +61,7 @@
 ```java
 @Test
 void 같은_거래일을_다시_처리하면_첫_평가를_보존한다() {
-    var portfolio = new Portfolio("005930", new Won(105));
+    var portfolio = new Portfolio(Instrument.SAMSUNG, new Money(105));
     var day = new Candle(LocalDate.of(2024, 4, 25), 10, 12, 10, 12, 100);
     portfolio.tradeDay(day, TradeSignal.BUY);
     var before = portfolio.result();
@@ -135,27 +135,18 @@ apps/backend/
 
 | 항목 | v1 |
 | --- | --- |
-| 요청 | `symbol`은 선행 0을 보존하는 문자열, `start`와 `end`는 양 끝을 포함하는 `YYYY-MM-DD`, `initialCash`는 1원 이상 1억 원 이하 정수 |
+| 요청 | `symbol`은 선행 0을 보존하는 문자열, `start`와 `end`는 양 끝을 포함하는 `YYYY-MM-DD`, `initialCash`는 종목 통화 기준 1 이상 1억 이하 정수 |
 | 전략 | `BUY_AND_HOLD`는 `shortPeriod`, `longPeriod` 생략 또는 `null`. `SMA_CROSSOVER`는 거래일 기준 양의 정수 `0 < shortPeriod < longPeriod` |
-| 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 정수 원, 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
+| 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 종목 통화 기준 십진수, 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
 | 오류 | 400 입력 오류, 422 거래 기간 오류, 500 실행 오류. `application/problem+json`에 `status`, `code`, `detail`을 기록. 500의 `requestId`는 `X-Request-Id`와 연계 |
 
 앱의 `/api/backtests`와 `/api/backtests/stream`은 별도 사용자 계약입니다. 모르는 422 코드는 앱에서 `UNAVAILABLE_PERIOD`로, 엔진의 500과 통신 장애는 `ENGINE_UNAVAILABLE`(502)로 처리합니다. 양쪽에서 실제 직렬화한 요청과 200·400·422·500 응답을 동일한 스키마 및 예제로 검증합니다. 날짜 순서와 전략별 기간 등 업무 조건은 유스케이스 경로에서 검증합니다. v1에서 선택 응답 필드를 추가할 때는 기존 소비자가 읽을 수 있는지 확인합니다. 필수 필드, 의미, 단위가 바뀌면 새 버전을 병행 제공하고 소비자를 먼저 전환합니다.
 
 ### 동기화 앱에서 엔진에 일봉 제공
 
-동기화 앱이 `contracts/market-data/v1/daily-prices.schema.yaml`을 소유합니다. v1 저장소는 발행된 CSV 스냅샷이며, 동기화 앱이 같은 스냅샷을 다음 동기화의 병합 기준으로 읽습니다. 파일 위치는 실행 설정으로 주입합니다. 로컬 기본값은 저장소 루트의 `.local/market-data/daily-prices/v1/005930.csv`로 제안합니다. 경로를 루트 기준으로 해석해 `bootRun`과 실행 JAR에 같은 경로를 전달합니다.
+현재 입력은 [로컬 일봉](server.md)입니다. 열은 `date,open,high,low,close,volume,sharesPerOldShare` 순서입니다. 이전 6열 파일은 분할 배율을 1로 읽습니다. [액면분할 처리 기준](stock-splits.md)에 따라 시가와 종가, 수량을 계산합니다.
 
-| 항목 | v1 |
-| --- | --- |
-| 파일 | UTF-8, 첫 줄 `date,open,high,low,close,volume`, 종목은 파일명 `005930.csv`로 식별 |
-| 행 | `date`는 서울 기준 거래일(`YYYY-MM-DD`). 날짜 오름차순, 중복 없는 한 거래일 한 행, 1행 이상 |
-| 열 | `open`, `high`, `low`, `close`는 원 단위 양의 정수. `low ≤ min(open, close)`, `max(open, close) ≤ high`. `volume`은 0 이상 정수 주. 숫자는 Java `long`으로 읽을 수 있는 범위 |
-| 가격 기준 | 현재 공급처가 제공하는 가격 사용. KIS는 원주가를 요청하며 기업행위는 별도로 반영하지 않음 |
-
-동기화는 서울 기준 최근 5년을 조회하고 범위보다 오래된 행을 보존합니다. 공급처 오류, 중복, 조회 범위 위반이나 기존 거래일 누락이 있으면 기존 스냅샷을 계속 제공합니다. 같은 경로의 수동 실행과 스케줄 실행은 한 번에 하나만 쓰도록 유스케이스 시작부터 발행까지 제어합니다. 검증이 끝난 파일을 동일한 파일시스템에서 원자적으로 교체합니다. 교체가 실패하면 기존 파일을 보존합니다.
-
-엔진은 백테스트마다 스냅샷을 한 번 열어 시작일 이전 일봉을 포함한 이력을 읽습니다. 완료된 스냅샷 하나로 전체 실행을 계산합니다. 파일이 없거나 손상되면 엔진 실행 오류(500)로, 유효한 스냅샷에서 범위나 선행 일봉이 부족하면 거래 기간 오류(422)로 반환합니다. CSV 열과 순서, 단위를 바꾸면 새 버전 경로를 사용합니다. 생산자와 소비자는 같은 정상 예제와 손상·중복·역순 예제로 호환성을 확인합니다.
+후속 작업에서 `contracts/market-data/v1/daily-prices.schema.yaml`에 파일 형식을 기록합니다. 경로를 전환할 때는 생산자와 소비자가 같은 정상 예제와 손상·중복·역순 예제를 사용해 호환성을 검증합니다.
 
 ## 마이그레이션 순서
 
