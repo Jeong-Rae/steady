@@ -30,6 +30,16 @@
     "priority": "medium"
   },
   {
+    "name": "HelpBubble",
+    "category": "molecules",
+    "path": "s3d/HelpBubble",
+    "keywords": [
+      "도움말",
+      "말풍선"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "LabeledDivider",
     "category": "molecules",
     "path": "s3d/LabeledDivider",

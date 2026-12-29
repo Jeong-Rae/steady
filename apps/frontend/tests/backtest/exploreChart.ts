@@ -14,6 +14,27 @@ export function exploreChart(page: Page, requests: Conditions[]) {
   const opening = page.getByText(/시작 10,125,000원/)
 
   return {
+    async canReadChartHelp(name: string, explanation: string) {
+      const help = page.getByRole('button', { name: name + ' 도움말' })
+      await help.click()
+
+      const bubble = page.getByRole('dialog', { name, exact: true })
+      await expect(bubble).toContainText(explanation)
+      await page.keyboard.press('Escape')
+      await expect(bubble).toBeHidden()
+      await expect(help).toBeFocused()
+    },
+
+    async hasExpandedChart() {
+      await expand.click()
+      await expect(page.getByRole('button', { name: '차트 축소' })).toBeVisible()
+    },
+
+    async hasChartMode(name: string) {
+      if (name === '주가') await page.getByRole('tab', { name }).click()
+      else await selectMode(name)
+    },
+
     async hasBrowserWithout(feature: 'ReadableStream.asyncIterator' | 'TextDecoderStream') {
       await page.addInitScript(missing => {
         if (missing === 'TextDecoderStream') Object.defineProperty(window, missing, { value: undefined })
