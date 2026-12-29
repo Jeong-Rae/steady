@@ -7,8 +7,9 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const trades = page.getByRole('region', { name: '거래 내역' })
   const items = trades.getByRole('listitem')
 
-  async function expectTrade(details: string[]) {
+  async function expectTrade(side: string, details: string[]) {
     await expect(items).toHaveCount(1)
+    await expect(items.getByTitle(side)).toHaveText(details[1])
     for (const text of details) await expect(items.getByText(text, { exact: true })).toBeVisible()
     await expect(items).toContainText('거래금액')
   }
@@ -30,7 +31,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(panel).toBeEmpty()
 
       respond({ json: result })
-      await expectTrade(details)
+      await expectTrade(side, details)
       await expect(summary.getByRole('heading', { level: 3 })).toHaveText([
         dailyProfit, ...headings.slice(1),
       ])
@@ -56,14 +57,14 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       const summary = page.getByRole('region', { name: '거래 요약' })
       await expect(trades.getByRole('list')).toBeVisible()
       await expect(trades.getByRole('region', { name: '거래 요약' })).toHaveCount(0)
-      await expect(items.filter({ hasText: side })).toBeInViewport()
+      await expect(items.getByTitle(side)).toBeInViewport()
       await expect(page.getByRole('tab', { name: side })).toHaveAttribute('aria-selected', 'true')
       for (const text of expected) await expect(summary).toContainText(text)
     },
 
     async canFilterTrades(side: string, details: string[]) {
       await select(side)
-      await expectTrade(details)
+      await expectTrade(side, details)
     },
 
     async canSeeAllTrades(count: number) {

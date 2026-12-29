@@ -5,15 +5,15 @@ test('응답 전에 매도를 선택하면 요약 항목을 유지하고 매도 
     side: '매도',
     headings: ['일별 손익', '원금과 비교', '최대 낙폭과 회복', '주식 보유', '체결가 범위와 평균'],
     dailyProfit: /일별 손익.*4거래일 중 보합 1일/,
-    details: ['1월 6일', '매도 125주', '83,000원', '10,375,000원'],
+    details: ['1월 6일', '125주', '83,000원', '10,375,000원'],
   })
 })
 
 test('거래 구분을 바꾸면 해당 체결과 거래 금액만 표시한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canFilterTrades('매수', ['1월 2일', '매수 125주', '80,000원', '10,000,000원'])
-  await investor.canFilterTrades('매도', ['1월 6일', '매도 125주', '83,000원', '10,375,000원'])
+  await investor.canFilterTrades('매수', ['1월 2일', '125주', '80,000원', '10,000,000원'])
+  await investor.canFilterTrades('매도', ['1월 6일', '125주', '83,000원', '10,375,000원'])
   await investor.canSeeAllTrades(2)
 })
 

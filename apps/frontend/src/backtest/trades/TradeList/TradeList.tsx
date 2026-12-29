@@ -31,6 +31,7 @@ function TradeItem({ fill }: { fill: Fill }) {
   const { date, side, price, quantity } = fill
   const [, month, day] = date.split('-')
   const isBuy = side === 'BUY'
+  const sideLabel = isBuy ? '매수' : '매도'
 
   return (
     <li className={styles.item}>
@@ -38,8 +39,9 @@ function TradeItem({ fill }: { fill: Fill }) {
         <time dateTime={date}>{Number(month)}월 {Number(day)}일</time>
       </Text>
       <Text className={styles.details} size="xs">
-        <span className={isBuy ? styles.buy : styles.sell}>
-          {isBuy ? '매수' : '매도'} <Numeral>{amount(quantity)}</Numeral>주
+        <span className={styles.side}>{sideLabel} </span>
+        <span className={isBuy ? styles.buy : styles.sell} title={sideLabel}>
+          <Numeral>{amount(quantity)}</Numeral>주
         </span>
         <span aria-hidden="true">·</span>
         <span><Numeral>{amount(price)}</Numeral>원</span>

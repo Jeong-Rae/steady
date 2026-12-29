@@ -29,6 +29,14 @@
   color: var(--s3d-comp-page-description-fg);
 }
 
+.side {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
 .buy {
   color: var(--s3d-comp-badge-buy-fg);
 }
