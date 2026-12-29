@@ -63,8 +63,32 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     async canSeeAllTrades(count: number) {
       await select('전체')
       await expect(table.getByRole('columnheader')).toHaveText(['거래일', '체결량', '거래가', '거래금액'])
-      await expect(table.getByRole('row')).toHaveCount(count + 1)
+      await expect(table.locator('td:first-child')).toHaveCount(count)
       await expect(page.getByText(/CSV/)).toHaveCount(0)
+    },
+
+    async hasTradesAcrossYears(buyDate: string, sellDate: string) {
+      const [buy, sell] = result.fills
+      const dates = new Map([[buy.date, buyDate], [sell.date, sellDate]])
+      api.replyNext({
+        ...result,
+        fills: [{ ...buy, date: buyDate }, { ...sell, date: sellDate }],
+        series: result.series.map(({ candle, equity }) => ({
+          candle: { ...candle, date: dates.get(candle.date) ?? candle.date }, equity,
+        })),
+      })
+      await page.goto('/')
+      await expect(table).toBeVisible()
+    },
+
+    async canReviewTradeYears(side: string, groups: { year: string; dates: string[] }[]) {
+      await select(side)
+      await expect(table.getByRole('separator')).toHaveText(groups.map(group => group.year))
+      for (const { year, dates } of groups) {
+        const rows = table.getByRole('rowgroup').filter({ has: page.getByRole('separator', { name: year }) })
+        await expect(rows.locator('td:first-child')).toHaveText(dates)
+      }
+      expect(api.requests).toEqual([defaults])
     },
 
     async hasBuyTrades(count: number) {
@@ -73,7 +97,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       }))
       api.replyNext({ ...result, fills })
       await page.goto('/')
-      await expect(table.getByRole('row')).toHaveCount(count + 1)
+      await expect(table.locator('td:first-child')).toHaveCount(count)
     },
 
     async canScrollTradesAtWidth(width: number) {

@@ -1,9 +1,13 @@
+import { groupBy } from 'es-toolkit'
+import { LabeledDivider } from '~/LabeledDivider'
 import { Numeral } from '~/Numeral'
 import { amount, dateText } from '../../format'
 import type { Fill } from '../../result'
 import styles from './TradeTable.module.css'
 
 export function TradeTable({ fills }: { fills: Fill[] }) {
+  const byYear = groupBy(fills, fill => fill.date.slice(0, 4) + '년')
+
   return (
     <table className={styles.table} aria-label="거래 내역">
       <thead>
@@ -14,9 +18,16 @@ export function TradeTable({ fills }: { fills: Fill[] }) {
           <th>거래금액</th>
         </tr>
       </thead>
-      <tbody>
-        {fills.map(fill => <TradeRow key={fill.date + fill.side} fill={fill} />)}
-      </tbody>
+      {Object.entries(byYear).map(([year, trades]) => (
+        <tbody key={year}>
+          <tr>
+            <th scope="rowgroup" colSpan={4}>
+              <LabeledDivider label={year} />
+            </th>
+          </tr>
+          {trades.map(fill => <TradeRow key={fill.date + fill.side} fill={fill} />)}
+        </tbody>
+      ))}
     </table>
   )
 }

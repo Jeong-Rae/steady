@@ -17,6 +17,22 @@ test('거래 구분을 바꾸면 해당 체결과 거래 금액만 표시한다'
   await investor.canSeeAllTrades(2)
 })
 
+test('거래 구분을 바꾸면 체결이 있는 연도만 표시한다', async ({ investor }) => {
+  await investor.hasTradesAcrossYears('2024-12-30', '2025-01-06')
+
+  const buy = { year: '2024년', dates: ['2024.12.30'] }
+  const sell = { year: '2025년', dates: ['2025.01.06'] }
+  await investor.canReviewTradeYears('전체', [buy, sell])
+  await investor.canReviewTradeYears('매수', [buy])
+  await investor.canReviewTradeYears('매도', [sell])
+})
+
+test('같은 해에 체결된 거래는 연도 하나로 묶는다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canReviewTradeYears('전체', [{ year: '2025년', dates: ['2025.01.02', '2025.01.06'] }])
+})
+
 test('좁은 화면에서 거래 표의 마지막 행과 마지막 열까지 스크롤한다', async ({ investor }) => {
   await investor.hasBuyTrades(15)
 
