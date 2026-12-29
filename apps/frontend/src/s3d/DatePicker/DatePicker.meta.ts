@@ -22,7 +22,7 @@ export default {
     initial: '달력 닫힘',
     states: {
       '달력 닫힘': '날짜를 직접 입력할 수 있습니다.',
-      '달력 열림': '선택한 날짜에 초점이 있습니다.',
+      '달력 열림': '모바일은 하단 시트, 태블릿과 데스크톱은 입력란에 붙는 팝오버로 열립니다. 선택한 날짜에 초점이 있습니다.',
       '연월 선택': '연도와 월 휠이 달력에 표시 중인 연월에서 시작합니다.',
       '다음 달 탐색': '월 휠을 바꿔도 입력한 날짜는 유지됩니다.',
       '다음 날에 초점': '달이 바뀌어도 선택값을 유지합니다.',
@@ -50,6 +50,7 @@ export default {
       'form-stroke': '--s3d-sem-stroke-neutral-weak',
       'form-stroke-hover': '--s3d-sem-stroke-neutral-weak-hover',
       'form-stroke-focus': '--s3d-sem-stroke-brand-focus',
+      'datepicker-shadow-bg': '--s3d-sem-bg-shadow',
       'datepicker-bg-current': '--s3d-sem-bg-neutral-weak',
       'datepicker-bg-selected': '--s3d-sem-bg-brand-solid',
       'datepicker-fg-selected': '--s3d-sem-fg-on-brand-solid',

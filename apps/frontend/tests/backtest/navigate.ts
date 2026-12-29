@@ -30,6 +30,39 @@ export function navigate(page: Page) {
       await fitsScreen()
     },
 
+    async canOpenDateSheet(width: number) {
+      await page.setViewportSize({ width, height: 720 })
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '시작일 달력 열기' }).click()
+
+      await expect(dialog).toBeInViewport({ ratio: 0.99 })
+      const sheet = await dialog.boundingBox()
+      expect(sheet?.width).toBe(width)
+      expect(sheet!.y + sheet!.height).toBe(720)
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('button', { name: '시작일 달력 열기' })).toBeFocused()
+    },
+
+    async canOpenDatePopover(width: number) {
+      await page.setViewportSize({ width, height: 760 })
+      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+      const start = page.getByRole('button', { name: '시작일 달력 열기' })
+      await start.click()
+
+      await expect(dialog).toBeInViewport({ ratio: 0.99 })
+      await expect(start).toHaveAttribute('aria-expanded', 'true')
+      const trigger = (await start.boundingBox())!
+      const popover = (await dialog.boundingBox())!
+      const gap = Math.max(trigger.x - popover.x - popover.width, popover.x - trigger.x - trigger.width)
+      expect(gap).toBeGreaterThanOrEqual(0)
+      expect(gap).toBeLessThanOrEqual(12)
+
+      const end = page.getByLabel('종료일', { exact: true })
+      await end.click({ position: { x: 20, y: 16 } })
+      await expect(dialog).toBeHidden()
+      await expect(end).toBeFocused()
+    },
+
     async canChangeConditionsAtWidth(width: number) {
       await page.setViewportSize({ width, height: 720 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()

@@ -1,11 +1,12 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { range } from 'es-toolkit'
-import { overlay } from 'overlay-kit'
-import { useRef, useState, type AriaAttributes } from 'react'
+import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react-dom'
+import { overlay, useOverlayData } from 'overlay-kit'
+import { useId, useRef, useState, type AriaAttributes } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../Button'
 import { portalContainer } from '../portalContainer'
-import { useBooleanState } from 'react-simplikit'
+import { useBooleanState, useVisualViewport } from 'react-simplikit'
 import { DateWheel } from './DateWheel'
 import { dateAt, isCalendarDate } from './date'
 import styles from './DatePicker.module.css'
@@ -21,6 +22,8 @@ type DatePickerProps = {
 
 export function DatePicker(props: DatePickerProps) {
   const { id, value, label, onChange } = props
+  const overlayId = useId()
+  const expanded = !!useOverlayData()[overlayId]?.isOpen
   return (
     <div className={styles.field}>
       <input
@@ -38,15 +41,12 @@ export function DatePicker(props: DatePickerProps) {
         type="button"
         aria-label={label + ' 달력 열기'}
         aria-haspopup="dialog"
+        aria-expanded={expanded}
         onClick={({ currentTarget }) => {
+          if (expanded) return overlay.unmount(overlayId)
           overlay.open(({ isOpen, unmount }) => (
-            <Dialog.Root open={isOpen} onOpenChange={unmount}>
-              <Dialog.Portal container={portalContainer(currentTarget)}>
-                <Dialog.Overlay className={styles.overlay} />
-                <Calendar {...props} trigger={currentTarget} />
-              </Dialog.Portal>
-            </Dialog.Root>
-          ))
+            <Calendar {...props} trigger={currentTarget} open={isOpen} onClose={unmount} />
+          ), { overlayId })
         }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -65,7 +65,28 @@ function daysInMonth(year: number, month: number) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
-function Calendar({ value, min, max, label, onChange, trigger }: DatePickerProps & { trigger: HTMLElement }) {
+type CalendarProps = DatePickerProps & {
+  trigger: HTMLButtonElement
+  open: boolean
+  onClose: () => void
+}
+
+function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: CalendarProps) {
+  const { viewport } = useVisualViewport()
+  const mobile = (viewport?.width ?? window.innerWidth) <= 640
+  const restoreFocus = useRef(true)
+  const { refs, floatingStyles } = useFloating({
+    elements: { reference: trigger },
+    strategy: 'fixed',
+    placement: 'bottom-end',
+    middleware: [
+      offset(8),
+      flip({ fallbackPlacements: ['top-end', 'right', 'left'], padding: 8 }),
+      shift({ padding: 8, crossAxis: true }),
+    ],
+    whileElementsMounted: autoUpdate,
+  })
+
   function withinBounds(date: string) {
     if (date < min) return min
     if (date > max) return max
@@ -94,67 +115,80 @@ function Calendar({ value, min, max, label, onChange, trigger }: DatePickerProps
   }
 
   return (
-    <Dialog.Content
-      className={styles.calendar}
-      onOpenAutoFocus={event => {
-        event.preventDefault()
-        active.current?.focus()
-      }}
-      onCloseAutoFocus={event => {
-        event.preventDefault()
-        trigger.focus()
-      }}
-    >
-      <div className={styles.header}>
-        <Dialog.Title>{label} 선택</Dialog.Title>
-        <Dialog.Close asChild><Button>닫기</Button></Dialog.Close>
-      </div>
-      <Dialog.Description>{min.replaceAll('-', '.')} ~ {max.replaceAll('-', '.')}</Dialog.Description>
-      <div className={styles.navigation}>
-        <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
-          {year}년 {month}월
-        </button>
-        <Button aria-label="이전 달" disabled={dateAt(year, month, 1) <= min} onClick={() => showMonth(year, month - 1)}>
-          ‹
-        </Button>
-        <Button aria-label="다음 달" disabled={dateAt(year, month, lastDay) >= max} onClick={() => showMonth(year, month + 1)}>
-          ›
-        </Button>
-      </div>
-      {showWheels ? (
-        <div className={styles.wheels}>
-          <DateWheel label="연도" value={year} values={years} onChange={y => showMonth(y, month)} onConfirm={returnToDays} />
-          <DateWheel label="월" value={month} values={months} onChange={m => showMonth(year, m)} onConfirm={returnToDays} />
-        </div>
-      ) : (
-        <div className={styles.days}>
-          {Array.from(weekdays, name => <span key={name} aria-hidden="true">{name}</span>)}
-          {range(1, lastDay + 1).map(d => {
-            const date = dateAt(year, month, d)
-            return (
-              <Dialog.Close
-                key={date}
-                ref={cursor === date ? active : undefined}
-                tabIndex={cursor === date ? 0 : -1}
-                style={d === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined}
-                disabled={date < min || date > max}
-                aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[(firstWeekday + d - 1) % 7]}요일`}
-                aria-pressed={date === value}
-                onClick={() => onChange(date)}
-                onKeyDown={event => {
-                  const offset = arrows[event.key]
-                  if (!offset) return
-                  event.preventDefault()
-                  flushSync(() => setCursor(withinBounds(dateAt(year, month, d + offset))))
-                  active.current?.focus()
-                }}
-              >
-                {d}
-              </Dialog.Close>
-            )
-          })}
-        </div>
-      )}
-    </Dialog.Content>
+    <Dialog.Root open={open} modal={mobile} onOpenChange={onClose}>
+      <Dialog.Portal container={portalContainer(trigger)}>
+        {mobile && <Dialog.Overlay className={styles.overlay} />}
+        <Dialog.Content
+          ref={mobile ? undefined : refs.setFloating}
+          style={mobile ? undefined : floatingStyles}
+          className={mobile ? styles.sheet : styles.popover}
+          onInteractOutside={event => {
+            if (trigger.contains(event.target as Node)) event.preventDefault()
+            else if (!mobile) restoreFocus.current = false
+          }}
+          onOpenAutoFocus={event => {
+            event.preventDefault()
+            active.current?.focus()
+          }}
+          onCloseAutoFocus={event => {
+            event.preventDefault()
+            if (restoreFocus.current && document.activeElement === document.body) {
+              trigger.focus({ preventScroll: true })
+            }
+          }}
+        >
+          <div className={styles.header}>
+            <Dialog.Title>{label} 선택</Dialog.Title>
+            <Dialog.Close asChild><Button>닫기</Button></Dialog.Close>
+          </div>
+          <Dialog.Description>{min.replaceAll('-', '.')} ~ {max.replaceAll('-', '.')}</Dialog.Description>
+          <div className={styles.navigation}>
+            <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
+              {year}년 {month}월
+            </button>
+            <Button aria-label="이전 달" disabled={dateAt(year, month, 1) <= min} onClick={() => showMonth(year, month - 1)}>
+              ‹
+            </Button>
+            <Button aria-label="다음 달" disabled={dateAt(year, month, lastDay) >= max} onClick={() => showMonth(year, month + 1)}>
+              ›
+            </Button>
+          </div>
+          {showWheels ? (
+            <div className={styles.wheels}>
+              <DateWheel label="연도" value={year} values={years} onChange={y => showMonth(y, month)} onConfirm={returnToDays} />
+              <DateWheel label="월" value={month} values={months} onChange={m => showMonth(year, m)} onConfirm={returnToDays} />
+            </div>
+          ) : (
+            <div className={styles.days}>
+              {Array.from(weekdays, name => <span key={name} aria-hidden="true">{name}</span>)}
+              {range(1, lastDay + 1).map(d => {
+                const date = dateAt(year, month, d)
+                return (
+                  <Dialog.Close
+                    key={date}
+                    ref={cursor === date ? active : undefined}
+                    tabIndex={cursor === date ? 0 : -1}
+                    style={d === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined}
+                    disabled={date < min || date > max}
+                    aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[(firstWeekday + d - 1) % 7]}요일`}
+                    aria-pressed={date === value}
+                    onClick={() => onChange(date)}
+                    onKeyDown={event => {
+                      const offset = arrows[event.key]
+                      if (!offset) return
+                      event.preventDefault()
+                      flushSync(() => setCursor(withinBounds(dateAt(year, month, d + offset))))
+                      active.current?.focus()
+                    }}
+                  >
+                    {d}
+                  </Dialog.Close>
+                )
+              })}
+            </div>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
