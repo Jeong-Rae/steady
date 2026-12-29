@@ -1,7 +1,7 @@
 package dev.steady.app.backtest.application.port.in;
 
-import dev.steady.app.backtest.domain.Backtest;
-import dev.steady.app.backtest.domain.BacktestResult;
+import dev.steady.app.backtest.domain.backtest.Backtest;
+import dev.steady.app.backtest.domain.result.BacktestResult;
 
 public interface RunBacktestUsecase {
     /**

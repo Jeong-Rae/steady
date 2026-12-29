@@ -9,9 +9,11 @@ dependencies {
     annotationProcessor platform(libs.spring.boot.bom)
     annotationProcessor libs.lombok
     testImplementation libs.spring.boot.test
+    testImplementation libs.spring.restdocs.mockmvc
     testRuntimeOnly libs.junit.launcher
 }
 
 test {
     useJUnitPlatform()
+    outputs.dir(layout.buildDirectory.dir('generated-snippets'))
 }

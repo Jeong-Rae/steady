@@ -9,6 +9,7 @@ spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" 
 spring-boot-devtools = { module = "org.springframework.boot:spring-boot-devtools", version.ref = "spring-boot" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 spring-boot-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-restdocs-mockmvc = { module = "org.springframework.restdocs:spring-restdocs-mockmvc" }
 spring-boot-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 ta4j-core = { module = "org.ta4j:ta4j-core", version.ref = "ta4j" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
