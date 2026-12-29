@@ -5,6 +5,7 @@ import { LabeledDivider } from '~/LabeledDivider'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
 import { amount } from '../../format'
+import { Money } from '../../Money'
 import type { Fill } from '../../result'
 import styles from './TradeList.module.css'
 
@@ -44,10 +45,10 @@ function TradeItem({ fill }: { fill: Fill }) {
           <Numeral>{amount(quantity)}</Numeral>주
         </span>
         <span aria-hidden="true">·</span>
-        <span><Numeral>{amount(price)}</Numeral>원</span>
+        <span><Money value={price} unit="원" /></span>
       </Text>
       <Text size="xs" className={styles.caption}>거래금액</Text>
-      <Text className={styles.total} size="s" weight="semibold"><Numeral>{amount(price * quantity)}</Numeral>원</Text>
+      <Text className={styles.total} size="s" weight="semibold"><Money value={price * quantity} unit="원" /></Text>
     </li>
   )
 }
