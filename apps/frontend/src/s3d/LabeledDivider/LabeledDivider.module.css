@@ -1,0 +1,9 @@
+.divider {
+  display: grid;
+  grid-template-columns: minmax(var(--space-s), 1fr) auto minmax(var(--space-s), 1fr);
+  align-items: center;
+  gap: var(--space-s);
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--s3d-comp-labeleddivider-fg);
+}
