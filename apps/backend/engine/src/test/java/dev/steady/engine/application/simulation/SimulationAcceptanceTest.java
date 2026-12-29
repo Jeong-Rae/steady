@@ -17,7 +17,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @DisplayName("일봉으로 백테스트 실행")
-class SimulationTest {
+class SimulationAcceptanceTest {
     private static final LocalDate FIRST_TRADING_DAY = LocalDate.of(2024, 4, 25);
 
     @Autowired
@@ -47,5 +47,16 @@ class SimulationTest {
 
 
         investor.cannotRunBacktest(request, Reason.INSUFFICIENT_WARMUP);
+    }
+
+    @Test
+    void 이동평균이_상향_교차하면_다음_거래일_시가에_매수한다() {
+        var investor = new Investor(simulations);
+        var crossover = LocalDate.of(2024, 4, 29);
+        var nextDay = LocalDate.of(2024, 4, 30);
+        var request = new Backtest("005930", crossover, nextDay, 25, StrategySelection.smaCrossover(1, 2));
+
+
+        investor.canRunBacktest(request, new Fill(nextDay, Fill.Side.BUY, 10, 2), 31);
     }
 }

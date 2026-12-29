@@ -13,6 +13,9 @@ record Investor(RunSimulation simulations) {
     void canRunBacktest(Backtest request, Fill expectedFill, long expectedFinalEquity) {
         var result = simulations.run(request);
 
+        assertThat(result.symbol()).isEqualTo(request.symbol());
+        assertThat(result.series().getFirst().candle().date()).isEqualTo(request.start());
+        assertThat(result.series().getLast().equity()).isEqualTo(expectedFinalEquity);
         assertThat(result.fills()).containsExactly(expectedFill);
         assertThat(result.finalEquity()).isEqualTo(expectedFinalEquity);
     }

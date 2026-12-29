@@ -16,15 +16,19 @@
 - 입력 포트는 `RunBacktest`, `RunSimulation`, `SyncDailyPrices`처럼 행위를, 구현체는 `HttpTradingEngine`, `CsvSnapshotStore`처럼 구분에 필요한 방식을 이름에 담습니다. `run`, `replay`, `tradeDay`처럼 호출 대상과 함께 의미가 드러나는 함수 이름을 사용합니다.
 - 공개 메서드에서 한 단계 아래의 처리 순서를 보여 줍니다. 같은 수준의 하위 동작을 이어서 배치하고 파싱과 계산 세부 구현은 그 아래에 둡니다. 비슷한 필드가 있는 앱과 엔진의 모델은 사용 목적과 변경 이유를 기준으로 배치합니다.
 
-### Actor 시나리오와 픽스처
+### HTTP 계약과 인수 테스트
 
-Behavior는 Actor가 수행하는 핵심 행동과 호출자가 볼 수 있는 결과의 검증을 묶습니다. `has...`는 사전 조건을 준비하고 `can...`과 `cannot...`은 행동을 실행한 뒤 검증합니다. 결과를 바꾸는 값은 본문에 적습니다. 별도 클래스는 준비 코드의 반복이나 경계가 있는 곳에서 도입합니다.
+컨트롤러 테스트는 실제 웹 어댑터에 입력 포트 대역을 연결합니다. MockMvc로 요청하고 Spring REST Docs에 요청과 응답의 필드, 자료형, 필수 여부를 선언합니다. 성공과 오류 예시는 각 모듈의 `build/generated-snippets`에 생성됩니다. NDJSON은 실제 응답 본문을 기록하고 줄별 시작 위치와 완료 표시를 확인합니다.
 
-| 대상 | 실행 경계와 Actor | 픽스처와 확인할 결과 |
+인수 테스트는 통합 테스트 역할을 합니다. Actor가 실제 유스케이스와 도메인, 인프라를 거쳐 관찰한 결과를 검증합니다. 외부 시스템 응답과 초기 상태는 픽스처로 준비합니다. `has...`는 사전 조건을 만들고 `can...`과 `cannot...`은 핵심 행동과 결과 검증을 묶습니다.
+
+| 시나리오 | 실제 실행 경로 | 관계와 관찰할 결과 |
 | --- | --- | --- |
-| 앱 `BacktestControllerTest` | 실제 웹 어댑터와 입력 포트 대역. `Investor.canReplayBacktest(...)`, `Investor.cannotStartReplay(...)` | `BacktestFixtures`는 두 거래일의 결과나 422 사유를 준비. HTTP 요청, NDJSON 역직렬화와 상태 확인은 Actor 안에 두고, 본문의 투자금·결과·오류 코드는 시나리오별로 지정 |
-| 엔진 `SimulationTest` | 실제 입력 포트·전략·도메인과 CSV 가격 어댑터. `Investor.canRunBacktest(...)`, `Investor.cannotRunBacktest(...)` | `src/test/resources/simulation/daily-prices.csv`로 첫날 시가 체결과 선행 일봉 부족을 검증. `CsvDailyPricesTest`는 행을 읽는 어댑터의 매핑을 독립적으로 검증 |
-| 동기화 `PriceSyncTest` | `SyncOperator.canPublishSnapshot(...)`, `cannotPublishSnapshot(...)`에서 실제 유스케이스와 임시 디렉터리 저장소 호출 | 공급처 JSON을 `src/test/resources/providers/{kis,open-data}`에 둠. 수집 어댑터 테스트는 모의 서버로 요청과 페이지 처리를 확인하고, 동기화 시나리오는 제어 가능한 가격 공급 포트로 발행된 행과 실패 후 이전 스냅샷 보존 확인 |
+| 앱 `BacktestAcceptanceTest` | 입력 포트 → `RemoteBacktest` → `HttpTradingEngine` → 로컬 엔진 대역 | 투자자가 요청한 종목과 거래일의 체결, 평가액과 기간 거부 사유 |
+| 엔진 `SimulationAcceptanceTest` | `RunSimulation` → 전략·포트폴리오 → 결과 반환. 실제 CSV 어댑터로 테스트용 일봉 로드 | 투자금과 전략에 따른 체결일, 수량과 평가액. 선행 이력이 부족하면 거부 사유 |
+| 동기화 `PriceSyncAcceptanceTest` | `PriceSync.refresh` → 공급처 대역 → 일봉 검증과 실제 파일 교체 | 운영자가 관리하는 기존 이력과 갱신 후 파일의 거래일 순서, 실패 전후 파일 내용 |
+
+공급처의 인증과 페이지 요청은 `PriceSourceTest`에서 로컬 HTTP 서버와 실제 공급처 어댑터로 검증합니다.
 
 `PortfolioTest`의 재처리 거부 사례는 첫 거래의 결과를 저장하고 같은 거래일에 다른 행동을 시도한 뒤, 공개 결과가 보존됐는지 검증합니다. 이 테스트는 Spring 없이 실제 도메인 객체를 호출합니다.
 
@@ -129,14 +133,14 @@ apps/backend/
 
 | Change | 변경과 검증 | 복구 |
 | --- | --- | --- |
-| A. 서비스 앱 코드 정리 | 사용자 API와 엔진 호출의 DTO와 매핑 분리. 재생 진행과 스트림 전송의 책임 정리. Actor 시나리오로 성공 응답, 422의 사용자 안내와 스트림 완료를 고정 | 같은 사용자 API 및 `/simulations` 요청으로 이전 구현을 실행 |
+| A. 서비스 앱 코드 정리 | 사용자 API와 엔진 호출의 DTO와 매핑 분리. 재생 진행과 스트림 전송의 책임 정리. REST Docs로 성공 응답, 422의 사용자 안내와 스트림 완료를 고정 | 같은 사용자 API 및 `/simulations` 요청으로 이전 구현을 실행 |
 | B. 엔진 코드 정리 | 시뮬레이션과 전략 준비 흐름 정리. `Portfolio`와 `TradingWindow`의 상태 변화 테스트 분리. 두 전략의 결과와 선행 일봉 부족을 고정 | 같은 엔진 API와 CSV로 이전 구현을 실행 |
 | C. 일봉 동기화 코드 정리 | 동일한 CSV 경로에서 `PriceSync`를 유스케이스, 도메인, 발행 어댑터로 분리. 공급처 픽스처와 임시 저장소로 이력 보존, 재실행과 실패를 고정 | 쓰기 프로세스를 종료한 뒤 같은 경로에서 이전 동기화 앱을 실행 |
 | D. 엔진 HTTP 계약 고정 | A·B 이후. OpenAPI와 공용 검증 예제 추가. 실제 앱에서 엔진을 호출해 성공 결과, 422 사유, 502와 요청 ID, 스트림 완료를 검증 | 기존 `/simulations` 경로와 형식으로 서로 다른 버전의 앱과 엔진을 연결 |
 | E. 스냅샷 저장소 전환 | B·C 이후. 기존 쓰기를 멈춘 뒤 최신 CSV를 백업하고 새 경로에 초기화. 런타임 파일이 없을 때만 추적 중인 초기 CSV를 사용. 행 수, 첫·마지막 거래일과 파일 내용 대조. 갱신 중 읽기와 실패 시 보존 검증 | 새 쓰기를 중지한 뒤 마지막 정상 스냅샷을 기존 경로에 옮기고 엔진과 동기화 설정을 함께 되돌림 |
 | F. 디렉터리 이동과 경계 고정 | D·E 이후. 파일 이동, `settings.gradle` 매핑, Mise 실행·빌드와 서버 문서 갱신. Gradle에서 `:app → :backtest` 외 앱 간 의존 차단. 개발 실행, JAR 실행, 수동 동기화와 스케줄 설정 확인 | 같은 Gradle 프로젝트 ID와 명령으로 파일 이동과 경로 설정을 함께 복구 |
 
-B의 첫 적용에서 `RunSimulation`과 `application.simulation`을 도입했습니다. `PortfolioTest`와 `TradingWindowTest`를 분리하고 `SimulationTest`에서 `Investor`와 테스트 전용 일봉 픽스처를 사용합니다. A·B·C는 독립적으로 검토할 수 있고 D와 E도 각각 필요한 선행 변경이 끝나면 진행할 수 있습니다.
+B의 첫 적용에서 `RunSimulation`과 `application.simulation`을 도입했습니다. `PortfolioTest`와 `TradingWindowTest`를 분리하고 `SimulationAcceptanceTest`에서 `Investor`와 테스트 전용 일봉 픽스처를 사용합니다. A·B·C는 독립적으로 검토할 수 있고 D와 E도 각각 필요한 선행 변경이 끝나면 진행할 수 있습니다.
 
 첫 적용 전후의 실행 JAR을 같은 CSV로 비교했습니다. 삼성전자 2024년 1월 2일~2월 29일의 매수 후 보유 및 5일·20일 이동평균 교차 결과, 선행 일봉 부족의 422 응답과 재생 스트림이 일치했습니다.
 

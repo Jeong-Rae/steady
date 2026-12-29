@@ -1,0 +1,54 @@
+package dev.steady.engine.adapter.in.web;
+
+import static org.springframework.restdocs.payload.PayloadDocumentation.fieldWithPath;
+import static org.springframework.restdocs.payload.PayloadDocumentation.requestFields;
+import static org.springframework.restdocs.payload.PayloadDocumentation.responseFields;
+import static org.springframework.restdocs.payload.JsonFieldType.NUMBER;
+import static org.springframework.restdocs.payload.JsonFieldType.STRING;
+
+import org.springframework.restdocs.payload.RequestFieldsSnippet;
+import org.springframework.restdocs.payload.ResponseFieldsSnippet;
+
+final class BacktestDocumentation {
+    static RequestFieldsSnippet requestFieldsForStrategy() {
+        return requestFields(
+                fieldWithPath("symbol").type(STRING).description("종목 코드"),
+                fieldWithPath("strategy").type(STRING).description("BUY_AND_HOLD 또는 SMA_CROSSOVER"),
+                fieldWithPath("start").type(STRING).description("시작일(포함)"),
+                fieldWithPath("end").type(STRING).description("종료일(포함)"),
+                fieldWithPath("initialCash").type(NUMBER).description("초기 투자금(1원~1억 원)"),
+                fieldWithPath("shortPeriod").type(NUMBER).optional().description("교차 전략의 단기 거래일 수"),
+                fieldWithPath("longPeriod").type(NUMBER).optional().description("단기보다 긴 장기 거래일 수"));
+    }
+
+    static ResponseFieldsSnippet resultFields() {
+        return responseFields(
+                fieldWithPath("symbol").type(STRING).description("종목 코드"),
+                fieldWithPath("currency").type(STRING).description("통화(KRW)"),
+                fieldWithPath("finalEquity").type(NUMBER).description("최종 평가액(원)"),
+                fieldWithPath("cumulativeReturn").type(NUMBER).description("누적 수익률(비율)"),
+                fieldWithPath("maxDrawdown").type(NUMBER).description("최대 낙폭(비율)"),
+                fieldWithPath("series[].candle.date").type(STRING).description("거래일"),
+                fieldWithPath("series[].candle.open").type(NUMBER).description("시가(원)"),
+                fieldWithPath("series[].candle.high").type(NUMBER).description("고가(원)"),
+                fieldWithPath("series[].candle.low").type(NUMBER).description("저가(원)"),
+                fieldWithPath("series[].candle.close").type(NUMBER).description("종가(원)"),
+                fieldWithPath("series[].candle.volume").type(NUMBER).description("거래량(주)"),
+                fieldWithPath("series[].equity").type(NUMBER).description("종가 기준 평가액(원)"),
+                fieldWithPath("fills[].date").type(STRING).description("체결일"),
+                fieldWithPath("fills[].side").type(STRING).description("BUY 또는 SELL"),
+                fieldWithPath("fills[].price").type(NUMBER).description("체결가(원)"),
+                fieldWithPath("fills[].quantity").type(NUMBER).description("체결 수량(주)"));
+    }
+
+    static ResponseFieldsSnippet problemFields() {
+        return responseFields(
+                fieldWithPath("title").type(STRING).description("오류 제목"),
+                fieldWithPath("instance").type(STRING).description("요청 경로"),
+                fieldWithPath("status").type(NUMBER).description("HTTP 상태"),
+                fieldWithPath("detail").type(STRING).description("오류 설명"),
+                fieldWithPath("requestId").type(STRING)
+                        .optional().description("실행 실패 추적 ID"),
+                fieldWithPath("code").type(STRING).description("오류 원인 코드"));
+    }
+}
