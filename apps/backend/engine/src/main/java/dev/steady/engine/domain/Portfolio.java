@@ -78,7 +78,7 @@ public final class Portfolio {
         }
 
         var price = new Won(day.open());
-        long quantity = cash.affordableSharesAt(price);
+        long quantity = day.tradableShares(cash.affordableSharesAt(price));
         boolean canBuy = quantity > 0;
         if (!canBuy) {
             return;

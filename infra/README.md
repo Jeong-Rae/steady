@@ -1,6 +1,6 @@
 # 기본 4종의 10년 일봉 공유
 
-**Cloud Storage에 게시한 CSV가 공유 시세의 기준입니다.** Git에는 인프라 코드만 둡니다. 원본 추적과 품질 검증은 추후 데이터 관리 작업으로 분리합니다.
+**Cloud Storage에 게시한 CSV가 공유 시세의 기준입니다.** Git에는 인프라 코드와 분할 이력을 둡니다. 원본 추적과 품질 검증은 추후 데이터 관리 작업으로 분리합니다.
 
 ## 로컬 개발
 
@@ -12,7 +12,7 @@ gcloud auth login --no-launch-browser
 ./mise run start
 ```
 
-`pull`은 `prices/daily/`의 삼성전자(005930), Apple(AAPL), SPY, QQQ 일봉을 `.prices/<종목>.csv`로 복사합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
+`pull`은 거래소별 종목 경로에서 `adjusted.csv`만 내려받아 `.prices/adjusted/<종목>.csv`로 저장합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
 
 ## 수집과 게시
 
@@ -23,7 +23,31 @@ gcloud auth login --no-launch-browser
 ./infra/scripts/prices.ts publish
 ```
 
-`collect`는 각 시장의 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 네 CSV를 버킷의 같은 이름으로 교체합니다. 하나의 파일마다 갱신되므로 게시가 끝난 뒤 내려받으세요.
+`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 `prices/<거래소>/<종목>/` 아래에 원주가를 연도별 `raw/YYYY.csv`로, 전체 기간의 환산본을 `adjusted.csv`로 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
+
+| 종목 | 버킷 내 경로 |
+| --- | --- |
+| 삼성전자 | `prices/KRX/005930/` |
+| Apple | `prices/NAS/AAPL/` |
+| QQQ | `prices/NAS/QQQ/` |
+| SPY | `prices/AMS/SPY/` |
+
+### 연도별 원주가 갱신
+
+`adjust`와 `publish`는 거래일을 기준으로 원주가를 `.prices/candidates/raw/<종목>/YYYY.csv`에 나눠 저장합니다. 각 파일에 같은 헤더를 넣습니다. 최근 10년의 시작과 끝이 연중이면 첫해와 마지막 해는 일부 거래일만 포함합니다.
+
+`publish`는 체크섬을 비교해 변경된 연도만 전송하고 수집 범위에서 빠진 연도 파일을 삭제합니다. `raw/`는 최근 10년 동기화 전용입니다. 분할이 과거 가격에도 영향을 주므로 환산본은 전체 기간을 한 번에 계산합니다.
+
+## 분할 이력 갱신
+
+발행사 공시를 확인해 [분할 이력](splits.json)에 새 단위로 거래를 시작한 날(`firstTradingDay`), 기존 1주당 새 주식 수(`sharesPerOldShare`), 공시 링크(`source`)를 추가합니다. 거래정지가 있으면 시작일(`suspendedFrom`)도 기록합니다. 가격 급락만으로 분할을 등록하지 않습니다. [환산 기준](../docs/stock-splits.md)에 따라 정수 배율의 분할만 지원합니다.
+
+게시 전에 다음 명령으로 로컬에서 검증할 수 있습니다. `adjust`는 원주가에서 다시 계산해 `.prices/candidates/adjusted/`에 저장합니다. 같은 이력을 반복 적용해도 배율이 누적되지 않습니다.
+
+```sh
+node --test infra/scripts/splits.test.ts
+./infra/scripts/prices.ts adjust
+```
 
 ## 새 버킷과 권한 설정
 

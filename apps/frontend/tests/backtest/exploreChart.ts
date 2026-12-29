@@ -76,6 +76,16 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await expect(profits).toHaveAttribute('min', '-250000')
     },
 
+    async canInspectSplitPrices(before: string, after: string) {
+      await page.getByRole('tab', { name: '주가' }).click()
+      const price = page.getByRole('slider', { name: '종가 추이' })
+      await price.press('Home')
+      await expect(price).toHaveAttribute('aria-valuetext', before)
+      await expect(page.getByText('분할 반영 · 50주 단위')).toBeVisible()
+      await price.press('End')
+      await expect(price).toHaveAttribute('aria-valuetext', after)
+    },
+
     async hasSelectedSecondDay() {
       await expect(page.getByText('일일 손익 0원')).toBeVisible()
       await equity.press('Home')

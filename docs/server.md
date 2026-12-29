@@ -25,7 +25,7 @@ Service App과 Trading Engine은 루트 Gradle 빌드의 독립 프로젝트입�
 
 앱의 `:backtest` 모듈은 백테스트 요청 검증과 실행 조율, 엔진 연동을 담당합니다. 앱은 이 모듈을 하나의 실행용 JAR에 포함합니다. 엔진은 일봉과 거래 전략, 체결과 성과 계산을 소유합니다.
 
-Gradle로 실행한 엔진은 백테스트마다 저장소 루트의 `.prices/005930.csv`를 읽습니다.
+Gradle로 실행한 엔진은 백테스트마다 저장소 루트의 `.prices/adjusted/005930.csv`를 읽습니다.
 
 ## HTTP 계약
 
@@ -36,7 +36,9 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 - `BUY_AND_HOLD`는 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
 
-매수 시 현금으로 살 수 있는 최대 정수 수량을 매수하고 매도 시 전량을 팝니다. 공매도, 차입, 분할 체결은 없습니다. 수수료와 세금, 슬리피지는 0입니다. 공급처 가격을 그대로 사용하며 배당과 분할 등 기업행위를 별도로 반영하지 않습니다. 마지막 날에도 보유 주식은 종가로 평가합니다.
+[액면분할 처리 기준](stock-splits.md)에 따라 공유 일봉은 데이터 마지막 날의 주식 단위를 사용합니다. 각 거래일 이후 적용된 분할 배율의 곱을 `sharesPerOldShare`로 기록합니다. 시가·고가·저가·종가는 이 값으로 나누고 거래량은 곱합니다. 가격 모멘텀과 거래량 변화율은 환산값으로 비교합니다. 당시 거래 주식 수 기준의 제한에는 `volume / sharesPerOldShare`를 사용합니다.
+
+매수 수량은 현금으로 살 수 있는 최대 수량을 `sharesPerOldShare`의 배수로 내립니다. 삼성전자는 2018년 4월 27일까지 환산 50주, 5월 4일부터 1주 단위입니다. 분할일에 보유 수량을 다시 늘리지 않습니다. 매도 시 전량을 팔고 마지막 날 보유분은 종가로 평가합니다. 공매도, 차입, 분할 체결은 없습니다. 배당, 수수료, 세금, 슬리피지는 반영하지 않습니다.
 
 성공하면 HTTP 200으로 종목과 통화(`KRW`), 다음 결과를 반환합니다.
 
@@ -45,8 +47,8 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 | finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(원) |
 | cumulativeReturn | 최종 손익을 초기 투자금으로 나눈 비율 |
 | maxDrawdown | 초기 투자금을 포함한 누적 최고 자산 대비 하락률의 최댓값(양수 또는 0) |
-| series | 거래일별 candle(date, open, high, low, close, volume)과 종가 기준 equity |
-| fills | 체결 순서별 date, side(BUY 또는 SELL), price(원), quantity(주) |
+| series | 거래일별 candle(date, open, high, low, close, volume, sharesPerOldShare)과 종가 기준 equity |
+| fills | 체결 순서별 date, side(BUY 또는 SELL), 분할 반영 price(원), quantity(주) |
 
 요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다. ## 백테스트 오류와 복구 방법
 
@@ -96,7 +98,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 서울 기준 오늘까지 최근 5년을 조회합니다. 그보다 오래된 일봉은 보존합니다. 종목, 날짜, 가격, 거래량을 검증하고 기존 거래일이 빠지지 않았는지 확인한 뒤 [CSV](../apps/backend/engine/data/005930.csv)를 한 번에 교체합니다. 실패하면 기존 파일을 유지합니다. 공급처를 자동으로 전환하지 않습니다. 공급처에 따라 가격 보정 방식과 최신 거래일이 다를 수 있습니다.
 
-실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면의 날짜 입력 범위는 고정되어 있어 갱신한 최신 날짜를 선택하려면 [실행 조건](../apps/frontend/src/backtest/run/draft.ts)의 `lastDate`도 갱신해야 합니다.
+실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면의 날짜 입력 범위는 고정되어 있어 게시 후 [실행 조건](../apps/frontend/src/backtest/run/draft.ts)의 `firstDate`와 `lastDate`를 삼성전자 환산본의 첫 거래일과 마지막 거래일에 맞춥니다.
 
 Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise run backend:dev`로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 

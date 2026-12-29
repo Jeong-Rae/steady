@@ -2,13 +2,22 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { preparePrices } from './splits.ts'
 import { bucket, storage } from './gcloud.ts'
 
 const root = resolve(import.meta.dirname, '../..')
-const local = resolve(root, '.prices')
-const candidates = resolve(local, 'candidates')
-const remote = bucket + '/prices/daily/'
-const symbols = ['005930', 'AAPL', 'SPY', 'QQQ']
+const local = resolve(root, '.prices/adjusted')
+const candidates = resolve(root, '.prices/candidates')
+const listings = [
+  { exchange: 'KRX', symbol: '005930' },
+  { exchange: 'NAS', symbol: 'AAPL' },
+  { exchange: 'NAS', symbol: 'QQQ' },
+  { exchange: 'AMS', symbol: 'SPY' },
+] as const
+
+function remoteDirectory({ exchange, symbol }: typeof listings[number]) {
+  return `${bucket}/prices/${exchange}/${symbol}`
+}
 
 switch (process.argv[2]) {
   case 'collect':
@@ -19,14 +28,28 @@ switch (process.argv[2]) {
       stdio: 'inherit',
     })
     break
-  case 'publish':
-    storage('cp', ...symbols.map(symbol => resolve(candidates, symbol + '.csv')), remote)
+  case 'adjust':
+  case 'publish': {
+    const files = listings.map(listing => ({
+      remote: remoteDirectory(listing),
+      ...preparePrices(candidates, listing.symbol),
+    }))
+    if (process.argv[2] === 'publish') {
+      for (const { remote, raw, adjusted } of files) {
+        storage('rsync', raw, remote + '/raw/', '--checksums-only',
+          '--exclude=^(?![0-9]{4}[.]csv$)', '--delete-unmatched-destination-objects')
+        storage('cp', adjusted, remote + '/adjusted.csv')
+      }
+    }
     break
+  }
   case 'pull':
     mkdirSync(local, { recursive: true })
-    storage('cp', ...symbols.map(symbol => remote + symbol + '.csv'), local)
+    for (const listing of listings) {
+      storage('cp', remoteDirectory(listing) + '/adjusted.csv', resolve(local, listing.symbol + '.csv'))
+    }
     break
   default:
-    console.error('prices.ts collect|publish|pull')
+    console.error('prices.ts collect|adjust|publish|pull')
     process.exitCode = 1
 }

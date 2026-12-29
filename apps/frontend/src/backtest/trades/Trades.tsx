@@ -10,7 +10,7 @@ type TradesProps = { fills: Fill[] | undefined; pending: boolean }
 
 export function Trades({ fills, pending }: TradesProps) {
   return (
-    <Panel className={styles.trades} title="거래 내역">
+    <Panel className={styles.trades} title="거래 내역" actions={<small>분할 반영</small>}>
       <SegmentedControl defaultValue="ALL" className={styles.tabs}>
         <SegmentedControl.List aria-label="거래 구분">
           {filters.map(({ value, label }) => (
