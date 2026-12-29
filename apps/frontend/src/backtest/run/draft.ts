@@ -1,3 +1,4 @@
+import { isCalendarDate } from '~/DatePicker'
 import { createContext, use } from 'react'
 import { createStore } from 'zustand'
 import { defaults, type Conditions, type Draft } from '../conditions'
@@ -21,12 +22,21 @@ export const firstDate = '2016-12-29'
 export const lastDate = '2026-12-29'
 
 export function inDateRange(date: string) {
-  return date.length === 10 && date >= firstDate && date <= lastDate
+  return isCalendarDate(date) && date >= firstDate && date <= lastDate
 }
 
 export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>) {
   if (!start || !end) {
     return { start: !start, end: !end, message: '시작일과 종료일을 모두 입력해 주세요.' }
+  }
+  const malformedStart = !isCalendarDate(start)
+  const malformedEnd = !isCalendarDate(end)
+  if (malformedStart || malformedEnd) {
+    return {
+      start: malformedStart,
+      end: malformedEnd,
+      message: '실제 날짜를 2025-01-01 형식으로 입력해 주세요.',
+    }
   }
   const invalidStart = !inDateRange(start)
   const invalidEnd = !inDateRange(end)

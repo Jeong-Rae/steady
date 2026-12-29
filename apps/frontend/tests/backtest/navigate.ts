@@ -34,7 +34,7 @@ export function navigate(page: Page) {
       await page.setViewportSize({ width, height: 720 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
       await page.getByRole('button', { name: /3\s*개월/ }).click()
-      await expect(page.getByLabel('시작일')).toHaveValue('2025-10-01')
+      await expect(page.getByLabel('시작일', { exact: true })).toHaveValue('2025-10-01')
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
       await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2025.10.01')

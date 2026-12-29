@@ -9,8 +9,8 @@ export function configure(page: Page, api: BacktestApi) {
   const run = page.getByRole('button', { name: '백테스트 실행' })
   const criteria = page.getByRole('region', { name: '실행 조건' })
   const summary = page.getByRole('region', { name: '평가가치' })
-  const start = page.getByLabel('시작일')
-  const end = page.getByLabel('종료일')
+  const start = page.getByLabel('시작일', { exact: true })
+  const end = page.getByLabel('종료일', { exact: true })
   const error = page.getByRole('alert')
 
   async function expectPanelsWithoutData() {
@@ -132,10 +132,42 @@ export function configure(page: Page, api: BacktestApi) {
       await setDates(from, to)
       await expect(error).toContainText(message)
       await expect(run).toBeDisabled()
-      const invalidDate = page.locator('input[type=date][aria-invalid=true]').first()
+      const invalidDate = page.locator('input[aria-invalid=true]').first()
       await expect(invalidDate).toHaveAccessibleDescription(new RegExp(message))
       if (!to) await expect(page.getByRole('button', { name: /3\s*개월/ })).toBeDisabled()
       expect(api.requests).toEqual([defaults])
+    },
+
+    async canPickSameDay(digits: string, date: string) {
+      await start.fill(digits)
+      await page.getByRole('button', { name: '종료일 달력 열기' }).click()
+      const calendar = page.getByRole('dialog', { name: '종료일 선택' })
+      await expect(calendar.getByRole('button', { name: /12월 29일/ })).toBeDisabled()
+      await calendar.getByRole('button', { name: /12월 30일/ }).click()
+
+      await expect(start).toHaveValue(date)
+      await expect(end).toHaveValue(date)
+      await run.click()
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: date, end: date }])
+    },
+
+    async canPickStartAtWidth(width: number, year: number, month: number, day: number, expected: string) {
+      await page.setViewportSize({ width, height: 720 })
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '시작일 달력 열기' }).click()
+      const calendar = page.getByRole('dialog', { name: '시작일 선택' })
+      await expect(calendar).toBeInViewport({ ratio: 0.99 })
+      await calendar.getByRole('combobox', { name: '연도' }).click()
+      await page.getByRole('option', { name: year + '년' }).click()
+      await calendar.getByRole('combobox', { name: '월' }).click()
+      await page.getByRole('option', { name: month + '월', exact: true }).click()
+      await calendar.getByRole('button', { name: new RegExp(`^${year}년 ${month}월 ${day}일`) }).click()
+
+      await expect(start).toHaveValue(expected)
+      await expect(end).toHaveValue(defaults.end)
+      expect(api.requests).toEqual([defaults])
+      await run.click()
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: expected }])
     },
 
     async canRunForDates(from: string, to: string) {

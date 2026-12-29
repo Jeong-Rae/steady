@@ -186,6 +186,10 @@
   --s3d-comp-form-stroke-focus: var(--s3d-sem-stroke-brand-focus);
   --s3d-comp-form-stroke-error: var(--s3d-sem-fg-danger);
   --s3d-comp-unitinput-unit-fg: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-datepicker-bg-selected: var(--s3d-sem-bg-brand-solid);
+  --s3d-comp-datepicker-fg-selected: var(--s3d-sem-fg-on-brand-solid);
+  --s3d-comp-datepicker-bg-hover: var(--s3d-sem-bg-brand-weak);
+  --s3d-comp-datepicker-fg-muted: var(--s3d-sem-fg-neutral-subtle);
   --s3d-comp-select-icon-fg: var(--s3d-sem-fg-neutral-subtle);
   --s3d-comp-select-bg: var(--s3d-sem-bg-surface-raised);
   --s3d-comp-select-bg-highlighted: var(--s3d-sem-bg-neutral-weak);
@@ -270,9 +274,6 @@
 }
 .numeral,
 input[inputmode='numeric'] {
-  transform: scaleY(1.03);
-}
-input[type='date']::-webkit-datetime-edit {
   transform: scaleY(1.03);
 }
 

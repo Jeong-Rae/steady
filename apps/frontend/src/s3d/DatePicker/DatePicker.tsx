@@ -1,0 +1,155 @@
+import * as Dialog from '@radix-ui/react-dialog'
+import { range } from 'es-toolkit'
+import { overlay } from 'overlay-kit'
+import { useRef, useState, type AriaAttributes } from 'react'
+import { flushSync } from 'react-dom'
+import { Button } from '../Button'
+import { portalContainer } from '../portalContainer'
+import { Select } from '../Select'
+import { dateAt, isCalendarDate } from './date'
+import styles from './DatePicker.module.css'
+
+type DatePickerProps = {
+  id: string
+  label: string
+  value: string
+  min: string
+  max: string
+  onChange: (value: string) => void
+} & Pick<AriaAttributes, 'aria-invalid' | 'aria-describedby'>
+
+export function DatePicker(props: DatePickerProps) {
+  const { id, value, label, onChange } = props
+  return (
+    <div className={styles.field}>
+      <input
+        id={id}
+        aria-label={label}
+        aria-invalid={props['aria-invalid']}
+        aria-describedby={props['aria-describedby']}
+        inputMode="numeric"
+        placeholder="YYYY-MM-DD"
+        required
+        value={value}
+        onChange={event => onChange(event.target.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'))}
+      />
+      <button
+        type="button"
+        aria-label={label + ' 달력 열기'}
+        aria-haspopup="dialog"
+        onClick={({ currentTarget }) => {
+          overlay.open(({ isOpen, unmount }) => (
+            <Dialog.Root open={isOpen} onOpenChange={unmount}>
+              <Dialog.Portal container={portalContainer(currentTarget)}>
+                <Dialog.Overlay className={styles.overlay} />
+                <Calendar {...props} trigger={currentTarget} />
+              </Dialog.Portal>
+            </Dialog.Root>
+          ))
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M8 3v4m8-4v4M3 10h18M8 15h2" />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+const weekdays = '일월화수목금토'
+const arrows: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+
+function daysInMonth(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+function Calendar({ value, min, max, label, onChange, trigger }: DatePickerProps & { trigger: HTMLElement }) {
+  function withinBounds(date: string) {
+    if (date < min) return min
+    if (date > max) return max
+    return date
+  }
+
+  const [cursor, setCursor] = useState(() => withinBounds(isCalendarDate(value) ? value : max))
+  const active = useRef<HTMLButtonElement>(null)
+  const [year, month, day] = cursor.split('-').map(Number)
+  const [firstYear, firstMonth] = min.split('-').map(Number)
+  const [lastYear, lastMonth] = max.split('-').map(Number)
+  const years = range(firstYear, lastYear + 1)
+  const months = range(year === firstYear ? firstMonth : 1, year === lastYear ? lastMonth + 1 : 13)
+  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay()
+  const lastDay = daysInMonth(year, month)
+
+  function showMonth(y: number, m: number) {
+    const end = daysInMonth(y, m)
+    setCursor(withinBounds(dateAt(y, m, Math.min(day, end))))
+  }
+
+  return (
+    <Dialog.Content
+      className={styles.calendar}
+      onOpenAutoFocus={event => {
+        event.preventDefault()
+        active.current?.focus()
+      }}
+      onCloseAutoFocus={event => {
+        event.preventDefault()
+        trigger.focus()
+      }}
+    >
+      <div className={styles.header}>
+        <Dialog.Title>{label} 선택</Dialog.Title>
+        <Dialog.Close asChild><Button>닫기</Button></Dialog.Close>
+      </div>
+      <Dialog.Description>{min.replaceAll('-', '.')} ~ {max.replaceAll('-', '.')}</Dialog.Description>
+      <div className={styles.navigation}>
+        <Button aria-label="이전 달" disabled={dateAt(year, month, 1) <= min} onClick={() => showMonth(year, month - 1)}>
+          ‹
+        </Button>
+        <Select
+          label="연도"
+          value={String(year)}
+          options={Object.fromEntries(years.map(y => [y, y + '년']))}
+          onChange={y => showMonth(Number(y), month)}
+        />
+        <Select
+          label="월"
+          value={String(month)}
+          options={Object.fromEntries(months.map(m => [m, m + '월']))}
+          onChange={m => showMonth(year, Number(m))}
+        />
+        <Button aria-label="다음 달" disabled={dateAt(year, month, lastDay) >= max} onClick={() => showMonth(year, month + 1)}>
+          ›
+        </Button>
+      </div>
+      <div className={styles.days}>
+        {Array.from(weekdays, name => <span key={name} aria-hidden="true">{name}</span>)}
+        {range(1, lastDay + 1).map(d => {
+          const date = dateAt(year, month, d)
+          return (
+            <Dialog.Close
+              key={date}
+              ref={cursor === date ? active : undefined}
+              tabIndex={cursor === date ? 0 : -1}
+              style={d === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined}
+              disabled={date < min || date > max}
+              aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[(firstWeekday + d - 1) % 7]}요일`}
+              aria-pressed={date === value}
+              onClick={() => onChange(date)}
+              onKeyDown={event => {
+                const offset = arrows[event.key]
+                if (!offset) return
+                event.preventDefault()
+                flushSync(() => setCursor(withinBounds(dateAt(year, month, d + offset))))
+                active.current?.focus()
+              }}
+            >
+              {d}
+            </Dialog.Close>
+          )
+        })}
+      </div>
+    </Dialog.Content>
+  )
+}
