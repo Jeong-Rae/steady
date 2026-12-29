@@ -33,14 +33,9 @@ class CsvDailyPrices implements DailyPrices {
 
     private static Candle parse(String row) {
         var fields = row.split(",", -1);
-        boolean hasMissingFields = fields.length < 6;
-
-        if (hasMissingFields) {
-            throw new IllegalArgumentException("일봉에 날짜, 시가, 고가, 저가, 종가 또는 거래량이 빠졌습니다.");
-        }
-
         return new Candle(LocalDate.parse(fields[0]), Long.parseLong(fields[1]),
                 Long.parseLong(fields[2]), Long.parseLong(fields[3]),
-                Long.parseLong(fields[4]), Long.parseLong(fields[5]));
+                Long.parseLong(fields[4]), Long.parseLong(fields[5]),
+                fields.length == 7 ? Long.parseLong(fields[6]) : 1);
     }
 }

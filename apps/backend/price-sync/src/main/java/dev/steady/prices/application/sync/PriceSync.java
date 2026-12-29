@@ -18,4 +18,15 @@ public record PriceSync(PriceSource source, SnapshotStore snapshots) implements 
         snapshots.replace(prices);
         System.out.printf("%s ~ %s 일봉 %d건 저장%n", prices.getFirst().date(), prices.getLast().date(), prices.size());
     }
+
+    public void snapshot(LocalDate end) throws IOException, InterruptedException {
+        var start = end.minusYears(10);
+        var history = new DailyPriceHistory(start, end);
+        source.fetch(start, end, history::add);
+        var prices = history.mergeWith(java.util.List.of());
+        if (prices.getFirst().date().isAfter(start.plusDays(10)) || prices.getLast().date().isBefore(end.minusDays(10))) {
+            throw new IOException("10년 일봉의 시작일과 종료일을 확인하세요.");
+        }
+        snapshots.replace(prices);
+    }
 }

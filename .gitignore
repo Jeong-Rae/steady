@@ -8,3 +8,5 @@ dist/
 build/
 
 /.mise-wrapper/
+/.prices/
+/infra/scripts/__pycache__/

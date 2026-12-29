@@ -1,0 +1,19 @@
+{
+  "005930": [
+    {
+      "firstTradingDay": "2018-05-04",
+      "sharesPerOldShare": 50,
+      "suspendedFrom": "2018-04-30",
+      "source": "https://www.samsung.com/global/ir/reports-disclosures/public-disclosure-view.71265/"
+    }
+  ],
+  "AAPL": [
+    {
+      "firstTradingDay": "2020-08-31",
+      "sharesPerOldShare": 4,
+      "source": "https://www.apple.com/newsroom/2020/07/apple-reports-third-quarter-results/"
+    }
+  ],
+  "SPY": [],
+  "QQQ": []
+}

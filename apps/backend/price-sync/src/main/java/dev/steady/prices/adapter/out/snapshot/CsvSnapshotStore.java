@@ -3,6 +3,7 @@ package dev.steady.prices.adapter.out.snapshot;
 import dev.steady.prices.application.port.out.SnapshotStore;
 import dev.steady.prices.domain.price.DailyPrice;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -41,8 +42,8 @@ public record CsvSnapshotStore(Path file) implements SnapshotStore {
         if (fields.length != 6) {
             throw new IllegalArgumentException("일봉 CSV 열 개수가 잘못되었습니다.");
         }
-        return new DailyPrice(LocalDate.parse(fields[0]), Long.parseLong(fields[1]), Long.parseLong(fields[2]),
-                Long.parseLong(fields[3]), Long.parseLong(fields[4]), Long.parseLong(fields[5]));
+        return new DailyPrice(LocalDate.parse(fields[0]), new BigDecimal(fields[1]), new BigDecimal(fields[2]),
+                new BigDecimal(fields[3]), new BigDecimal(fields[4]), Long.parseLong(fields[5]));
     }
 
     private static String format(DailyPrice price) {

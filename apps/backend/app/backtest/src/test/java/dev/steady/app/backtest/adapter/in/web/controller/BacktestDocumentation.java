@@ -34,6 +34,7 @@ final class BacktestDocumentation {
                 fieldWithPath("series[].candle.low").type(NUMBER).description("저가(원)"),
                 fieldWithPath("series[].candle.close").type(NUMBER).description("종가(원)"),
                 fieldWithPath("series[].candle.volume").type(NUMBER).description("거래량(주)"),
+                fieldWithPath("series[].candle.sharesPerOldShare").type(NUMBER).description("당시 1주당 환산 주식 수"),
                 fieldWithPath("series[].equity").type(NUMBER).description("종가 기준 평가액(원)"),
                 fieldWithPath("fills[].date").type(STRING).description("체결일"),
                 fieldWithPath("fills[].side").type(STRING).description("BUY 또는 SELL"),

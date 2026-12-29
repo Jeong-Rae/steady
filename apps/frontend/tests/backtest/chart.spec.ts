@@ -53,3 +53,9 @@ test('주가로 전환해도 선택한 둘째 날의 전략 자산과 손익을 
 
   await investor.canInspectStrategyOnPriceChart('10,250,000원', '-250,000원')
 })
+
+test('분할 전후 거래일을 이동하면 환산 종가와 당시 주문 단위를 표시한다', async ({ investor }) => {
+  await investor.hasSplitPrices()
+
+  await investor.canInspectSplitPrices('2018-04-27 53,000원 분할 반영 · 50주 단위', '2018-05-04 51,900원 분할 반영')
+})

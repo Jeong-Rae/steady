@@ -4,8 +4,13 @@ import dev.steady.prices.application.port.out.PriceSource;
 import dev.steady.prices.domain.price.DailyPrice;
 import static java.time.format.DateTimeFormatter.BASIC_ISO_DATE;
 
+import dev.steady.prices.application.sync.PriceSync;
+import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Map;
 import java.util.function.Consumer;
 import tools.jackson.databind.JsonNode;
@@ -27,9 +32,36 @@ public final class KisPrices implements PriceSource {
     @Override
     public void fetch(LocalDate start, LocalDate end, Consumer<DailyPrice> accept)
             throws IOException, InterruptedException {
-        var headers = Map.of("authorization", "Bearer " + issueAccessToken(), "appkey", key, "appsecret", secret,
-                "tr_id", "FHKST03010100", "custtype", "P");
+        fetchKorean(start, end, accept, headers(issueAccessToken(), "FHKST03010100"));
+    }
 
+    public void collect(Path directory) throws IOException, InterruptedException {
+        var token = issueAccessToken();
+        var domestic = headers(token, "FHKST03010100");
+        PriceSource samsung = (start, end, accept) -> fetchKorean(start, end, accept, domestic);
+        new PriceSync(samsung, new CsvSnapshotStore(directory.resolve("005930.csv"))).snapshot(closedDay("Asia/Seoul"));
+
+        var overseas = headers(token, "HHDFS76240000");
+        var end = closedDay("America/New_York");
+        for (String symbol : new String[]{"AAPL", "SPY", "QQQ"}) {
+            var exchange = symbol.equals("SPY") ? "AMS" : "NAS";
+            var source = new KisUsPrices(client, overseas, exchange, symbol);
+            new PriceSync(source, new CsvSnapshotStore(directory.resolve(symbol + ".csv"))).snapshot(end);
+        }
+    }
+
+    private static LocalDate closedDay(String zone) {
+        var now = ZonedDateTime.now(ZoneId.of(zone));
+        return now.getHour() >= 18 ? now.toLocalDate() : now.toLocalDate().minusDays(1);
+    }
+
+    private Map<String, String> headers(String token, String transaction) {
+        return Map.of("authorization", "Bearer " + token, "appkey", key, "appsecret", secret,
+                "tr_id", transaction, "custtype", "P");
+    }
+
+    private void fetchKorean(LocalDate start, LocalDate end, Consumer<DailyPrice> accept, Map<String, String> headers)
+            throws IOException, InterruptedException {
         // 한 번에 최대 100건을 반환하므로 달력 기준 100일씩 조회합니다.
         for (var from = start; !from.isAfter(end); from = from.plusDays(100)) {
             var to = from.plusDays(99).isAfter(end) ? end : from.plusDays(99);

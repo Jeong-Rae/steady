@@ -50,7 +50,7 @@ final class EngineFixture implements AutoCloseable {
                         {"symbol":"005930","currency":"KRW","finalEquity":120,
                          "cumulativeReturn":0.2,"maxDrawdown":0,
                          "series":[{"candle":{"date":"2024-04-22","open":10,"high":12,
-                         "low":10,"close":12,"volume":100},"equity":120}],
+                         "low":10,"close":12,"volume":100,"sharesPerOldShare":1},"equity":120}],
                          "fills":[{"date":"2024-04-22","side":"BUY","price":10,"quantity":10}]}
                         """);
             } else if ("SMA_CROSSOVER".equals(strategy)

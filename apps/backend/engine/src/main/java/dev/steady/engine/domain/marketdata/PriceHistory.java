@@ -10,7 +10,6 @@ public final class PriceHistory {
 
     public PriceHistory(List<Candle> candles) {
         this.candles = List.copyOf(candles);
-        validatePrices();
     }
 
     public Candle firstTradingDay() {
@@ -44,20 +43,6 @@ public final class PriceHistory {
 
     private static int countDaysBefore(List<Candle> history, LocalDate start) {
         return (int) history.stream().takeWhile(day -> day.date().isBefore(start)).count();
-    }
-
-    private void validatePrices() {
-        boolean hasNoPrices = candles.isEmpty();
-        if (hasNoPrices) {
-            throw new IllegalArgumentException("일봉이 없습니다.");
-        }
-
-        for (int index = 1; index < candles.size(); index++) {
-            boolean isInOrder = candles.get(index).date().isAfter(candles.get(index - 1).date());
-            if (!isInOrder) {
-                throw new IllegalArgumentException("거래일 순서가 잘못되었습니다.");
-            }
-        }
     }
 
     private void requireCoveredPeriod(LocalDate start, LocalDate end) {

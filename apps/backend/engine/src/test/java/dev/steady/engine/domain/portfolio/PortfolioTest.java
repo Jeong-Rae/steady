@@ -10,6 +10,8 @@ import dev.steady.engine.domain.strategy.TradeSignal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @DisplayName("투자자의 원화 계좌")
 class PortfolioTest {
@@ -60,5 +62,36 @@ class PortfolioTest {
 
 
         assertThat(portfolio.result()).isEqualTo(first);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2649999,0", "2650000,50", "2650001,50", "5299999,50", "5300000,100"})
+    void 분할_전에는_당시_한_주에_해당하는_50주씩만_매수한다(long cash, long expectedShares) {
+        var portfolio = new Portfolio("005930", new Won(cash));
+        var day = new Candle(LocalDate.of(2018, 4, 27), 53_000, 53_000, 53_000, 53_000, 500, 50);
+
+
+        portfolio.tradeDay(day, TradeSignal.BUY);
+
+
+        var result = portfolio.result();
+        assertThat(result.fills().stream().mapToLong(Fill::quantity).sum()).isEqualTo(expectedShares);
+        assertThat(result.finalEquity()).isEqualTo(cash);
+    }
+
+    @Test
+    void 분할_첫날에는_수량을_다시_늘리지_않고_전량을_매도한다() {
+        var portfolio = new Portfolio("005930", new Won(2_700_000));
+        var before = new Candle(LocalDate.of(2018, 4, 27), 53_000, 53_000, 53_000, 53_000, 500, 50);
+        var after = new Candle(LocalDate.of(2018, 5, 4), 53_000, 53_900, 51_800, 51_900, 500);
+        portfolio.tradeDay(before, TradeSignal.BUY);
+
+
+        portfolio.tradeDay(after, TradeSignal.SELL);
+
+
+        assertThat(portfolio.result().fills()).containsExactly(
+                new Fill(before.date(), Side.BUY, 53_000, 50), new Fill(after.date(), Side.SELL, 53_000, 50));
+        assertThat(portfolio.result().finalEquity()).isEqualTo(2_700_000);
     }
 }

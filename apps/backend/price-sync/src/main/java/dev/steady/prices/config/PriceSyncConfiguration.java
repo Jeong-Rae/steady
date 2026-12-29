@@ -15,19 +15,22 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 class PriceSyncConfiguration {
     @Bean
-    SyncDailyPricesUsecase syncDailyPrices(
+    PriceSource priceSource(
             @Value("${prices.provider}") String provider,
             @Value("${prices.kis.app-key}") String key,
             @Value("${prices.kis.app-secret}") String secret,
-            @Value("${prices.open-data.service-key}") String serviceKey,
-            @Value("${prices.file}") Path file) {
-        PriceSource source = switch (provider) {
+            @Value("${prices.open-data.service-key}") String serviceKey) {
+        return switch (provider) {
             case "kis" -> new KisPrices(new JsonClient("https://openapi.koreainvestment.com:9443"),
                     required(key, "KIS_APP_KEY"), required(secret, "KIS_APP_SECRET"));
             case "open-data" -> new OpenDataPrices(new JsonClient("https://apis.data.go.kr"),
                     required(serviceKey, "OPEN_DATA_STOCK_SERVICE_KEY"));
             default -> throw new IllegalArgumentException("PRICE_PROVIDER에 kis 또는 open-data를 지정하세요.");
         };
+    }
+
+    @Bean
+    SyncDailyPricesUsecase syncDailyPrices(PriceSource source, @Value("${prices.file}") Path file) {
         return new PriceSync(source, new CsvSnapshotStore(file));
     }
 
