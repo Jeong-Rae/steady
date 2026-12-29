@@ -1,55 +1,57 @@
+import Decimal from 'decimal.js'
 import { closingShares, dailyProfit } from '../daily'
-import { countBy, maxBy, mean, minBy, partition, sumBy } from 'es-toolkit'
+import { countBy, mean, partition, sumBy } from 'es-toolkit'
 import { max, min } from 'es-toolkit/compat'
 import type { Fill, Point, Result } from '../result'
 
-function outcomes(profits: number[], direction: 1 | -1) {
-  const matches = (value: number) => value * direction > 0
+function outcomes(profits: Decimal[], direction: 1 | -1) {
+  const matches = (value: Decimal) => value.comparedTo(0) === direction
   const values = profits.filter(matches)
   return {
     days: values.length,
-    average: values.length ? mean(values) : undefined,
-    extreme: direction > 0 ? max(values) : min(values),
+    average: values.length ? Decimal.sum(...values).div(values.length).toNumber() : undefined,
+    extreme: values.length ? (direction > 0 ? Decimal.max(...values) : Decimal.min(...values)).toNumber() : undefined,
     longest: longestStreak(profits, matches),
   }
 }
 
-function longestStreak(profits: number[], matches: (value: number) => boolean) {
+function longestStreak(profits: Decimal[], matches: (value: Decimal) => boolean) {
   let run = 0
-  let total = 0
+  let total = new Decimal(0)
   let longest = { days: 0, start: 0, end: 0, total: 0 }
   profits.forEach((value, index) => {
     if (!matches(value)) {
-      run = total = 0
+      run = 0
+      total = new Decimal(0)
       return
     }
     run++
-    total += value
-    if (run > longest.days) longest = { days: run, start: index - run + 1, end: index, total }
+    total = total.plus(value)
+    if (run > longest.days) longest = { days: run, start: index - run + 1, end: index, total: total.toNumber() }
   })
   return longest
 }
 
 function drawdown(series: Point[], initial: number) {
-  let peak = initial
+  let peak = new Decimal(initial)
   let peakIndex = -1
-  let worst = 0
+  let worst = new Decimal(0)
   let drop
   for (const [index, { equity }] of series.entries()) {
-    if (equity >= peak) {
-      peak = equity
+    if (peak.lte(equity)) {
+      peak = new Decimal(equity)
       peakIndex = index
     }
-    const loss = (peak - equity) / peak
-    if (loss > worst) {
+    const loss = peak.minus(equity).div(peak)
+    if (loss.gt(worst)) {
       worst = loss
       drop = { peak, start: peakIndex, low: index }
     }
   }
   if (!drop) return
   const { low, peak: target } = drop
-  const end = series.findIndex(({ equity }, index) => index > low && equity >= target)
-  return { ...drop, end, days: (end < 0 ? series.length - 1 : end) - low }
+  const end = series.findIndex(({ equity }, index) => index > low && target.lte(equity))
+  return { ...drop, peak: target.toNumber(), end, days: (end < 0 ? series.length - 1 : end) - low }
 }
 
 function holdings(result: Result) {
@@ -74,13 +76,13 @@ function holdings(result: Result) {
 }
 
 function prices(fills: Fill[]) {
-  const lowest = minBy(fills, fill => fill.price)
-  const highest = maxBy(fills, fill => fill.price)
-  if (!lowest || !highest) return
+  if (!fills.length) return
+  const prices = fills.map(fill => fill.price)
+  const total = Decimal.sum(...fills.map(fill => new Decimal(fill.price).times(fill.quantity)))
   return {
-    min: lowest.price,
-    max: highest.price,
-    value: sumBy(fills, fill => fill.price * fill.quantity) / sumBy(fills, fill => fill.quantity),
+    min: Decimal.min(...prices).toNumber(),
+    max: Decimal.max(...prices).toNumber(),
+    value: total.div(sumBy(fills, fill => fill.quantity)).toNumber(),
   }
 }
 
@@ -88,9 +90,10 @@ export function summarizeTrades(result: Result, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
   const [buys, sells] = partition(fills, fill => fill.side === 'BUY')
-  const { above = 0, below = 0 } = countBy(series, ({ equity }) =>
-    equity > initial ? 'above' : equity < initial ? 'below' : 'equal',
-  )
+  const { above = 0, below = 0 } = countBy(series, ({ equity }) => {
+    const comparison = new Decimal(equity).comparedTo(initial)
+    return comparison > 0 ? 'above' : comparison < 0 ? 'below' : 'equal'
+  })
   const gain = outcomes(profits, 1)
   const loss = outcomes(profits, -1)
   return {

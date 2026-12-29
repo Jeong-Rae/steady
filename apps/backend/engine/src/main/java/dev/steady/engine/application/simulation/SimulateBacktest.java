@@ -5,7 +5,6 @@ import dev.steady.engine.application.port.out.DailyPrices;
 import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.portfolio.BacktestResult;
 import dev.steady.engine.domain.portfolio.Portfolio;
-import dev.steady.engine.domain.shared.Money;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,7 +22,7 @@ class SimulateBacktest implements RunSimulationUsecase {
         var history = prices.load(backtest.instrument());
         var window = history.windowFor(backtest);
         var strategy = strategies.prepare(backtest.strategy(), window);
-        var portfolio = new Portfolio(backtest.instrument(), new Money(backtest.initialCash()));
+        var portfolio = Portfolio.open(backtest.instrument(), backtest.initialCash());
 
         window.replay(strategy, portfolio);
 

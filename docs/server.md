@@ -45,7 +45,9 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 매수 수량은 현금으로 살 수 있는 최대 수량을 `sharesPerOldShare`의 배수로 내립니다. 삼성전자는 2018년 4월 27일까지 환산 50주, 5월 4일부터 1주 단위입니다. 분할일에 보유 수량을 다시 늘리지 않습니다. 매도 시 전량을 팔고 마지막 날 보유분은 종가로 평가합니다. 공매도, 차입, 분할 체결은 없습니다. 배당, 수수료, 세금, 슬리피지는 반영하지 않습니다.
 
-성공하면 HTTP 200으로 종목과 통화(`KRW` 또는 `USD`), 다음 결과를 반환합니다.
+성공하면 HTTP 200으로 종목과 통화(`KRW` 또는 `USD`)를 포함한 결과를 반환합니다. 일반 응답과 NDJSON의 각 단계에 `currency`를 한 번씩 보냅니다.
+
+`finalEquity`, `equity`, `price`와 일봉의 `open`, `high`, `low`, `close`는 지수 표기 없는 십진 문자열입니다. 예를 들어 달러 체결가는 `"29.50415"`로 받습니다. 수량과 비율은 JSON 숫자입니다. 이전 숫자형 금액을 기대하는 클라이언트는 서비스 앱과 함께 갱신해야 합니다.
 
 | 필드 | 의미 |
 |---|---|
@@ -84,7 +86,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 엔진에서 `TradingStrategy.signalAtOpen`을 구현합니다. 첫 거래일의 인덱스는 0입니다. 전략은 시가에 적용할 매수, 매도 또는 보유 신호를 반환합니다. 종가를 이용하는 전략은 직전 거래일까지 확정된 정보로 신호를 계산합니다.
 
-엔진의 `Strategy`에 전략 코드를 추가하고 `TradingStrategies.prepare`에 생성 방법을 추가합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 금액은 `BigDecimal` 기반의 `Money`로 계산하며 주식 수량은 정수입니다.
+엔진의 `Strategy`에 전략 코드를 추가하고 `TradingStrategies.prepare`에 생성 방법을 추가합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 금액은 `Money`를 구현한 `Won`과 `Dollar`로 계산하며 주식 수량은 정수입니다.
 
 ## 데이터 갱신과 검증
 

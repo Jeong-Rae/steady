@@ -119,7 +119,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(page.getByRole('button', { name: '계산 중…' })).toBeDisabled()
       await expect(cash).toHaveValue(submitted.toLocaleString('ko-KR'))
       await cash.fill(String(draft))
-      respond({ json: { ...result, finalEquity } })
+      respond({ json: { ...result, finalEquity: String(finalEquity) } })
 
       await expect(summary).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
       await expect(summary).toContainText(profit)

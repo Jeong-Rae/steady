@@ -1,12 +1,11 @@
 package dev.steady.app.backtest.application;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
+import java.util.List;
 import tools.jackson.databind.json.JsonMapper;
 
 final class EngineFixture implements AutoCloseable {
@@ -46,29 +45,38 @@ final class EngineFixture implements AutoCloseable {
             }
             var strategy = request.required("strategy").asString();
             if ("BUY_AND_HOLD".equals(strategy)) {
-                respond(exchange, 200, "application/json", """
-                        {"symbol":"005930","currency":"KRW","finalEquity":120,
-                         "cumulativeReturn":0.2,"maxDrawdown":0,
-                         "series":[{"candle":{"date":"2024-04-22","open":10,"high":12,
-                         "low":10,"close":12,"volume":100,"sharesPerOldShare":1},"equity":120}],
-                         "fills":[{"date":"2024-04-22","side":"BUY","price":10,"quantity":10}]}
-                        """);
+                var candle = new Price("2024-04-22", "10", "12", "10", "12", 100, 1);
+                var point = new Point(candle, "120");
+                var fill = new Trade(candle.date(), "BUY", "10", 10);
+                respond(exchange, 200, "application/json",
+                        new Result("005930", "KRW", "120", 0.2, 0, List.of(point), List.of(fill)));
             } else if ("SMA_CROSSOVER".equals(strategy)
                     && request.required("shortPeriod").asInt() == 5
                     && request.required("longPeriod").asInt() == 20) {
-                respond(exchange, 422, "application/problem+json", """
-                        {"status":422,"code":"INSUFFICIENT_WARMUP","detail":"선행 일봉 부족"}
-                        """);
+                respond(exchange, 422, "application/problem+json",
+                        new Problem(422, "INSUFFICIENT_WARMUP", "선행 일봉 부족"));
             } else {
                 exchange.sendResponseHeaders(400, -1);
             }
         }
     }
 
-    private void respond(HttpExchange exchange, int status, String contentType, String body) throws IOException {
-        var bytes = body.getBytes(UTF_8);
+    private void respond(HttpExchange exchange, int status, String contentType, Object body) throws IOException {
+        var bytes = json.writeValueAsBytes(body);
         exchange.getResponseHeaders().set("Content-Type", contentType);
         exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
     }
+
+    private record Result(String symbol, String currency, String finalEquity, double cumulativeReturn,
+                          double maxDrawdown, List<Point> series, List<Trade> fills) {}
+
+    private record Point(Price candle, String equity) {}
+
+    private record Price(String date, String open, String high, String low, String close, long volume,
+                         long sharesPerOldShare) {}
+
+    private record Trade(String date, String side, String price, long quantity) {}
+
+    private record Problem(int status, String code, String detail) {}
 }

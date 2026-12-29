@@ -33,6 +33,9 @@ test.each([
 const step = { ...result, start: 0, complete: true }
 
 test.each([
+  ['누락된 통화', JSON.stringify({ ...step, currency: undefined })],
+  ['숫자 평가액', JSON.stringify({ ...step, finalEquity: 100 })],
+  ['지수 표기 체결가', JSON.stringify({ ...step, fills: [{ ...step.fills[0], price: '1e3' }] })],
   ['JSON 구문 오류', '{'],
   ['잘못된 시작 위치', JSON.stringify({ ...step, start: 1 })],
   ['문자열 완료 표시', JSON.stringify({ ...step, complete: 'false' })],
@@ -42,4 +45,15 @@ test.each([
   ['잘못된 체결 구분', JSON.stringify({ ...step, fills: [{ ...step.fills[0], side: 'OTHER' }] })],
 ])('%s가 있는 결과는 화면에 전달하기 전에 중단한다', async (_, body) => {
   await expect(firstStep(body + '\n')).rejects.toThrow('결과를 끝까지 받지 못했어요.')
+})
+
+test('재생 도중 통화가 바뀌면 결과를 합치지 않는다', async () => {
+  const first = { ...step, complete: false }
+  const last = { ...step, start: first.series.length, currency: 'USD' }
+  const body = [first, last].map(value => JSON.stringify(value)).join('\n') + '\n'
+  vi.stubGlobal('fetch', async () => new Response(body))
+  const steps = simulate(defaults, new AbortController().signal)
+
+  expect((await steps.next()).value).toEqual(first)
+  await expect(steps.next()).rejects.toThrow('결과를 끝까지 받지 못했어요.')
 })

@@ -10,7 +10,7 @@
 | --- | --- |
 | 종목 | 삼성전자(`005930`)는 KRW, `AAPL`, `SPY`, `QQQ`는 USD를 사용합니다. 초기 투자금은 해당 통화의 정수 금액입니다. |
 | 가격 이력 | 종목별 거래일 순서와 범위를 검사합니다. 시작일 전 이력은 이동평균 계산에 사용합니다. |
-| 포트폴리오 | 가격, 잔액과 평가액에 십진수를 사용합니다. 매수 가능 수량을 정수로 내리고 당시 1주에 해당하는 환산 수량의 배수로 주문합니다. |
+| 포트폴리오 | `Portfolio.open`에서 종목에 따라 `Won` 또는 `Dollar`를 선택합니다. `Money<T>`는 같은 통화끼리만 십진수로 연산합니다. 매수 가능 수량을 정수로 내리고 당시 1주에 해당하는 환산 수량의 배수로 주문합니다. |
 
 1. 엔진의 CSV 어댑터가 `.prices/adjusted/{symbol}.csv`를 읽습니다. 설정한 디렉터리의 파일이 누락되거나 잘못된 경우 초기화를 중단합니다.
 2. 앱의 `RunBacktestUsecase`가 종목과 조건을 검증하고 HTTP로 엔진을 호출합니다. 엔진은 요청을 독립적으로 검증합니다.
@@ -137,7 +137,7 @@ apps/backend/
 | --- | --- |
 | 요청 | `symbol`은 선행 0을 보존하는 문자열, `start`와 `end`는 양 끝을 포함하는 `YYYY-MM-DD`, `initialCash`는 종목 통화 기준 1 이상 1억 이하 정수 |
 | 전략 | `BUY_AND_HOLD`는 `shortPeriod`, `longPeriod` 생략 또는 `null`. `SMA_CROSSOVER`는 거래일 기준 양의 정수 `0 < shortPeriod < longPeriod` |
-| 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 종목 통화 기준 십진수, 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
+| 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 종목 통화 기준 [십진 문자열](server.md), 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
 | 오류 | 400 입력 오류, 422 거래 기간 오류, 500 실행 오류. `application/problem+json`에 `status`, `code`, `detail`을 기록. 500의 `requestId`는 `X-Request-Id`와 연계 |
 
 앱의 `/api/backtests`와 `/api/backtests/stream`은 별도 사용자 계약입니다. 모르는 422 코드는 앱에서 `UNAVAILABLE_PERIOD`로, 엔진의 500과 통신 장애는 `ENGINE_UNAVAILABLE`(502)로 처리합니다. 양쪽에서 실제 직렬화한 요청과 200·400·422·500 응답을 동일한 스키마 및 예제로 검증합니다. 날짜 순서와 전략별 기간 등 업무 조건은 유스케이스 경로에서 검증합니다. v1에서 선택 응답 필드를 추가할 때는 기존 소비자가 읽을 수 있는지 확인합니다. 필수 필드, 의미, 단위가 바뀌면 새 버전을 병행 제공하고 소비자를 먼저 전환합니다.

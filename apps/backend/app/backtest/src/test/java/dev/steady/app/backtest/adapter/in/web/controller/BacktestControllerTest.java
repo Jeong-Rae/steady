@@ -84,8 +84,10 @@ class BacktestControllerTest {
         mvc.perform(postJson("/api/backtests", request))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.finalEquity").value(110))
-                .andExpect(jsonPath("$.series[1].equity").value(110))
+                .andExpect(jsonPath("$.currency").value("KRW"))
+                .andExpect(jsonPath("$.fills[0].price").value("100"))
+                .andExpect(jsonPath("$.finalEquity").value("110"))
+                .andExpect(jsonPath("$.series[1].equity").value("110"))
                 .andExpect(jsonPath("$.fills[0].quantity").value(1))
                 .andDo(document("buy-and-hold", requestFieldsForStrategy(), resultFields()));
     }
@@ -148,7 +150,14 @@ class BacktestControllerTest {
         assertThat(steps.getFirst().get("fills").size()).isOne();
         assertThat(steps.getLast().get("fills").size()).isZero();
         assertThat(steps.getLast().get("series").size()).isOne();
-        assertThat(steps.getLast().get("finalEquity").asLong()).isEqualTo(110);
+        assertThat(steps).allSatisfy(step -> {
+            assertThat(step.get("currency").asString()).isEqualTo("KRW");
+            assertThat(step.get("finalEquity").isString()).isTrue();
+            assertThat(step.at("/series/0/equity").isString()).isTrue();
+            assertThat(step.at("/series/0/candle/open").isString()).isTrue();
+        });
+        assertThat(steps.getFirst().at("/fills/0/price").isString()).isTrue();
+        assertThat(steps.getLast().get("finalEquity").asString()).isEqualTo("110");
         assertThat(steps.getLast().get("complete").asBoolean()).isTrue();
     }
 

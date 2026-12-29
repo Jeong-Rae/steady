@@ -17,10 +17,12 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
   const interrupted = new Error('결과를 끝까지 받지 못했어요. 다시 실행해 주세요.')
   if (!response.body) throw interrupted
 
+  let currency: Result['currency'] | undefined
   let received = 0
   for await (const line of readLines(response.body)) {
     const [, step] = attempt<unknown>(() => JSON.parse(line))
-    if (!isNextStep(step, received)) throw interrupted
+    if (!isNextStep(step, received) || (currency && currency !== step.currency)) throw interrupted
+    currency = step.currency
     received += step.series.length
     yield step
     if (step.complete) return
@@ -28,12 +30,17 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
   throw interrupted
 }
 
+function isAmount(value: unknown): value is string {
+  return isString(value) && /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value))
+}
+
 function isNextStep(value: unknown, received: number): value is Step {
   return (
     isPlainObject(value) &&
     value.start === received &&
     isBoolean(value.complete) &&
-    isFiniteNumber(value.finalEquity) &&
+    (value.currency === 'KRW' || value.currency === 'USD') &&
+    isAmount(value.finalEquity) &&
     isFiniteNumber(value.cumulativeReturn) &&
     isFiniteNumber(value.maxDrawdown) &&
     Array.isArray(value.series) && value.series.length > 0 && value.series.every(isPoint) &&
@@ -42,15 +49,15 @@ function isNextStep(value: unknown, received: number): value is Step {
 }
 
 function isPoint(value: unknown): value is Point {
-  if (!isPlainObject(value) || !isFiniteNumber(value.equity)) return false
+  if (!isPlainObject(value) || !isAmount(value.equity)) return false
   const { candle } = value
   return (
     isPlainObject(candle) &&
     isString(candle.date) &&
-    isFiniteNumber(candle.open) &&
-    isFiniteNumber(candle.high) &&
-    isFiniteNumber(candle.low) &&
-    isFiniteNumber(candle.close)
+    isAmount(candle.open) &&
+    isAmount(candle.high) &&
+    isAmount(candle.low) &&
+    isAmount(candle.close)
   )
 }
 
@@ -59,7 +66,7 @@ function isFill(value: unknown): value is Fill {
     isPlainObject(value) &&
     isString(value.date) &&
     (value.side === 'BUY' || value.side === 'SELL') &&
-    isFiniteNumber(value.price) &&
+    isAmount(value.price) &&
     isFiniteNumber(value.quantity)
   )
 }

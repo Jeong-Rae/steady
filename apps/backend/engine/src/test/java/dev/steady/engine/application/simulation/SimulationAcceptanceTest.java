@@ -4,6 +4,7 @@ import dev.steady.engine.application.port.in.RunSimulationUsecase;
 import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.portfolio.Fill;
+import dev.steady.engine.domain.shared.money.Won;
 import dev.steady.engine.domain.strategy.StrategySelection;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -39,7 +40,7 @@ class SimulationAcceptanceTest {
                 StrategySelection.buyAndHold());
 
 
-        investor.canRunBacktest(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, BigDecimal.valueOf(10), 2), 24);
+        investor.canRunBacktest(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, new Won(10), 2), 24);
     }
 
     @Test
@@ -60,7 +61,7 @@ class SimulationAcceptanceTest {
         var request = new Backtest("005930", crossover, nextDay, 25, StrategySelection.smaCrossover(1, 2));
 
 
-        investor.canRunBacktest(request, new Fill(nextDay, Fill.Side.BUY, BigDecimal.valueOf(10), 2), 31);
+        investor.canRunBacktest(request, new Fill(nextDay, Fill.Side.BUY, new Won(10), 2), 31);
     }
 
     @ParameterizedTest

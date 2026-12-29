@@ -21,7 +21,7 @@ test('캔들는 시가 체결 후 보유 수량으로 평가하고 영역과 베
     [10375000, 10375000, 10375000, 10375000],
   ])
   for (const mode of ['area', 'baseline'] as const) {
-    expect(chartData(result, initial, mode).map(day => day.value)).toEqual(result.series.map(p => p.equity))
+    expect(chartData(result, initial, mode).map(day => day.value)).toEqual(result.series.map(p => Number(p.equity)))
   }
 })
 

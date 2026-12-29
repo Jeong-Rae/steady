@@ -77,10 +77,28 @@ class BacktestControllerTest {
         mvc.perform(postJson("/simulations", request))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.finalEquity").value(110))
-                .andExpect(jsonPath("$.series[1].equity").value(110))
+                .andExpect(jsonPath("$.currency").value("KRW"))
+                .andExpect(jsonPath("$.fills[0].price").value("100"))
+                .andExpect(jsonPath("$.finalEquity").value("110"))
+                .andExpect(jsonPath("$.series[1].equity").value("110"))
                 .andExpect(jsonPath("$.fills[0].quantity").value(1))
                 .andDo(document("buy-and-hold", requestFieldsForStrategy(), resultFields()));
+    }
+
+    @Test
+    void 달러_체결가와_평가액을_센트_미만까지_문자열로_보낸다() throws Exception {
+        when(backtests.run(any())).thenReturn(BacktestFixtures.fractionalPrice());
+        var date = LocalDate.of(2024, 4, 22);
+        var request = new BacktestRequest("AAPL", Strategy.BUY_AND_HOLD, date, date, 30, null, null);
+
+
+        mvc.perform(postJson("/simulations", request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.currency").value("USD"))
+                .andExpect(jsonPath("$.series[0].candle.open").value("29.50415"))
+                .andExpect(jsonPath("$.fills[0].price").value("29.50415"))
+                .andExpect(jsonPath("$.finalEquity").value("30.00001"))
+                .andDo(document("fractional-price", requestFieldsForStrategy(), resultFields()));
     }
 
     @Test

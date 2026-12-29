@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js'
 import type { ReactNode } from 'react'
 import { Panel } from '../../Panel'
 import { Money } from '../../Money'
@@ -10,14 +11,14 @@ import type { Result } from '../../result'
 type ValuationProps = { className?: string; initialCash: number; result: Result | undefined; pending: boolean }
 
 export function Valuation({ className = '', initialCash, result, pending }: ValuationProps) {
-  const profit = result && result.finalEquity - initialCash
+  const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
     <Panel className={`${styles.summary} ${className}`} title="평가가치">
       <dl aria-live="polite" aria-atomic="true">
         <InvestmentProfit value={profit} direction={direction} />
         <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
-        <Equity value={result?.finalEquity} pending={pending} />
+        <Equity value={result && Number(result.finalEquity)} pending={pending} />
         <MaxDrawdown depth={result?.maxDrawdown} />
       </dl>
     </Panel>
