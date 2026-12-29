@@ -3,7 +3,7 @@ import { Numeral } from '~/Numeral'
 import { SegmentedControl } from '~/SegmentedControl'
 import type { Fill } from '../result'
 import { filters, type TradeFilter } from './filters'
-import { TradeTable } from './TradeTable'
+import { TradeList } from './TradeList'
 import styles from './Trades.module.css'
 
 type TradesProps = { fills: Fill[] | undefined; pending: boolean }
@@ -15,7 +15,7 @@ export function Trades({ fills, pending }: TradesProps) {
       title="거래 내역"
       caption={fills && <><Numeral>{fills.length}</Numeral>건</>}
     >
-      <SegmentedControl defaultValue="ALL" className={styles['trade-list']}>
+      <SegmentedControl defaultValue="ALL" className={styles.tabs}>
         <SegmentedControl.List aria-label="거래 구분">
           {filters.map(({ value, label }) => (
             <SegmentedControl.Item key={value} value={value}>{label}</SegmentedControl.Item>
@@ -36,5 +36,5 @@ function FilteredTrades({ fills, pending, filter }: TradesProps & { filter: Trad
 
   const rows = filter.value === 'ALL' ? fills : fills.filter(fill => fill.side === filter.value)
   if (!rows.length) return <p className={styles.empty}>{pending ? '아직' : '이 기간에'} {filter.subject}가 없어요.</p>
-  return <TradeTable fills={rows} />
+  return <TradeList fills={rows} />
 }

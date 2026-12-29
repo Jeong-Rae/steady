@@ -47,7 +47,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       }, result)
       await page.goto('/')
       await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,500,000원')
-      await expect(page.getByRole('table', { name: '거래 내역' }).locator('td:first-child')).toHaveCount(1)
+      await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(1)
       await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     },
 
@@ -55,7 +55,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await page.evaluate(() => window.dispatchEvent(new Event('finish')))
       await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
       await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,375,000원')
-      await expect(page.getByRole('table', { name: '거래 내역' }).locator('td:first-child')).toHaveCount(2)
+      await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(2)
       await expect(page.getByRole('slider')).toHaveAttribute('aria-valuemax', '3')
     },
 

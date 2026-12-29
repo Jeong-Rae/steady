@@ -4,12 +4,20 @@ import { result } from '../backtestFixture'
 import type { BacktestApi } from './api'
 
 export function reviewTrades(page: Page, api: BacktestApi) {
-  const table = page.getByRole('table', { name: '거래 내역' })
+  const trades = page.getByRole('region', { name: '거래 내역' })
+  const items = trades.getByRole('listitem')
+
+  async function expectTrade(details: string[]) {
+    await expect(items).toHaveCount(1)
+    for (const text of details) await expect(items.getByText(text, { exact: true })).toBeVisible()
+    await expect(items).toContainText('거래금액')
+  }
+
   const select = (name: string) => page.getByRole('tab', { name, exact: true }).click()
 
   return {
-    async canSelectWhileLoading({ side, headings, dailyProfit, cells }: {
-      side: string; headings: string[]; dailyProfit: RegExp; cells: string[]
+    async canSelectWhileLoading({ side, headings, dailyProfit, details }: {
+      side: string; headings: string[]; dailyProfit: RegExp; details: string[]
     }) {
       const respond = api.holdNext()
       await page.goto('/')
@@ -22,7 +30,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(panel).toBeEmpty()
 
       respond({ json: result })
-      await expect(panel.getByRole('cell')).toHaveText(cells)
+      await expectTrade(details)
       await expect(summary.getByRole('heading', { level: 3 })).toHaveText([
         dailyProfit, ...headings.slice(1),
       ])
@@ -46,47 +54,47 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     async canReviewExperienceAfterFiltering(side: string, expected: string[]) {
       await select(side)
       const summary = page.getByRole('region', { name: '거래 요약' })
-      const trades = page.getByRole('region', { name: '거래 내역' })
-      await expect(trades.getByRole('table')).toBeVisible()
+      await expect(trades.getByRole('list')).toBeVisible()
       await expect(trades.getByRole('region', { name: '거래 요약' })).toHaveCount(0)
-      await expect(table.getByRole('cell', { name: side })).toBeInViewport()
+      await expect(items.filter({ hasText: side })).toBeInViewport()
       await expect(page.getByRole('tab', { name: side })).toHaveAttribute('aria-selected', 'true')
       for (const text of expected) await expect(summary).toContainText(text)
     },
 
-    async canFilterTrades(side: string, cells: string[]) {
+    async canFilterTrades(side: string, details: string[]) {
       await select(side)
-      await expect(table.getByRole('cell')).toHaveText(cells)
-      await expect(table.getByRole('cell', { name: `${side} ${cells[1]}주` })).toBeVisible()
+      await expectTrade(details)
     },
 
     async canSeeAllTrades(count: number) {
       await select('전체')
-      await expect(table.getByRole('columnheader')).toHaveText(['거래일', '체결량', '거래가', '거래금액'])
-      await expect(table.locator('td:first-child')).toHaveCount(count)
+      await expect(items).toHaveCount(count)
       await expect(page.getByText(/CSV/)).toHaveCount(0)
     },
 
-    async hasTradesAcrossYears(buyDate: string, sellDate: string) {
+    async hasTradesAcrossMonths(buyDate: string, sellDate: string) {
       const [buy, sell] = result.fills
-      const dates = new Map([[buy.date, buyDate], [sell.date, sellDate]])
+      const [first, , last] = result.series
       api.replyNext({
         ...result,
         fills: [{ ...buy, date: buyDate }, { ...sell, date: sellDate }],
-        series: result.series.map(({ candle, equity }) => ({
-          candle: { ...candle, date: dates.get(candle.date) ?? candle.date }, equity,
-        })),
+        series: [
+          { ...first, candle: { ...first.candle, date: buyDate } },
+          { ...last, candle: { ...last.candle, date: sellDate } },
+        ],
       })
       await page.goto('/')
-      await expect(table).toBeVisible()
+      await expect(items).toHaveCount(2)
     },
 
-    async canReviewTradeYears(side: string, groups: { year: string; dates: string[] }[]) {
+    async canReviewTradeMonths(side: string, groups: { month: string; dates: string[] }[]) {
       await select(side)
-      await expect(table.getByRole('separator')).toHaveText(groups.map(group => group.year))
-      for (const { year, dates } of groups) {
-        const rows = table.getByRole('rowgroup').filter({ has: page.getByRole('separator', { name: year }) })
-        await expect(rows.locator('td:first-child')).toHaveText(dates)
+      await expect(trades.getByRole('separator')).toHaveText(groups.map(group => group.month))
+      for (const { month, dates } of groups) {
+        const list = trades.getByRole('list', { name: month, exact: true })
+        await expect(list.locator('time')).toHaveText(dates)
+        await expect(list.locator('hr')).toHaveCount(dates.length - 1)
+        await expect(list.locator('li:last-child hr')).toHaveCount(0)
       }
       expect(api.requests).toEqual([defaults])
     },
@@ -97,16 +105,17 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       }))
       api.replyNext({ ...result, fills })
       await page.goto('/')
-      await expect(table.locator('td:first-child')).toHaveCount(count)
+      await expect(items).toHaveCount(count)
     },
 
-    async canScrollTradesAtWidth(width: number) {
+    async canScrollTradesAtWidth(width: number, lastDate: string, total: string) {
       await page.setViewportSize({ width, height: 720 })
       const panel = page.getByRole('tabpanel', { name: '전체' })
       await panel.scrollIntoViewIfNeeded()
-      await panel.evaluate(el => el.scrollTo(el.scrollWidth, el.scrollHeight))
-      await expect(panel.getByRole('columnheader', { name: '거래금액' })).toBeInViewport()
-      await expect(panel.getByRole('cell').last()).toBeInViewport()
+      await panel.evaluate(el => el.scrollTo(0, el.scrollHeight))
+      await expect(items.last().getByText(total, { exact: true })).toBeInViewport()
+      await expect(items.last().getByText(lastDate)).toBeInViewport()
+      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 
