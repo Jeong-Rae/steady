@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '../../daily'
 import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
+import { Text } from '~/Text'
 import styles from './PerformanceChart.module.css'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
@@ -34,16 +35,20 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
     <>
       <section className={styles['instrument-header']} aria-label="종목 정보">
         <div>
-          <h2>삼성전자 <small className="numeral">{request.symbol}</small></h2>
+          <h2>
+            삼성전자 <Text as="small" size="xs" weight="medium" className="numeral">{request.symbol}</Text>
+          </h2>
           <section className={styles.criteria} aria-label="실행 조건">
-            <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
-            {' · '}{strategies[request.strategy]}
-            {request.shortPeriod ? (
-              <>
-                {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
-              </>
-            ) : null}
-            {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
+            <Text as="div" size="xs" weight="medium">
+              <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
+              {' · '}{strategies[request.strategy]}
+              {request.shortPeriod ? (
+                <>
+                  {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
+                </>
+              ) : null}
+              {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
+            </Text>
           </section>
         </div>
         <div className={styles['value-ranges']}>{indicators}</div>

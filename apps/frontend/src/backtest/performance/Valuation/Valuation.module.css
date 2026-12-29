@@ -14,15 +14,9 @@
   }
   dt {
     color: var(--s3d-comp-page-caption-fg);
-    font-size: var(--font-s);
-    line-height: var(--leading-s);
-    font-weight: 500;
   }
   dd {
     margin-left: auto;
-    font-size: var(--font-xl);
-    line-height: var(--leading-xl);
-    font-weight: 700;
     letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
