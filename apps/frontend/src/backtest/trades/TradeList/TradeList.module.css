@@ -14,7 +14,8 @@
   grid-auto-flow: column;
   align-items: baseline;
   gap: var(--space-xs) var(--space-m);
-  padding-block: var(--space-s);
+  margin-inline: calc(-1 * var(--space-m));
+  padding: var(--space-s) var(--space-m);
   color: var(--s3d-comp-page-fg);
 
   &:hover {
