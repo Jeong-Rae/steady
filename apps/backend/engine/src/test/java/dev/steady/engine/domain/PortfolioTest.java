@@ -2,7 +2,6 @@ package dev.steady.engine.domain;
 
 import dev.steady.engine.domain.Fill.Side;
 import java.time.LocalDate;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -58,22 +57,5 @@ class PortfolioTest {
 
 
         assertThat(portfolio.result()).isEqualTo(first);
-    }
-
-    @Test
-    void 둘째_날에만_매수하는_전략도_같은_시가_체결과_종가_평가를_사용한다() {
-        var first = new Candle(start, 10, 12, 10, 12, 100);
-        var second = new Candle(start.plusDays(1), 9, 11, 9, 11, 100);
-        var window = new TradingWindow(List.of(first, second), 0);
-        var portfolio = new Portfolio("005930", new Won(100));
-        TradingStrategy strategy = index -> index == 1 ? TradeSignal.BUY : TradeSignal.HOLD;
-
-
-        window.replay(strategy, portfolio);
-
-
-        var result = portfolio.result();
-        assertThat(result.fills()).containsExactly(new Fill(second.date(), Side.BUY, 9, 11));
-        assertThat(result.finalEquity()).isEqualTo(122);
     }
 }

@@ -1,0 +1,25 @@
+package dev.steady.engine.application.simulation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+import dev.steady.engine.application.port.in.RunSimulation;
+import dev.steady.engine.domain.Backtest;
+import dev.steady.engine.domain.Fill;
+import dev.steady.engine.domain.UnavailableTradingPeriodException;
+import dev.steady.engine.domain.UnavailableTradingPeriodException.Reason;
+
+record Investor(RunSimulation simulations) {
+    void canRunBacktest(Backtest request, Fill expectedFill, long expectedFinalEquity) {
+        var result = simulations.run(request);
+
+        assertThat(result.fills()).containsExactly(expectedFill);
+        assertThat(result.finalEquity()).isEqualTo(expectedFinalEquity);
+    }
+
+    void cannotRunBacktest(Backtest request, Reason reason) {
+        assertThatExceptionOfType(UnavailableTradingPeriodException.class)
+                .isThrownBy(() -> simulations.run(request))
+                .satisfies(error -> assertThat(error.reason()).isEqualTo(reason));
+    }
+}

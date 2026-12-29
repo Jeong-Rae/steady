@@ -38,7 +38,7 @@ public final class Portfolio {
     public void tradeDay(Candle day, TradeSignal signal) {
         requireNextTradingDay(day);
         executeAtOpen(day, signal);
-        markClose(day);
+        recordClosingValuation(day);
     }
 
     /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
@@ -63,7 +63,7 @@ public final class Portfolio {
         }
     }
 
-    private void markClose(Candle day) {
+    private void recordClosingValuation(Candle day) {
         equity = cash.plus(position.valueAt(new Won(day.close())));
         peak = peak.higherOf(equity);
         maxDrawdown = Math.max(maxDrawdown, -equity.returnSince(peak));

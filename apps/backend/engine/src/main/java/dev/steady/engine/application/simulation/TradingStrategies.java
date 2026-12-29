@@ -1,4 +1,4 @@
-package dev.steady.engine.application;
+package dev.steady.engine.application.simulation;
 
 import dev.steady.engine.domain.Strategy;
 import dev.steady.engine.domain.StrategySelection;

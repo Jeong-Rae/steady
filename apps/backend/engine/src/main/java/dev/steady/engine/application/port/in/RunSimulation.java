@@ -3,7 +3,7 @@ package dev.steady.engine.application.port.in;
 import dev.steady.engine.domain.Backtest;
 import dev.steady.engine.domain.BacktestResult;
 
-public interface RunBacktestUsecase {
+public interface RunSimulation {
     /**
      * 선택한 전략을 실행하고 체결 내역과 종가 기준 성과를 반환합니다.
      *

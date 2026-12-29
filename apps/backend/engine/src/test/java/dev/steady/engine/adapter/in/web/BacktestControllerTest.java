@@ -2,7 +2,7 @@ package dev.steady.engine.adapter.in.web;
 
 import dev.steady.engine.domain.Backtest;
 import dev.steady.engine.domain.BacktestResult;
-import dev.steady.engine.application.port.in.RunBacktestUsecase;
+import dev.steady.engine.application.port.in.RunSimulation;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @DisplayName("/simulations 요청과 응답")
 class BacktestControllerTest {
-    private final RunBacktestUsecase backtests = mock(RunBacktestUsecase.class);
+    private final RunSimulation backtests = mock(RunSimulation.class);
     private final MockMvc investor = MockMvcBuilders.standaloneSetup(new BacktestController(backtests))
             .setControllerAdvice(new BacktestExceptionHandler())
             .build();

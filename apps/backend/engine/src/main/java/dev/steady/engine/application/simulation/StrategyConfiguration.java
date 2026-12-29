@@ -1,4 +1,4 @@
-package dev.steady.engine.application;
+package dev.steady.engine.application.simulation;
 
 import dev.steady.engine.application.port.out.CrossoverSignals;
 import dev.steady.engine.domain.BuyAndHold;
