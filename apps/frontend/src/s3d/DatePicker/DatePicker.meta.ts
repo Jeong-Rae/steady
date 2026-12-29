@@ -23,10 +23,15 @@ export default {
     states: {
       '달력 닫힘': '날짜를 직접 입력할 수 있습니다.',
       '달력 열림': '선택한 날짜에 초점이 있습니다.',
+      '연월 선택': '연도와 월 휠이 달력에 표시 중인 연월에서 시작합니다.',
+      '다음 달 탐색': '월 휠을 바꿔도 입력한 날짜는 유지됩니다.',
       '다음 날에 초점': '달이 바뀌어도 선택값을 유지합니다.',
     },
     transitions: [
       { from: '달력 닫힘', event: '열기', to: '달력 열림', effect: '범위 밖 선택 차단' },
+      { from: '달력 열림', event: '연월 클릭', to: '연월 선택' },
+      { from: '연월 선택', event: '월 휠에서 ArrowDown', to: '다음 달 탐색', effect: '선택 유지' },
+      { from: '다음 달 탐색', event: 'Enter', to: '다음 날에 초점', effect: '선택 유지' },
       { from: '달력 열림', event: 'ArrowRight', to: '다음 날에 초점', effect: '선택 유지' },
       { from: '다음 날에 초점', event: 'Escape', to: '달력 닫힘', effect: '선택 유지' },
       { from: '다음 날에 초점', event: 'Enter', to: '달력 닫힘', effect: '날짜 전달과 초점 복원' },
@@ -34,7 +39,7 @@ export default {
   } as const,
   relationships: {
     role: 'textbox / dialog',
-    keyboardSupport: '방향키로 하루 또는 일주일 이동, Enter로 선택, Escape로 닫기',
+    keyboardSupport: '위아래 방향키로 연월 조정, 달력에서 방향키로 하루 또는 일주일 이동, Enter로 선택, Escape로 닫기',
     screenReader: '날짜와 요일, 선택 여부 및 허용 범위 안내',
     triggers: ['onChange'],
   },
@@ -45,6 +50,7 @@ export default {
       'form-stroke': '--s3d-sem-stroke-neutral-weak',
       'form-stroke-hover': '--s3d-sem-stroke-neutral-weak-hover',
       'form-stroke-focus': '--s3d-sem-stroke-brand-focus',
+      'datepicker-bg-current': '--s3d-sem-bg-neutral-weak',
       'datepicker-bg-selected': '--s3d-sem-bg-brand-solid',
       'datepicker-fg-selected': '--s3d-sem-fg-on-brand-solid',
       'datepicker-bg-hover': '--s3d-sem-bg-brand-weak',

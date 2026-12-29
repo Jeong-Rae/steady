@@ -10,6 +10,8 @@ testTransitions(meta, () => {
   const trigger = page.getByRole('button', { name: '시작일 달력 열기' })
   const selected = page.getByRole('button', { name: /2월 29일/ })
   const next = page.getByRole('button', { name: /3월 1일/ })
+  const heading = page.getByRole('button', { name: '2024년 2월', exact: true })
+  const month = page.getByRole('spinbutton', { name: '월' })
   const change = vi.fn()
 
   async function mount() {
@@ -28,11 +30,24 @@ testTransitions(meta, () => {
     await expect.element(selected).toHaveFocus()
   }
 
+  async function openWheels() {
+    await open()
+
+    await heading.click()
+    month.element().focus()
+  }
+
   return {
     conditions: {},
     prepare: {
       '달력 닫힘': mount,
       '달력 열림': open,
+      '연월 선택': openWheels,
+      async '다음 달 탐색'() {
+        await openWheels()
+
+        await userEvent.keyboard('{ArrowDown}')
+      },
       async '다음 날에 초점'() {
         await open()
 
@@ -40,6 +55,14 @@ testTransitions(meta, () => {
       },
     },
     states: {
+      async '연월 선택'() {
+        await expect.element(page.getByRole('spinbutton', { name: '연도' })).toHaveAttribute('aria-valuenow', '2024')
+        await expect.element(month).toHaveAttribute('aria-valuenow', '2')
+      },
+      async '다음 달 탐색'() {
+        await expect.element(month).toHaveAttribute('aria-valuenow', '3')
+        await expect.element(month).toHaveFocus()
+      },
       async '달력 닫힘'() {
         await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
         await expect.element(trigger).toBeVisible()
@@ -55,6 +78,8 @@ testTransitions(meta, () => {
     },
     events: {
       열기: () => trigger.click(),
+      '연월 클릭': () => heading.click(),
+      '월 휠에서 ArrowDown': () => userEvent.keyboard('{ArrowDown}'),
       ArrowRight: () => userEvent.keyboard('{ArrowRight}'),
       Escape: () => userEvent.keyboard('{Escape}'),
       Enter: () => userEvent.keyboard('{Enter}'),
