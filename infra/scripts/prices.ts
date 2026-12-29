@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { adjust } from './splits.ts'
+import { preparePrices } from './splits.ts'
 import { bucket, storage } from './gcloud.ts'
 
 const root = resolve(import.meta.dirname, '../..')
@@ -30,15 +30,14 @@ switch (process.argv[2]) {
     break
   case 'adjust':
   case 'publish': {
-    mkdirSync(resolve(candidates, 'adjusted'), { recursive: true })
     const files = listings.map(listing => ({
       remote: remoteDirectory(listing),
-      raw: resolve(candidates, listing.symbol + '.csv'),
-      adjusted: adjust(candidates, listing.symbol),
+      ...preparePrices(candidates, listing.symbol),
     }))
     if (process.argv[2] === 'publish') {
       for (const { remote, raw, adjusted } of files) {
-        storage('cp', raw, remote + '/raw.csv')
+        storage('rsync', raw, remote + '/raw/', '--checksums-only',
+          '--exclude=^(?![0-9]{4}[.]csv$)', '--delete-unmatched-destination-objects')
         storage('cp', adjusted, remote + '/adjusted.csv')
       }
     }

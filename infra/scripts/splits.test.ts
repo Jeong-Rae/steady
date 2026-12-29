@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { adjustRows } from './splits.ts'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { adjustRows, preparePrices } from './splits.ts'
 
 const split = { firstTradingDay: '2018-05-04', suspendedFrom: '2018-04-30', sharesPerOldShare: 50 }
 const before = '2018-04-27,2669000,2682000,2622000,2650000,606216'
@@ -37,4 +40,33 @@ test('거래정지 기간이 잘못되면 실제 거래일을 버리지 않는�
   const wrong = { ...split, suspendedFrom: '2018-04-27' }
   assert.throws(() => adjustRows([before, after], [wrong]), /거래량/)
   assert.throws(() => adjustRows([before, after], [{ ...split, firstTradingDay: '2018-02-30' }]), /분할 이력/)
+})
+
+test('연도별 원주가를 합치면 수집본과 일치하고 환산본은 전체 기간을 유지한다', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'steady-prices-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const header = 'date,open,high,low,close,volume\n'
+  const rows = Array.from({ length: 11 }, (_, i) => `${2016 + i}-12-28,400,412,392,408,10\n`)
+  rows[4] = '2020-08-28,400,412,392,408,10\n2020-08-31,100,103,98,102,40\n'
+  const file = join(dir, 'AAPL.csv')
+  writeFileSync(file, header + rows.join(''))
+
+  const { raw, adjusted } = preparePrices(dir, 'AAPL')
+
+  assert.equal(readdirSync(raw).length, 11)
+  for (const [i, row] of rows.entries()) {
+    assert.equal(readFileSync(join(raw, `${2016 + i}.csv`), 'utf8'), header + row)
+  }
+  const output = readFileSync(adjusted, 'utf8').trimEnd().split('\n')
+  assert.equal(output.length, 13)
+  assert.equal(output[1], '2016-12-28,100,103,98,102,40,4')
+  assert.equal(output.at(-1), '2026-12-28,400,412,392,408,10,1')
+
+  writeFileSync(file, header + rows.filter((_, i) => i !== 4).join(''))
+  assert.throws(() => preparePrices(dir, 'AAPL'), /누락된 연도/)
+  assert.equal(readFileSync(join(raw, '2020.csv'), 'utf8'), header + rows[4])
+
+  writeFileSync(file, header + rows.slice(1).join(''))
+  preparePrices(dir, 'AAPL')
+  assert.ok(!readdirSync(raw).includes('2016.csv'))
 })

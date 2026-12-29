@@ -23,7 +23,7 @@ gcloud auth login --no-launch-browser
 ./infra/scripts/prices.ts publish
 ```
 
-`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 `prices/<거래소>/<종목>/` 아래에 원주가를 `raw.csv`로, 환산본을 `adjusted.csv`로 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
+`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 `prices/<거래소>/<종목>/` 아래에 원주가를 연도별 `raw/YYYY.csv`로, 전체 기간의 환산본을 `adjusted.csv`로 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
 
 | 종목 | 버킷 내 경로 |
 | --- | --- |
@@ -31,6 +31,12 @@ gcloud auth login --no-launch-browser
 | Apple | `prices/NAS/AAPL/` |
 | QQQ | `prices/NAS/QQQ/` |
 | SPY | `prices/AMS/SPY/` |
+
+### 연도별 원주가 갱신
+
+`adjust`와 `publish`는 거래일을 기준으로 원주가를 `.prices/candidates/raw/<종목>/YYYY.csv`에 나눠 저장합니다. 각 파일에 같은 헤더를 넣습니다. 최근 10년의 시작과 끝이 연중이면 첫해와 마지막 해는 일부 거래일만 포함합니다.
+
+`publish`는 체크섬을 비교해 변경된 연도만 전송하고 수집 범위에서 빠진 연도 파일을 삭제합니다. `raw/`는 최근 10년 동기화 전용입니다. 분할이 과거 가격에도 영향을 주므로 환산본은 전체 기간을 한 번에 계산합니다.
 
 ## 분할 이력 갱신
 
