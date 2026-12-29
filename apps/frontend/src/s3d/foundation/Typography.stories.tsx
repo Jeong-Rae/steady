@@ -3,8 +3,9 @@ import styles from './foundation.module.css'
 
 export default { title: 'Foundation/Typography', tags: ['!autodocs'] }
 
+const tokens = [...sizes.matchAll(/--font-([\w-]+):/g)].reverse()
+
 export function Scale() {
-  const tokens = [...sizes.matchAll(/--font-([\w-]+):/g)].reverse()
   const tokensStyle = getComputedStyle(document.documentElement)
   return (
     <main className={styles.foundation}>

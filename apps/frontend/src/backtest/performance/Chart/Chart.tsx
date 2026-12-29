@@ -2,13 +2,12 @@ import viewport from '../chart-viewport.module.css'
 import styles from './Chart.module.css'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
-import { clamp } from 'es-toolkit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { Money } from '../../Money'
 import { Text } from '~/Text'
 import { amount, dateText, format, moneyText } from '../../format'
 import type { Result } from '../../result'
-import { chartData, type Mode } from '../equity'
+import { chartData, tradingDayForKey, type Mode } from '../equity'
 
 // Lightweight Charts가 직접 읽지 못하는 디자인 토큰(OKLCH, color-mix)을 변환합니다.
 function parseColor(color: string): [number, number, number, number] {
@@ -139,25 +138,10 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
   }, [data, initialCash, mode, stock, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
-    let next: number
-    switch (event.key) {
-      case 'Home':
-        next = 0
-        break
-      case 'End':
-        next = last
-        break
-      case 'ArrowLeft':
-        next = index - 1
-        break
-      case 'ArrowRight':
-        next = index + 1
-        break
-      default:
-        return
-    }
+    const next = tradingDayForKey(event.key, index, last)
+    if (next == null) return
     event.preventDefault()
-    inspect.current?.(clamp(next, 0, last))
+    inspect.current?.(next)
   }
 
   const valueFormat = stock ? format.stockPrice : format.equity

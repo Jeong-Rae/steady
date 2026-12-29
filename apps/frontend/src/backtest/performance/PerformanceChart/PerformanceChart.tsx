@@ -36,7 +36,7 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
             <Text as="div" size="xs" weight="medium">
               <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
               {' · '}{strategies[request.strategy]}
-              {request.shortPeriod ? (
+              {request.strategy === 'SMA_CROSSOVER' ? (
                 <>
                   {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
                 </>

@@ -3,8 +3,9 @@ import styles from './foundation.module.css'
 
 export default { title: 'Foundation/Colors', tags: ['!autodocs'] }
 
+const tokens = new Set([...theme.matchAll(/(--s3d-sem-[\w-]+):/g)].map(match => match[1]))
+
 export function Colors() {
-  const tokens = new Set([...theme.matchAll(/(--s3d-sem-[\w-]+):/g)].map(match => match[1]))
   const tokensStyle = getComputedStyle(document.documentElement)
   return (
     <main className={styles.foundation}>

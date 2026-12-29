@@ -20,3 +20,8 @@
   line-height: var(--leading-xs);
   text-align: right;
 }
+
+.number {
+  text-align: right;
+  margin-right: var(--space-xs);
+}

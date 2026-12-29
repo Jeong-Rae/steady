@@ -1,3 +1,5 @@
+import { restoreFocus } from '../dialog'
+import dialogStyles from '../dialog.module.css'
 import { portalContainer } from '~/portalContainer'
 import styles from './Guide.module.css'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -27,13 +29,10 @@ function GuideDialog({ open, onClose, trigger }: GuideDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal container={portalContainer(trigger)}>
-        <Dialog.Overlay className={styles['guide-overlay']} />
+        <Dialog.Overlay className={dialogStyles.overlay} />
         <Dialog.Content
           className={`panel ${styles.guide}`}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault()
-            trigger.focus()
-          }}
+          onCloseAutoFocus={restoreFocus(trigger)}
         >
           <div className="row">
             <Dialog.Title>백테스트 이용 가이드</Dialog.Title>

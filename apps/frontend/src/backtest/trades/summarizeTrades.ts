@@ -1,33 +1,33 @@
 import { closingShares, dailyProfit } from '../daily'
-import { maxBy, mean, minBy, partition, sumBy } from 'es-toolkit'
+import { countBy, maxBy, mean, minBy, partition, sumBy } from 'es-toolkit'
 import { max, min } from 'es-toolkit/compat'
 import type { Fill, Point, Result } from '../result'
 
 function outcomes(profits: number[], direction: 1 | -1) {
-  let days = 0
-  let sum = 0
-  let extreme: number | undefined
+  const matches = (value: number) => value * direction > 0
+  const values = profits.filter(matches)
+  return {
+    days: values.length,
+    average: values.length ? mean(values) : undefined,
+    extreme: direction > 0 ? max(values) : min(values),
+    longest: longestStreak(profits, matches),
+  }
+}
+
+function longestStreak(profits: number[], matches: (value: number) => boolean) {
   let run = 0
   let total = 0
   let longest = { days: 0, start: 0, end: 0, total: 0 }
   profits.forEach((value, index) => {
-    if (value * direction <= 0) {
+    if (!matches(value)) {
       run = total = 0
       return
     }
-    days++
-    sum += value
-    if (extreme == null || value * direction > extreme * direction) extreme = value
     run++
     total += value
     if (run > longest.days) longest = { days: run, start: index - run + 1, end: index, total }
   })
-  return {
-    days,
-    average: days ? sum / days : undefined,
-    extreme,
-    longest,
-  }
+  return longest
 }
 
 function drawdown(series: Point[], initial: number) {
@@ -88,12 +88,9 @@ export function summarizeTrades(result: Result, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
   const [buys, sells] = partition(fills, fill => fill.side === 'BUY')
-  let above = 0
-  let below = 0
-  for (const { equity } of series) {
-    if (equity > initial) above++
-    if (equity < initial) below++
-  }
+  const { above = 0, below = 0 } = countBy(series, ({ equity }) =>
+    equity > initial ? 'above' : equity < initial ? 'below' : 'equal',
+  )
   const gain = outcomes(profits, 1)
   const loss = outcomes(profits, -1)
   return {

@@ -1,9 +1,9 @@
 import { useStore } from 'zustand'
-import { invalidDraft, useDraftStore } from '../draft'
+import { requestConditions, useDraftStore } from '../draft'
 import { Button } from '~/Button'
 
 export function RunBacktestButton({ pending }: { pending: boolean }) {
-  const invalid = useStore(useDraftStore(), invalidDraft)
+  const invalid = useStore(useDraftStore(), draft => !requestConditions(draft))
   return (
     <Button variant="fill" type="submit" disabled={pending || invalid}>
       {pending ? '계산 중…' : '백테스트 실행'}

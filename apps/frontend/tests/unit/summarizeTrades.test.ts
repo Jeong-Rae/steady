@@ -33,6 +33,8 @@ test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없
 
   expect(stats.days).toBe(2)
   expect(stats.flat).toBe(2)
+  expect(stats.above).toBe(0)
+  expect(stats.below).toBe(0)
   expect(stats.loss.days).toBe(0)
   expect(stats.loss.extreme).toBeUndefined()
   expect(stats.gain.extreme).toBeUndefined()
@@ -58,4 +60,10 @@ test('원금과 같은 날은 초과와 미만에 포함하지 않는다', () =>
   const stats = summarizeTrades({ ...result, series: series(101, 99, 100, 102), fills: [] }, 100)
   expect(stats.above).toBe(2)
   expect(stats.below).toBe(1)
+})
+
+test('같은 길이의 연속 수익 구간 중 먼저 시작한 구간을 표시한다', () => {
+  const days = series(101, 103, 103, 108, 114)
+  const stats = summarizeTrades({ ...result, series: days, fills: [] }, 100)
+  expect(stats.gain.longest).toEqual({ start: 0, end: 1, days: 2, total: 3 })
 })

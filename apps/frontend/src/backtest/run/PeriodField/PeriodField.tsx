@@ -24,16 +24,17 @@ type PeriodButtonProps = { dates: Dates; months: number; onStartChange: (start: 
 
 function PeriodButton({ dates, onStartChange, months }: PeriodButtonProps) {
   const start = inDateRange(dates.end) ? periodStart(dates.end, months) : ''
+  const canApply = inDateRange(start)
+  const [duration, unit] = months < 12 ? [months, '개월'] : [months / 12, '년']
   return (
     <Button
       variant="weak"
-      disabled={!inDateRange(start)}
-      pressed={inDateRange(start) && start === dates.start}
+      disabled={!canApply}
+      pressed={canApply && start === dates.start}
       onClick={() => onStartChange(start)}
     >
       <span>
-        <Numeral>{months < 12 ? months : months / 12}</Numeral>
-        {months < 12 ? '개월' : '년'}
+        <Numeral>{duration}</Numeral>{unit}
       </span>
     </Button>
   )

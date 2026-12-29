@@ -44,7 +44,11 @@ export function moneyText(value: Value, format: MoneyFormat) {
 }
 
 export function percentageText(ratio: Value, options: PercentageOptions) {
-  if (ratio == null) return '-'
+  return percentageNumeral(ratio, options) ?? '-'
+}
+
+export function percentageNumeral(ratio: Value, options: PercentageOptions) {
+  if (ratio == null) return null
   const { format, change = format?.change, round = format?.round ?? 2, fixed = format?.fixed } = options
   const numeral = (ratio === 0 ? 0 : ratio).toLocaleString('ko-KR', {
     style: 'percent',

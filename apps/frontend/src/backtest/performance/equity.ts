@@ -1,8 +1,18 @@
+import { clamp } from 'es-toolkit'
 import { closingShares, dailyProfit } from '../daily'
 import type { Point, Result } from '../result'
 
 export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
 export type Mode = keyof typeof modes | 'price'
+
+export function tradingDayForKey(key: string, index: number, last: number) {
+  switch (key) {
+    case 'Home': return 0
+    case 'End': return last
+    case 'ArrowLeft': return clamp(index - 1, 0, last)
+    case 'ArrowRight': return clamp(index + 1, 0, last)
+  }
+}
 
 export function chartRanges(series: Point[], initialCash: number) {
   if (!series.length) return
