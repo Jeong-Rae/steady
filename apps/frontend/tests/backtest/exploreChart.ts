@@ -22,29 +22,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     },
 
     async hasFirstTradingDay() {
-      await page.addInitScript(data => {
-        const fetch = window.fetch
-        window.fetch = async (url, options) => {
-          if (url !== '/api/backtests/stream') return fetch(url, options)
-          const encoder = new TextEncoder()
-          return new Response(new ReadableStream({
-            start(controller) {
-              const first = JSON.stringify({
-                start: 0, complete: false, series: data.series.slice(0, 1), fills: data.fills.slice(0, 1),
-                finalEquity: 10500000, cumulativeReturn: 0.05, maxDrawdown: 0,
-              })
-              controller.enqueue(encoder.encode(first.slice(0, 20)))
-              controller.enqueue(encoder.encode(first.slice(20) + '\n'))
-              window.addEventListener('finish', () => {
-                controller.enqueue(encoder.encode(JSON.stringify({
-                  ...data, start: 1, complete: true, series: data.series.slice(1), fills: data.fills.slice(1),
-                }) + '\n'))
-                controller.close()
-              }, { once: true })
-            },
-          }))
-        }
-      }, result)
+      await page.addInitScript(streamTradingDays, result)
       await page.goto('/')
       await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,500,000원')
       await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(1)
@@ -142,5 +120,29 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await expect(page.getByText(/^시작 [\d,]+원$/)).toBeVisible()
       expect(requests).toEqual([defaults, defaults])
     },
+  }
+}
+
+function streamTradingDays(data: typeof result) {
+  const fetch = window.fetch
+  window.fetch = async (url, options) => {
+    if (url !== '/api/backtests/stream') return fetch(url, options)
+    const encoder = new TextEncoder()
+    return new Response(new ReadableStream({
+      start(controller) {
+        const first = JSON.stringify({
+          start: 0, complete: false, series: data.series.slice(0, 1), fills: data.fills.slice(0, 1),
+          finalEquity: 10500000, cumulativeReturn: 0.05, maxDrawdown: 0,
+        })
+        controller.enqueue(encoder.encode(first.slice(0, 20)))
+        controller.enqueue(encoder.encode(first.slice(20) + '\n'))
+        window.addEventListener('finish', () => {
+          controller.enqueue(encoder.encode(JSON.stringify({
+            ...data, start: 1, complete: true, series: data.series.slice(1), fills: data.fills.slice(1),
+          }) + '\n'))
+          controller.close()
+        }, { once: true })
+      },
+    }))
   }
 }

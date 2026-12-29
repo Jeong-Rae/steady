@@ -5,10 +5,12 @@
     "moduleResolution": "Bundler",
     "paths": { "@/*": ["./src/*"], "~/*": ["./src/s3d/*"] },
     "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "skipLibCheck": true,
     "types": ["vite/client", "node"],
     "noUnusedLocals": true
   },
-  "include": ["src", ".storybook", "vite.config.ts", "vitest.config.ts", "tests/s3d", "tests/types"]
+  "include": ["src", ".storybook/*.ts", "*.config.ts", "tests"]
 }
