@@ -40,3 +40,9 @@ tasks.register('serve', Exec) {
         args localServerArgs
     }
 }
+
+[bootRunTask, tasks.named('serve')].each { server ->
+    server.configure {
+        environment 'PRICES_FILE', rootProject.file('.prices/005930.csv').absolutePath
+    }
+}

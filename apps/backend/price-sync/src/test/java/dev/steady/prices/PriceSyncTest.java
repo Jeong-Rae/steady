@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -112,6 +113,59 @@ class PriceSyncTest {
 
 
         assertThat(Files.readString(file)).isEqualTo(original);
+    }
+
+    @Test
+    void 미국_일봉은_직전_날부터_이어서_조회하고_소수점과_기간을_보존한다() throws Exception {
+        var source = new KisUsPrices(client, Map.of(), "NAS", "AAPL");
+        var prices = new ArrayList<DailyPrice>();
+        responses.add(usResponse("DNASAAPL", "20250106"));
+        responses.add(usResponse("DNASAAPL", "20250103"));
+        responses.add(usResponse("DNASAAPL", "20241231"));
+
+
+        source.fetch(LocalDate.of(2025, 1, 2), LocalDate.of(2025, 1, 6), prices::add);
+
+
+        assertThat(requests.remove()).contains("EXCD=NAS&SYMB=AAPL&GUBN=0&BYMD=20250106&MODP=0");
+        assertThat(requests.remove()).contains("BYMD=20250105");
+        assertThat(requests.remove()).contains("BYMD=20250102");
+        assertThat(prices).extracting(DailyPrice::csv).containsExactly(
+                "2025-01-06,10.0123,12.0000,9.0120,11.0001,500",
+                "2025-01-03,10.0123,12.0000,9.0120,11.0001,500");
+    }
+
+    @Test
+    void 미국_일봉의_거래소나_종목이_다르면_저장하지_않는다() {
+        var source = new KisUsPrices(client, Map.of(), "AMS", "SPY");
+        responses.add(usResponse("DNASQQQ", "20250106"));
+        var day = LocalDate.of(2025, 1, 6);
+
+
+        assertThatThrownBy(() -> source.fetch(day, day, price -> {})).isInstanceOf(IOException.class);
+    }
+
+    @Test
+    void 기본_종목을_수집하면_기준일의_10년_전부터_오름차순으로_저장한다() throws Exception {
+        var file = directory.resolve("005930.csv");
+        var sync = new PriceSync((start, end, accept) -> {
+            accept.accept(new DailyPrice(end, 10, 12, 9, 11, 500));
+            accept.accept(new DailyPrice(start, 10, 12, 9, 11, 400));
+        }, file);
+
+
+        sync.snapshot(LocalDate.of(2026, 12, 28));
+
+
+        assertThat(Files.readAllLines(file)).containsExactly("date,open,high,low,close,volume",
+                "2016-12-28,10,12,9,11,400", "2026-12-28,10,12,9,11,500");
+    }
+
+    private String usResponse(String symbol, String date) {
+        return """
+                {"rt_cd":"0","output1":{"rsym":"%s"},"output2":[
+                {"xymd":"%s","open":"10.0123","high":"12.0000","low":"9.0120","clos":"11.0001","tvol":"500"}]}
+                """.formatted(symbol, date);
     }
 
     private String kisResponse(String date) {
