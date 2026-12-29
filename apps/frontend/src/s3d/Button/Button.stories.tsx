@@ -6,7 +6,12 @@ const docs = documentation(meta)
 export default {
   component: Button,
   ...docs,
-  argTypes: { ...docs.argTypes, asChild: { control: false } },
+  argTypes: {
+    ...docs.argTypes,
+    asChild: { control: false },
+    pressed: { ...docs.argTypes.pressed, if: { arg: 'variant', eq: 'weak' } },
+    'aria-pressed': { control: false },
+  },
 }
 
 export const Primary = { args: { variant: 'fill', children: '실행', disabled: false } }

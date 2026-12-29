@@ -4,7 +4,7 @@ import styles from './SegmentedControl.module.css'
 
 type Props = Omit<ComponentProps<typeof Radix.Root>, 'value' | 'defaultValue' | 'onValueChange' | 'onChange'> & (
   | { value: string; defaultValue?: never; onChange: (value: string) => void }
-  | { value?: never; defaultValue?: string; onChange?: (value: string) => void }
+  | { value?: never; defaultValue: string; onChange?: (value: string) => void }
 )
 
 export function SegmentedControl({ onChange, ...props }: Props) {

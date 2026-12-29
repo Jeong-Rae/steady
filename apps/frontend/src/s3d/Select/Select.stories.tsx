@@ -28,3 +28,8 @@ export const Sort: StoryObj<typeof Select<'recent' | 'oldest'>> = {
     return <Select {...args} onChange={value => updateArgs({ value })} />
   },
 }
+
+export const IconSort: typeof Sort = {
+  ...Sort,
+  args: { ...Sort.args, icons: { recent: '↓', oldest: '↑' } },
+}
