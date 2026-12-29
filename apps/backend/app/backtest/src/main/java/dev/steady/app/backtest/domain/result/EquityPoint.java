@@ -1,6 +1,7 @@
 package dev.steady.app.backtest.domain.result;
 
 import dev.steady.app.backtest.domain.shared.Candle;
+import java.math.BigDecimal;
 
-public record EquityPoint(Candle candle, long equity) {
+public record EquityPoint(Candle candle, BigDecimal equity) {
 }

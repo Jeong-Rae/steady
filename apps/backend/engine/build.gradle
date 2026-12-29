@@ -45,6 +45,7 @@ tasks.register('serve', Exec) {
 
 [bootRunTask, tasks.named('serve')].each { server ->
     server.configure {
-        environment 'PRICES_FILE', rootProject.file('.prices/adjusted/005930.csv').absolutePath
+        environment 'PRICES_ADJUSTED_DIRECTORY', providers.environmentVariable('PRICES_ADJUSTED_DIRECTORY')
+                .getOrElse(rootProject.file('.prices/adjusted').absolutePath)
     }
 }

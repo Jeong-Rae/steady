@@ -2,29 +2,30 @@ package dev.steady.engine.domain.portfolio;
 
 import dev.steady.engine.domain.portfolio.Fill.Side;
 import dev.steady.engine.domain.shared.Candle;
-import dev.steady.engine.domain.shared.Won;
+import dev.steady.engine.domain.shared.Instrument;
+import dev.steady.engine.domain.shared.Money;
 import dev.steady.engine.domain.strategy.TradeSignal;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class Portfolio {
     private final Position position;
-    private final Won initialCash;
+    private final Money initialCash;
     private final List<Fill> fills = new ArrayList<>();
     private final List<EquityPoint> series = new ArrayList<>();
 
-    private Won cash;
-    private Won equity;
-    private Won peak;
+    private Money cash;
+    private Money equity;
+    private Money peak;
     private double maxDrawdown;
 
-    public Portfolio(String symbol, Won initialCash) {
-        boolean hasCapital = initialCash.amount() > 0;
+    public Portfolio(Instrument instrument, Money initialCash) {
+        boolean hasCapital = initialCash.amount().signum() > 0;
         if (!hasCapital) {
             throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
         }
 
-        position = new Position(symbol);
+        position = new Position(instrument);
         this.initialCash = initialCash;
         cash = initialCash;
         equity = initialCash;
@@ -46,7 +47,7 @@ public final class Portfolio {
 
     /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
     public BacktestResult result() {
-        return new BacktestResult(position.symbol(), equity.currency(), equity.amount(),
+        return new BacktestResult(position.symbol(), position.currency(), equity.amount(),
                 equity.returnSince(initialCash), maxDrawdown, List.copyOf(series), List.copyOf(fills));
     }
 
@@ -67,7 +68,7 @@ public final class Portfolio {
     }
 
     private void recordClosingValuation(Candle day) {
-        equity = cash.plus(position.valueAt(new Won(day.close())));
+        equity = cash.plus(position.valueAt(new Money(day.close())));
         peak = peak.higherOf(equity);
         maxDrawdown = Math.max(maxDrawdown, -equity.returnSince(peak));
 
@@ -80,7 +81,7 @@ public final class Portfolio {
             return;
         }
 
-        var price = new Won(day.open());
+        var price = new Money(day.open());
         long quantity = day.tradableShares(cash.affordableSharesAt(price));
         boolean canBuy = quantity > 0;
         if (!canBuy) {
@@ -98,7 +99,7 @@ public final class Portfolio {
             return;
         }
 
-        cash = cash.plus(position.valueAt(new Won(day.open())));
+        cash = cash.plus(position.valueAt(new Money(day.open())));
         fills.add(new Fill(day.date(), Side.SELL, day.open(), position.shares()));
         position.close();
     }

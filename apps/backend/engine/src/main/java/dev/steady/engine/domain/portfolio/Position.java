@@ -1,17 +1,22 @@
 package dev.steady.engine.domain.portfolio;
 
-import dev.steady.engine.domain.shared.Won;
+import dev.steady.engine.domain.shared.Instrument;
+import dev.steady.engine.domain.shared.Money;
 
 final class Position {
-    private final String symbol;
+    private final Instrument instrument;
     private long shares;
 
-    Position(String symbol) {
-        this.symbol = symbol;
+    Position(Instrument instrument) {
+        this.instrument = instrument;
     }
 
     String symbol() {
-        return symbol;
+        return instrument.symbol();
+    }
+
+    String currency() {
+        return instrument.currency();
     }
 
     boolean isOpen() {
@@ -35,7 +40,7 @@ final class Position {
         shares = 0;
     }
 
-    Won valueAt(Won price) {
+    Money valueAt(Money price) {
         return price.times(shares);
     }
 }

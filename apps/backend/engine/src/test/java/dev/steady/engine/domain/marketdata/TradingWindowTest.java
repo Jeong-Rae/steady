@@ -5,9 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.portfolio.Portfolio;
 import dev.steady.engine.domain.shared.Candle;
-import dev.steady.engine.domain.shared.Won;
+import dev.steady.engine.domain.shared.Instrument;
+import dev.steady.engine.domain.shared.Money;
 import dev.steady.engine.domain.strategy.TradeSignal;
 import dev.steady.engine.domain.strategy.TradingStrategy;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +24,7 @@ class TradingWindowTest {
         var first = new Candle(firstDay, 10, 12, 10, 12, 100);
         var second = new Candle(secondDay, 9, 11, 9, 11, 100);
         var window = new TradingWindow(List.of(first, second), 0);
-        var portfolio = new Portfolio("005930", new Won(100));
+        var portfolio = new Portfolio(Instrument.SAMSUNG, new Money(100));
         TradingStrategy strategy = tradingDay -> tradingDay == 1 ? TradeSignal.BUY : TradeSignal.HOLD;
 
 
@@ -30,7 +32,7 @@ class TradingWindowTest {
 
 
         var result = portfolio.result();
-        assertThat(result.fills()).containsExactly(new Fill(secondDay, Fill.Side.BUY, 9, 11));
-        assertThat(result.finalEquity()).isEqualTo(122);
+        assertThat(result.fills()).containsExactly(new Fill(secondDay, Fill.Side.BUY, BigDecimal.valueOf(9), 11));
+        assertThat(result.finalEquity()).isEqualByComparingTo(BigDecimal.valueOf(122));
     }
 }

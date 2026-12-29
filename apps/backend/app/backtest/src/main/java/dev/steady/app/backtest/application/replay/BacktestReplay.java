@@ -3,6 +3,7 @@ package dev.steady.app.backtest.application.replay;
 import dev.steady.app.backtest.domain.result.BacktestResult;
 import dev.steady.app.backtest.domain.result.EquityPoint;
 import dev.steady.app.backtest.domain.result.Fill;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Iterator;
 import java.util.List;
@@ -12,17 +13,17 @@ public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
     private static final int MAX_STEPS = 20;
 
     private final BacktestResult result;
-    private final long initialCash;
+    private final BigDecimal initialCash;
     private final int batchSize;
     private int dayIndex;
     private int fillIndex;
-    private long peak;
+    private BigDecimal peak;
     private double drawdown;
 
     public BacktestReplay(BacktestResult result, long initialCash) {
         this.result = result;
-        this.initialCash = initialCash;
-        this.peak = initialCash;
+        this.initialCash = BigDecimal.valueOf(initialCash);
+        this.peak = this.initialCash;
         this.batchSize = Math.ceilDiv(result.series().size(), MAX_STEPS);
     }
 
@@ -48,8 +49,8 @@ public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
         }
 
         trackDrawdown(days);
-        long equity = lastDay.equity();
-        double gain = (double) (equity - initialCash) / initialCash;
+        var equity = lastDay.equity();
+        double gain = equity.subtract(initialCash).doubleValue() / initialCash.doubleValue();
         return new Step(start, false, days, fills, equity, gain, drawdown);
     }
 
@@ -64,11 +65,11 @@ public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
 
     private void trackDrawdown(List<EquityPoint> days) {
         for (var day : days) {
-            peak = Math.max(peak, day.equity());
-            drawdown = Math.max(drawdown, (double) (peak - day.equity()) / peak);
+            peak = peak.max(day.equity());
+            drawdown = Math.max(drawdown, peak.subtract(day.equity()).doubleValue() / peak.doubleValue());
         }
     }
 
     public record Step(int start, boolean complete, List<EquityPoint> series, List<Fill> fills,
-                long finalEquity, double cumulativeReturn, double maxDrawdown) {}
+                BigDecimal finalEquity, double cumulativeReturn, double maxDrawdown) {}
 }
