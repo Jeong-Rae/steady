@@ -16,7 +16,7 @@ public final class TradingWindow {
         this.startIndex = startIndex;
     }
 
-    public void replay(TradingStrategy strategy, Portfolio portfolio) {
+    public void replay(TradingStrategy strategy, Portfolio<?> portfolio) {
         var days = historyThroughEnd.subList(startIndex, historyThroughEnd.size());
 
         for (int index = 0; index < days.size(); index++) {

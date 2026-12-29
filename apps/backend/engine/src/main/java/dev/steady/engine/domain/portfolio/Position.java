@@ -1,7 +1,7 @@
 package dev.steady.engine.domain.portfolio;
 
 import dev.steady.engine.domain.shared.Instrument;
-import dev.steady.engine.domain.shared.Money;
+import dev.steady.engine.domain.shared.money.Money;
 
 final class Position {
     private final Instrument instrument;
@@ -13,10 +13,6 @@ final class Position {
 
     String symbol() {
         return instrument.symbol();
-    }
-
-    String currency() {
-        return instrument.currency();
     }
 
     boolean isOpen() {
@@ -40,7 +36,7 @@ final class Position {
         shares = 0;
     }
 
-    Money valueAt(Money price) {
+    <T extends Money<T>> T valueAt(T price) {
         return price.times(shares);
     }
 }

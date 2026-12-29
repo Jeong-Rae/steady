@@ -1,17 +1,18 @@
 package dev.steady.engine.domain.shared;
 
 import dev.steady.engine.domain.shared.InvalidBacktestException.Reason;
+import dev.steady.engine.domain.shared.money.Currency;
 
 public enum Instrument {
-    SAMSUNG("005930", "KRW"),
-    APPLE("AAPL", "USD"),
-    SPY("SPY", "USD"),
-    QQQ("QQQ", "USD");
+    SAMSUNG("005930", Currency.KRW),
+    APPLE("AAPL", Currency.USD),
+    SPY("SPY", Currency.USD),
+    QQQ("QQQ", Currency.USD);
 
     private final String symbol;
-    private final String currency;
+    private final Currency currency;
 
-    Instrument(String symbol, String currency) {
+    Instrument(String symbol, Currency currency) {
         this.symbol = symbol;
         this.currency = currency;
     }
@@ -20,7 +21,7 @@ public enum Instrument {
         return symbol;
     }
 
-    public String currency() {
+    public Currency currency() {
         return currency;
     }
 

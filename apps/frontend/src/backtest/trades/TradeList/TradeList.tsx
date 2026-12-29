@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js'
 import { groupBy } from 'es-toolkit'
 import { Separated } from 'react-simplikit'
 import { Divider } from '~/Divider'
@@ -45,10 +46,10 @@ function TradeItem({ fill }: { fill: Fill }) {
           <Numeral>{amount(quantity)}</Numeral>주
         </span>
         <span aria-hidden="true">·</span>
-        <span><Money value={price} unit="원" /></span>
+        <span><Money value={Number(price)} unit="원" /></span>
       </Text>
       <Text size="xs" className={styles.caption}>거래금액</Text>
-      <Text className={styles.total} size="s" weight="semibold"><Money value={price * quantity} unit="원" /></Text>
+      <Text className={styles.total} size="s" weight="semibold"><Money value={new Decimal(price).times(quantity).toNumber()} unit="원" /></Text>
     </li>
   )
 }

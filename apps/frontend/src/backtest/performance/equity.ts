@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js'
 import { clamp } from 'es-toolkit'
 import { closingShares, dailyProfit } from '../daily'
 import type { Point, Result } from '../result'
@@ -19,9 +20,9 @@ export function chartRanges(series: Point[], initialCash: number) {
   const assets = { min: Infinity, max: -Infinity }
   const profits = { min: Infinity, max: -Infinity }
   series.forEach(({ equity }, index) => {
-    const profit = dailyProfit(series, index, initialCash)
-    assets.min = Math.min(assets.min, equity)
-    assets.max = Math.max(assets.max, equity)
+    const profit = dailyProfit(series, index, initialCash).toNumber()
+    assets.min = Math.min(assets.min, Number(equity))
+    assets.max = Math.max(assets.max, Number(equity))
     profits.min = Math.min(profits.min, profit)
     profits.max = Math.max(profits.max, profit)
   })
@@ -33,20 +34,21 @@ export function chartData(result: Result, initial: number, mode: Mode) {
   const shares = mode === 'candle' ? closingShares(result) : undefined
   return series.map(({ candle, equity }, i) => {
     const time = candle.date
-    const profit = dailyProfit(series, i, initial)
-    const value = mode === 'price' ? candle.close : equity
+    const profit = dailyProfit(series, i, initial).toNumber()
+    const close = Number(equity)
+    const value = mode === 'price' ? Number(candle.close) : close
     if (shares) {
       // 시가 체결 후에는 보유 수량이 일정하므로 종가와의 차이만 마감 평가액에 반영합니다.
-      const at = (price: number) => equity + shares[i] * (price - candle.close)
-      return { time, value, profit, open: at(candle.open), high: at(candle.high), low: at(candle.low), close: equity }
+      const at = (price: string) => new Decimal(price).minus(candle.close).times(shares[i]).plus(equity).toNumber()
+      return { time, value, profit, open: at(candle.open), high: at(candle.high), low: at(candle.low), close }
     }
-    const previous = equity - profit
+    const previous = Number(series[i - 1]?.equity ?? initial)
     return {
       time, value, profit,
       open: previous,
-      high: Math.max(previous, equity),
-      low: Math.min(previous, equity),
-      close: equity,
+      high: Math.max(previous, close),
+      low: Math.min(previous, close),
+      close,
     }
   })
 }

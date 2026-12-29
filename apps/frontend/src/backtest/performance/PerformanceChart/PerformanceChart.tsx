@@ -21,8 +21,8 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
   const index = Math.min(cursor ?? last, last)
   const indicators = (
     <>
-      <ValueRange label="자산 범위" format={format.assetRange} range={result && ranges && { ...ranges.assets, value: result.series[index].equity }} />
-      <ValueRange label="일일 손익 범위" format={format.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash) }} />
+      <ValueRange label="자산 범위" format={format.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
+      <ValueRange label="일일 손익 범위" format={format.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
   return (

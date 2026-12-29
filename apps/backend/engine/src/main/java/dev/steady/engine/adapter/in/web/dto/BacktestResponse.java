@@ -3,13 +3,32 @@ package dev.steady.engine.adapter.in.web.dto;
 import dev.steady.engine.domain.portfolio.BacktestResult;
 import dev.steady.engine.domain.portfolio.EquityPoint;
 import dev.steady.engine.domain.portfolio.Fill;
-import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
-public record BacktestResponse(String symbol, String currency, BigDecimal finalEquity, double cumulativeReturn,
-                               double maxDrawdown, List<EquityPoint> series, List<Fill> fills) {
+public record BacktestResponse(String symbol, String currency, String finalEquity, double cumulativeReturn,
+                               double maxDrawdown, List<Point> series, List<Trade> fills) {
     public static BacktestResponse from(BacktestResult result) {
-        return new BacktestResponse(result.symbol(), result.currency(), result.finalEquity(), result.cumulativeReturn(),
-                result.maxDrawdown(), result.series(), result.fills());
+        return new BacktestResponse(result.symbol(), result.finalEquity().currency().name(),
+                result.finalEquity().amount().toPlainString(), result.cumulativeReturn(), result.maxDrawdown(),
+                result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());
+    }
+
+    public record Point(DailyPrice candle, String equity) {
+        static Point from(EquityPoint point) {
+            var day = point.candle();
+            var price = new DailyPrice(day.date(), day.open().toPlainString(), day.high().toPlainString(),
+                    day.low().toPlainString(), day.close().toPlainString(), day.volume(), day.sharesPerOldShare());
+            return new Point(price, point.equity().amount().toPlainString());
+        }
+    }
+
+    public record DailyPrice(LocalDate date, String open, String high, String low, String close, long volume,
+                             long sharesPerOldShare) {}
+
+    public record Trade(LocalDate date, Fill.Side side, String price, long quantity) {
+        static Trade from(Fill fill) {
+            return new Trade(fill.date(), fill.side(), fill.price().amount().toPlainString(), fill.quantity());
+        }
     }
 }

@@ -7,6 +7,8 @@ import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
 import dev.steady.app.backtest.application.replay.BacktestReplay;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
+import java.util.Spliterators;
+import java.util.stream.StreamSupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +31,8 @@ public class BacktestController {
     public StreamingResponseBody stream(@RequestBody BacktestRequest request, HttpServletResponse response) {
         var result = backtests.run(request.toBacktest());
         var steps = new BacktestReplay(result, request.initialCash());
-        return streams.write(response, steps, Duration.ofMillis(100));
+        var records = StreamSupport.stream(Spliterators.spliteratorUnknownSize(steps, 0), false)
+                .map(step -> BacktestResponse.ReplayStep.from(result.currency(), step));
+        return streams.write(response, records.iterator(), Duration.ofMillis(100));
     }
 }

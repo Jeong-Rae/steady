@@ -1,7 +1,8 @@
+import Decimal from 'decimal.js'
 import type { Point, Result } from './result'
 
 export function dailyProfit(series: Point[], index: number, initial: number) {
-  return series[index].equity - (series[index - 1]?.equity ?? initial)
+  return new Decimal(series[index].equity).minus(series[index - 1]?.equity ?? initial)
 }
 
 export function closingShares({ series, fills }: Result) {

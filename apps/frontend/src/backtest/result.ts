@@ -1,7 +1,8 @@
-export type Fill = { date: string; side: 'BUY' | 'SELL'; price: number; quantity: number }
-export type Point = { candle: { date: string; open: number; high: number; low: number; close: number; sharesPerOldShare?: number }; equity: number }
+export type Fill = { date: string; side: 'BUY' | 'SELL'; price: string; quantity: number }
+export type Point = { candle: { date: string; open: string; high: string; low: string; close: string; sharesPerOldShare?: number }; equity: string }
 export type Result = {
-  finalEquity: number
+  currency: 'KRW' | 'USD'
+  finalEquity: string
   cumulativeReturn: number
   maxDrawdown: number
   series: Point[]

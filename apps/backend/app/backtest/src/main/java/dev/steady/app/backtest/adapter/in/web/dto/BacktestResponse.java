@@ -1,15 +1,44 @@
 package dev.steady.app.backtest.adapter.in.web.dto;
 
+import dev.steady.app.backtest.application.replay.BacktestReplay;
 import dev.steady.app.backtest.domain.result.BacktestResult;
 import dev.steady.app.backtest.domain.result.EquityPoint;
 import dev.steady.app.backtest.domain.result.Fill;
-import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
-public record BacktestResponse(String symbol, String currency, BigDecimal finalEquity, double cumulativeReturn,
-                               double maxDrawdown, List<EquityPoint> series, List<Fill> fills) {
+public record BacktestResponse(String symbol, String currency, String finalEquity, double cumulativeReturn,
+                               double maxDrawdown, List<Point> series, List<Trade> fills) {
     public static BacktestResponse from(BacktestResult result) {
-        return new BacktestResponse(result.symbol(), result.currency(), result.finalEquity(), result.cumulativeReturn(),
-                result.maxDrawdown(), result.series(), result.fills());
+        return new BacktestResponse(result.symbol(), result.currency(),
+                result.finalEquity().toPlainString(), result.cumulativeReturn(), result.maxDrawdown(),
+                result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());
+    }
+
+    public record Point(DailyPrice candle, String equity) {
+        static Point from(EquityPoint point) {
+            var day = point.candle();
+            var price = new DailyPrice(day.date(), day.open().toPlainString(), day.high().toPlainString(),
+                    day.low().toPlainString(), day.close().toPlainString(), day.volume(), day.sharesPerOldShare());
+            return new Point(price, point.equity().toPlainString());
+        }
+    }
+
+    public record DailyPrice(LocalDate date, String open, String high, String low, String close, long volume,
+                             long sharesPerOldShare) {}
+
+    public record Trade(LocalDate date, Fill.Side side, String price, long quantity) {
+        static Trade from(Fill fill) {
+            return new Trade(fill.date(), fill.side(), fill.price().toPlainString(), fill.quantity());
+        }
+    }
+
+    public record ReplayStep(int start, boolean complete, String currency, List<Point> series, List<Trade> fills,
+                             String finalEquity, double cumulativeReturn, double maxDrawdown) {
+        public static ReplayStep from(String currency, BacktestReplay.Step step) {
+            return new ReplayStep(step.start(), step.complete(), currency,
+                    step.series().stream().map(Point::from).toList(), step.fills().stream().map(Trade::from).toList(),
+                    step.finalEquity().toPlainString(), step.cumulativeReturn(), step.maxDrawdown());
+        }
     }
 }
