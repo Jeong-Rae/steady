@@ -5,6 +5,7 @@ import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
 import styles from './PerformanceChart.module.css'
+import { chartRanges } from '../equity'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
 import { dateText, format } from '../../format'
@@ -15,15 +16,7 @@ type PerformanceChartProps = { request: Conditions; result: Result | undefined; 
 export function PerformanceChart({ request, result, children }: PerformanceChartProps) {
   const initialCash = request.initialCash
   const [cursor, setCursor] = useState<number>()
-  const ranges = useMemo(() => {
-    if (!result) return
-    const assets = result.series.map(day => day.equity)
-    const profits = assets.map((_, index) => dailyProfit(result.series, index, initialCash))
-    return {
-      assets: { min: Math.min(...assets), max: Math.max(...assets) },
-      profits: { min: Math.min(...profits), max: Math.max(...profits) },
-    }
-  }, [result, initialCash])
+  const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
   const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)
   const indicators = (

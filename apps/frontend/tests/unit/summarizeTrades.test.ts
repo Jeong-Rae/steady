@@ -12,6 +12,8 @@ test('첫날은 원금과 비교하고 보합에서 연속 손실이 끝난다',
 
   expect(stats.loss.longest).toEqual({ start: 0, end: 1, days: 2, total: -15 })
   expect(stats.gain.longest).toEqual({ start: 4, end: 5, days: 2, total: 20 })
+  expect(stats.loss.average).toBeCloseTo(-20 / 3)
+  expect(stats.gain.average).toBe(10)
   expect(stats.loss.extreme).toBe(-10)
   expect(stats.gain.extreme).toBe(15)
   expect(stats.below).toBe(5)
@@ -32,6 +34,8 @@ test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없
   expect(stats.days).toBe(2)
   expect(stats.flat).toBe(2)
   expect(stats.loss.days).toBe(0)
+  expect(stats.loss.extreme).toBeUndefined()
+  expect(stats.gain.extreme).toBeUndefined()
   expect(stats.gain.average).toBeUndefined()
   expect(stats.loss.average).toBeUndefined()
   expect(stats.drop).toBeUndefined()
@@ -48,4 +52,10 @@ test('체결 수량으로 매수가를 가중 평균하고 진행 중인 보유 
 
   expect(stats.buy.range).toEqual({ min: 10, max: 30, value: 15 })
   expect(stats.held).toEqual({ days: 3, ongoing: 2, completed: { min: 1, max: 1, average: 1 } })
+})
+
+test('원금과 같은 날은 초과와 미만에 포함하지 않는다', () => {
+  const stats = summarizeTrades({ ...result, series: series(101, 99, 100, 102), fills: [] }, 100)
+  expect(stats.above).toBe(2)
+  expect(stats.below).toBe(1)
 })

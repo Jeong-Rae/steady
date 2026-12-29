@@ -1,9 +1,12 @@
 import { closingShares, dailyProfit } from '../daily'
-import { mean, partition, sumBy } from 'es-toolkit'
+import { maxBy, mean, minBy, partition, sumBy } from 'es-toolkit'
+import { max, min } from 'es-toolkit/compat'
 import type { Fill, Point, Result } from '../result'
 
 function outcomes(profits: number[], direction: 1 | -1) {
-  const values = profits.filter(value => value * direction > 0)
+  let days = 0
+  let sum = 0
+  let extreme: number | undefined
   let run = 0
   let total = 0
   let longest = { days: 0, start: 0, end: 0, total: 0 }
@@ -12,14 +15,17 @@ function outcomes(profits: number[], direction: 1 | -1) {
       run = total = 0
       return
     }
+    days++
+    sum += value
+    if (extreme == null || value * direction > extreme * direction) extreme = value
     run++
     total += value
     if (run > longest.days) longest = { days: run, start: index - run + 1, end: index, total }
   })
   return {
-    days: values.length,
-    average: values.length ? mean(values) : undefined,
-    extreme: values.length ? (direction > 0 ? Math.max(...values) : Math.min(...values)) : undefined,
+    days,
+    average: days ? sum / days : undefined,
+    extreme,
     longest,
   }
 }
@@ -59,18 +65,21 @@ function holdings(result: Result) {
       ongoing = 0
     }
   }
-  const completed = periods.length
-    ? { min: Math.min(...periods), max: Math.max(...periods), average: mean(periods) }
-    : undefined
+  const shortest = min(periods)
+  const longest = max(periods)
+  const completed = shortest == null || longest == null
+    ? undefined
+    : { min: shortest, max: longest, average: mean(periods) }
   return { days, ongoing, completed }
 }
 
 function prices(fills: Fill[]) {
-  const values = fills.map(fill => fill.price)
-  if (!values.length) return
+  const lowest = minBy(fills, fill => fill.price)
+  const highest = maxBy(fills, fill => fill.price)
+  if (!lowest || !highest) return
   return {
-    min: Math.min(...values),
-    max: Math.max(...values),
+    min: lowest.price,
+    max: highest.price,
     value: sumBy(fills, fill => fill.price * fill.quantity) / sumBy(fills, fill => fill.quantity),
   }
 }
@@ -79,6 +88,12 @@ export function summarizeTrades(result: Result, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
   const [buys, sells] = partition(fills, fill => fill.side === 'BUY')
+  let above = 0
+  let below = 0
+  for (const { equity } of series) {
+    if (equity > initial) above++
+    if (equity < initial) below++
+  }
   const gain = outcomes(profits, 1)
   const loss = outcomes(profits, -1)
   return {
@@ -86,8 +101,8 @@ export function summarizeTrades(result: Result, initial: number) {
     flat: series.length - gain.days - loss.days,
     gain,
     loss,
-    above: series.filter(day => day.equity > initial).length,
-    below: series.filter(day => day.equity < initial).length,
+    above,
+    below,
     drop: drawdown(series, initial),
     held: holdings(result),
     buy: { count: buys.length, range: prices(buys) },

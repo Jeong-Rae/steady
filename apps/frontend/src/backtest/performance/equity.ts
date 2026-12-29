@@ -1,8 +1,22 @@
 import { closingShares, dailyProfit } from '../daily'
-import type { Result } from '../result'
+import type { Point, Result } from '../result'
 
 export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
 export type Mode = keyof typeof modes | 'price'
+
+export function chartRanges(series: Point[], initialCash: number) {
+  if (!series.length) return
+  const assets = { min: Infinity, max: -Infinity }
+  const profits = { min: Infinity, max: -Infinity }
+  series.forEach(({ equity }, index) => {
+    const profit = dailyProfit(series, index, initialCash)
+    assets.min = Math.min(assets.min, equity)
+    assets.max = Math.max(assets.max, equity)
+    profits.min = Math.min(profits.min, profit)
+    profits.max = Math.max(profits.max, profit)
+  })
+  return { assets, profits }
+}
 
 export function chartData(result: Result, initial: number, mode: Mode) {
   const { series } = result

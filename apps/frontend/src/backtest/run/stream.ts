@@ -1,6 +1,8 @@
+import { attempt, isBoolean, isPlainObject, isString } from 'es-toolkit'
+import { isFinite as isFiniteNumber } from 'es-toolkit/compat'
 import type { Conditions } from '../conditions'
 import { BacktestFailure, editActions, type Action } from '../failure'
-import type { Result } from '../result'
+import type { Fill, Point, Result } from '../result'
 
 export type Step = Result & { start: number; complete: boolean }
 
@@ -17,21 +19,49 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
 
   let received = 0
   for await (const line of readLines(response.body)) {
-    let step: Step
-    try {
-      step = JSON.parse(line)
-    } catch {
-      throw interrupted
-    }
-    const isNextStep = step?.start === received
-    const hasSeries = !!step?.series?.length
-    const hasFillList = Array.isArray(step?.fills)
-    if (!isNextStep || !hasSeries || !hasFillList) throw interrupted
+    const [, step] = attempt<unknown>(() => JSON.parse(line))
+    if (!isNextStep(step, received)) throw interrupted
     received += step.series.length
     yield step
     if (step.complete) return
   }
   throw interrupted
+}
+
+function isNextStep(value: unknown, received: number): value is Step {
+  return (
+    isPlainObject(value) &&
+    value.start === received &&
+    isBoolean(value.complete) &&
+    isFiniteNumber(value.finalEquity) &&
+    isFiniteNumber(value.cumulativeReturn) &&
+    isFiniteNumber(value.maxDrawdown) &&
+    Array.isArray(value.series) && value.series.length > 0 && value.series.every(isPoint) &&
+    Array.isArray(value.fills) && value.fills.every(isFill)
+  )
+}
+
+function isPoint(value: unknown): value is Point {
+  if (!isPlainObject(value) || !isFiniteNumber(value.equity)) return false
+  const { candle } = value
+  return (
+    isPlainObject(candle) &&
+    isString(candle.date) &&
+    isFiniteNumber(candle.open) &&
+    isFiniteNumber(candle.high) &&
+    isFiniteNumber(candle.low) &&
+    isFiniteNumber(candle.close)
+  )
+}
+
+function isFill(value: unknown): value is Fill {
+  return (
+    isPlainObject(value) &&
+    isString(value.date) &&
+    (value.side === 'BUY' || value.side === 'SELL') &&
+    isFiniteNumber(value.price) &&
+    isFiniteNumber(value.quantity)
+  )
 }
 
 async function* readLines(body: ReadableStream<Uint8Array>) {
@@ -56,14 +86,25 @@ async function* readLines(body: ReadableStream<Uint8Array>) {
 }
 
 function isAction(value: unknown): value is Action {
-  return typeof value === 'string' && (value === 'RETRY' || value === 'RELOAD' || Object.hasOwn(editActions, value))
+  return isString(value) && (value === 'RETRY' || value === 'RELOAD' || Object.hasOwn(editActions, value))
+}
+
+type BacktestProblem = { code: string; action: Action; detail: string; suggestion: string }
+
+function isBacktestProblem(value: unknown): value is BacktestProblem {
+  return (
+    isPlainObject(value) &&
+    isString(value.code) &&
+    isAction(value.action) &&
+    isString(value.detail) &&
+    isString(value.suggestion)
+  )
 }
 
 async function readFailure(response: Response) {
-  const problem = await response.json().catch(() => null)
-  if (typeof problem?.code === 'string' && isAction(problem.action) &&
-      typeof problem.detail === 'string' && typeof problem.suggestion === 'string') {
-    return new BacktestFailure(problem.detail + ' ' + problem.suggestion, problem.action)
+  const problem: unknown = await response.json().catch(() => null)
+  if (isBacktestProblem(problem)) {
+    return new BacktestFailure(`${problem.detail} ${problem.suggestion}`, problem.action)
   }
 
   if (response.status === 422) {
