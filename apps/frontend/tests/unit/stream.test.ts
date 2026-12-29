@@ -1,0 +1,45 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { defaults } from '../../src/backtest/conditions'
+import { simulate } from '../../src/backtest/run/stream'
+import { result } from '../backtestFixture'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+function firstStep(body: string, status = 200) {
+  vi.stubGlobal('fetch', async () => new Response(body, { status }))
+  return simulate(defaults, new AbortController().signal).next()
+}
+
+const problem = { code: 'INVALID', action: 'EDIT_CASH', detail: '금액 오류', suggestion: '금액을 수정해 주세요.' }
+
+test('검증한 오류 응답에서 안내 문구와 수정 동작을 전달한다', async () => {
+  await expect(firstStep(JSON.stringify(problem), 400)).rejects.toMatchObject({
+    message: '금액 오류 금액을 수정해 주세요.',
+    action: 'EDIT_CASH',
+  })
+})
+
+test.each([
+  [400, 'null', 'CHECK_SETTINGS'],
+  [422, JSON.stringify({ ...problem, action: 'toString' }), 'EDIT_DATES'],
+  [422, JSON.stringify({ ...problem, suggestion: 0 }), 'EDIT_DATES'],
+  [500, 'invalid JSON', 'RETRY'],
+] as const)('오류 응답을 사용할 수 없으면 HTTP %i에 맞는 동작을 선택한다 (%s)', async (status, body, action) => {
+  await expect(firstStep(body, status)).rejects.toMatchObject({ action })
+})
+
+const step = { ...result, start: 0, complete: true }
+
+test.each([
+  ['JSON 구문 오류', '{'],
+  ['잘못된 시작 위치', JSON.stringify({ ...step, start: 1 })],
+  ['문자열 완료 표시', JSON.stringify({ ...step, complete: 'false' })],
+  ['누락된 낙폭', JSON.stringify({ ...step, maxDrawdown: undefined })],
+  ['빈 시계열', JSON.stringify({ ...step, series: [] })],
+  ['잘못된 일봉', JSON.stringify({ ...step, series: [...step.series, { equity: 1, candle: {} }] })],
+  ['잘못된 체결 구분', JSON.stringify({ ...step, fills: [{ ...step.fills[0], side: 'OTHER' }] })],
+])('%s가 있는 결과는 화면에 전달하기 전에 중단한다', async (_, body) => {
+  await expect(firstStep(body + '\n')).rejects.toThrow('결과를 끝까지 받지 못했어요.')
+})

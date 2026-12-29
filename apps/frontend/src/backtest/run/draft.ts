@@ -1,11 +1,10 @@
 import { createContext, use } from 'react'
 import { createStore } from 'zustand'
-import { omit } from 'es-toolkit'
-import { defaults, type Conditions } from '../conditions'
+import { defaults, type Conditions, type Draft } from '../conditions'
 import { dateText } from '../format'
 
 export function createDraft() {
-  return createStore<Conditions>(() => defaults)
+  return createStore<Draft>(() => defaults)
 }
 
 export const DraftContext = createContext<ReturnType<typeof createDraft> | null>(null)
@@ -25,14 +24,16 @@ export function inDateRange(date: string) {
   return date.length === 10 && date >= firstDate && date <= lastDate
 }
 
-export function dateRangeError({ start, end }: Pick<Conditions, 'start' | 'end'>) {
+export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>) {
   if (!start || !end) {
     return { start: !start, end: !end, message: '시작일과 종료일을 모두 입력해 주세요.' }
   }
-  if (!inDateRange(start) || !inDateRange(end)) {
+  const invalidStart = !inDateRange(start)
+  const invalidEnd = !inDateRange(end)
+  if (invalidStart || invalidEnd) {
     return {
-      start: !inDateRange(start),
-      end: !inDateRange(end),
+      start: invalidStart,
+      end: invalidEnd,
       message: `${dateText(firstDate)}부터 ${dateText(lastDate)}까지 선택할 수 있어요.`,
     }
   }
@@ -41,7 +42,7 @@ export function dateRangeError({ start, end }: Pick<Conditions, 'start' | 'end'>
   }
 }
 
-type StrategyDraft = Pick<Conditions, 'strategy' | 'shortPeriod' | 'longPeriod'>
+type StrategyDraft = Pick<Draft, 'strategy' | 'shortPeriod' | 'longPeriod'>
 
 function isValidMovingAveragePeriod(days: number | undefined): days is number {
   return days !== undefined && Number.isInteger(days) && days >= 1
@@ -68,12 +69,12 @@ export function movingAveragePeriodError({ strategy, shortPeriod, longPeriod }: 
   }
 }
 
-export function invalidDraft(draft: Conditions) {
-  const { initialCash } = draft
-  const invalidInitialCash = !Number.isSafeInteger(initialCash) || initialCash < 1 || initialCash > maxInitialCash
-  return !!dateRangeError(draft) || !!movingAveragePeriodError(draft) || invalidInitialCash
-}
-
-export function requestConditions(draft: Conditions) {
-  return draft.strategy === 'SMA_CROSSOVER' ? draft : omit(draft, ['shortPeriod', 'longPeriod'])
+export function requestConditions(draft: Draft): Conditions | undefined {
+  const { strategy, shortPeriod, longPeriod, ...common } = draft
+  const { initialCash } = common
+  if (!Number.isSafeInteger(initialCash) || initialCash < 1 || initialCash > maxInitialCash) return
+  if (dateRangeError(draft)) return
+  if (strategy === 'BUY_AND_HOLD') return { ...common, strategy }
+  if (shortPeriod == null || longPeriod == null || movingAveragePeriodError(draft)) return
+  return { ...common, strategy, shortPeriod, longPeriod }
 }

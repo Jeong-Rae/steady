@@ -1,3 +1,5 @@
+import { restoreFocus } from '../../dialog'
+import dialogStyles from '../../dialog.module.css'
 import styles from './ChartTabs.module.css'
 import { Panel } from '../../Panel'
 import { portalContainer } from '~/portalContainer'
@@ -140,14 +142,11 @@ function ExpandedChartDialog({ open, onClose, trigger, chartRef, rangeRef }: Exp
   return (
     <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal container={portalContainer(trigger)}>
-        <Dialog.Overlay className={styles['chart-overlay']} />
+        <Dialog.Overlay className={dialogStyles.overlay} />
         <Dialog.Content
           className={`panel ${styles['performance-chart']} ${styles.enlarged}`}
           aria-describedby={undefined}
-          onCloseAutoFocus={event => {
-            event.preventDefault()
-            trigger.focus()
-          }}
+          onCloseAutoFocus={restoreFocus(trigger)}
         >
           <div className={`row ${styles['chart-title']}`}>
             <Dialog.Title>삼성전자</Dialog.Title>

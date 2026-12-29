@@ -40,10 +40,10 @@ export function configure(page: Page, api: BacktestApi) {
       await short.fill('19')
       await page.getByRole('button', { name: '단기 이동평균 하루 늘리기' }).click()
       await expect(short).toHaveValue('20')
-      await expect(page.getByRole('alert')).toBeVisible()
-      await expect(page.getByRole('button', { name: '백테스트 실행' })).toBeDisabled()
+      await expect(error).toBeVisible()
+      await expect(run).toBeDisabled()
       await page.getByRole('button', { name: /6\s*개월/ }).click()
-      await expect(page.getByLabel('시작일')).toHaveValue('2025-07-01')
+      await expect(start).toHaveValue('2025-07-01')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 

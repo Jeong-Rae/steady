@@ -19,7 +19,17 @@ for (const file of files.filter(file => file.endsWith('.meta.ts'))) {
         throw Error(name + ' 용도 누락 ' + key)
     }
   }
-  for (const [token, semantic] of Object.entries(tokens.color)) {
+  validateColors(name, tokens.color)
+  if (!relationships.role || !relationships.keyboardSupport || !relationships.screenReader)
+    throw Error(name + ' 접근성 설명 누락')
+  if (aiHints.priority === 'high' && !aiHints.usage.antiPatterns.length)
+    throw Error(name + ' 잘못된 사용 예시 누락')
+  catalog.push({ name, category, path, keywords: aiHints.keywords, priority: aiHints.priority })
+}
+writeFileSync(root + '/index.json', JSON.stringify(catalog, null, 2) + '\n')
+
+function validateColors(name: string, colors: ComponentMeta['tokens']['color']) {
+  for (const [token, semantic] of Object.entries(colors)) {
     const sharedForm = (name === 'Select' || name === 'UnitInput') && token.startsWith('form-')
     if (
       (!sharedForm && !token.startsWith(name.toLowerCase() + '-')) ||
@@ -29,10 +39,4 @@ for (const file of files.filter(file => file.endsWith('.meta.ts'))) {
     )
       throw Error('색상 토큰 오류 ' + token)
   }
-  if (!relationships.role || !relationships.keyboardSupport || !relationships.screenReader)
-    throw Error(name + ' 접근성 설명 누락')
-  if (aiHints.priority === 'high' && !aiHints.usage.antiPatterns.length)
-    throw Error(name + ' 잘못된 사용 예시 누락')
-  catalog.push({ name, category, path, keywords: aiHints.keywords, priority: aiHints.priority })
 }
-writeFileSync(root + '/index.json', JSON.stringify(catalog, null, 2) + '\n')

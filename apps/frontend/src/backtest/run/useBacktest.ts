@@ -7,9 +7,10 @@ import { simulate, type Step } from './stream'
 const backtestKey = (conditions: Conditions) => ['backtest', conditions] as const
 
 export function useBacktest() {
-  const [request, setRequest] = useState(defaults)
+  const [request, setRequest] = useState<Conditions>(defaults)
+  const queryKey = backtestKey(request)
   const { data, error, isFetching, refetch } = useQuery({
-    queryKey: backtestKey(request),
+    queryKey,
     queryFn: streamedQuery<Step, Result | null>({
       streamFn: ({ signal }) => simulate(request, signal),
       refetchMode: 'append',
@@ -27,7 +28,7 @@ export function useBacktest() {
     refetchOnWindowFocus: false,
   })
 
-  const requestKey = hashKey(backtestKey(request))
+  const requestKey = hashKey(queryKey)
   function run(value: Conditions) {
     if (hashKey(backtestKey(value)) === requestKey) void refetch()
     else setRequest(value)

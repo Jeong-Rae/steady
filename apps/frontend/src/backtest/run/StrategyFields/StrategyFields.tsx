@@ -9,6 +9,11 @@ import { pick } from 'es-toolkit'
 import { strategies } from '../../conditions'
 import { movingAveragePeriodError, useDraftStore } from '../draft'
 
+const periods = [
+  ['shortPeriod', '단기 이동평균'],
+  ['longPeriod', '장기 이동평균'],
+] as const
+
 export function StrategyFields() {
   const store = useDraftStore()
   const draft = useStore(
@@ -30,8 +35,7 @@ export function StrategyFields() {
       </div>
       {draft.strategy === 'SMA_CROSSOVER' ? (
         <>
-          {(['shortPeriod', 'longPeriod'] as const).map((key, i) => {
-            const label = i ? '장기 이동평균' : '단기 이동평균'
+          {periods.map(([key, label]) => {
             const days = draft[key]
             const invalid = error?.[key] ?? false
             const canDecreasePeriod = days !== undefined && days > 1
@@ -40,6 +44,7 @@ export function StrategyFields() {
                 <label htmlFor={key}>{label}</label>
                 <div className={styles['period-input']}>
                   <UnitInput
+                    className={fieldStyles.number}
                     id={key}
                     unit="일"
                     type="number"

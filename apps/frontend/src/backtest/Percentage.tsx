@@ -1,9 +1,9 @@
 import { Numeral } from '~/Numeral'
-import { percentageText, type PercentageOptions } from './format'
+import { percentageNumeral, type PercentageOptions } from './format'
 
 type PercentageProps = PercentageOptions & { ratio: number | null | undefined }
 
 export function Percentage(props: PercentageProps) {
-  if (props.ratio == null) return '-'
-  return <Numeral>{percentageText(props.ratio, props)}</Numeral>
+  const numeral = percentageNumeral(props.ratio, props)
+  return numeral == null ? '-' : <Numeral>{numeral}</Numeral>
 }

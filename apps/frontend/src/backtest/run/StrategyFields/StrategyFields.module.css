@@ -10,8 +10,3 @@
 .period-input:has([aria-invalid='true']) {
   --s3d-comp-form-stroke: var(--s3d-comp-form-stroke-error);
 }
-
-.period-input input {
-  text-align: right;
-  margin-right: var(--space-xs);
-}

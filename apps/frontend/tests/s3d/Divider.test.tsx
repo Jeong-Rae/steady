@@ -1,4 +1,4 @@
-import { expect } from 'vitest'
+import { assert, expect } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { Divider } from '../../src/s3d/Divider'
 import meta from '../../src/s3d/Divider/Divider.meta'
@@ -8,7 +8,8 @@ testTransitions(meta, () => {
   let view: Awaited<ReturnType<typeof render>>
 
   function checkLine() {
-    const line = view.container.querySelector('hr')!
+    const line = view.container.querySelector('hr')
+    assert.isNotNull(line)
     expect(line.offsetWidth).toBe(view.container.clientWidth)
     expect(line.offsetHeight).toBe(1)
   }

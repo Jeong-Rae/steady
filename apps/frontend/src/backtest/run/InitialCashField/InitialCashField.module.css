@@ -2,10 +2,6 @@
   composes: field section from '../field.module.css';
   row-gap: var(--space-xs);
 }
-.cash input {
-  text-align: right;
-  margin-right: var(--space-xs);
-}
 .hint {
   composes: hint from '../field.module.css';
   grid-column: 2;

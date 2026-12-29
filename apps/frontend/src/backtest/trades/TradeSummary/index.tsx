@@ -42,8 +42,12 @@ export function TradeSummary({ className = '', result, initialCash }: TradeSumma
   )
 }
 
-function percent(count: number, days: number) {
+function dayShare(count: number, days: number) {
   return percentageText(days ? count / days : undefined, { format: format.dayShare })
+}
+
+function averageDays(days?: number) {
+  return days == null ? '-' : days.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '일'
 }
 
 type TradingDate = { formatTradingDate: (index: number) => string }
@@ -57,7 +61,7 @@ function DailyProfit({ loss, gain, days, formatTradingDate }: Pick<Stats, 'loss'
     <>
       <div className={styles.comparisons}>
         <div className={styles.comparison}>
-          <span></span><span>손실 {percent(loss.days, days)}</span><span></span><span>수익 {percent(gain.days, days)}</span>
+          <span></span><span>손실 {dayShare(loss.days, days)}</span><span></span><span>수익 {dayShare(gain.days, days)}</span>
         </div>
         <Comparison label="일수" left={loss.days} right={gain.days} metric="days" />
         <Comparison label="하루 평균" left={loss.average} right={gain.average} metric="profit" />
@@ -100,8 +104,8 @@ function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'abov
   return (
     <>
       <div className={styles.row}>
-        <span>원금 미만 {amount(below)}일 ({percent(below, days)})</span>
-        <span>원금 초과 {amount(above)}일 ({percent(above, days)})</span>
+        <span>원금 미만 {amount(below)}일 ({dayShare(below, days)})</span>
+        <span>원금 초과 {amount(above)}일 ({dayShare(above, days)})</span>
       </div>
       <div className={styles.row}><span>원금과 같은 날</span>{amount(days - above - below)}일</div>
     </>
@@ -132,13 +136,13 @@ function HoldingPeriod({ held, days }: Pick<Stats, 'held' | 'days'>) {
   return (
     <>
       <div className={styles.row}>
-        <span>보유 {amount(held.days)}일 ({percent(held.days, days)})</span>
-        <span>현금만 {amount(days - held.days)}일 ({percent(days - held.days, days)})</span>
+        <span>보유 {amount(held.days)}일 ({dayShare(held.days, days)})</span>
+        <span>현금만 {amount(days - held.days)}일 ({dayShare(days - held.days, days)})</span>
       </div>
-      <div className={styles['holding-track']}><i style={{ width: held.days / days * 100 + '%' }} /></div>
+      <div className={styles['holding-track']}><i style={{ width: days ? held.days / days * 100 + '%' : '0%' }} /></div>
       <div className={styles.row}>
         <span>평균 보유 기간</span>
-        {period ? amount(Math.round(period.average * 10) / 10) + '일' : '-'}
+        {averageDays(period?.average)}
       </div>
       {period && <div className={styles.row}><span>최단 {amount(period.min)}일</span>최장 {amount(period.max)}일</div>}
       {held.ongoing > 0 && <div className={styles.row}><span>마지막 거래일 기준 보유 중</span>{amount(held.ongoing)}일</div>}

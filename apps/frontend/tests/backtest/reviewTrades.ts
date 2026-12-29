@@ -4,6 +4,7 @@ import { result } from '../backtestFixture'
 import type { BacktestApi } from './api'
 
 export function reviewTrades(page: Page, api: BacktestApi) {
+  const summary = page.getByRole('region', { name: '거래 요약' })
   const trades = page.getByRole('region', { name: '거래 내역' })
   const items = trades.getByRole('listitem')
 
@@ -25,7 +26,6 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect.poll(() => api.requests).toEqual([defaults])
       await select(side)
 
-      const summary = page.getByRole('region', { name: '거래 요약' })
       const panel = page.getByRole('tabpanel', { name: side })
       await expect(summary.getByRole('heading', { level: 3 })).toHaveText(headings)
       await expect(panel).toBeEmpty()
@@ -39,7 +39,6 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     },
 
     async canToggleStreaks(loss: string, gain: string) {
-      const summary = page.getByRole('region', { name: '거래 요약' })
       const toggle = summary.getByText('연속 손익 구간')
       async function expectStreaks(visible: boolean) {
         await expect(summary.getByText(loss)).toBeVisible({ visible })
@@ -54,7 +53,6 @@ export function reviewTrades(page: Page, api: BacktestApi) {
 
     async canReviewExperienceAfterFiltering(side: string, expected: string[]) {
       await select(side)
-      const summary = page.getByRole('region', { name: '거래 요약' })
       await expect(trades.getByRole('list')).toBeVisible()
       await expect(trades.getByRole('region', { name: '거래 요약' })).toHaveCount(0)
       await expect(items.getByTitle(side)).toBeInViewport()

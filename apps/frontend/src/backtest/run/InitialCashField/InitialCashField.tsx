@@ -1,3 +1,4 @@
+import fieldStyles from '../field.module.css'
 import styles from './InitialCashField.module.css'
 import { useBooleanState } from 'react-simplikit'
 import { useStore } from 'zustand'
@@ -25,6 +26,7 @@ export function InitialCashField() {
     <label className={styles.cash}>
       초기 투자금
       <UnitInput
+        className={fieldStyles.number}
         id="initialCash"
         unit="원"
         required
