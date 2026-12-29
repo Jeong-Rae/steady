@@ -1,4 +1,5 @@
-import './StrategyFields.css'
+import fieldStyles from '../field.module.css'
+import styles from './StrategyFields.module.css'
 import { Button } from '~/Button'
 import { UnitInput } from '~/UnitInput'
 import { Select } from '~/Select'
@@ -18,7 +19,7 @@ export function StrategyFields() {
   const error = movingAveragePeriodError(draft)
   return (
     <>
-      <div className="field">
+      <div className={fieldStyles.field}>
         <span>투자 전략</span>
         <Select
           label="투자 전략"
@@ -35,9 +36,9 @@ export function StrategyFields() {
             const invalid = error?.[key] ?? false
             const canDecreasePeriod = days !== undefined && days > 1
             return (
-              <div className="field" key={key}>
+              <div className={fieldStyles.field} key={key}>
                 <label htmlFor={key}>{label}</label>
-                <div className="period-input">
+                <div className={styles['period-input']}>
                   <UnitInput
                     id={key}
                     unit="일"

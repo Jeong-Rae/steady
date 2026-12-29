@@ -1,14 +1,13 @@
-.trades {
-  table {
-    border-spacing: 0;
-    width: 100%;
-    text-align: right;
-    white-space: nowrap;
-    font-size: var(--font-s);
-    line-height: var(--leading-s);
-    color: var(--s3d-comp-page-fg);
-    border-top: 1px solid var(--s3d-comp-panel-stroke);
-  }
+.table {
+  border-spacing: 0;
+  width: 100%;
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--font-s);
+  line-height: var(--leading-s);
+  color: var(--s3d-comp-page-fg);
+  border-top: 1px solid var(--s3d-comp-panel-stroke);
+
   td,
   th {
     height: 36px;
@@ -41,11 +40,5 @@
   }
   .sell {
     color: var(--s3d-comp-badge-sell-fg);
-  }
-  p {
-    text-align: center;
-    padding: var(--space-xl);
-    color: var(--s3d-comp-page-caption-fg);
-    font-size: var(--font-s);
   }
 }

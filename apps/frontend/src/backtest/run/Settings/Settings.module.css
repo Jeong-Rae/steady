@@ -5,16 +5,6 @@
     gap: var(--space-s);
     padding-top: var(--space-m);
   }
-  .field {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-s);
-    font-size: var(--font-s);
-    line-height: var(--leading-s);
-    color: var(--s3d-comp-page-description-fg);
-    font-weight: 600;
-  }
   .stock {
     display: flex;
     align-items: center;
@@ -34,32 +24,13 @@
     letter-spacing: -0.035em;
     font-weight: 880;
   }
-  .period-input input,
-  .cash input {
-    text-align: right;
-    margin-right: var(--space-xs);
-  }
-  form p,
-  .cash small {
-    font-size: var(--font-xs);
-    line-height: var(--leading-xs);
-    text-align: right;
-  }
-  .period,
-  .cash {
-    border-top: 1px solid var(--s3d-comp-panel-stroke);
-    padding-top: var(--space-l);
-    margin-top: var(--space-s);
-  }
-  .run-backtest {
+  form > button[type='submit'] {
     margin-top: var(--space-m);
   }
   @media (max-width: 960px) {
     &[data-open='false'] {
+      --panel-heading-border: 0;
       padding-bottom: 0;
-    }
-    &[data-open='false'] > .row {
-      border: 0;
     }
     &[data-open='false'] form {
       display: none;

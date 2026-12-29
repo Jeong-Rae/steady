@@ -3,7 +3,7 @@ import { dailyProfit } from '../../daily'
 import { ValueRange } from '../../ValueRange'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
-import './PerformanceChart.css'
+import styles from './PerformanceChart.module.css'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
 import { dateText, amount } from '../../format'
@@ -33,23 +33,25 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
   )
   return (
     <>
-      <section className="instrument-header" aria-label="종목 정보">
+      <section className={styles['instrument-header']} aria-label="종목 정보">
         <div>
           <h2>
             삼성전자 <Text as="small" size="xs" weight="medium" className="numeral">{request.symbol}</Text>
           </h2>
-          <Text as="div" className="criteria" size="xs" weight="medium">
-            <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
-            {' · '}{strategies[request.strategy]}
-            {request.shortPeriod ? (
-              <>
-                {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
-              </>
-            ) : null}
-            {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
-          </Text>
+          <section className={styles.criteria} aria-label="실행 조건">
+            <Text as="div" size="xs" weight="medium">
+              <Numeral>{dateText(request.start)}</Numeral> ~ <Numeral>{dateText(request.end)}</Numeral>
+              {' · '}{strategies[request.strategy]}
+              {request.shortPeriod ? (
+                <>
+                  {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
+                </>
+              ) : null}
+              {' · '}<Numeral>{amount(request.initialCash)}</Numeral>원
+            </Text>
+          </section>
         </div>
-        <div className="value-ranges">{indicators}</div>
+        <div className={styles['value-ranges']}>{indicators}</div>
       </section>
       <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators}>
         {children}

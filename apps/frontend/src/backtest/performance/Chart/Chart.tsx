@@ -1,3 +1,5 @@
+import viewport from '../chart-viewport.module.css'
+import styles from './Chart.module.css'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { clamp } from 'es-toolkit'
@@ -161,7 +163,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
   const profit = (day.profit > 0 ? '+' : '') + amount(day.profit) + '원'
   return (
     <>
-      <div className="daily">
+      <div className={styles.daily}>
         <time>{dateText(day.time)}</time>
         <Text weight="semibold">
           {stock ? '종가' : '평가 자산'} <Numeral>{amount(day.value)}</Numeral>원
@@ -171,9 +173,9 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
             일일 손익 {profit}
           </span>
         )}
-        {!stock && <span className="initial-line">초기 투자금</span>}
+        {!stock && <span className={styles['initial-line']}>초기 투자금</span>}
         {mode === 'candle' && (
-          <div className="ohlc">
+          <div className={styles.ohlc}>
             <span>시작 {amount(day.open)}원</span>
             <span>최고 {amount(day.high)}원</span>
             <span>최저 {amount(day.low)}원</span>
@@ -183,7 +185,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
       </div>
       <div
         ref={container}
-        className="chart"
+        className={viewport.chart}
         onPointerMoveCapture={() => { exploring.current = true }}
         onPointerDownCapture={() => { exploring.current = true }}
         onPointerLeave={() => { exploring.current = false }}

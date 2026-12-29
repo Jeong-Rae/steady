@@ -2,25 +2,25 @@ import type { ReactNode } from 'react'
 import { Panel } from '../../Panel'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
-import './Valuation.css'
+import styles from './Valuation.module.css'
 import type { Conditions } from '../../conditions'
 import { amount } from '../../format'
 import type { Result } from '../../result'
 
-type ValuationProps = { request: Conditions; result: Result | undefined; pending: boolean }
+type ValuationProps = { className?: string; request: Conditions; result: Result | undefined; pending: boolean }
 
-export function Valuation({ request, result, pending }: ValuationProps) {
+export function Valuation({ className = '', request, result, pending }: ValuationProps) {
   const profit = result && result.finalEquity - request.initialCash
   const r = result?.cumulativeReturn
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
-    <Panel className="summary" title="평가가치">
+    <Panel className={`${styles.summary} ${className}`} title="평가가치">
       <dl aria-live="polite" aria-atomic="true">
         <ValuationItem label="투자 손익" className={direction}>
           {profit != null ? (
             <>
               <Numeral>{profit > 0 ? '+' : ''}{amount(profit)}</Numeral>
-              <span className="unit">원</span>
+              <span className={styles.unit}>원</span>
             </>
           ) : '-'}
         </ValuationItem>
@@ -31,7 +31,7 @@ export function Valuation({ request, result, pending }: ValuationProps) {
           {result ? (
             <>
               <Numeral>{amount(result.finalEquity)}</Numeral>
-              <span className="unit">원</span>
+              <span className={styles.unit}>원</span>
             </>
           ) : '-'}
         </ValuationItem>

@@ -1,3 +1,7 @@
+.value-ranges {
+  composes: value-ranges from '../../value-ranges.module.css';
+}
+
 .trade-summary {
   container-type: inline-size;
 }

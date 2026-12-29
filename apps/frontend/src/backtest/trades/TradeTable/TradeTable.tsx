@@ -1,11 +1,11 @@
 import { Numeral } from '~/Numeral'
 import { amount, dateText } from '../../format'
 import type { Fill } from '../../result'
-import './TradeTable.css'
+import styles from './TradeTable.module.css'
 
 export function TradeTable({ fills }: { fills: Fill[] }) {
   return (
-    <table aria-label="거래 내역">
+    <table className={styles.table} aria-label="거래 내역">
       <thead>
         <tr>
           <th>거래일</th>
@@ -27,7 +27,7 @@ function TradeRow({ fill }: { fill: Fill }) {
   return (
     <tr>
       <td><Numeral>{dateText(date)}</Numeral></td>
-      <td className={side === 'BUY' ? 'buy' : 'sell'} aria-label={`${label} ${amount(quantity)}주`} title={label}>
+      <td className={side === 'BUY' ? styles.buy : styles.sell} aria-label={`${label} ${amount(quantity)}주`} title={label}>
         <Numeral>{amount(quantity)}</Numeral>
       </td>
       <td><Numeral>{amount(price)}</Numeral>원</td>

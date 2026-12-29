@@ -1,9 +1,9 @@
-import './SettingsActions.css'
+import styles from './SettingsActions.module.css'
 import { Button } from '~/Button'
 
-function ResetSettingsButton({ reset }: { reset: () => void }) {
+function ResetSettingsButton({ expanded, reset }: { expanded: boolean; reset: () => void }) {
   return (
-    <Button className="reset" aria-label="설정 초기화" onClick={reset}>
+    <Button className={styles.reset} data-open={expanded} aria-label="설정 초기화" onClick={reset}>
       초기화
     </Button>
   )
@@ -15,7 +15,7 @@ function ToggleSettingsButton({ expanded, toggle }: ToggleProps) {
   return (
     <Button
       variant="weak"
-      className="toggle"
+      className={styles.toggle}
       aria-expanded={expanded}
       aria-controls="config"
       onClick={toggle}
@@ -25,11 +25,11 @@ function ToggleSettingsButton({ expanded, toggle }: ToggleProps) {
   )
 }
 
-export function SettingsActions({ reset, ...toggleProps }: ToggleProps & { reset: () => void }) {
+export function SettingsActions({ reset, expanded, toggle }: ToggleProps & { reset: () => void }) {
   return (
     <>
-      <ResetSettingsButton reset={reset} />
-      <ToggleSettingsButton {...toggleProps} />
+      <ResetSettingsButton expanded={expanded} reset={reset} />
+      <ToggleSettingsButton expanded={expanded} toggle={toggle} />
     </>
   )
 }

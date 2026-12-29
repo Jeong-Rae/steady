@@ -1,11 +1,11 @@
-import './Header.css'
+import styles from './Header.module.css'
 import type { ReactNode } from 'react'
 
 export function Header({ children }: { children: ReactNode }) {
   return (
-    <header>
-      <div className="wrap row">
-        <h1 className="brand">
+    <header className={styles.header}>
+      <div className={`wrap row ${styles.content}`}>
+        <h1 className={styles.brand}>
           <svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true">
             <g fill="currentColor" transform="skewX(-14)">
               <rect x="6" y="17" width="7.5" height="13" rx="3.75" />

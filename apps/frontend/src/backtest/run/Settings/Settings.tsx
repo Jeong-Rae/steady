@@ -1,5 +1,6 @@
+import fieldStyles from '../field.module.css'
 import { Panel } from '../../Panel'
-import './Settings.css'
+import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { EditAction } from '../../failure'
@@ -52,7 +53,7 @@ export function Settings({ pending, run, ref }: SettingsProps) {
     <DraftContext value={store}>
       <Panel
         as="aside"
-        className="settings"
+        className={styles.settings}
         title="백테스트 설정"
         data-open={expanded}
         actions={
@@ -64,10 +65,10 @@ export function Settings({ pending, run, ref }: SettingsProps) {
         }
       >
         <form ref={form} id="config" action={submit}>
-          <div className="field">
+          <div className={fieldStyles.field}>
             <span>종목</span>
-            <div className="stock">
-              <span className="samsung">SAMSUNG</span>삼성전자 <small className="numeral">005930</small>
+            <div className={styles.stock}>
+              <span className={styles.samsung}>SAMSUNG</span>삼성전자 <small className="numeral">005930</small>
             </div>
           </div>
           <StrategyFields />
