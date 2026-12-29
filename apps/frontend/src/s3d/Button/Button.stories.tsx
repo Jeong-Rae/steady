@@ -11,4 +11,5 @@ export default {
 
 export const Primary = { args: { variant: 'fill', children: '실행', disabled: false } }
 export const Secondary = { args: { variant: 'weak', children: '다시 시도' } }
+export const Selected = { args: { variant: 'weak', pressed: true, children: '3개월' } }
 export const Toolbar = { args: { variant: 'ghost', children: '초기화' } }

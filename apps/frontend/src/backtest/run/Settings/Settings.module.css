@@ -28,11 +28,11 @@
     margin-top: var(--space-m);
   }
   @media (max-width: 960px) {
-    &[data-open='false'] {
+    &.collapsed {
       --panel-heading-border: 0;
       padding-bottom: 0;
     }
-    &[data-open='false'] form {
+    &.collapsed form {
       display: none;
     }
     form {

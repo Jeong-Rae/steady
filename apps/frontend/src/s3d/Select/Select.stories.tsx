@@ -16,7 +16,7 @@ export default {
   },
 }
 
-export const Sort: StoryObj<typeof Select> = {
+export const Sort: StoryObj<typeof Select<'recent' | 'oldest'>> = {
   args: {
     label: '정렬',
     value: 'recent',

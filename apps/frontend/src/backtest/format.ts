@@ -18,14 +18,12 @@ export const format = {
   dayShare: { kind: 'percentage', round: 1 },
 } as const satisfies Record<string, MoneyFormat | PercentageFormat>
 
-type MoneyOptions = NumberOptions & (
+export type MoneyOptions = NumberOptions & (
   | { unit: Unit; format?: MoneyFormat }
   | { unit?: Unit; format: MoneyFormat }
 )
-type PercentageOptions = NumberOptions & { format?: PercentageFormat }
+export type PercentageOptions = NumberOptions & { format?: PercentageFormat }
 type Value = number | null | undefined
-export type MoneyProps = MoneyOptions & { value: Value; unitClassName?: string }
-export type PercentageProps = PercentageOptions & { ratio: Value }
 
 function sign(value: number, change = false) {
   return change && value > 0 ? '+' : ''

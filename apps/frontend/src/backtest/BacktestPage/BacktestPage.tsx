@@ -6,11 +6,19 @@ import { Results } from './Results'
 
 export function BacktestPage() {
   const editSettings = useRef<(action: EditAction) => void>(null)
-  const { requestKey, run, ...result } = useBacktest()
+  const { requestKey, run, request, data, isFetching, error, refetch } = useBacktest()
+  const outcome = error ? { error, result: undefined } : { error: null, result: data }
   return (
-    <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={result.isFetching}>
-      <Settings ref={editSettings} pending={result.isFetching} run={run} />
-      <Results key={requestKey} edit={action => editSettings.current?.(action)} {...result} />
+    <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={isFetching}>
+      <Settings ref={editSettings} pending={isFetching} onRun={run} />
+      <Results
+        key={requestKey}
+        request={request}
+        {...outcome}
+        pending={isFetching}
+        onRetry={refetch}
+        onEdit={action => editSettings.current?.(action)}
+      />
     </main>
   )
 }

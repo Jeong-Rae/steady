@@ -12,7 +12,7 @@ export function Guide() {
       aria-haspopup="dialog"
       onClick={({ currentTarget }) => {
         overlay.open(({ isOpen, unmount }) => (
-          <GuideDialog open={isOpen} close={unmount} trigger={currentTarget} />
+          <GuideDialog open={isOpen} onClose={unmount} trigger={currentTarget} />
         ))
       }}
     >
@@ -21,11 +21,11 @@ export function Guide() {
   )
 }
 
-type GuideDialogProps = { open: boolean; close: () => void; trigger: HTMLButtonElement }
+type GuideDialogProps = { open: boolean; onClose: () => void; trigger: HTMLButtonElement }
 
-function GuideDialog({ open, close, trigger }: GuideDialogProps) {
+function GuideDialog({ open, onClose, trigger }: GuideDialogProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={close}>
+    <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal container={portalContainer(trigger)}>
         <Dialog.Overlay className={styles['guide-overlay']} />
         <Dialog.Content

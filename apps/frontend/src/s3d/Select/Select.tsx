@@ -14,10 +14,10 @@ export function Select<T extends string>({
 }: {
   label: string
   disabled?: boolean
-  value: T
+  value: NoInfer<T>
   options: Record<T, string>
-  icons?: Record<T, ReactNode>
-  onChange: (value: T) => void
+  icons?: Record<NoInfer<T>, ReactNode>
+  onChange: (value: NoInfer<T>) => void
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [container, setContainer] = useState<HTMLElement>()

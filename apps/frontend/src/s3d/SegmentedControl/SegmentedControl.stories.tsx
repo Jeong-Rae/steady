@@ -22,7 +22,7 @@ export const Chart: StoryObj<typeof SegmentedControl> = {
   render(args) {
     const [, updateArgs] = useArgs()
     return (
-      <SegmentedControl {...args} onChange={value => updateArgs({ value })}>
+      <SegmentedControl value={args.value} onChange={value => updateArgs({ value })}>
         <SegmentedControl.List aria-label="차트 선택">
           <SegmentedControl.Item value="equity">자산 추이</SegmentedControl.Item>
           <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
