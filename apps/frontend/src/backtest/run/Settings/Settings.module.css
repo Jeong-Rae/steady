@@ -29,10 +29,8 @@
   }
   @media (max-width: 960px) {
     &[data-open='false'] {
+      --panel-heading-border: 0;
       padding-bottom: 0;
-    }
-    &[data-open='false'] > :global(.row) {
-      border: 0;
     }
     &[data-open='false'] form {
       display: none;

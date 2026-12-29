@@ -33,7 +33,7 @@
     cursor: pointer;
     margin-top: 4px;
   }
-  h3, :global(.row) {
+  h3, .row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;

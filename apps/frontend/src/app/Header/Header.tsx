@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function Header({ children }: { children: ReactNode }) {
   return (
     <header className={styles.header}>
-      <div className="wrap row">
+      <div className={`wrap row ${styles.content}`}>
         <h1 className={styles.brand}>
           <svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true">
             <g fill="currentColor" transform="skewX(-14)">

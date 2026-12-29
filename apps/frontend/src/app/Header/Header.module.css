@@ -2,7 +2,7 @@
   background: var(--s3d-comp-page-bg);
   border-bottom: 1px solid var(--s3d-comp-panel-stroke);
 }
-.header :global(.wrap) {
+.content {
   height: 52px;
 }
 .brand {
@@ -17,7 +17,7 @@
   color: var(--s3d-comp-header-logo-fg);
 }
 @media (max-width: 640px) {
-  .header :global(.wrap) {
+  .content {
     height: 60px;
     padding: 0 6px;
   }

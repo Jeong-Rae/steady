@@ -13,7 +13,7 @@ type PanelProps = {
 export function Panel({ as: Container = 'section', className, title, caption, actions, children, ...props }: PanelProps) {
   return (
     <Container className={`panel ${styles.panel} ${className}`} aria-label={title} {...props}>
-      <div className="row">
+      <div className={`row ${styles.heading}`}>
         <h2>{title}{caption != null && <small>{caption}</small>}</h2>
         {actions}
       </div>
