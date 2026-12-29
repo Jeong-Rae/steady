@@ -3,13 +3,13 @@ package dev.steady.engine.application.simulation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import dev.steady.engine.application.port.in.RunSimulation;
-import dev.steady.engine.domain.Backtest;
-import dev.steady.engine.domain.Fill;
-import dev.steady.engine.domain.UnavailableTradingPeriodException;
-import dev.steady.engine.domain.UnavailableTradingPeriodException.Reason;
+import dev.steady.engine.application.port.in.RunSimulationUsecase;
+import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
+import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
+import dev.steady.engine.domain.portfolio.Fill;
 
-record Investor(RunSimulation simulations) {
+record Investor(RunSimulationUsecase simulations) {
     void canRunBacktest(Backtest request, Fill expectedFill, long expectedFinalEquity) {
         var result = simulations.run(request);
 

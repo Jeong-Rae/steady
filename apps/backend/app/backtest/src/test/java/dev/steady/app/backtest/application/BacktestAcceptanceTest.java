@@ -1,10 +1,10 @@
 package dev.steady.app.backtest.application;
 
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
-import dev.steady.app.backtest.domain.Backtest;
-import dev.steady.app.backtest.domain.Strategy;
-import dev.steady.app.backtest.domain.StrategySelection;
-import dev.steady.app.backtest.domain.UnavailableTradingPeriodException.Reason;
+import dev.steady.app.backtest.domain.backtest.Backtest;
+import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException.Reason;
+import dev.steady.app.backtest.domain.strategy.Strategy;
+import dev.steady.app.backtest.domain.strategy.StrategySelection;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
@@ -20,7 +20,8 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 @DisplayName("투자자의 백테스트 실행")
 class BacktestAcceptanceTest {
     @Configuration(proxyBeanMethods = false)
-    @ComponentScan({"dev.steady.app.backtest.application", "dev.steady.app.backtest.adapter.out"})
+    @ComponentScan({"dev.steady.app.backtest.application", "dev.steady.app.backtest.adapter.out",
+        "dev.steady.app.backtest.config"})
     static class TestConfiguration {}
 
     private static final EngineFixture engine = new EngineFixture();

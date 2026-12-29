@@ -1,31 +1,31 @@
 package dev.steady.engine.application.simulation;
 
-import dev.steady.engine.domain.Strategy;
-import dev.steady.engine.domain.StrategySelection;
-import dev.steady.engine.domain.TradingStrategy;
-import dev.steady.engine.domain.TradingWindow;
-import java.util.EnumSet;
-import java.util.Map;
+import dev.steady.engine.application.port.out.CrossoverSignals;
+import dev.steady.engine.domain.marketdata.TradingWindow;
+import dev.steady.engine.domain.strategy.BuyAndHold;
+import dev.steady.engine.domain.strategy.SmaCrossover;
+import dev.steady.engine.domain.strategy.StrategySelection;
+import dev.steady.engine.domain.strategy.TradingStrategy;
 
-final class TradingStrategies {
-    private final Map<Strategy, Factory> factories;
+public final class TradingStrategies {
+    private final CrossoverSignals signals;
 
-    TradingStrategies(Map<Strategy, Factory> factories) {
-        boolean hasEveryStrategy = factories.keySet().equals(EnumSet.allOf(Strategy.class));
-        if (!hasEveryStrategy) {
-            throw new IllegalStateException("모든 투자 전략의 생성 방법을 등록해야 합니다.");
-        }
-
-        this.factories = Map.copyOf(factories);
+    public TradingStrategies(CrossoverSignals signals) {
+        this.signals = signals;
     }
 
     TradingStrategy prepare(StrategySelection selection, TradingWindow window) {
-        var factory = factories.get(selection.strategy());
-        return factory.create(selection, window);
+        return switch (selection.strategy()) {
+            case BUY_AND_HOLD -> new BuyAndHold();
+            case SMA_CROSSOVER -> prepareCrossover(selection, window);
+        };
     }
 
-    @FunctionalInterface
-    interface Factory {
-        TradingStrategy create(StrategySelection selection, TradingWindow window);
+    private SmaCrossover prepareCrossover(StrategySelection selection, TradingWindow window) {
+        var periods = selection.movingAverages();
+        window.requireWarmup(periods);
+
+        var closingSignals = signals.atClose(window.historyThroughEnd(), periods);
+        return new SmaCrossover(window.firstTradingDayIndex(), closingSignals);
     }
 }

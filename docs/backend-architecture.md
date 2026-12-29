@@ -2,19 +2,28 @@
 
 현재 유스케이스가 보장하는 동작을 테스트에 고정한 뒤 클래스와 함수, 패키지의 책임을 정리합니다. 그 위에 서비스 앱과 트레이딩 엔진의 HTTP 계약, 마켓 데이터 동기화 앱과 엔진의 스냅샷 계약을 둡니다.
 
-## 구조 확장 전 코드 정리
+## 헥사고날 아키텍처 안의 패키지
 
-각 앱에서 공개 진입점 하나를 따라 요청, 업무 판단과 결과를 확인할 수 있게 정리합니다. 아래 세 경로는 현재 Gradle 프로젝트와 실행 경로에서 독립적으로 작업할 수 있습니다.
+입력 포트는 `application.port.in`에서 업무 동사와 `Usecase` 접미사로 이름을 짓습니다. 구현은 유스케이스별 패키지에 둡니다. 출력 포트는 `application.port.out`에 두고 필요한 외부 기능을 이름으로 표현합니다.
 
-| 유스케이스 | 패키지와 클래스 | 함수와 업무 행동 |
+| 앱과 패키지 루트 | 입력 포트와 구현 | 도메인 패키지 |
 | --- | --- | --- |
-| 서비스 앱에서 백테스트 실행·재생 | `adapter.in.web`에 사용자 API 요청·응답과 `BacktestController`, `adapter.out.engine`에 `HttpTradingEngine`과 엔진 전송 타입. `application.replay`에 재생 계산을 맡는 `BacktestReplay`, 웹 어댑터에 NDJSON의 직렬화와 전송 책임을 맡는 `NdjsonStream` | 입력 포트 `RunBacktestUsecase`를 `RunBacktest`로 정리. `RemoteBacktest.run`은 엔진 호출을 조율. `BacktestReplay.next`는 구간 선택, 구간까지의 체결 소비, 구간 성과 계산 순서로 읽히도록 정리 |
-| 엔진에서 거래일 시뮬레이션 | `application.simulation`에 `SimulateBacktest`와 전략 준비. `domain`에서 `PriceHistory`는 기간, `TradingWindow`는 거래일 진행, `Portfolio`는 체결·잔액·평가, `Position`은 보유 수량을 담당. 전략 등록과 빈 연결은 조립 설정에서 수행 | 입력 포트 `RunBacktestUsecase`를 `RunSimulation`으로 정리. `SimulateBacktest.run`은 이력 로드, 거래 구간 확정, 전략 준비, 구간 실행, 결과 반환 순으로 구성. `Portfolio.tradeDay`는 다음 거래일 확인, 시가 체결, 종가 평가를 차례로 수행 |
-| 마켓 데이터 동기화 | `application.sync`에 `SyncDailyPricesUseCase`, `adapter.in.job`에 수동 실행과 스케줄, `adapter.out.provider`에 KIS·공공데이터 클라이언트, `adapter.out.snapshot`에 CSV 저장 구현. `DailyPrice`의 `csv()`는 스냅샷 어댑터로 이동 | `PriceSync.refresh`를 조회 → 이력 병합·검증 → 발행 순서로 구성. 조회 범위, 중복 날짜, 과거 행과 기존 거래일 보존은 `DailyPriceHistory`가 판단. CSV 헤더·파싱과 파일 교체는 `CsvSnapshotStore`가 담당 |
+| 서비스 앱 `dev.steady.app.backtest` | `RunBacktestUsecase` → `application.execution.RemoteBacktest` | `backtest` 실행 조건, `strategy` 전략 선택, `result` 조회 결과, `shared` 공통 입력 오류와 일봉 |
+| 엔진 `dev.steady.engine` | `RunSimulationUsecase` → `application.simulation.SimulateBacktest` | `backtest` 시뮬레이션 조건, `marketdata` 가격 이력과 거래 구간, `strategy` 신호와 전략, `portfolio` 체결과 평가, `shared` 금액·일봉·입력 오류 |
+| 동기화 `dev.steady.prices` | `SyncDailyPricesUsecase` → `application.sync.PriceSync` | `price` 일봉 값 검증, `history` 수집 범위와 이력 병합 |
 
-- 패키지는 함께 바뀌는 업무 기능 단위로 묶습니다. `port.in`, `port.out`에 호출 계약을 두고, 매퍼나 전략 구성처럼 말단 패키지 내부에서만 협력하는 타입은 패키지 접근을 사용합니다. 이관으로 접근 범위를 넓혀야 한다면 함께 움직이는 타입을 같은 패키지에 둘 수 있는지 먼저 확인합니다.
-- 입력 포트는 `RunBacktest`, `RunSimulation`, `SyncDailyPrices`처럼 행위를, 구현체는 `HttpTradingEngine`, `CsvSnapshotStore`처럼 구분에 필요한 방식을 이름에 담습니다. `run`, `replay`, `tradeDay`처럼 호출 대상과 함께 의미가 드러나는 함수 이름을 사용합니다.
-- 공개 메서드에서 한 단계 아래의 처리 순서를 보여 줍니다. 같은 수준의 하위 동작을 이어서 배치하고 파싱과 계산 세부 구현은 그 아래에 둡니다. 비슷한 필드가 있는 앱과 엔진의 모델은 사용 목적과 변경 이유를 기준으로 배치합니다.
+각 앱의 `domain.shared`는 해당 앱 안에서 여러 기능이 함께 쓰는 타입에 한정합니다. 같은 말단 패키지에서 협력하는 `Position`이나 `Recovery`는 패키지 접근으로 둡니다.
+
+| 패키지 | 담당 동작 |
+| --- | --- |
+| `adapter.in.web.controller` | 요청을 입력 포트로 전달하고 결과 반환 |
+| `adapter.in.web.dto` | 사용자 API 또는 엔진 API의 요청과 응답 변환 |
+| `adapter.in.web.handler` | 예외를 HTTP 상태와 오류 응답으로 변환. 앱은 복구 안내도 결정 |
+| `application.replay`, `adapter.in.web.stream` | 서비스 앱의 재생 구간 계산과 NDJSON 전송 |
+| `adapter.out.engine`, `adapter.out.engine.dto` | 엔진 호출과 전용 전송 타입 변환 |
+| `adapter.out.marketdata`, `adapter.out.indicator` | 엔진의 CSV 로드와 ta4j 지표 계산 |
+| `adapter.in.job`, `adapter.out.provider`, `adapter.out.snapshot` | 동기화 작업 시작, 공급처 호출, CSV 읽기와 원자적 교체 |
+| `config` | 공급처 선택, HTTP 클라이언트와 전략 준비 객체 조립 |
 
 ### HTTP 계약과 인수 테스트
 
@@ -25,7 +34,7 @@
 | 시나리오 | 실제 실행 경로 | 관계와 관찰할 결과 |
 | --- | --- | --- |
 | 앱 `BacktestAcceptanceTest` | 입력 포트 → `RemoteBacktest` → `HttpTradingEngine` → 로컬 엔진 대역 | 투자자가 요청한 종목과 거래일의 체결, 평가액과 기간 거부 사유 |
-| 엔진 `SimulationAcceptanceTest` | `RunSimulation` → 전략·포트폴리오 → 결과 반환. 실제 CSV 어댑터로 테스트용 일봉 로드 | 투자금과 전략에 따른 체결일, 수량과 평가액. 선행 이력이 부족하면 거부 사유 |
+| 엔진 `SimulationAcceptanceTest` | `RunSimulationUsecase` → 전략·포트폴리오 → 결과 반환. 실제 CSV 어댑터로 테스트용 일봉 로드 | 투자금과 전략에 따른 체결일, 수량과 평가액. 선행 이력이 부족하면 거부 사유 |
 | 동기화 `PriceSyncAcceptanceTest` | `PriceSync.refresh` → 공급처 대역 → 일봉 검증과 실제 파일 교체 | 운영자가 관리하는 기존 이력과 갱신 후 파일의 거래일 순서, 실패 전후 파일 내용 |
 
 공급처의 인증과 페이지 요청은 `PriceSourceTest`에서 로컬 HTTP 서버와 실제 공급처 어댑터로 검증합니다.
@@ -52,11 +61,11 @@ void 같은_거래일을_다시_처리하면_첫_평가를_보존한다() {
 
 ## 경계와 데이터 소유권
 
-| 앱 | 유스케이스와 소유 데이터 | 현재 코드와 변경 지점 |
+| 앱 | 유스케이스와 소유 데이터 | 담당 코드와 후속 변경 |
 | --- | --- | --- |
-| Service App | 사용자 백테스트 입력 검증, 엔진 호출, 결과 응답과 스트림 재생, 오류 안내 | `:backtest`의 `RemoteBacktest`, `BacktestController`, `HttpTradingEngine`. 사용자 API와 엔진 HTTP가 공용으로 쓰는 `adapter.http` 모델을 경계별로 분리 |
+| Service App | 사용자 백테스트 입력 검증, 엔진 호출, 결과 응답과 스트림 재생, 오류 안내 | `:backtest`의 `RemoteBacktest`, `BacktestController`, `HttpTradingEngine`. 사용자 API와 엔진 호출의 DTO를 각 어댑터에서 관리 |
 | Trading Engine | 거래일 범위와 선행 일봉 판단, 전략과 체결, 포트폴리오와 성과 계산 | `SimulateBacktest`와 `DailyPrices` 포트 유지. 웹 응답에서 도메인 레코드를 경계 타입으로 매핑하고, `CsvDailyPrices`의 입력을 발행 스냅샷으로 전환 |
-| Market Data Sync | KIS·공공데이터 Open API 호출, 일봉 검증과 병합, 스냅샷 쓰기 | `PriceSync`에서 공급처 조회, 날짜 병합과 CSV 파일 교체를 분리. `PriceSyncApplication`의 공급처 선택과 주기 설정을 조립 및 입력 어댑터에 배치 |
+| Market Data Sync | KIS·공공데이터 Open API 호출, 일봉 검증과 병합, 스냅샷 쓰기 | `PriceSync`에서 공급처 조회, 날짜 병합과 CSV 파일 교체를 분리. `PriceSyncConfiguration`에서 공급처 선택, `PriceSyncJob`에서 실행 |
 
 ```mermaid
 flowchart LR
@@ -67,9 +76,11 @@ flowchart LR
     Snapshot -->|읽기| Engine
 ```
 
+기존 CSV를 읽을 때는 과거 행도 `DailyPrice`로 복원합니다. 열 개수나 값이 잘못되면 발행을 중단하고 원본을 보존합니다.
+
 HTTP 요청은 기존처럼 동기식으로 처리합니다. 일봉 동기화는 수동 실행이나 스케줄에 따라 독립적으로 수행합니다. 엔진은 시작되기 전에 준비된 스냅샷을 읽을 수 있으므로 동기화 프로세스의 실행 여부에 의존하지 않습니다. 로컬에서는 파일을 공유하고, 배포 환경에서는 동기화 앱에 쓰기 권한을, 엔진에는 읽기 권한을 부여할 수 있는 볼륨이 필요합니다.
 
-## 패키지 구조
+## 저장소 전환 후 디렉터리 구조
 
 업무 용어와 규칙의 범위를 DDD(Domain-Driven Design)의 바운디드 컨텍스트로 나눕니다. 서비스 앱에는 `backtest`를 두고, 엔진은 거래 시뮬레이션을, 동기화 앱은 일봉 수집과 이력 관리를 한 컨텍스트로 둡니다.
 
@@ -78,13 +89,13 @@ apps/backend/
 ├── service-app/                       # :app, AppApplication
 │   └── backtest/                       # :backtest, dev.steady.app.backtest
 │       ├── domain/                     # Backtest, StrategySelection
-│       ├── application/               # RemoteBacktest, replay/, port/{in,out}
+│       ├── application/               # execution/, replay/, port/{in,out}
 │       └── adapter/{in/web,out/engine}  # 사용자 API와 엔진 HTTP 매핑
 ├── trading-engine/                     # :engine, dev.steady.engine
 │   ├── domain/                         # Portfolio, TradingWindow, PriceHistory
 │   ├── application/                    # simulation/, port/{in,out}
 │   └── adapter/{in/web,out/marketdata,out/indicator}
-├── market-data-sync/                   # :price-sync, dev.steady.marketdata
+├── market-data-sync/                   # :price-sync, dev.steady.prices
 │   ├── domain/                         # DailyPrice, 일봉 이력 병합 규칙
 │   ├── application/                    # sync/, port/{in,out}
 │   ├── adapter/{in/job,out/provider,out/snapshot}
@@ -140,7 +151,7 @@ apps/backend/
 | E. 스냅샷 저장소 전환 | B·C 이후. 기존 쓰기를 멈춘 뒤 최신 CSV를 백업하고 새 경로에 초기화. 런타임 파일이 없을 때만 추적 중인 초기 CSV를 사용. 행 수, 첫·마지막 거래일과 파일 내용 대조. 갱신 중 읽기와 실패 시 보존 검증 | 새 쓰기를 중지한 뒤 마지막 정상 스냅샷을 기존 경로에 옮기고 엔진과 동기화 설정을 함께 되돌림 |
 | F. 디렉터리 이동과 경계 고정 | D·E 이후. 파일 이동, `settings.gradle` 매핑, Mise 실행·빌드와 서버 문서 갱신. Gradle에서 `:app → :backtest` 외 앱 간 의존 차단. 개발 실행, JAR 실행, 수동 동기화와 스케줄 설정 확인 | 같은 Gradle 프로젝트 ID와 명령으로 파일 이동과 경로 설정을 함께 복구 |
 
-B의 첫 적용에서 `RunSimulation`과 `application.simulation`을 도입했습니다. `PortfolioTest`와 `TradingWindowTest`를 분리하고 `SimulationAcceptanceTest`에서 `Investor`와 테스트 전용 일봉 픽스처를 사용합니다. A·B·C는 독립적으로 검토할 수 있고 D와 E도 각각 필요한 선행 변경이 끝나면 진행할 수 있습니다.
+A·B·C의 패키지 분리와 동작 검증을 적용했습니다. D와 E는 독립적으로 진행할 수 있습니다.
 
 첫 적용 전후의 실행 JAR을 같은 CSV로 비교했습니다. 삼성전자 2024년 1월 2일~2월 29일의 매수 후 보유 및 5일·20일 이동평균 교차 결과, 선행 일봉 부족의 422 응답과 재생 스트림이 일치했습니다.
 

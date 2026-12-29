@@ -1,10 +1,10 @@
 package dev.steady.engine.application.simulation;
 
-import dev.steady.engine.application.port.in.RunSimulation;
-import dev.steady.engine.domain.Backtest;
-import dev.steady.engine.domain.Fill;
-import dev.steady.engine.domain.StrategySelection;
-import dev.steady.engine.domain.UnavailableTradingPeriodException.Reason;
+import dev.steady.engine.application.port.in.RunSimulationUsecase;
+import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
+import dev.steady.engine.domain.portfolio.Fill;
+import dev.steady.engine.domain.strategy.StrategySelection;
 import java.io.IOException;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +21,7 @@ class SimulationAcceptanceTest {
     private static final LocalDate FIRST_TRADING_DAY = LocalDate.of(2024, 4, 25);
 
     @Autowired
-    private RunSimulation simulations;
+    private RunSimulationUsecase simulations;
 
     @DynamicPropertySource
     static void useDailyPricesFixture(DynamicPropertyRegistry properties) throws IOException {

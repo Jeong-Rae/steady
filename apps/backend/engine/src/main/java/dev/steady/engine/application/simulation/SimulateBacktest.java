@@ -1,15 +1,15 @@
 package dev.steady.engine.application.simulation;
 
-import dev.steady.engine.application.port.in.RunSimulation;
+import dev.steady.engine.application.port.in.RunSimulationUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
-import dev.steady.engine.domain.Backtest;
-import dev.steady.engine.domain.BacktestResult;
-import dev.steady.engine.domain.Portfolio;
-import dev.steady.engine.domain.Won;
+import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.domain.portfolio.BacktestResult;
+import dev.steady.engine.domain.portfolio.Portfolio;
+import dev.steady.engine.domain.shared.Won;
 import org.springframework.stereotype.Service;
 
 @Service
-class SimulateBacktest implements RunSimulation {
+class SimulateBacktest implements RunSimulationUsecase {
     private final DailyPrices prices;
     private final TradingStrategies strategies;
 

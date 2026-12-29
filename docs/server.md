@@ -72,7 +72,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 엔진에서 `TradingStrategy.signalAtOpen`을 구현합니다. 첫 거래일의 인덱스는 0입니다. 전략은 시가에 적용할 매수, 매도 또는 보유 신호를 반환합니다. 종가를 이용하는 전략은 직전 거래일까지 확정된 정보로 신호를 계산합니다.
 
-엔진의 `Strategy`에 전략 코드를 추가하고 `StrategyConfiguration`에 생성 방법을 등록합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 원화 금액은 `Won`으로 계산하며 주식 수량은 정수입니다.
+엔진의 `Strategy`에 전략 코드를 추가하고 `TradingStrategies.prepare`에 생성 방법을 추가합니다. 앱에서도 선택할 전략이면 앱의 백테스트 모듈에 코드와 입력 검증을 추가합니다. `TradingWindow`가 거래일을 순서대로 재생하고 `Portfolio`가 체결과 종가 평가를 담당합니다. 원화 금액은 `Won`으로 계산하며 주식 수량은 정수입니다.
 
 ## 데이터 갱신과 검증
 

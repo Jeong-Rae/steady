@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
-import dev.steady.app.backtest.domain.Backtest;
-import dev.steady.app.backtest.domain.Fill;
-import dev.steady.app.backtest.domain.UnavailableTradingPeriodException;
-import dev.steady.app.backtest.domain.UnavailableTradingPeriodException.Reason;
+import dev.steady.app.backtest.domain.backtest.Backtest;
+import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException.Reason;
+import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
+import dev.steady.app.backtest.domain.result.Fill;
 
 record Investor(RunBacktestUsecase backtests) {
     void canBuyAndHold(Backtest request, long price, long shares, long closingEquity) {
