@@ -34,7 +34,37 @@ fi
 
 if [[ $1 == public ]]; then
   : "${CODESPACE_NAME:?Run this command inside the target Codespace}"
-  exec gh codespace ports visibility --codespace "$CODESPACE_NAME" "$port:public"
+  port_registered() {
+    gh codespace ports --codespace "$CODESPACE_NAME" --json sourcePort \
+      --jq ".[] | select(.sourcePort == $port) | .sourcePort"
+  }
+
+  registered_port=$(port_registered)
+  if [[ -z $registered_port ]]; then
+    # Port 0 lets gh choose a local port without conflicting with the dev server.
+    gh codespace ports forward --codespace "$CODESPACE_NAME" "$port:0" &
+    forward_pid=$!
+    trap 'kill "$forward_pid" 2>/dev/null || true; wait "$forward_pid" 2>/dev/null || true' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+
+    deadline=$((SECONDS + 30))
+    while [[ -z $registered_port ]] && (( SECONDS < deadline )); do
+      if ! kill -0 "$forward_pid" 2>/dev/null; then
+        wait "$forward_pid"
+        break
+      fi
+      sleep 1
+      registered_port=$(port_registered)
+    done
+    if [[ -z $registered_port ]]; then
+      printf 'Codespaces port %s was not registered\n' "$port" >&2
+      exit 1
+    fi
+  fi
+
+  gh codespace ports visibility --codespace "$CODESPACE_NAME" "$port:public"
+  exit
 fi
 
 if [[ -n ${CODESPACE_NAME:-} && -n ${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-} ]]; then
