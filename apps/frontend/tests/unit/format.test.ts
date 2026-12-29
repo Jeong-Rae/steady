@@ -29,3 +29,11 @@ test('수익률과 낙폭은 두 자리를 유지하고 거래일 비중은 소�
   expect(percentageText(0.5, { format: format.dayShare })).toBe('50%')
   expect(percentageText(0.125, { format: format.returnRate, fixed: false, round: 0 })).toBe('+13%')
 })
+
+test('비율의 고정 자릿수는 반올림과 천 단위 구분을 유지한다', () => {
+  for (const fixed of [true, false]) {
+    expect(percentageText(0.01005, { fixed })).toBe('1.01%')
+    expect(percentageText(-0.01115, { fixed })).toBe('-1.12%')
+    expect(percentageText(12.34, { fixed })).toBe(fixed ? '1,234.00%' : '1,234%')
+  }
+})
