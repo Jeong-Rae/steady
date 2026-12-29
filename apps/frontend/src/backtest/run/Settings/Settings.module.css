@@ -1,0 +1,42 @@
+.settings {
+  --font-s: 13px;
+  form {
+    display: grid;
+    gap: var(--space-s);
+    padding-top: var(--space-m);
+  }
+  .stock {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    color: var(--s3d-comp-page-fg);
+    font-size: var(--font-m);
+  }
+  .samsung {
+    display: grid;
+    place-items: center;
+    background: var(--s3d-comp-stock-logo-bg);
+    color: var(--s3d-comp-stock-fg);
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 5.8px;
+    letter-spacing: -0.035em;
+    font-weight: 880;
+  }
+  form > button[type='submit'] {
+    margin-top: var(--space-m);
+  }
+  @media (max-width: 960px) {
+    &.collapsed {
+      --panel-heading-border: 0;
+      padding-bottom: 0;
+    }
+    &.collapsed form {
+      display: none;
+    }
+    form {
+      padding-bottom: var(--space-s);
+    }
+  }
+}

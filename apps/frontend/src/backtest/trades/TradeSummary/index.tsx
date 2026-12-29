@@ -1,20 +1,97 @@
-import { amount, dateText } from '../../format'
+import { Panel } from '../../Panel'
+import { amount, dateText, format, moneyText, percentageText } from '../../format'
 import type { Result } from '../../result'
-import { ValueRange, won } from '../../ValueRange'
-import { experience } from '../experience'
-import './TradeSummary.css'
+import { ValueRange } from '../../ValueRange'
+import { summarizeTrades } from '../summarizeTrades'
+import styles from './TradeSummary.module.css'
 
-function Comparison({ label, left, right, money = false }: {
-  label: string; left?: number; right?: number; money?: boolean
+type Stats = ReturnType<typeof summarizeTrades>
+type TradeSummaryProps = { className?: string; result: Result | undefined; initialCash: number }
+
+export function TradeSummary({ className = '', result, initialCash }: TradeSummaryProps) {
+  const stats = result && {
+    ...summarizeTrades(result, initialCash),
+    formatTradingDate: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
+  }
+  return (
+    <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
+      <div className={styles.experience}>
+        <div>
+          <h3>
+            일별 손익
+            {stats && <small>{amount(stats.days)}거래일 중 보합 {amount(stats.flat)}일</small>}
+          </h3>
+          {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} />}
+        </div>
+        <div>
+          <h3>원금과 비교</h3>
+          {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
+          <h3>최대 낙폭과 회복</h3>
+          {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}
+        </div>
+        <div>
+          <h3>주식 보유</h3>
+          {stats && <HoldingPeriod held={stats.held} days={stats.days} />}
+        </div>
+        <div>
+          <h3>체결가 범위와 평균</h3>
+          {stats && <ExecutionPrices buy={stats.buy} sell={stats.sell} />}
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function dayShare(count: number, days: number) {
+  return percentageText(days ? count / days : undefined, { format: format.dayShare })
+}
+
+function averageDays(days?: number) {
+  return days == null ? '-' : days.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '일'
+}
+
+type TradingDate = { formatTradingDate: (index: number) => string }
+
+function DailyProfit({ loss, gain, days, formatTradingDate }: Pick<Stats, 'loss' | 'gain' | 'days'> & TradingDate) {
+  const streaks = [
+    { label: '손실', longest: loss.longest },
+    { label: '수익', longest: gain.longest },
+  ]
+  return (
+    <>
+      <div className={styles.comparisons}>
+        <div className={styles.comparison}>
+          <span></span><span>손실 {dayShare(loss.days, days)}</span><span></span><span>수익 {dayShare(gain.days, days)}</span>
+        </div>
+        <Comparison label="일수" left={loss.days} right={gain.days} metric="days" />
+        <Comparison label="하루 평균" left={loss.average} right={gain.average} metric="profit" />
+        <Comparison label="하루 최대" left={loss.extreme} right={gain.extreme} metric="profit" />
+        <Comparison label="최장 연속" left={loss.longest.days} right={gain.longest.days} metric="days" />
+      </div>
+      <details open>
+        <summary>연속 손익 구간</summary>
+        {streaks.map(({ label, longest }) => (
+          <div className={styles.row} key={label}>
+            <span>{label} {longest.days > 0 && formatTradingDate(longest.start) + ' ~ ' + formatTradingDate(longest.end)}</span>
+            {longest.days ? moneyText(longest.total, format.dailyProfit) : '-'}
+          </div>
+        ))}
+      </details>
+    </>
+  )
+}
+
+function Comparison({ label, left, right, metric }: {
+  label: string; left?: number; right?: number; metric: 'profit' | 'days'
 }) {
   const max = Math.max(Math.abs(left ?? 0), right ?? 0, 1)
   const width = (n = 0) => Math.abs(n) / max * 50 + '%'
-  const display = (n?: number) => n == null ? '-' : money ? won(n, true) : amount(n) + '일'
+  const display = (n?: number) => n == null ? '-' : metric === 'profit' ? moneyText(n, format.dailyProfit) : amount(n) + '일'
   return (
-    <div className="comparison">
+    <div className={styles.comparison}>
       <span>{label}</span>
       <span className="down">{display(left)}</span>
-      <span className="comparison-track" aria-hidden="true">
+      <span className={styles['comparison-track']} aria-hidden="true">
         <i style={{ width: width(left) }} />
         <i style={{ width: width(right) }} />
       </span>
@@ -23,83 +100,67 @@ function Comparison({ label, left, right, money = false }: {
   )
 }
 
-export function TradeSummary({ result, initial }: { result: Result; initial: number }) {
-  const { gain, loss, above, below, drop, held, buy, sell } = experience(result, initial)
-  const days = result.series.length
-  const date = (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date)
-  const percent = (count: number) => amount(Math.round(count / days * 1000) / 10) + '%'
+function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'above' | 'days'>) {
+  return (
+    <>
+      <div className={styles.row}>
+        <span>원금 미만 {amount(below)}일 ({dayShare(below, days)})</span>
+        <span>원금 초과 {amount(above)}일 ({dayShare(above, days)})</span>
+      </div>
+      <div className={styles.row}><span>원금과 같은 날</span>{amount(days - above - below)}일</div>
+    </>
+  )
+}
+
+function Drawdown({ drop, formatTradingDate }: Pick<Stats, 'drop'> & TradingDate) {
+  const recovery = !drop ? '-' : drop.end < 0
+    ? '미회복 · ' + amount(drop.days) + '일 경과'
+    : amount(drop.days) + '일'
+  return (
+    <>
+      <div className={styles.row}>
+        <span>고점에서 저점까지</span>{drop ? amount(drop.low - drop.start) + '일' : '-'}
+      </div>
+      {drop && <small>{formatTradingDate(drop.start)} ~ {formatTradingDate(drop.low)}</small>}
+      <div className={styles.row}>
+        <span>저점에서 회복까지</span>
+        {recovery}
+      </div>
+      {drop && drop.end >= 0 && <small>{formatTradingDate(drop.low)} ~ {formatTradingDate(drop.end)}</small>}
+    </>
+  )
+}
+
+function HoldingPeriod({ held, days }: Pick<Stats, 'held' | 'days'>) {
   const period = held.completed
   return (
-    <section className="panel trade-summary" aria-labelledby="trade-summary-title">
-      <div className="row">
-        <h2 id="trade-summary-title">거래 요약</h2>
+    <>
+      <div className={styles.row}>
+        <span>보유 {amount(held.days)}일 ({dayShare(held.days, days)})</span>
+        <span>현금만 {amount(days - held.days)}일 ({dayShare(days - held.days, days)})</span>
       </div>
-      <div className="experience">
-        <div>
-          <h3>일별 손익 <small>{amount(days)}거래일 중 보합 {amount(days - gain.days - loss.days)}일</small></h3>
-          <div className="comparisons">
-            <div className="comparison">
-              <span></span><span>손실 {percent(loss.days)}</span><span></span><span>수익 {percent(gain.days)}</span>
-            </div>
-            <Comparison label="일수" left={loss.days} right={gain.days} />
-            <Comparison label="하루 평균" left={loss.average} right={gain.average} money />
-            <Comparison label="하루 최대" left={loss.extreme} right={gain.extreme} money />
-            <Comparison label="최장 연속" left={loss.longest.days} right={gain.longest.days} />
-          </div>
-          <details open>
-            <summary>연속 손익 구간</summary>
-            {[loss, gain].map(({ longest }, i) => (
-              <div className="row" key={i}>
-                <span>{i ? '수익' : '손실'} {longest.days > 0 && date(longest.start) + ' ~ ' + date(longest.end)}</span>
-                {longest.days ? won(longest.total, true) : '-'}
-              </div>
-            ))}
-          </details>
-        </div>
-        <div>
-          <h3>원금과 비교</h3>
-          <div className="row">
-            <span>원금 미만 {amount(below)}일 ({percent(below)})</span>
-            <span>원금 초과 {amount(above)}일 ({percent(above)})</span>
-          </div>
-          <div className="row"><span>원금과 같은 날</span>{amount(days - above - below)}일</div>
-          <h3>최대 낙폭과 회복</h3>
-          <div className="row">
-            <span>고점에서 저점까지</span>{drop ? amount(drop.low - drop.start) + '일' : '-'}
-          </div>
-          {drop && <small>{date(drop.start)} ~ {date(drop.low)}</small>}
-          <div className="row">
-            <span>저점에서 회복까지</span>
-            {!drop ? '-' : drop.end < 0 ? '미회복 · ' + amount(drop.days) + '일 경과' : amount(drop.days) + '일'}
-          </div>
-          {drop && drop.end >= 0 && <small>{date(drop.low)} ~ {date(drop.end)}</small>}
-        </div>
-        <div>
-          <h3>주식 보유</h3>
-          <div className="row">
-            <span>보유 {amount(held.days)}일 ({percent(held.days)})</span>
-            <span>현금만 {amount(days - held.days)}일 ({percent(days - held.days)})</span>
-          </div>
-          <div className="holding-track"><i style={{ width: held.days / days * 100 + '%' }} /></div>
-          <div className="row">
-            <span>평균 보유 기간</span>
-            {period ? amount(Math.round(period.average * 10) / 10) + '일' : '-'}
-          </div>
-          {period && <div className="row"><span>최단 {amount(period.min)}일</span>최장 {amount(period.max)}일</div>}
-          {held.ongoing > 0 && <div className="row"><span>마지막 거래일 기준 보유 중</span>{amount(held.ongoing)}일</div>}
-        </div>
-        <div>
-          <h3>체결가 범위와 평균</h3>
-          <div className="value-ranges">
-            <ValueRange label={'매수 ' + amount(buy.count) + '회'} range={buy.range} />
-            <ValueRange label={'매도 ' + amount(sell.count) + '회'} range={sell.range} />
-          </div>
-          <div className="row">
-            <span>평균 매수가 {buy.range ? won(buy.range.value) : '-'}</span>
-            <span>평균 매도가 {sell.range ? won(sell.range.value) : '-'}</span>
-          </div>
-        </div>
+      <div className={styles['holding-track']}><i style={{ width: days ? held.days / days * 100 + '%' : '0%' }} /></div>
+      <div className={styles.row}>
+        <span>평균 보유 기간</span>
+        {averageDays(period?.average)}
       </div>
-    </section>
+      {period && <div className={styles.row}><span>최단 {amount(period.min)}일</span>최장 {amount(period.max)}일</div>}
+      {held.ongoing > 0 && <div className={styles.row}><span>마지막 거래일 기준 보유 중</span>{amount(held.ongoing)}일</div>}
+    </>
+  )
+}
+
+function ExecutionPrices({ buy, sell }: Pick<Stats, 'buy' | 'sell'>) {
+  return (
+    <>
+      <div className={styles['value-ranges']}>
+        <ValueRange label={'매수 ' + amount(buy.count) + '회'} format={format.executionPrice} range={buy.range} />
+        <ValueRange label={'매도 ' + amount(sell.count) + '회'} format={format.executionPrice} range={sell.range} />
+      </div>
+      <div className={styles.row}>
+        <span>평균 매수가 {moneyText(buy.range?.value, format.executionPrice)}</span>
+        <span>평균 매도가 {moneyText(sell.range?.value, format.executionPrice)}</span>
+      </div>
+    </>
   )
 }

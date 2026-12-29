@@ -1,0 +1,9 @@
+.ranges {
+  composes: value-ranges from '../value-ranges.module.css';
+}
+@container (max-width: 330px) {
+  .ranges {
+    --range-column-gap: 5px;
+    --range-track-min: 24px;
+  }
+}

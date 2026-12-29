@@ -1,0 +1,10 @@
+id: steady-s3d-transitions-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\btestTransitions\b|vitest-browser-react|vitest/browser|\bbehavior\s*:\s*\{\s*initial\s*:'
+content: content.md

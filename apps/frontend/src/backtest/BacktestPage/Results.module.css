@@ -1,0 +1,18 @@
+@media (min-width: 961px) {
+  .valuation {
+    grid-area: 3 / 1;
+  }
+  .trade-summary {
+    grid-column: 2 / -1;
+  }
+}
+.message {
+  justify-content: center;
+  gap: 18px;
+  font-size: var(--font-s);
+  color: var(--s3d-comp-page-description-fg);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}

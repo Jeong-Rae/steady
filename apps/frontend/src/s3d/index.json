@@ -1,5 +1,15 @@
 [
   {
+    "name": "Badge",
+    "category": "atoms",
+    "path": "s3d/Badge",
+    "keywords": [
+      "배지",
+      "강조"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Button",
     "category": "atoms",
     "path": "s3d/Button",
@@ -10,12 +20,43 @@
     "priority": "high"
   },
   {
+    "name": "Divider",
+    "category": "atoms",
+    "path": "s3d/Divider",
+    "keywords": [
+      "구분선",
+      "경계"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "LabeledDivider",
+    "category": "molecules",
+    "path": "s3d/LabeledDivider",
+    "keywords": [
+      "구분선",
+      "라벨",
+      "그룹"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Numeral",
     "category": "atoms",
     "path": "s3d/Numeral",
     "keywords": [
       "숫자",
       "금액"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "ScrollArea",
+    "category": "molecules",
+    "path": "s3d/ScrollArea",
+    "keywords": [
+      "스크롤",
+      "오버레이"
     ],
     "priority": "medium"
   },
@@ -36,6 +77,17 @@
     "keywords": [
       "목록",
       "선택"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "Text",
+    "category": "atoms",
+    "path": "s3d/Text",
+    "keywords": [
+      "텍스트",
+      "타이포그래피",
+      "글자 굵기"
     ],
     "priority": "medium"
   },

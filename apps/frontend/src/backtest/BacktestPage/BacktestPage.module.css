@@ -1,0 +1,11 @@
+.backtest {
+  display: grid;
+  grid-template-columns: clamp(300px, 28vw, 336px) minmax(0, 1fr) clamp(310px, 26vw, 400px);
+  gap: var(--space-m);
+  padding: var(--space-m) 0 32px;
+}
+@media (max-width: 960px) {
+  .backtest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

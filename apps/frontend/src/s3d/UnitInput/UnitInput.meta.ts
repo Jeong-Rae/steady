@@ -16,6 +16,19 @@ export default {
     onChange: { type: 'ChangeEventHandler<HTMLInputElement>', description: '입력 이벤트를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
+  behavior: {
+    initial: '빈 입력란',
+    states: {
+      '빈 입력란': '입력값 없이 단위만 보입니다.',
+      '전체 초점 표시': '입력란과 단위를 감싸는 테두리가 보입니다.',
+      '값 표시': '입력값과 단위가 함께 보입니다.',
+    },
+    transitions: [
+      { from: '빈 입력란', event: '초점 진입', to: '전체 초점 표시', condition: '강제 색상' },
+      { from: '빈 입력란', event: '숫자 입력', to: '값 표시', effect: '입력 이벤트 전달' },
+      { from: '값 표시', event: '숫자 입력', to: '값 표시', condition: '상위에서 value 유지', effect: '입력 이벤트 전달과 기존 값 유지' },
+    ],
+  } as const,
   relationships: {
     role: 'textbox / spinbutton',
     keyboardSupport: '숫자 키, 방향키',

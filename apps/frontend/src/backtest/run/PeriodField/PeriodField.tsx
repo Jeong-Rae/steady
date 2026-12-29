@@ -1,4 +1,5 @@
-import './PeriodField.css'
+import fieldStyles from '../field.module.css'
+import styles from './PeriodField.module.css'
 import { Numeral } from '~/Numeral'
 import controls from '~/control.module.css'
 import { pick } from 'es-toolkit'
@@ -19,20 +20,21 @@ function periodStart(end: string, months: number) {
 }
 
 type Dates = Pick<Conditions, 'start' | 'end'>
-type PeriodProps = { dates: Dates; update: (patch: Partial<Dates>) => void }
+type PeriodButtonProps = { dates: Dates; months: number; onStartChange: (start: string) => void }
 
-function PeriodButton({ dates, update, months }: PeriodProps & { months: number }) {
+function PeriodButton({ dates, onStartChange, months }: PeriodButtonProps) {
   const start = inDateRange(dates.end) ? periodStart(dates.end, months) : ''
+  const canApply = inDateRange(start)
+  const [duration, unit] = months < 12 ? [months, '개월'] : [months / 12, '년']
   return (
     <Button
       variant="weak"
-      disabled={!inDateRange(start)}
-      aria-pressed={inDateRange(start) && start === dates.start}
-      onClick={() => update({ start })}
+      disabled={!canApply}
+      pressed={canApply && start === dates.start}
+      onClick={() => onStartChange(start)}
     >
       <span>
-        <Numeral>{months < 12 ? months : months / 12}</Numeral>
-        {months < 12 ? '개월' : '년'}
+        <Numeral>{duration}</Numeral>{unit}
       </span>
     </Button>
   )
@@ -45,18 +47,18 @@ export function PeriodField() {
   const error = dateRangeError(dates)
   return (
     <>
-      <div className="field period">
+      <div className={styles.period}>
         <span>투자 기간</span>
-        <div className="presets">
+        <div className={styles.presets}>
           {[3, 6, 12, 36].map((months) => (
-            <PeriodButton key={months} months={months} dates={dates} update={update} />
+            <PeriodButton key={months} months={months} dates={dates} onStartChange={start => update({ start })} />
           ))}
         </div>
       </div>
       {(['start', 'end'] as const).map(key => {
         const invalid = error?.[key] ?? false
         return (
-          <label key={key} className="field">
+          <label key={key} className={styles.date}>
             {key === 'start' ? '시작일' : '종료일'}
             <input
               id={key}
@@ -73,7 +75,7 @@ export function PeriodField() {
           </label>
         )
       })}
-      {error && <p id="period-error" role="alert">{error.message}</p>}
+      {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}
     </>
   )
 }

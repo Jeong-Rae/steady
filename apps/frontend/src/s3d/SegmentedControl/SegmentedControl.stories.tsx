@@ -17,19 +17,26 @@ export default {
   },
 }
 
-export const Chart: StoryObj<typeof SegmentedControl> = {
+const tabs = (
+  <>
+    <SegmentedControl.List aria-label="차트 선택">
+      <SegmentedControl.Item value="equity">자산 추이</SegmentedControl.Item>
+      <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
+    </SegmentedControl.List>
+    <SegmentedControl.Content value="equity">평가 자산 10,000,000원</SegmentedControl.Content>
+    <SegmentedControl.Content value="price">종가 70,000원</SegmentedControl.Content>
+  </>
+)
+
+export const Chart: StoryObj<{ value: string }> = {
   args: { value: 'equity' },
-  render(args) {
+  render({ value }) {
     const [, updateArgs] = useArgs()
-    return (
-      <SegmentedControl {...args} onChange={value => updateArgs({ value })}>
-        <SegmentedControl.List aria-label="차트 선택">
-          <SegmentedControl.Item value="equity">자산 추이</SegmentedControl.Item>
-          <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
-        </SegmentedControl.List>
-        <SegmentedControl.Content value="equity">평가 자산 10,000,000원</SegmentedControl.Content>
-        <SegmentedControl.Content value="price">종가 70,000원</SegmentedControl.Content>
-      </SegmentedControl>
-    )
+    return <SegmentedControl value={value} onChange={value => updateArgs({ value })}>{tabs}</SegmentedControl>
   },
+}
+
+export const Uncontrolled: StoryObj<typeof SegmentedControl> = {
+  args: { defaultValue: 'price', children: tabs },
+  parameters: { controls: { disable: true } },
 }

@@ -23,6 +23,17 @@ export interface ComponentMeta<C extends ElementType = never> {
   }
   props: [C] extends [never] ? Record<string, Prop> : Partial<Record<PropName<C>, Prop>>
   variants: { axes: Record<string, readonly string[]>; purpose: Record<string, string> }
+  behavior: {
+    initial: string
+    states: Record<string, string>
+    transitions: readonly {
+      from: string
+      event: string
+      to: string
+      condition?: string
+      effect?: string
+    }[]
+  }
   relationships: { role: string; keyboardSupport: string; screenReader: string; triggers: string[] }
   tokens: { color: Record<string, string> }
   aiHints: {

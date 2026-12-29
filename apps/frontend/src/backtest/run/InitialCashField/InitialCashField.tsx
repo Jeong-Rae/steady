@@ -1,4 +1,5 @@
-import './InitialCashField.css'
+import fieldStyles from '../field.module.css'
+import styles from './InitialCashField.module.css'
 import { useBooleanState } from 'react-simplikit'
 import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
@@ -22,9 +23,10 @@ export function InitialCashField() {
   }
 
   return (
-    <label className="field cash">
+    <label className={styles.cash}>
       초기 투자금
       <UnitInput
+        className={fieldStyles.number}
         id="initialCash"
         unit="원"
         required
@@ -32,7 +34,7 @@ export function InitialCashField() {
         value={cash ? displayCash : ''}
         onChange={(event) => editCash(event.target.value)}
       />
-      <small>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 원</small>
+      <small className={styles.hint}>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 원</small>
     </label>
   )
 }

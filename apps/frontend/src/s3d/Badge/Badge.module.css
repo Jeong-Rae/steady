@@ -1,0 +1,9 @@
+.badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius-l);
+  background: var(--s3d-comp-badge-bg);
+  color: var(--s3d-comp-badge-fg);
+  overflow-wrap: anywhere;
+}

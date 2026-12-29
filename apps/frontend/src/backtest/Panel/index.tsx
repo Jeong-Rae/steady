@@ -1,0 +1,24 @@
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { Text } from '~/Text'
+import styles from './Panel.module.css'
+
+type PanelProps = ComponentPropsWithoutRef<'section'> & {
+  as?: 'section' | 'aside'
+  title: string
+  actions?: ReactNode
+  children: ReactNode
+}
+
+export function Panel({ as: Container = 'section', className = '', title, actions, children, ...props }: PanelProps) {
+  return (
+    <Container className={`panel ${styles.panel} ${className}`} aria-label={title} {...props}>
+      <div className={`row ${styles.heading}`}>
+        <Text as="h2" size="s" weight="semibold">
+          {title}
+        </Text>
+        {actions}
+      </div>
+      {children}
+    </Container>
+  )
+}

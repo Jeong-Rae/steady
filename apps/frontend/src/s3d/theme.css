@@ -174,6 +174,11 @@
   --s3d-comp-button-brand-ghost-bg-hover: var(--s3d-sem-bg-brand-weak);
   --s3d-comp-button-brand-ghost-bg-pressed: var(--s3d-sem-bg-brand-weak-pressed);
   --s3d-comp-button-brand-ghost-fg: var(--s3d-sem-fg-brand);
+  --s3d-comp-badge-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-badge-fg: var(--s3d-sem-fg-on-neutral-weak);
+  --s3d-comp-divider-stroke: var(--s3d-sem-stroke-neutral-subtle);
+  --s3d-comp-labeleddivider-fg: var(--s3d-sem-fg-neutral-muted);
+
   --s3d-comp-form-bg: var(--s3d-sem-bg-surface);
   --s3d-comp-form-fg: var(--s3d-sem-fg-neutral);
   --s3d-comp-form-stroke: var(--s3d-sem-stroke-neutral-weak);
@@ -213,7 +218,7 @@
   --s3d-comp-stock-bg: var(--s3d-sem-bg-neutral-weak);
   --s3d-comp-stock-logo-bg: var(--s3d-sem-bg-samsung);
   --s3d-comp-stock-fg: var(--s3d-sem-fg-on-brand-solid);
-  --s3d-comp-trades-count-fg: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-scrollarea-thumb: var(--s3d-sem-fg-neutral-muted);
   --s3d-comp-trades-bg-hover: var(--s3d-sem-bg-neutral-weak);
   --s3d-comp-badge-buy-fg: var(--s3d-sem-fg-market-up);
   --s3d-comp-badge-sell-fg: var(--s3d-sem-fg-market-down);

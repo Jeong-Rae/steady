@@ -1,0 +1,37 @@
+.trades {
+  --font-s: 13px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: 0;
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+    flex: 1;
+  }
+  [role='tabpanel'] {
+    flex: 1 0 0;
+    min-height: calc(6 * var(--height-m));
+    overflow: hidden;
+    margin-inline: calc(1px - var(--space-m));
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    scrollbar-width: thin;
+    outline-offset: -3px;
+  }
+  @media (max-width: 960px) {
+    [role='tabpanel'] {
+      flex-basis: auto;
+      min-height: 0;
+      max-height: calc(9 * var(--height-m));
+    }
+  }
+}
+
+.empty {
+  text-align: center;
+  padding: var(--space-xl);
+  color: var(--s3d-comp-page-caption-fg);
+  font-size: var(--font-s);
+}

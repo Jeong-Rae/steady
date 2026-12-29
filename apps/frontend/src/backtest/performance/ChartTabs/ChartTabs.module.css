@@ -1,0 +1,87 @@
+.value-ranges {
+  composes: ranges from '../chart-ranges.module.css';
+}
+.chart {
+  composes: chart from '../chart-viewport.module.css';
+}
+
+.performance-chart {
+  container-type: inline-size;
+  min-width: 0;
+  padding-bottom: var(--space-s);
+  .chart-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 360px) auto;
+    gap: 0 var(--space-m);
+    .value-ranges {
+      row-gap: 0;
+    }
+  }
+  @container (max-width: 500px) {
+    .chart-title {
+      grid-template-columns: auto auto;
+      padding-block: var(--space-xs) var(--space-s);
+      row-gap: var(--space-xs);
+      .value-ranges {
+        grid-area: 2 / 1 / 3 / -1;
+      }
+      h2 { justify-self: start; }
+      button { justify-self: end; }
+    }
+  }
+  &,
+  .chart-area,
+  [role='tabpanel']:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-area,
+  [role='tabpanel']:not([hidden]) {
+    flex: 1;
+  }
+  [role='tabpanel']:not([hidden]) {
+    margin-inline: -4px;
+    padding: 0 var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--s3d-comp-panel-bg);
+  }
+  .chart-head {
+    justify-content: flex-start;
+    margin-top: var(--space-s);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  /* 차트를 불러오는 동안에도 선택한 거래일 정보가 들어갈 높이를 유지합니다. */
+  .chart[aria-busy] {
+    font-size: 14px;
+    margin-top: calc(2 * var(--space-m) + 1lh);
+  }
+  @container (max-width: 440px) {
+    .chart[aria-busy] {
+      font-size: var(--font-xs);
+      margin-top: calc(2 * var(--space-m) + 2lh + 6px);
+    }
+  }
+  .attribution {
+    color: var(--s3d-comp-page-caption-fg);
+    font-weight: 500;
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+  .attribution a {
+    color: inherit;
+  }
+}
+
+.performance-chart.enlarged {
+  position: fixed;
+  z-index: 2;
+  inset: 3dvh 3vw;
+  overflow: auto;
+  background: var(--s3d-comp-dialog-bg);
+  .chart-title {
+    padding-bottom: var(--space-s);
+    border-bottom: 1px solid var(--s3d-comp-panel-stroke);
+  }
+}
