@@ -4,14 +4,13 @@ import { Money } from '../../Money'
 import { Percentage } from '../../Percentage'
 import { Text } from '~/Text'
 import styles from './Valuation.module.css'
-import type { Conditions } from '../../conditions'
 import { format } from '../../format'
 import type { Result } from '../../result'
 
-type ValuationProps = { className?: string; request: Conditions; result: Result | undefined; pending: boolean }
+type ValuationProps = { className?: string; initialCash: number; result: Result | undefined; pending: boolean }
 
-export function Valuation({ className = '', request, result, pending }: ValuationProps) {
-  const profit = result && result.finalEquity - request.initialCash
+export function Valuation({ className = '', initialCash, result, pending }: ValuationProps) {
+  const profit = result && result.finalEquity - initialCash
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
     <Panel className={`${styles.summary} ${className}`} title="평가가치">
@@ -25,13 +24,13 @@ export function Valuation({ className = '', request, result, pending }: Valuatio
   )
 }
 
-type ValuationItemProps = { label: string; className?: string; children: ReactNode }
+type ValuationItemProps = { label: string; direction?: Direction; children: ReactNode }
 
-function ValuationItem({ label, className, children }: ValuationItemProps) {
+function ValuationItem({ label, direction, children }: ValuationItemProps) {
   return (
     <div>
       <Text as="dt" size="s" weight="medium">{label}</Text>
-      <Text as="dd" size="xl" weight="bold" className={className}>{children}</Text>
+      <Text as="dd" size="xl" weight="bold" className={direction}>{children}</Text>
     </div>
   )
 }
@@ -44,7 +43,7 @@ type DrawdownProps = { depth: number | undefined }
 
 function InvestmentProfit({ value, direction }: ProfitProps) {
   return (
-    <ValuationItem label="투자 손익" className={direction}>
+    <ValuationItem label="투자 손익" direction={direction}>
       <Money value={value} format={format.profit} unitClassName={styles.unit} />
     </ValuationItem>
   )
@@ -52,7 +51,7 @@ function InvestmentProfit({ value, direction }: ProfitProps) {
 
 function CumulativeReturn({ ratio, direction }: ReturnProps) {
   return (
-    <ValuationItem label="누적 수익률" className={direction}>
+    <ValuationItem label="누적 수익률" direction={direction}>
       <Percentage ratio={ratio} format={format.returnRate} />
     </ValuationItem>
   )
@@ -69,7 +68,7 @@ function Equity({ value, pending }: EquityProps) {
 function MaxDrawdown({ depth }: DrawdownProps) {
   const ratio = depth == null ? undefined : -depth
   return (
-    <ValuationItem label="최대 낙폭 (MDD)" className={depth ? 'down' : 'flat'}>
+    <ValuationItem label="최대 낙폭 (MDD)" direction={depth ? 'down' : 'flat'}>
       <Percentage ratio={ratio} format={format.drawdown} />
     </ValuationItem>
   )

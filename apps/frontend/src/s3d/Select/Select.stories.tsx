@@ -16,7 +16,7 @@ export default {
   },
 }
 
-export const Sort: StoryObj<typeof Select> = {
+export const Sort: StoryObj<typeof Select<'recent' | 'oldest'>> = {
   args: {
     label: '정렬',
     value: 'recent',
@@ -27,4 +27,9 @@ export const Sort: StoryObj<typeof Select> = {
     const [, updateArgs] = useArgs()
     return <Select {...args} onChange={value => updateArgs({ value })} />
   },
+}
+
+export const IconSort: typeof Sort = {
+  ...Sort,
+  args: { ...Sort.args, icons: { recent: '↓', oldest: '↑' } },
 }

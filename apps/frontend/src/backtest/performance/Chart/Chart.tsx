@@ -31,16 +31,16 @@ function axisAmount(value: number) {
 
 type Props = {
   result: Result
-  initial: number
+  initialCash: number
   mode: Mode
   cursor: number | undefined
-  setCursor: (index: number) => void
+  onCursorChange: (index: number) => void
 }
 
-export default function Chart({ result, initial, mode, cursor, setCursor }: Props) {
+export default function Chart({ result, initialCash, mode, cursor, onCursorChange }: Props) {
   const inspect = useRef<(index: number) => void>(undefined)
   const exploring = useRef(false)
-  const data = useMemo(() => chartData(result, initial, mode), [result, initial, mode])
+  const data = useMemo(() => chartData(result, initialCash, mode), [result, initialCash, mode])
   const last = data.length - 1
   const index = Math.min(cursor ?? last, last)
   const day = data[index]
@@ -87,7 +87,7 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
           const baseline = chart.addSeries(BaselineSeries, {
             ...lineOptions,
             ...colors(),
-            baseValue: { type: 'price', price: initial },
+            baseValue: { type: 'price', price: initialCash },
             topFillColor2: 'transparent',
             bottomFillColor1: 'transparent',
           })
@@ -118,25 +118,25 @@ export default function Chart({ result, initial, mode, cursor, setCursor }: Prop
     }
     if (!stock) {
       series.createPriceLine({
-        price: initial, color: color('label-fg'), lineStyle: LineStyle.Dashed,
+        price: initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
       })
     }
     chart.timeScale().fitContent()
     chart.subscribeCrosshairMove(({ logical, sourceEvent }) => {
       // 메뉴가 닫히면서 포인터 아래에 차트가 나타날 때는 선택한 거래일을 유지합니다.
-      if (sourceEvent && exploring.current && logical != null && data[logical]) setCursor(logical)
+      if (sourceEvent && exploring.current && logical != null && data[logical]) onCursorChange(logical)
     })
     inspect.current = (i) => {
       const day = data[i]
-      setCursor(i)
+      onCursorChange(i)
       chart.setCrosshairPosition(day.value, day.time, series)
     }
     return () => {
       observer.disconnect()
       chart.remove()
     }
-  }, [data, initial, mode, stock, setCursor])
+  }, [data, initialCash, mode, stock, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     let next: number

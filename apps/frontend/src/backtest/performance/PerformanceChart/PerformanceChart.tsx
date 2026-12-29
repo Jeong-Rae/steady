@@ -13,23 +13,23 @@ import type { Result } from '../../result'
 type PerformanceChartProps = { request: Conditions; result: Result | undefined; children: ReactNode }
 
 export function PerformanceChart({ request, result, children }: PerformanceChartProps) {
-  const initial = request.initialCash
+  const initialCash = request.initialCash
   const [cursor, setCursor] = useState<number>()
   const ranges = useMemo(() => {
     if (!result) return
     const assets = result.series.map(day => day.equity)
-    const profits = assets.map((_, index) => dailyProfit(result.series, index, initial))
+    const profits = assets.map((_, index) => dailyProfit(result.series, index, initialCash))
     return {
       assets: { min: Math.min(...assets), max: Math.max(...assets) },
       profits: { min: Math.min(...profits), max: Math.max(...profits) },
     }
-  }, [result, initial])
+  }, [result, initialCash])
   const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)
   const indicators = (
     <>
       <ValueRange label="자산 범위" format={format.assetRange} range={result && ranges && { ...ranges.assets, value: result.series[index].equity }} />
-      <ValueRange label="일일 손익 범위" format={format.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initial) }} />
+      <ValueRange label="일일 손익 범위" format={format.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash) }} />
     </>
   )
   return (
@@ -37,7 +37,7 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
       <section className={styles['instrument-header']} aria-label="종목 정보">
         <div>
           <h2>
-            삼성전자 <Text as="small" size="xs" weight="medium" className="numeral">{request.symbol}</Text>
+            삼성전자 <Text as="small" size="xs" weight="medium"><Numeral>{request.symbol}</Numeral></Text>
           </h2>
           <section className={styles.criteria} aria-label="실행 조건">
             <Text as="div" size="xs" weight="medium">
@@ -54,7 +54,7 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
         </div>
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
-      <ChartTabs result={result} initial={initial} cursor={cursor} setCursor={setCursor} indicators={indicators}>
+      <ChartTabs result={result} initialCash={initialCash} cursor={cursor} onCursorChange={setCursor} indicators={indicators}>
         {children}
       </ChartTabs>
     </>

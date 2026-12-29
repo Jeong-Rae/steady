@@ -6,12 +6,12 @@ import { summarizeTrades } from '../summarizeTrades'
 import styles from './TradeSummary.module.css'
 
 type Stats = ReturnType<typeof summarizeTrades>
-type TradeSummaryProps = { className?: string; result: Result | undefined; initial: number }
+type TradeSummaryProps = { className?: string; result: Result | undefined; initialCash: number }
 
-export function TradeSummary({ className = '', result, initial }: TradeSummaryProps) {
+export function TradeSummary({ className = '', result, initialCash }: TradeSummaryProps) {
   const stats = result && {
-    ...summarizeTrades(result, initial),
-    date: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
+    ...summarizeTrades(result, initialCash),
+    formatTradingDate: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
   return (
     <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
@@ -21,13 +21,13 @@ export function TradeSummary({ className = '', result, initial }: TradeSummaryPr
             일별 손익
             {stats && <small>{amount(stats.days)}거래일 중 보합 {amount(stats.flat)}일</small>}
           </h3>
-          {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} date={stats.date} />}
+          {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} />}
         </div>
         <div>
           <h3>원금과 비교</h3>
           {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
           <h3>최대 낙폭과 회복</h3>
-          {stats && <Drawdown drop={stats.drop} date={stats.date} />}
+          {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}
         </div>
         <div>
           <h3>주식 보유</h3>
@@ -46,9 +46,9 @@ function percent(count: number, days: number) {
   return percentageText(days ? count / days : undefined, { format: format.dayShare })
 }
 
-type TradingDate = { date: (index: number) => string }
+type TradingDate = { formatTradingDate: (index: number) => string }
 
-function DailyProfit({ loss, gain, days, date }: Pick<Stats, 'loss' | 'gain' | 'days'> & TradingDate) {
+function DailyProfit({ loss, gain, days, formatTradingDate }: Pick<Stats, 'loss' | 'gain' | 'days'> & TradingDate) {
   const streaks = [
     { label: '손실', longest: loss.longest },
     { label: '수익', longest: gain.longest },
@@ -59,16 +59,16 @@ function DailyProfit({ loss, gain, days, date }: Pick<Stats, 'loss' | 'gain' | '
         <div className={styles.comparison}>
           <span></span><span>손실 {percent(loss.days, days)}</span><span></span><span>수익 {percent(gain.days, days)}</span>
         </div>
-        <Comparison label="일수" left={loss.days} right={gain.days} />
-        <Comparison label="하루 평균" left={loss.average} right={gain.average} money />
-        <Comparison label="하루 최대" left={loss.extreme} right={gain.extreme} money />
-        <Comparison label="최장 연속" left={loss.longest.days} right={gain.longest.days} />
+        <Comparison label="일수" left={loss.days} right={gain.days} metric="days" />
+        <Comparison label="하루 평균" left={loss.average} right={gain.average} metric="profit" />
+        <Comparison label="하루 최대" left={loss.extreme} right={gain.extreme} metric="profit" />
+        <Comparison label="최장 연속" left={loss.longest.days} right={gain.longest.days} metric="days" />
       </div>
       <details open>
         <summary>연속 손익 구간</summary>
         {streaks.map(({ label, longest }) => (
           <div className={styles.row} key={label}>
-            <span>{label} {longest.days > 0 && date(longest.start) + ' ~ ' + date(longest.end)}</span>
+            <span>{label} {longest.days > 0 && formatTradingDate(longest.start) + ' ~ ' + formatTradingDate(longest.end)}</span>
             {longest.days ? moneyText(longest.total, format.dailyProfit) : '-'}
           </div>
         ))}
@@ -77,12 +77,12 @@ function DailyProfit({ loss, gain, days, date }: Pick<Stats, 'loss' | 'gain' | '
   )
 }
 
-function Comparison({ label, left, right, money = false }: {
-  label: string; left?: number; right?: number; money?: boolean
+function Comparison({ label, left, right, metric }: {
+  label: string; left?: number; right?: number; metric: 'profit' | 'days'
 }) {
   const max = Math.max(Math.abs(left ?? 0), right ?? 0, 1)
   const width = (n = 0) => Math.abs(n) / max * 50 + '%'
-  const display = (n?: number) => n == null ? '-' : money ? moneyText(n, format.dailyProfit) : amount(n) + '일'
+  const display = (n?: number) => n == null ? '-' : metric === 'profit' ? moneyText(n, format.dailyProfit) : amount(n) + '일'
   return (
     <div className={styles.comparison}>
       <span>{label}</span>
@@ -108,7 +108,7 @@ function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'abov
   )
 }
 
-function Drawdown({ drop, date }: Pick<Stats, 'drop'> & TradingDate) {
+function Drawdown({ drop, formatTradingDate }: Pick<Stats, 'drop'> & TradingDate) {
   const recovery = !drop ? '-' : drop.end < 0
     ? '미회복 · ' + amount(drop.days) + '일 경과'
     : amount(drop.days) + '일'
@@ -117,12 +117,12 @@ function Drawdown({ drop, date }: Pick<Stats, 'drop'> & TradingDate) {
       <div className={styles.row}>
         <span>고점에서 저점까지</span>{drop ? amount(drop.low - drop.start) + '일' : '-'}
       </div>
-      {drop && <small>{date(drop.start)} ~ {date(drop.low)}</small>}
+      {drop && <small>{formatTradingDate(drop.start)} ~ {formatTradingDate(drop.low)}</small>}
       <div className={styles.row}>
         <span>저점에서 회복까지</span>
         {recovery}
       </div>
-      {drop && drop.end >= 0 && <small>{date(drop.low)} ~ {date(drop.end)}</small>}
+      {drop && drop.end >= 0 && <small>{formatTradingDate(drop.low)} ~ {formatTradingDate(drop.end)}</small>}
     </>
   )
 }

@@ -6,9 +6,15 @@ const docs = documentation(meta)
 export default {
   component: Button,
   ...docs,
-  argTypes: { ...docs.argTypes, asChild: { control: false } },
+  argTypes: {
+    ...docs.argTypes,
+    asChild: { control: false },
+    pressed: { ...docs.argTypes.pressed, if: { arg: 'variant', eq: 'weak' } },
+    'aria-pressed': { control: false },
+  },
 }
 
 export const Primary = { args: { variant: 'fill', children: '실행', disabled: false } }
 export const Secondary = { args: { variant: 'weak', children: '다시 시도' } }
+export const Selected = { args: { variant: 'weak', pressed: true, children: '3개월' } }
 export const Toolbar = { args: { variant: 'ghost', children: '초기화' } }

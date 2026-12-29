@@ -20,16 +20,16 @@ function periodStart(end: string, months: number) {
 }
 
 type Dates = Pick<Conditions, 'start' | 'end'>
-type PeriodProps = { dates: Dates; update: (patch: Partial<Dates>) => void }
+type PeriodButtonProps = { dates: Dates; months: number; onStartChange: (start: string) => void }
 
-function PeriodButton({ dates, update, months }: PeriodProps & { months: number }) {
+function PeriodButton({ dates, onStartChange, months }: PeriodButtonProps) {
   const start = inDateRange(dates.end) ? periodStart(dates.end, months) : ''
   return (
     <Button
       variant="weak"
       disabled={!inDateRange(start)}
-      aria-pressed={inDateRange(start) && start === dates.start}
-      onClick={() => update({ start })}
+      pressed={inDateRange(start) && start === dates.start}
+      onClick={() => onStartChange(start)}
     >
       <span>
         <Numeral>{months < 12 ? months : months / 12}</Numeral>
@@ -50,7 +50,7 @@ export function PeriodField() {
         <span>투자 기간</span>
         <div className={styles.presets}>
           {[3, 6, 12, 36].map((months) => (
-            <PeriodButton key={months} months={months} dates={dates} update={update} />
+            <PeriodButton key={months} months={months} dates={dates} onStartChange={start => update({ start })} />
           ))}
         </div>
       </div>

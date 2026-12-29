@@ -2,7 +2,7 @@ import styles from './ChartTabs.module.css'
 import { Panel } from '../../Panel'
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
-import { lazy, useState, type MouseEvent, type ReactNode } from 'react'
+import { lazy, useState, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
@@ -59,9 +59,9 @@ const icons = mapValues(shapes, shape => (
 type ChartBodyProps = {
   result: Result | undefined
   children: ReactNode
-  initial: number
+  initialCash: number
   cursor: number | undefined
-  setCursor: (index: number) => void
+  onCursorChange: (index: number) => void
 }
 
 export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicators: ReactNode }) {
@@ -74,10 +74,10 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
     overlay.open(({ isOpen, unmount }) => (
       <ExpandedChartDialog
         open={isOpen}
-        close={unmount}
+        onClose={unmount}
         trigger={currentTarget}
-        setChartTarget={setChartTarget}
-        setRangeTarget={setRangeTarget}
+        chartRef={setChartTarget}
+        rangeRef={setRangeTarget}
       />
     ))
   }
@@ -116,13 +116,13 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
   )
 }
 
-function ChartBody({ result, children, mode, initial, cursor, setCursor }: ChartBodyProps & { mode: Mode }) {
+function ChartBody({ result, children, mode, initialCash, cursor, onCursorChange }: ChartBodyProps & { mode: Mode }) {
   if (!result) return <div className={styles.chart}>{children}</div>
 
   return (
     <ErrorBoundary fallback={<div className={styles.chart} role="alert">차트를 표시할 수 없어요.</div>}>
       <Suspense fallback={<div className={styles.chart} aria-busy="true" />}>
-        <Chart mode={mode} result={result} initial={initial} cursor={cursor} setCursor={setCursor} />
+        <Chart mode={mode} result={result} initialCash={initialCash} cursor={cursor} onCursorChange={onCursorChange} />
       </Suspense>
     </ErrorBoundary>
   )
@@ -130,15 +130,15 @@ function ChartBody({ result, children, mode, initial, cursor, setCursor }: Chart
 
 type ExpandedChartDialogProps = {
   open: boolean
-  close: () => void
+  onClose: () => void
   trigger: HTMLButtonElement
-  setChartTarget: (node: HTMLDivElement | null) => void
-  setRangeTarget: (node: HTMLDivElement | null) => void
+  chartRef: Ref<HTMLDivElement>
+  rangeRef: Ref<HTMLDivElement>
 }
 
-function ExpandedChartDialog({ open, close, trigger, setChartTarget, setRangeTarget }: ExpandedChartDialogProps) {
+function ExpandedChartDialog({ open, onClose, trigger, chartRef, rangeRef }: ExpandedChartDialogProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={close}>
+    <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal container={portalContainer(trigger)}>
         <Dialog.Overlay className={styles['chart-overlay']} />
         <Dialog.Content
@@ -151,12 +151,12 @@ function ExpandedChartDialog({ open, close, trigger, setChartTarget, setRangeTar
         >
           <div className={`row ${styles['chart-title']}`}>
             <Dialog.Title>삼성전자</Dialog.Title>
-            <div className={styles['value-ranges']} ref={setRangeTarget} />
+            <div className={styles['value-ranges']} ref={rangeRef} />
             <Dialog.Close asChild>
               <Button>차트 축소</Button>
             </Dialog.Close>
           </div>
-          <div className={styles['chart-area']} ref={setChartTarget} />
+          <div className={styles['chart-area']} ref={chartRef} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -1,4 +1,5 @@
 import fieldStyles from '../field.module.css'
+import { Numeral } from '~/Numeral'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
@@ -15,7 +16,7 @@ import { RunBacktestButton } from '../RunBacktestButton'
 
 type SettingsProps = {
   pending: boolean
-  run: (value: Conditions) => void
+  onRun: (value: Conditions) => void
   ref: Ref<(action: EditAction) => void>
 }
 
@@ -28,7 +29,8 @@ const targets: Record<EditAction, string> = {
   CHECK_SETTINGS: '[role="combobox"]',
 }
 
-export function Settings({ pending, run, ref }: SettingsProps) {
+export function Settings({ pending, onRun, ref }: SettingsProps) {
+  const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
   const [store] = useState(createDraft)
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
@@ -44,7 +46,7 @@ export function Settings({ pending, run, ref }: SettingsProps) {
   function submit() {
     const draft = store.getState()
     if (pending || invalidDraft(draft)) return
-    run(requestConditions(draft))
+    onRun(requestConditions(draft))
     collapse()
     if (expanded) window.scrollTo(0, 0)
   }
@@ -53,22 +55,22 @@ export function Settings({ pending, run, ref }: SettingsProps) {
     <DraftContext value={store}>
       <Panel
         as="aside"
-        className={styles.settings}
+        className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
         title="백테스트 설정"
-        data-open={expanded}
         actions={
           <SettingsActions
-            reset={() => store.setState(store.getInitialState(), true)}
+            formId={formId}
+            onReset={() => store.setState(store.getInitialState(), true)}
             expanded={expanded}
-            toggle={toggle}
+            onToggle={toggle}
           />
         }
       >
-        <form ref={form} id="config" action={submit}>
+        <form ref={form} id={formId} action={submit}>
           <div className={fieldStyles.field}>
             <span>종목</span>
             <div className={styles.stock}>
-              <span className={styles.samsung}>SAMSUNG</span>삼성전자 <small className="numeral">005930</small>
+              <span className={styles.samsung}>SAMSUNG</span>삼성전자 <small><Numeral>005930</Numeral></small>
             </div>
           </div>
           <StrategyFields />
