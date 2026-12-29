@@ -7,21 +7,49 @@ type Split = { firstTradingDay: string, sharesPerOldShare: number, suspendedFrom
 export function adjust(directory: string, symbol: keyof typeof splits) {
   const source = readFileSync(resolve(directory, symbol + '.csv'), 'utf8')
   const [header, ...rows] = source.trimEnd().split(/\r?\n/)
+  if (header !== 'date,open,high,low,close,volume' || !rows.length) {
+    throw new Error(symbol + ' 원주가 CSV가 필요합니다.')
+  }
+  const output = adjustRows(rows, splits[symbol])
+  const target = resolve(directory, 'adjusted', symbol + '.csv')
+  writeFileSync(target, [header + ',sharesPerOldShare', ...output].join('\n') + '\n')
+  return target
+}
+
+function validDay(day: string) {
+  const date = new Date(day)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day
+}
+
+export function adjustRows(rows: string[], events: Split[]) {
   const end = rows.at(-1)!.split(',')[0]
-  const events: Split[] = splits[symbol].filter(event => event.firstTradingDay <= end)
-  const output = [header + ',sharesPerOldShare']
+  const dates = new Set<string>()
+  for (const { firstTradingDay, sharesPerOldShare, suspendedFrom } of events) {
+    if (!validDay(firstTradingDay) || dates.has(firstTradingDay)
+      || !Number.isSafeInteger(sharesPerOldShare) || sharesPerOldShare < 2
+      || (suspendedFrom !== undefined && (!validDay(suspendedFrom) || suspendedFrom >= firstTradingDay))) {
+      throw new Error('분할 이력을 확인하세요. ' + firstTradingDay)
+    }
+    dates.add(firstTradingDay)
+  }
+  const output: string[] = []
 
   for (const row of rows) {
     const [day, open, high, low, close, volume] = row.split(',')
-    const upcoming = events.filter(event => day < event.firstTradingDay)
-    if (upcoming.some(event => event.suspendedFrom && day >= event.suspendedFrom)) continue
+    const upcoming = events.filter(event => day < event.firstTradingDay && event.firstTradingDay <= end)
+    if (upcoming.some(event => event.suspendedFrom && day >= event.suspendedFrom)) {
+      if (BigInt(volume) !== 0n) throw new Error('거래정지 기간에 거래량이 있습니다. ' + day)
+      continue
+    }
 
     const factor = upcoming.reduce((value, event) => value * event.sharesPerOldShare, 1)
+    if (factor === 1) {
+      output.push(row + ',1')
+      continue
+    }
     const prices = [open, high, low, close].map(price => Number(price) / factor)
     output.push([day, ...prices, BigInt(volume) * BigInt(factor), factor].join(','))
   }
 
-  const target = resolve(directory, 'adjusted', symbol + '.csv')
-  writeFileSync(target, output.join('\n') + '\n')
-  return target
+  return output
 }

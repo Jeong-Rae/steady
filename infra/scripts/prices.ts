@@ -20,15 +20,21 @@ switch (process.argv[2]) {
       stdio: 'inherit',
     })
     break
-  case 'publish':
+  case 'adjust':
+  case 'publish': {
     mkdirSync(resolve(candidates, 'adjusted'), { recursive: true })
-    storage('cp', ...symbols.map(symbol => adjust(candidates, symbol)), remote)
+    const adjusted = symbols.map(symbol => adjust(candidates, symbol))
+    if (process.argv[2] === 'publish') {
+      storage('cp', ...symbols.map(symbol => resolve(candidates, symbol + '.csv')), bucket + '/prices/daily/')
+      storage('cp', ...adjusted, remote)
+    }
     break
+  }
   case 'pull':
     mkdirSync(local, { recursive: true })
     storage('cp', ...symbols.map(symbol => remote + symbol + '.csv'), local)
     break
   default:
-    console.error('prices.ts collect|publish|pull')
+    console.error('prices.ts collect|adjust|publish|pull')
     process.exitCode = 1
 }

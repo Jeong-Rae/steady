@@ -1,6 +1,6 @@
 # 기본 4종의 10년 일봉 공유
 
-**Cloud Storage에 게시한 CSV가 공유 시세의 기준입니다.** Git에는 인프라 코드만 둡니다. 원본 추적과 품질 검증은 추후 데이터 관리 작업으로 분리합니다.
+**Cloud Storage에 게시한 CSV가 공유 시세의 기준입니다.** Git에는 인프라 코드와 분할 이력을 둡니다. 원본 추적과 품질 검증은 추후 데이터 관리 작업으로 분리합니다.
 
 ## 로컬 개발
 
@@ -23,7 +23,18 @@ gcloud auth login --no-launch-browser
 ./infra/scripts/prices.ts publish
 ```
 
-`collect`는 각 시장의 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 적용한 CSV를 버킷에 게시합니다. [환산 기준](../docs/stock-splits.md)에 따라 거래정지일을 제외합니다. 하나의 파일마다 갱신되므로 게시가 끝난 뒤 내려받으세요.
+`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 원주가를 `prices/daily/`에, 환산본을 `prices/adjusted/`에 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
+
+## 분할 이력 갱신
+
+발행사 공시를 확인해 [분할 이력](splits.json)에 새 단위로 거래를 시작한 날(`firstTradingDay`), 기존 1주당 새 주식 수(`sharesPerOldShare`), 공시 링크(`source`)를 추가합니다. 거래정지가 있으면 시작일(`suspendedFrom`)도 기록합니다. 가격 급락만으로 분할을 등록하지 않습니다. [환산 기준](../docs/stock-splits.md)에 따라 정수 배율의 분할만 지원합니다.
+
+게시 전에 다음 명령으로 로컬에서 검증할 수 있습니다. `adjust`는 원주가에서 다시 계산해 `.prices/candidates/adjusted/`에 저장합니다. 같은 이력을 반복 적용해도 배율이 누적되지 않습니다.
+
+```sh
+node --test infra/scripts/splits.test.ts
+./infra/scripts/prices.ts adjust
+```
 
 ## 새 버킷과 권한 설정
 

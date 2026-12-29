@@ -98,7 +98,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 서울 기준 오늘까지 최근 5년을 조회합니다. 그보다 오래된 일봉은 보존합니다. 종목, 날짜, 가격, 거래량을 검증하고 기존 거래일이 빠지지 않았는지 확인한 뒤 [CSV](../apps/backend/engine/data/005930.csv)를 한 번에 교체합니다. 실패하면 기존 파일을 유지합니다. 공급처를 자동으로 전환하지 않습니다. 공급처에 따라 가격 보정 방식과 최신 거래일이 다를 수 있습니다.
 
-실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면의 날짜 입력 범위는 고정되어 있어 갱신한 최신 날짜를 선택하려면 [실행 조건](../apps/frontend/src/backtest/run/draft.ts)의 `lastDate`도 갱신해야 합니다.
+실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면의 날짜 입력 범위는 고정되어 있어 게시 후 [실행 조건](../apps/frontend/src/backtest/run/draft.ts)의 `firstDate`와 `lastDate`를 삼성전자 환산본의 첫 거래일과 마지막 거래일에 맞춥니다.
 
 Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise run backend:dev`로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 
