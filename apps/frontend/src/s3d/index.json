@@ -20,6 +20,16 @@
     "priority": "high"
   },
   {
+    "name": "DatePicker",
+    "category": "molecules",
+    "path": "s3d/DatePicker",
+    "keywords": [
+      "날짜",
+      "달력"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Divider",
     "category": "atoms",
     "path": "s3d/Divider",

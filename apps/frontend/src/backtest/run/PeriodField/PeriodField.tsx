@@ -1,7 +1,7 @@
 import fieldStyles from '../field.module.css'
 import styles from './PeriodField.module.css'
 import { Numeral } from '~/Numeral'
-import controls from '~/control.module.css'
+import { DatePicker } from '~/DatePicker'
 import { pick } from 'es-toolkit'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -56,23 +56,22 @@ export function PeriodField() {
         </div>
       </div>
       {(['start', 'end'] as const).map(key => {
+        const label = key === 'start' ? '시작일' : '종료일'
         const invalid = error?.[key] ?? false
         return (
-          <label key={key} className={styles.date}>
-            {key === 'start' ? '시작일' : '종료일'}
-            <input
+          <div key={key} className={fieldStyles.field}>
+            <label htmlFor={key}>{label}</label>
+            <DatePicker
               id={key}
-              className={controls.field}
-              type="date"
+              label={label}
               aria-invalid={invalid}
               aria-describedby={invalid ? 'period-error' : undefined}
-              required
               min={key === 'end' && inDateRange(dates.start) ? dates.start : firstDate}
               max={key === 'start' && inDateRange(dates.end) ? dates.end : lastDate}
               value={dates[key]}
-              onChange={e => update({ [key]: e.target.value })}
+              onChange={date => update({ [key]: date })}
             />
-          </label>
+          </div>
         )
       })}
       {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}

@@ -24,3 +24,17 @@ for (const width of [320, 379, 380, 381, 390, 960, 961, 1440]) {
     await investor.canChangeConditionsAtWidth(width)
   })
 }
+
+test('모바일에서는 시작일 달력이 화면 하단에 열린다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canOpenDateSheet(640)
+})
+
+for (const width of [768, 1280]) {
+  test(`${width}px에서는 달력 옆의 종료일을 누르면 팝오버가 닫히고 입력할 수 있다`, async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.canOpenDatePopover(width)
+  })
+}

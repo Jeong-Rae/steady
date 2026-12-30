@@ -1,0 +1,220 @@
+.field {
+  composes: field from '../control.module.css';
+  display: flex;
+  padding-right: 0;
+}
+.field:has(input[aria-invalid='true']):not(:focus-within) {
+  box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke-error);
+}
+.field input {
+  flex: 1;
+  outline: none;
+}
+.field button {
+  display: grid;
+  place-items: center;
+  width: var(--height-s);
+  color: var(--s3d-comp-datepicker-fg-muted);
+  border-radius: var(--radius-m);
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--s3d-comp-dialog-overlay-bg);
+}
+.calendar {
+  --row-height: 48px;
+  --date-size: 42px;
+  --grid-height: calc(7 * var(--row-height));
+  z-index: 2;
+  overflow: auto;
+  border-radius: var(--radius-xl);
+  color: var(--s3d-comp-form-fg);
+  background: var(--s3d-comp-dialog-bg);
+  font-size: var(--font-s);
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+}
+.actions button {
+  min-width: 76px;
+  min-height: var(--height-m);
+}
+.navigation {
+  display: grid;
+  grid-template-columns: 1fr repeat(2, var(--row-height));
+  height: var(--row-height);
+}
+.navigation > button {
+  font-size: var(--font-xl);
+  padding: 0;
+  color: inherit;
+}
+.navigation .month {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  justify-self: start;
+  font-size: var(--font-m);
+  font-weight: 700;
+}
+.month::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.month[aria-expanded='true']::after {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.wheels {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: var(--grid-height);
+  --row: 44px;
+}
+.wheels::before {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-l);
+  height: var(--row);
+  border-radius: var(--radius-m);
+  pointer-events: none;
+  background: var(--s3d-comp-datepicker-bg-current);
+}
+.wheel {
+  width: 124px;
+  height: calc(5 * var(--row));
+  padding-block: calc(2 * var(--row));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, black 40% 60%, transparent);
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+  cursor: pointer;
+}
+.wheel > div {
+  line-height: var(--row);
+  scroll-snap-align: center;
+  opacity: 0.4;
+}
+.wheel > [data-selected='true'] {
+  opacity: 1;
+}
+.wheel:focus-visible {
+  outline: none;
+}
+.wheel:focus-visible > [data-selected='true'] {
+  outline: 2px solid var(--s3d-comp-form-stroke-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-m);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: var(--row-height);
+  grid-auto-rows: 1fr;
+  height: var(--grid-height);
+  font-size: var(--font-m);
+  font-weight: 500;
+}
+.days > span {
+  align-self: center;
+  text-align: center;
+  font-size: var(--font-s);
+  color: var(--s3d-comp-datepicker-fg-muted);
+}
+.days button:enabled:is([data-weekday='0'], [data-weekday='6']) {
+  color: color-mix(in srgb, var(--s3d-comp-form-fg) 64%, transparent);
+}
+.days button {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+}
+.days button span {
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--date-size));
+  aspect-ratio: 1;
+  border-radius: var(--radius-m);
+}
+.days button:enabled:hover span,
+.field button:hover {
+  background: var(--s3d-comp-datepicker-bg-hover);
+}
+.days button[aria-pressed='true']:enabled span {
+  background: var(--s3d-comp-datepicker-bg-selected);
+  color: var(--s3d-comp-datepicker-fg-selected);
+  font-weight: 700;
+}
+.days button:focus-visible {
+  text-decoration: none;
+}
+.days button:focus-visible span,
+.field button:focus-visible {
+  outline: 2px solid var(--s3d-comp-form-stroke-focus);
+  text-decoration: none;
+}
+.sheet {
+  composes: calendar;
+  position: fixed;
+  inset: auto 0 0;
+  max-height: 100dvh;
+  padding: var(--space-l) var(--space-l) max(var(--space-xl), env(safe-area-inset-bottom));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+.popover {
+  composes: calendar;
+  --row-height: 36px;
+  --date-size: 30px;
+  --grid-height: 256px;
+  width: 280px;
+  border-radius: 14px;
+  max-height: calc(100dvh - 16px);
+  padding: var(--space-m);
+  box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke),
+    0 8px 32px var(--s3d-comp-datepicker-shadow-bg);
+
+  .navigation > button {
+    min-height: var(--row-height);
+    font-size: 21px;
+  }
+  .navigation .month {
+    font-size: var(--font-s);
+    font-weight: 650;
+  }
+  .days {
+    font-size: 13px;
+  }
+  .days > span {
+    font-size: var(--font-xs);
+  }
+  .wheels {
+    --row: 36px;
+  }
+  .wheel {
+    width: 100px;
+    font-size: 20px;
+  }
+  .actions button {
+    min-width: 60px;
+    min-height: 32px;
+    font-size: 13px;
+    border-radius: var(--radius-m);
+  }
+}
