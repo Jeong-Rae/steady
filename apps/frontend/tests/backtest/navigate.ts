@@ -53,9 +53,14 @@ export function navigate(page: Page) {
       await expect(start).toHaveAttribute('aria-expanded', 'true')
       const trigger = (await start.boundingBox())!
       const popover = (await dialog.boundingBox())!
-      const gap = Math.max(trigger.x - popover.x - popover.width, popover.x - trigger.x - trigger.width)
-      expect(gap).toBeGreaterThanOrEqual(0)
-      expect(gap).toBeLessThanOrEqual(12)
+      expect(popover).toMatchObject({ width: 280, height: 360 })
+      const horizontalGap = Math.max(trigger.x - popover.x - popover.width, popover.x - trigger.x - trigger.width)
+      const verticalGap = Math.max(trigger.y - popover.y - popover.height, popover.y - trigger.y - trigger.height)
+      expect(Math.max(horizontalGap, verticalGap)).toBeCloseTo(8, 0)
+
+      await dialog.getByRole('button', { name: '2025년 1월', exact: true }).click()
+      await expect(dialog.getByRole('spinbutton', { name: '연도' })).toBeVisible()
+      expect(await dialog.boundingBox()).toEqual(popover)
 
       const end = page.getByLabel('종료일', { exact: true })
       await end.click({ position: { x: 20, y: 16 } })

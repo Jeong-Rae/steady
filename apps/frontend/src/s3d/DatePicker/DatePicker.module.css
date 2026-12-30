@@ -150,7 +150,7 @@
 .days button {
   width: min(100%, 42px);
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: var(--radius-m);
 }
 .days button:enabled:hover,
 .field button:hover {
@@ -176,9 +176,70 @@
 }
 .popover {
   composes: calendar;
-  width: 340px;
+  width: 280px;
+  border-radius: 14px;
   max-height: calc(100dvh - 16px);
-  padding: var(--space-l);
+  padding: var(--space-m);
   box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke),
     0 8px 32px var(--s3d-comp-datepicker-shadow-bg);
+
+  .title {
+    font-size: var(--font-m);
+    line-height: 22px;
+  }
+  p {
+    margin: 0 0 6px;
+    font-size: var(--font-xs);
+    line-height: 18px;
+    letter-spacing: -0.04em;
+  }
+  .navigation {
+    grid-template-columns: 1fr repeat(2, 28px);
+    height: 28px;
+  }
+  .navigation > button {
+    min-height: 28px;
+    font-size: 21px;
+  }
+  .navigation .month {
+    gap: var(--space-s);
+    font-size: var(--font-s);
+    font-weight: 650;
+  }
+  .days,
+  .wheels {
+    margin-top: var(--space-xs);
+    --weekday-height: 22px;
+    --week-height: 32px;
+  }
+  .days {
+    grid-template-rows: var(--weekday-height) repeat(6, var(--week-height));
+    row-gap: 0;
+    font-weight: 500;
+  }
+  .days span {
+    line-height: var(--weekday-height);
+    font-size: 11px;
+  }
+  .days button {
+    width: 30px;
+    font-size: 13px;
+  }
+  .wheels {
+    height: calc(var(--weekday-height) + 6 * var(--week-height));
+    --row: 30px;
+  }
+  .wheel {
+    width: 84px;
+    font-size: 17px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .actions button {
+    min-width: 60px;
+    min-height: 32px;
+    font-size: 13px;
+    border-radius: var(--radius-m);
+  }
 }
