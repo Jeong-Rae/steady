@@ -25,6 +25,14 @@ class MoneyTest {
     }
 
     @Test
+    void 통화가_다른_금액으로_수익률을_구할_수_없다() {
+        var equity = new Dollar(100);
+
+
+        assertThatIllegalArgumentException().isThrownBy(() -> equity.returnSince(new Won(100)));
+    }
+
+    @Test
     void 잔액보다_큰_금액을_차감할_수_없다() {
         var balance = new Won(10);
 

@@ -8,6 +8,7 @@ import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
 import dev.steady.engine.domain.portfolio.Fill;
+import dev.steady.engine.domain.shared.InvalidBacktestException;
 import dev.steady.engine.domain.shared.money.Dollar;
 import java.math.BigDecimal;
 
@@ -29,10 +30,17 @@ record Investor(RunSimulationUsecase simulations) {
         assertThat(result.finalEquity()).isInstanceOf(Dollar.class);
         assertThat(result.fills()).singleElement().satisfies(fill -> {
             assertThat(fill.date()).isEqualTo(request.start());
+            assertThat(fill.price()).isInstanceOf(Dollar.class);
             assertThat(fill.quantity()).isEqualTo(quantity);
         });
         assertThat(result.series().getLast().candle().date()).isEqualTo(request.end());
         assertThat(result.finalEquity().amount()).isEqualByComparingTo(expectedEquity);
+    }
+
+    void cannotInvestInUnknownInstrument(Backtest request) {
+        assertThatExceptionOfType(InvalidBacktestException.class)
+                .isThrownBy(() -> simulations.run(request))
+                .satisfies(error -> assertThat(error.reason()).isEqualTo(InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL));
     }
 
     void cannotRunBacktest(Backtest request, Reason reason) {

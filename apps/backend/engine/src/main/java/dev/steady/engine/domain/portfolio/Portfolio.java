@@ -7,28 +7,29 @@ import dev.steady.engine.domain.shared.money.Dollar;
 import dev.steady.engine.domain.shared.money.Money;
 import dev.steady.engine.domain.shared.money.Won;
 import dev.steady.engine.domain.strategy.TradeSignal;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class Portfolio<T extends Money<T>> {
+public final class Portfolio {
     private final Position position;
-    private final T initialCash;
+    private final Money initialCash;
     private final List<Fill> fills = new ArrayList<>();
     private final List<EquityPoint> series = new ArrayList<>();
 
-    private T cash;
-    private T equity;
-    private T peak;
+    private Money cash;
+    private Money equity;
+    private Money peak;
     private double maxDrawdown;
 
-    public static Portfolio<?> open(Instrument instrument, long initialCash) {
+    public static Portfolio open(Instrument instrument, long initialCash) {
         return switch (instrument.currency()) {
-            case KRW -> new Portfolio<>(instrument, new Won(initialCash));
-            case USD -> new Portfolio<>(instrument, new Dollar(initialCash));
+            case KRW -> new Portfolio(instrument, new Won(initialCash));
+            case USD -> new Portfolio(instrument, new Dollar(initialCash));
         };
     }
 
-    private Portfolio(Instrument instrument, T initialCash) {
+    private Portfolio(Instrument instrument, Money initialCash) {
         boolean hasCapital = initialCash.amount().signum() > 0;
         if (!hasCapital) {
             throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
@@ -77,8 +78,10 @@ public final class Portfolio<T extends Money<T>> {
     }
 
     private void recordClosingValuation(Candle day) {
-        equity = cash.plus(position.valueAt(cash.withAmount(day.close())));
-        peak = peak.higherOf(equity);
+        equity = liquidationValue(day.close());
+        if (equity.amount().compareTo(peak.amount()) > 0) {
+            peak = equity;
+        }
         maxDrawdown = Math.max(maxDrawdown, -equity.returnSince(peak));
 
         series.add(new EquityPoint(day, equity));
@@ -90,26 +93,47 @@ public final class Portfolio<T extends Money<T>> {
             return;
         }
 
-        var price = cash.withAmount(day.open());
-        long quantity = day.tradableShares(cash.affordableSharesAt(price));
-        boolean canBuy = quantity > 0;
-        if (!canBuy) {
-            return;
+        switch (cash) {
+            case Won balance -> {
+                var price = new Won(day.open());
+                long quantity = day.tradableShares(balance.affordableSharesAt(price));
+                if (quantity > 0) {
+                    buy(day, price, quantity, balance.minus(price.times(quantity)));
+                }
+            }
+            case Dollar balance -> {
+                var price = new Dollar(day.open());
+                long quantity = day.tradableShares(balance.affordableSharesAt(price));
+                if (quantity > 0) {
+                    buy(day, price, quantity, balance.minus(price.times(quantity)));
+                }
+            }
         }
+    }
 
+    private void buy(Candle day, Money price, long quantity, Money remaining) {
         position.open(quantity);
-        cash = cash.minus(position.valueAt(price));
+        cash = remaining;
         fills.add(new Fill(day.date(), Side.BUY, price, quantity));
     }
 
+    private Money liquidationValue(BigDecimal price) {
+        return switch (cash) {
+            case Won balance -> balance.plus(new Won(price).times(position.shares()));
+            case Dollar balance -> balance.plus(new Dollar(price).times(position.shares()));
+        };
+    }
+
     private void sellAtOpen(Candle day) {
-        boolean canSell = position.isOpen();
-        if (!canSell) {
+        if (!position.isOpen()) {
             return;
         }
 
-        var price = cash.withAmount(day.open());
-        cash = cash.plus(position.valueAt(price));
+        Money price = switch (cash) {
+            case Won ignored -> new Won(day.open());
+            case Dollar ignored -> new Dollar(day.open());
+        };
+        cash = liquidationValue(day.open());
         fills.add(new Fill(day.date(), Side.SELL, price, position.shares()));
         position.close();
     }

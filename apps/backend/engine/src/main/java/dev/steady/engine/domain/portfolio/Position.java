@@ -1,7 +1,6 @@
 package dev.steady.engine.domain.portfolio;
 
 import dev.steady.engine.domain.shared.Instrument;
-import dev.steady.engine.domain.shared.money.Money;
 
 final class Position {
     private final Instrument instrument;
@@ -34,9 +33,5 @@ final class Position {
 
     void close() {
         shares = 0;
-    }
-
-    <T extends Money<T>> T valueAt(T price) {
-        return price.times(shares);
     }
 }
