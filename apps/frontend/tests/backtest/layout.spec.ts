@@ -31,6 +31,16 @@ test('모바일에서는 시작일 달력이 화면 하단에 열린다', async 
   await investor.canOpenDateSheet(640)
 })
 
+test.describe('높이가 낮은 화면', () => {
+  test.use({ viewport: { width: 375, height: 440 } })
+
+  test('달력 손잡이를 아래로 끌어 닫으면 확인하지 않은 날짜가 취소된다', async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.canDismissDateSheet('2025-01-01')
+  })
+})
+
 for (const width of [768, 1280]) {
   test(`${width}px에서는 달력 옆의 종료일을 누르면 팝오버가 닫히고 입력할 수 있다`, async ({ investor }) => {
     await investor.hasResult()

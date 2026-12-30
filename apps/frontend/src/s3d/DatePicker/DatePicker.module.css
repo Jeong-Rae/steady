@@ -17,22 +17,10 @@
   color: var(--s3d-comp-datepicker-fg-muted);
   border-radius: var(--radius-m);
 }
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background: var(--s3d-comp-dialog-overlay-bg);
-}
 .calendar {
-  --row-height: 48px;
+  --row-height: clamp(42px, 7dvh, 48px);
   --date-size: 42px;
   --grid-height: calc(7 * var(--row-height));
-  z-index: 2;
-  overflow: auto;
-  border-radius: var(--radius-xl);
-  color: var(--s3d-comp-form-fg);
-  background: var(--s3d-comp-dialog-bg);
-  font-size: var(--font-s);
   font-weight: 600;
 }
 .actions {
@@ -170,19 +158,18 @@
   outline: 2px solid var(--s3d-comp-form-stroke-focus);
   text-decoration: none;
 }
-.sheet {
-  composes: calendar;
-  position: fixed;
-  inset: auto 0 0;
-  max-height: 100dvh;
-  padding: var(--space-l) var(--space-l) max(var(--space-xl), env(safe-area-inset-bottom));
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-}
 .popover {
-  composes: calendar;
-  --row-height: 36px;
-  --date-size: 30px;
-  --grid-height: 256px;
+  z-index: 2;
+  overflow: auto;
+  color: var(--s3d-comp-form-fg);
+  background: var(--s3d-comp-dialog-bg);
+  font-size: var(--font-s);
+  font-weight: 600;
+  .calendar {
+    --row-height: 36px;
+    --date-size: 30px;
+    --grid-height: 256px;
+  }
   width: 280px;
   border-radius: 14px;
   max-height: calc(100dvh - 16px);
