@@ -80,26 +80,29 @@
   justify-content: center;
   align-items: center;
   height: var(--grid-height);
-  --row: var(--height-xl);
+  --row: 44px;
 }
 .wheels::before {
   content: '';
   position: absolute;
-  width: 100%;
+  inset-inline: var(--space-l);
   height: var(--row);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-m);
+  pointer-events: none;
   background: var(--s3d-comp-datepicker-bg-current);
 }
 .wheel {
-  width: 100px;
-  height: calc(7 * var(--row));
-  padding-block: calc(3 * var(--row));
+  width: 124px;
+  height: calc(5 * var(--row));
+  padding-block: calc(2 * var(--row));
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  mask-image: linear-gradient(transparent, black 43% 57%, transparent);
-  font-size: var(--font-xl);
+  mask-image: linear-gradient(transparent, black 40% 60%, transparent);
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   user-select: none;
   cursor: pointer;
@@ -111,7 +114,6 @@
 }
 .wheel > [data-selected='true'] {
   opacity: 1;
-  font-weight: 700;
 }
 .wheel:focus-visible {
   outline: none;
@@ -200,11 +202,11 @@
     font-size: var(--font-xs);
   }
   .wheels {
-    --row: 30px;
+    --row: 36px;
   }
   .wheel {
-    width: 84px;
-    font-size: 17px;
+    width: 100px;
+    font-size: 20px;
   }
   .actions button {
     min-width: 60px;
