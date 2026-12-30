@@ -185,12 +185,12 @@
 
   .title {
     font-size: var(--font-m);
-    line-height: 22px;
+    line-height: var(--leading-s);
   }
   p {
-    margin: 0 0 6px;
+    margin: var(--space-xs) 0 var(--space-m);
     font-size: var(--font-xs);
-    line-height: 18px;
+    line-height: var(--leading-xs);
     letter-spacing: -0.04em;
   }
   .navigation {
@@ -210,10 +210,11 @@
   .wheels {
     margin-top: var(--space-xs);
     --weekday-height: 22px;
-    --week-height: 32px;
+    height: calc(var(--weekday-height) + 186px);
   }
   .days {
-    grid-template-rows: var(--weekday-height) repeat(6, var(--week-height));
+    grid-template-rows: var(--weekday-height);
+    grid-auto-rows: 1fr;
     row-gap: 0;
     font-weight: 500;
   }
@@ -226,15 +227,11 @@
     font-size: 13px;
   }
   .wheels {
-    height: calc(var(--weekday-height) + 6 * var(--week-height));
     --row: 30px;
   }
   .wheel {
     width: 84px;
     font-size: 17px;
-  }
-  .actions {
-    gap: 6px;
   }
   .actions button {
     min-width: 60px;
