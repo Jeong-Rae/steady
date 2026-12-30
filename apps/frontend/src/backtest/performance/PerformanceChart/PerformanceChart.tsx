@@ -12,7 +12,7 @@ import { chartRanges } from '../equity'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
-import { dateText, moneyFormats, moneyUnit } from '../../format'
+import { dateText, moneyFormatters } from '../../format'
 import type { Currency, Result } from '../../result'
 
 type PerformanceChartProps = {
@@ -55,7 +55,7 @@ export function PerformanceChart({ request, instrument, resultCurrency, pending,
                   {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
                 </>
               ) : null}
-              {currency && <> {' · '}<Money value={request.initialCash} unit={moneyUnit(currency)} /></>}
+              {currency && <> {' · '}<Money value={moneyFormatters(currency).initialCash(initialCash)} /></>}
             </Text>
           </section>
         </div>
@@ -81,14 +81,14 @@ type IndicatorProps = {
 }
 
 function Indicators({ result, initialCash, cursor }: IndicatorProps) {
-  const money = moneyFormats(result?.currency ?? 'KRW')
+  const money = moneyFormatters(result?.currency ?? 'KRW')
   const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
   const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)
   return (
     <>
-      <ValueRange label="자산 범위" format={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
-      <ValueRange label="일일 손익 범위" format={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
+      <ValueRange label="자산 범위" formatValue={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
+      <ValueRange label="일일 손익 범위" formatValue={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
 }

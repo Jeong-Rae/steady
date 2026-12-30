@@ -4,11 +4,11 @@ import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
-import type { EditAction, EditSettings } from '../../failure'
+import type { EditAction, EditSettings, Warmup } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
-import type { Conditions } from '../../conditions'
+import type { Conditions, Draft } from '../../conditions'
 import type { Instrument } from '../../instruments'
-import { createDraft, defaultCash, DraftContext, inDateRange, requestConditions } from '../draft'
+import { createDraft, DraftContext, draftForInstrument, requestConditions } from '../draft'
 import { useStore } from 'zustand'
 import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
@@ -45,22 +45,14 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
   useImperativeHandle(ref, () => (action, warmup) => {
-    const shorten = action === 'EDIT_PERIODS' && warmup?.canShorten
+    const shouldFocusLongPeriod = action === 'EDIT_PERIODS' && warmup?.canShorten
     flushSync(() => {
       expand()
-      const draft = store.getState()
-      if (!warmup || draft.strategy !== 'SMA_CROSSOVER' || draft.symbol !== submitted.symbol
-        || draft.start !== submitted.start || draft.longPeriod !== submitted.longPeriod) return
-
-      const start = warmup.earliestStart
-      if (action === 'DELAY_START' && start && start <= draft.end) {
-        store.setState({ start })
-      }
-      if (shorten && draft.shortPeriod !== undefined && draft.shortPeriod < warmup.availableDays) {
-        store.setState({ longPeriod: warmup.availableDays })
-      }
+      if (!warmup) return
+      const adjustment = warmupAdjustment(action, store.getState(), submitted, warmup)
+      if (adjustment) store.setState(adjustment)
     })
-    const target = form.current?.querySelector<HTMLElement>(shorten ? '#longPeriod' : targets[action])
+    const target = form.current?.querySelector<HTMLElement>(shouldFocusLongPeriod ? '#longPeriod' : targets[action])
       ?? form.current?.querySelector<HTMLElement>(strategySelector)
     target?.focus()
     target?.scrollIntoView({ block: 'center' })
@@ -70,12 +62,7 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
     const next = instruments.find(item => item.symbol === nextSymbol)
     if (!next) return
 
-    store.setState(draft => ({
-      symbol: next.symbol,
-      start: inDateRange(draft.start, next) ? draft.start : next.firstDate,
-      end: inDateRange(draft.end, next) ? draft.end : next.lastDate,
-      initialCash: instrument?.currency === next.currency ? draft.initialCash : defaultCash(next.currency),
-    }))
+    store.setState(draft => draftForInstrument(draft, instrument, next))
   }
 
   function submit() {
@@ -116,4 +103,28 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
       </Panel>
     </DraftContext>
   )
+}
+
+function warmupAdjustment(action: EditAction, draft: Draft, submitted: Conditions, warmup: Warmup) {
+  if (!matchesSubmittedWarmup(draft, submitted)) return
+
+  switch (action) {
+    case 'DELAY_START': {
+      const start = warmup.earliestStart
+      if (start && start <= draft.end) return { start }
+      return
+    }
+    case 'EDIT_PERIODS': {
+      const { shortPeriod } = draft
+      const { canShorten, availableDays } = warmup
+      const keepsPeriodsOrdered = shortPeriod !== undefined && shortPeriod < availableDays
+      if (canShorten && keepsPeriodsOrdered) return { longPeriod: availableDays }
+    }
+  }
+}
+
+function matchesSubmittedWarmup(draft: Draft, submitted: Conditions) {
+  const matchesInstrumentAndStart = draft.symbol === submitted.symbol && draft.start === submitted.start
+  const usesSubmittedWarmupPeriod = draft.strategy === 'SMA_CROSSOVER' && draft.longPeriod === submitted.longPeriod
+  return matchesInstrumentAndStart && usesSubmittedWarmupPeriod
 }

@@ -7,7 +7,7 @@ import { Money } from '../../Money'
 import { Percentage } from '../../Percentage'
 import { Text } from '~/Text'
 import styles from './Valuation.module.css'
-import { format, moneyFormats } from '../../format'
+import { format, moneyFormatters } from '../../format'
 import type { Result } from '../../result'
 
 type ValuationProps = { className?: string; request: Conditions; pending: boolean }
@@ -30,16 +30,16 @@ type ValuationItemsProps = { result?: Result; initialCash: number; pending: bool
 
 function ValuationItems({ result, pending, initialCash }: ValuationItemsProps) {
   const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
-  const money = moneyFormats(result?.currency ?? 'KRW')
+  const money = moneyFormatters(result?.currency ?? 'KRW')
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
     <dl aria-live="polite" aria-atomic="true">
       <ValuationItem label="투자 손익" direction={direction}>
-        <Money value={profit} format={money.profit} unitClassName={styles.unit} />
+        <Money value={money.profit(profit)} unitClassName={styles.unit} />
       </ValuationItem>
       <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
       <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
-        <Money value={result && Number(result.finalEquity)} format={money.equity} unitClassName={styles.unit} />
+        <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
       </ValuationItem>
       <MaxDrawdown depth={result?.maxDrawdown} />
     </dl>

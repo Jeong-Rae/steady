@@ -5,15 +5,15 @@ import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
 import { Numeral } from '~/Numeral'
 import { UnitInput } from '~/UnitInput'
-import { amount, moneyUnit } from '../../format'
+import { moneyFormatters } from '../../format'
 import type { Currency } from '../../result'
 
 export function InitialCashField({ currency }: { currency: Currency }) {
   const store = useDraftStore()
   const cash = useStore(store, draft => draft.initialCash)
-  const unit = moneyUnit(currency)
+  const { numeral, unit } = moneyFormatters(currency).initialCash(cash)
   const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
-  const displayCash = editingCash ? cash : amount(cash)
+  const displayCash = editingCash ? cash : numeral
 
   function editCash(input: string) {
     const digits = input.replaceAll(',', '')
