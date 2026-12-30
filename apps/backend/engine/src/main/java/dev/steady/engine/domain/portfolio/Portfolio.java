@@ -23,6 +23,9 @@ public final class Portfolio {
     private double maxDrawdown;
 
     public static Portfolio open(Instrument instrument, long initialCash) {
+        if (initialCash <= 0) {
+            throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
+        }
         return switch (instrument.currency()) {
             case KRW -> new Portfolio(instrument, new Won(initialCash));
             case USD -> new Portfolio(instrument, new Dollar(initialCash));
@@ -30,11 +33,6 @@ public final class Portfolio {
     }
 
     private Portfolio(Instrument instrument, Money initialCash) {
-        boolean hasCapital = initialCash.amount().signum() > 0;
-        if (!hasCapital) {
-            throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
-        }
-
         position = new Position(instrument);
         this.initialCash = initialCash;
         cash = initialCash;
@@ -51,6 +49,9 @@ public final class Portfolio {
      */
     public void tradeDay(Candle day, TradeSignal signal) {
         requireNextTradingDay(day);
+        if (cash instanceof Won) {
+            day.close().longValueExact();
+        }
         executeAtOpen(day, signal);
         recordClosingValuation(day);
     }
@@ -79,10 +80,11 @@ public final class Portfolio {
 
     private void recordClosingValuation(Candle day) {
         equity = liquidationValue(day.close());
-        if (equity.amount().compareTo(peak.amount()) > 0) {
+        double change = equity.returnSince(peak);
+        if (change > 0) {
             peak = equity;
         }
-        maxDrawdown = Math.max(maxDrawdown, -equity.returnSince(peak));
+        maxDrawdown = Math.max(maxDrawdown, -change);
 
         series.add(new EquityPoint(day, equity));
     }
@@ -95,7 +97,7 @@ public final class Portfolio {
 
         switch (cash) {
             case Won balance -> {
-                var price = new Won(day.open());
+                var price = new Won(day.open().longValueExact());
                 long quantity = day.tradableShares(balance.affordableSharesAt(price));
                 if (quantity > 0) {
                     buy(day, price, quantity, balance.minus(price.times(quantity)));
@@ -119,7 +121,7 @@ public final class Portfolio {
 
     private Money liquidationValue(BigDecimal price) {
         return switch (cash) {
-            case Won balance -> balance.plus(new Won(price).times(position.shares()));
+            case Won balance -> balance.plus(new Won(price.longValueExact()).times(position.shares()));
             case Dollar balance -> balance.plus(new Dollar(price).times(position.shares()));
         };
     }
@@ -130,7 +132,7 @@ public final class Portfolio {
         }
 
         Money price = switch (cash) {
-            case Won ignored -> new Won(day.open());
+            case Won ignored -> new Won(day.open().longValueExact());
             case Dollar ignored -> new Dollar(day.open());
         };
         cash = liquidationValue(day.open());

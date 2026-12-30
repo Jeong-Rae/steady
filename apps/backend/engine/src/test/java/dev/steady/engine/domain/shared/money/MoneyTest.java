@@ -41,6 +41,14 @@ class MoneyTest {
     }
 
     @Test
+    void 원화_잔액이_정수_범위를_넘으면_입금을_거부한다() {
+        var balance = new Won(Long.MAX_VALUE);
+
+
+        assertThatExceptionOfType(ArithmeticException.class).isThrownBy(() -> balance.plus(new Won(1)));
+    }
+
+    @Test
     void 정수_범위를_넘는_평가액을_거부한다() {
         var price = new Won(Long.MAX_VALUE);
 

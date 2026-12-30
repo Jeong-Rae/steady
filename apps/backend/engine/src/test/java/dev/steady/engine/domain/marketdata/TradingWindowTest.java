@@ -12,7 +12,6 @@ import dev.steady.engine.domain.shared.money.Won;
 import dev.steady.engine.domain.strategy.MovingAveragePeriods;
 import dev.steady.engine.domain.strategy.TradeSignal;
 import dev.steady.engine.domain.strategy.TradingStrategy;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -55,6 +54,6 @@ class TradingWindowTest {
 
         var result = portfolio.result();
         assertThat(result.fills()).containsExactly(new Fill(secondDay, Fill.Side.BUY, new Won(9), 11));
-        assertThat(result.finalEquity().amount()).isEqualByComparingTo(BigDecimal.valueOf(122));
+        assertThat(result.finalEquity()).isEqualTo(new Won(122));
     }
 }

@@ -1,6 +1,7 @@
 package dev.steady.engine.domain.portfolio;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import dev.steady.engine.domain.portfolio.Fill.Side;
@@ -36,7 +37,7 @@ class PortfolioTest {
         var result = investor.result();
         assertThat(result.fills()).containsExactly(new Fill(start, Side.BUY, new Won(10), 10),
                 new Fill(exit.date(), Side.SELL, new Won(9), 10));
-        assertThat(result.finalEquity().amount()).isEqualByComparingTo(BigDecimal.valueOf(95));
+        assertThat(result.finalEquity()).isEqualTo(new Won(95));
         assertThat(result.maxDrawdown()).isEqualTo(30.0 / 125);
         assertThat(result.cumulativeReturn()).isEqualTo(-10.0 / 105);
     }
@@ -52,7 +53,21 @@ class PortfolioTest {
 
         var result = investor.result();
         assertThat(result.fills()).isEmpty();
-        assertThat(result.finalEquity().amount()).isEqualByComparingTo(BigDecimal.valueOf(9));
+        assertThat(result.finalEquity()).isEqualTo(new Won(9));
+    }
+
+    @Test
+    void 원화_종가에_소수점이_있으면_매수도_반영하지_않는다() {
+        var portfolio = Portfolio.open(SAMSUNG, 100);
+        var day = new Candle(start, BigDecimal.TEN, new BigDecimal("11"), BigDecimal.TEN,
+                new BigDecimal("10.5"), 100, 1);
+        var before = portfolio.result();
+
+
+        assertThatExceptionOfType(ArithmeticException.class).isThrownBy(() -> portfolio.tradeDay(day, TradeSignal.BUY));
+
+
+        assertThat(portfolio.result()).isEqualTo(before);
     }
 
     @Test
@@ -81,7 +96,7 @@ class PortfolioTest {
 
         var result = portfolio.result();
         assertThat(result.fills().stream().mapToLong(Fill::quantity).sum()).isEqualTo(expectedShares);
-        assertThat(result.finalEquity().amount()).isEqualByComparingTo(BigDecimal.valueOf(cash));
+        assertThat(result.finalEquity()).isEqualTo(new Won(cash));
     }
 
     @Test
@@ -97,6 +112,6 @@ class PortfolioTest {
 
         assertThat(portfolio.result().fills()).containsExactly(
                 new Fill(before.date(), Side.BUY, new Won(53_000), 50), new Fill(after.date(), Side.SELL, new Won(53_000), 50));
-        assertThat(portfolio.result().finalEquity().amount()).isEqualByComparingTo(BigDecimal.valueOf(2_700_000));
+        assertThat(portfolio.result().finalEquity()).isEqualTo(new Won(2_700_000));
     }
 }
