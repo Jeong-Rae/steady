@@ -145,7 +145,6 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(calendar.getByRole('button', { name: /12월 29일/ })).toBeDisabled()
       await calendar.getByRole('button', { name: /12월 30일/ }).click()
 
-      await expect(calendar).toHaveAccessibleDescription('선택된 기간 2025년 12월 30일 – 2025년 12월 30일')
       await expect(end).toHaveValue(defaults.end)
       await calendar.getByRole('button', { name: '확인' }).click()
       await expect(start).toHaveValue(date)
@@ -170,7 +169,6 @@ export function configure(page: Page, api: BacktestApi) {
       await calendar.getByRole('button', { name: `${year}년 ${month}월`, exact: true }).click()
       await calendar.getByRole('button', { name: new RegExp(`^${year}년 ${month}월 ${day}일`) }).click()
 
-      await expect(calendar).toHaveAccessibleDescription(`선택된 기간 ${year}년 ${month}월 ${day}일 – 2025년 12월 31일`)
       await expect(start).toHaveValue(defaults.start)
       await calendar.getByRole('button', { name: '확인' }).click()
       await expect(start).toHaveValue(expected)

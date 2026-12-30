@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { range } from 'es-toolkit'
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react-dom'
 import { overlay, useOverlayData } from 'overlay-kit'
-import { useId, useRef, useState, type AriaAttributes, type ReactNode } from 'react'
+import { useId, useRef, useState, type AriaAttributes } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../Button'
 import { portalContainer } from '../portalContainer'
@@ -17,7 +17,6 @@ type DatePickerProps = {
   value: string
   min: string
   max: string
-  describeSelection?: (date: string) => ReactNode
   onChange: (value: string) => void
 } & Pick<AriaAttributes, 'aria-invalid' | 'aria-describedby'>
 
@@ -72,7 +71,7 @@ type CalendarProps = DatePickerProps & {
   onClose: () => void
 }
 
-function Calendar({ value, min, max, label, describeSelection, onChange, trigger, open, onClose }: CalendarProps) {
+function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: CalendarProps) {
   const { viewport } = useVisualViewport()
   const mobile = (viewport?.width ?? window.innerWidth) <= 640
   const restoreFocus = useRef(true)
@@ -123,6 +122,7 @@ function Calendar({ value, min, max, label, describeSelection, onChange, trigger
       <Dialog.Portal container={portalContainer(trigger)}>
         {mobile && <Dialog.Overlay className={styles.overlay} />}
         <Dialog.Content
+          aria-describedby={undefined}
           ref={mobile ? undefined : refs.setFloating}
           style={mobile ? undefined : floatingStyles}
           className={mobile ? styles.sheet : styles.popover}
@@ -141,10 +141,7 @@ function Calendar({ value, min, max, label, describeSelection, onChange, trigger
             }
           }}
         >
-          <Dialog.Title className={styles.title}>{label} 선택</Dialog.Title>
-          <Dialog.Description aria-live="polite">
-            {describeSelection ? describeSelection(selected) : selected || '날짜를 선택해 주세요.'}
-          </Dialog.Description>
+          <Dialog.Title asChild><span hidden>{label} 선택</span></Dialog.Title>
           <div className={styles.navigation}>
             <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
               {year}년 {month}월
@@ -188,7 +185,7 @@ function Calendar({ value, min, max, label, describeSelection, onChange, trigger
                       active.current?.focus()
                     }}
                   >
-                    {d}
+                    <span>{d}</span>
                   </button>
                 )
               })}

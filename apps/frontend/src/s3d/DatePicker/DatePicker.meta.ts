@@ -15,7 +15,6 @@ export default {
     value: { description: 'YYYY-MM-DD 날짜 또는 입력 중인 문자열' },
     min: { description: '선택 가능한 첫날(YYYY-MM-DD)' },
     max: { description: '선택 가능한 마지막 날(YYYY-MM-DD)' },
-    describeSelection: { description: '확인 전 선택한 날짜로 제목 아래 안내 문구를 만듭니다.' },
     onChange: { description: '입력 중인 문자열이나 달력에서 확인한 날짜를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
@@ -44,7 +43,7 @@ export default {
   relationships: {
     role: 'textbox / dialog',
     keyboardSupport: '위아래 방향키로 연월 조정, 달력에서 방향키로 하루 또는 일주일 이동, Enter로 선택, Escape로 닫기',
-    screenReader: '날짜와 요일, 선택 여부와 확인 전 선택값 안내',
+    screenReader: '시작일이나 종료일을 달력 이름으로 안내하고 날짜와 요일, 선택 여부를 읽습니다.',
     triggers: ['onChange'],
   },
   tokens: {

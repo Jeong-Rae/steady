@@ -62,7 +62,7 @@ testTransitions(meta, () => {
     states: {
       async '확인 대기'() {
         await expect.element(next).toHaveAttribute('aria-pressed', 'true')
-        await expect.element(page.getByRole('dialog')).toHaveAccessibleDescription('2024-03-01')
+        await expect.element(page.getByRole('dialog')).toHaveAccessibleName('시작일 선택')
       },
       async '연월 선택'() {
         await expect.element(page.getByRole('spinbutton', { name: '연도' })).toHaveAttribute('aria-valuenow', '2024')
