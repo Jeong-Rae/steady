@@ -11,8 +11,16 @@ testTransitions(meta, () => {
   const button = (name: string | RegExp) => page.getByRole('button', { name })
   const trigger = button('기간 달력 열기')
   const first = button(/12월 20일/)
+  const middle = button(/12월 21일/)
   const last = button(/12월 24일/)
   const confirm = button('확인')
+
+  function expectRoundedDate(day: typeof first) {
+    const cell = day.element().querySelector('span')!
+    const style = getComputedStyle(cell)
+    expect(style.borderRadius).toBe(style.getPropertyValue('--radius-m').trim())
+    expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+  }
 
   async function mount() {
     await render(
@@ -65,15 +73,21 @@ testTransitions(meta, () => {
       },
       async '기간 선택'() {
         await expect.element(first).toHaveAttribute('data-range', 'start')
-        await expect.element(button(/12월 21일/)).toHaveAttribute('data-range', 'middle')
+        await expect.element(middle).toHaveAttribute('data-range', 'middle')
         await expect.element(last).toHaveAttribute('data-range', 'end')
         await expect.element(confirm).toBeEnabled()
+        expectRoundedDate(first)
+        expectRoundedDate(last)
+      },
+      '기간 안의 날짜에 마우스 올림'() {
+        expectRoundedDate(middle)
       },
     },
     events: {
       열기: () => trigger.click(),
       '시작일 선택': () => first.click(),
       '종료일 선택': () => last.click(),
+      '중간 날짜에 마우스 올림': () => middle.hover(),
       확인: () => confirm.click(),
       Escape: () => userEvent.keyboard('{Escape}'),
     },

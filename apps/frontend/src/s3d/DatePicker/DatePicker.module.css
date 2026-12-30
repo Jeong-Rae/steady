@@ -209,9 +209,6 @@
 .days[data-period] {
   container-type: inline-size;
 }
-.days[data-period] button span {
-  border-radius: 50%;
-}
 .days button[data-range] {
   position: relative;
 }
@@ -232,10 +229,6 @@
   position: relative;
 }
 .days button[data-range='middle']:enabled span {
-  background: transparent;
   color: var(--s3d-comp-form-fg);
   font-weight: 500;
-}
-.days button[data-range='middle']:enabled:hover span {
-  box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke-focus);
 }
