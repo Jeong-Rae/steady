@@ -108,7 +108,7 @@ export function navigate(page: Page) {
       await page.getByRole('button', { name: '조건 변경' }).click()
       const trigger = page.getByRole('button', { name: '투자 기간 달력 열기' })
       await trigger.click()
-      await dialog.getByRole('button', { name: /1월 31일/ }).click()
+      await dialog.getByRole('button', { name: /12월 25일/ }).click()
       await expect(dialog.getByRole('button', { name: '확인' })).toBeInViewport({ ratio: 1 })
       const { x, y, width, height } = (await dialog.boundingBox())!
 
@@ -120,7 +120,8 @@ export function navigate(page: Page) {
       await expect(trigger).toBeFocused()
       await expect(page.getByLabel('시작일', { exact: true })).toHaveValue(original.replaceAll('-', '.'))
       await trigger.click()
-      await expect(dialog.getByRole('button', { name: /1월 1일/ })).toHaveAttribute('aria-pressed', 'true')
+      await expect(dialog.getByRole('button', { name: /2026년 12월 29일/ })).toBeFocused()
+      await expect(dialog.getByRole('button', { name: /12월 25일/ })).toHaveAttribute('aria-pressed', 'false')
     },
 
     async canOpenDatePopover(width: number) {
@@ -131,14 +132,15 @@ export function navigate(page: Page) {
 
       await expect(dialog).toBeInViewport({ ratio: 0.99 })
       await expect(start).toHaveAttribute('aria-expanded', 'true')
+      await expect(dialog.getByRole('button', { name: /2026년 12월 29일/ })).toBeFocused()
       const trigger = (await start.boundingBox())!
       const popover = (await dialog.boundingBox())!
-      expect(popover).toMatchObject({ width: 280, height: 412 })
+      expect(popover).toMatchObject({ width: 280, height: 360 })
       const horizontalGap = Math.max(trigger.x - popover.x - popover.width, popover.x - trigger.x - trigger.width)
       const verticalGap = Math.max(trigger.y - popover.y - popover.height, popover.y - trigger.y - trigger.height)
       expect(Math.max(horizontalGap, verticalGap)).toBeCloseTo(8, 0)
 
-      await dialog.getByRole('button', { name: '2025년 1월', exact: true }).click()
+      await dialog.getByRole('button', { name: '2026년 12월', exact: true }).click()
       await expect(dialog.getByRole('spinbutton', { name: '연도' })).toBeVisible()
       expect(await dialog.boundingBox()).toEqual(popover)
 

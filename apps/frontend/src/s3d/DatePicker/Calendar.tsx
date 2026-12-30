@@ -69,10 +69,9 @@ type CalendarProps = CalendarOverlay & {
   end?: string
   onSelect: (date: string) => void
   onConfirm: () => void
-  header?: (jump: (date: string) => void) => ReactNode
 }
 
-export function Calendar({ start, end, initialDate, min, max, label, onSelect, onConfirm, header, trigger, controller }: CalendarProps) {
+export function Calendar({ start, end, initialDate, min, max, label, onSelect, onConfirm, trigger, controller }: CalendarProps) {
   const mobile = useBottomSheetLayout()
   const restoreFocus = useRef(true)
   const { refs, floatingStyles } = useFloating({
@@ -122,10 +121,6 @@ export function Calendar({ start, end, initialDate, min, max, label, onSelect, o
 
   const calendar = (
     <div className={styles.calendar}>
-      {header?.(date => {
-        hideWheels()
-        setCursor(date)
-      })}
       <div className={styles.navigation}>
         <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
           {year}년 {month}월

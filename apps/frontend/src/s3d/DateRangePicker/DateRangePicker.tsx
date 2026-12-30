@@ -19,7 +19,6 @@ type Props = RangeProps & {
   errorId?: string
 }
 
-const endpoints = ['start', 'end'] as const
 const labels = { start: '시작일', end: '종료일' }
 
 function display(date: string) {
@@ -71,18 +70,15 @@ function RangeCalendar({ value, label, min, max, onChange, trigger, controller }
     const end = available(value.end) && value.end >= start ? value.end : ''
     return { start, end }
   })
-  const [editing, setEditing] = useState<keyof Dates | null>(null)
-
-  const choosingEnd = editing === 'end' || (!editing && !!dates.start && !dates.end)
-  const choosingStart = editing === 'start' || (!editing && !dates.start && !!dates.end)
 
   function select(date: string) {
-    if (choosingEnd) {
+    if (dates.start && !dates.end && date >= dates.start) {
       setDates({ start: dates.start, end: date })
+    } else if (!dates.start && dates.end && date <= dates.end) {
+      setDates({ start: date, end: dates.end })
     } else {
-      setDates({ start: date, end: choosingStart ? dates.end : '' })
+      setDates({ start: date, end: '' })
     }
-    setEditing(null)
   }
 
   return (
@@ -90,30 +86,13 @@ function RangeCalendar({ value, label, min, max, onChange, trigger, controller }
       trigger={trigger}
       controller={controller}
       label={label}
-      min={choosingEnd && dates.start ? dates.start : min}
-      max={choosingStart && dates.end ? dates.end : max}
+      min={min}
+      max={max}
+      initialDate={max}
       start={dates.start}
       end={dates.end}
       onSelect={select}
       onConfirm={() => onChange(dates)}
-      header={jump => (
-        <div className={styles.summary} aria-live="polite">
-          {endpoints.map(key => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={key === 'end' ? choosingEnd : choosingStart}
-              onClick={() => {
-                setEditing(key)
-                jump(dates[key] || dates.start || dates.end || max)
-              }}
-            >
-              <span>{labels[key]}</span>
-              {display(dates[key]) || '날짜 선택'}
-            </button>
-          ))}
-        </div>
-      )}
     />
   )
 }

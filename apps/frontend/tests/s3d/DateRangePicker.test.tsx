@@ -10,9 +10,9 @@ testTransitions(meta, () => {
   const change = vi.fn()
   const button = (name: string | RegExp) => page.getByRole('button', { name })
   const trigger = button('기간 달력 열기')
-  const first = button(/12월 20일/)
-  const middle = button(/12월 21일/)
-  const last = button(/12월 24일/)
+  const first = button(/1월 5일/)
+  const middle = button(/1월 6일/)
+  const last = button(/1월 9일/)
   const confirm = button('확인')
 
   function expectRoundedDate(day: typeof first) {
@@ -28,7 +28,7 @@ testTransitions(meta, () => {
         <DateRangePicker
           ids={{ start: 'start', end: 'end' }}
           label="기간"
-          value={{ start: '2025-12-15', end: '2026-01-14' }}
+          value={{ start: '2025-12-15', end: '2026-01-10' }}
           min="2025-12-15"
           max="2026-01-14"
           onChange={change}
@@ -64,8 +64,9 @@ testTransitions(meta, () => {
         await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
       },
       async 열림() {
-        await expect.element(button(/12월 15일/)).toHaveFocus()
-        await expect.element(button(/12월 31일/)).toHaveAttribute('data-range', 'middle')
+        await expect.element(button(/1월 14일/)).toHaveFocus()
+        await expect.element(button(/^시작일|^종료일/)).not.toBeInTheDocument()
+        await expect.element(button(/1월 1일/)).toHaveAttribute('data-range', 'middle')
       },
       async '종료일 대기'() {
         await expect.element(first).toHaveAttribute('aria-pressed', 'true')
@@ -93,14 +94,14 @@ testTransitions(meta, () => {
     },
     effects: {
       async '이동 범위 제한'() {
-        await expect.element(button('이전 달')).toBeDisabled()
-        await expect.element(button(/12월 14일/)).toBeDisabled()
+        await expect.element(button('다음 달')).toBeDisabled()
+        await expect.element(button(/1월 15일/)).toBeDisabled()
       },
       '변경 보류'() {
         expect(change).not.toHaveBeenCalled()
       },
       '두 날짜 전달'() {
-        expect(change).toHaveBeenCalledExactlyOnceWith({ start: '2025-12-20', end: '2025-12-24' })
+        expect(change).toHaveBeenCalledExactlyOnceWith({ start: '2026-01-05', end: '2026-01-09' })
       },
     },
   }
