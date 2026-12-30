@@ -8,21 +8,30 @@ import styles from './PerformanceChart.module.css'
 import { chartRanges } from '../equity'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
-import { dateText, format } from '../../format'
+import type { Instrument } from '../../instruments'
+import { dateText, moneyFormats, moneyUnit } from '../../format'
 import type { Result } from '../../result'
 
-type PerformanceChartProps = { request: Conditions; result: Result | undefined; children: ReactNode }
+type PerformanceChartProps = {
+  request: Conditions
+  instrument: Instrument | undefined
+  result: Result | undefined
+  children: ReactNode
+}
 
-export function PerformanceChart({ request, result, children }: PerformanceChartProps) {
+export function PerformanceChart({ request, instrument, result, children }: PerformanceChartProps) {
   const initialCash = request.initialCash
+  const name = instrument?.name ?? request.symbol
+  const currency = instrument?.currency ?? result?.currency
+  const money = moneyFormats(result?.currency ?? currency ?? 'KRW')
   const [cursor, setCursor] = useState<number>()
   const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
   const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)
   const indicators = (
     <>
-      <ValueRange label="자산 범위" format={format.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
-      <ValueRange label="일일 손익 범위" format={format.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
+      <ValueRange label="자산 범위" format={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
+      <ValueRange label="일일 손익 범위" format={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
   return (
@@ -30,7 +39,7 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
       <section className={styles['instrument-header']} aria-label="종목 정보">
         <div>
           <h2>
-            삼성전자 <Text as="small" size="xs" weight="medium"><Numeral>{request.symbol}</Numeral></Text>
+            {name} <Text as="small" size="xs" weight="medium"><Numeral>{request.symbol}</Numeral></Text>
           </h2>
           <section className={styles.criteria} aria-label="실행 조건">
             <Text as="div" size="xs" weight="medium">
@@ -41,13 +50,13 @@ export function PerformanceChart({ request, result, children }: PerformanceChart
                   {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
                 </>
               ) : null}
-              {' · '}<Money value={request.initialCash} format={format.equity} />
+              {currency && <> {' · '}<Money value={request.initialCash} unit={moneyUnit(currency)} /></>}
             </Text>
           </section>
         </div>
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
-      <ChartTabs result={result} initialCash={initialCash} cursor={cursor} onCursorChange={setCursor} indicators={indicators}>
+      <ChartTabs instrumentName={name} result={result} initialCash={initialCash} cursor={cursor} onCursorChange={setCursor} indicators={indicators}>
         {children}
       </ChartTabs>
     </>

@@ -1,3 +1,4 @@
+import type { Instrument } from '../../src/backtest/instruments'
 import { expect, test as base, type Page } from '@playwright/test'
 import { result } from '../backtestFixture'
 import { mockBacktests } from './api'
@@ -9,6 +10,9 @@ import { reviewTrades } from './reviewTrades'
 async function createInvestor(page: Page) {
   const api = await mockBacktests(page)
   return {
+    hasInstrument(instrument: Instrument) {
+      api.addInstrument(instrument)
+    },
     async hasResult(finalEquity = Number(result.finalEquity)) {
       api.replyNext({ ...result, finalEquity: String(finalEquity) })
       await page.goto('/')

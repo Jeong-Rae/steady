@@ -1,22 +1,35 @@
+import type { Currency } from './result'
+
 export const dateText = (date: string) => date.replaceAll('-', '.')
 export const amount = (n: number) => n.toLocaleString('ko-KR')
 
 type NumberOptions = { change?: boolean; round?: 0 | 1 | 2 | 3; fixed?: boolean }
-type Unit = '원' | '달러'
+export type Unit = '원' | '달러'
 export type MoneyFormat = NumberOptions & { kind: 'money'; unit: Unit }
 type PercentageFormat = NumberOptions & { kind: 'percentage' }
 
+export function moneyUnit(currency: Currency): Unit {
+  return currency === 'USD' ? '달러' : '원'
+}
+
+export function moneyFormats(currency: Currency) {
+  const unit = moneyUnit(currency)
+  const round = currency === 'USD' ? 2 : 0
+  return {
+    equity: { kind: 'money', unit },
+    stockPrice: { kind: 'money', unit },
+    profit: { kind: 'money', unit, change: true },
+    assetRange: { kind: 'money', unit, round },
+    executionPrice: { kind: 'money', unit, round },
+    dailyProfit: { kind: 'money', unit, round, change: true },
+  } as const satisfies Record<string, MoneyFormat>
+}
+
 export const format = {
-  equity: { kind: 'money', unit: '원' },
-  stockPrice: { kind: 'money', unit: '원' },
-  profit: { kind: 'money', unit: '원', change: true },
-  assetRange: { kind: 'money', unit: '원', round: 0 },
-  executionPrice: { kind: 'money', unit: '원', round: 0 },
-  dailyProfit: { kind: 'money', unit: '원', round: 0, change: true },
   returnRate: { kind: 'percentage', change: true, round: 2, fixed: true },
   drawdown: { kind: 'percentage', round: 2, fixed: true },
   dayShare: { kind: 'percentage', round: 1 },
-} as const satisfies Record<string, MoneyFormat | PercentageFormat>
+} as const satisfies Record<string, PercentageFormat>
 
 export type MoneyOptions = NumberOptions & (
   | { unit: Unit; format?: MoneyFormat }

@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { defaults } from '../../src/backtest/conditions'
-import { result } from '../backtestFixture'
+import { defaults, result } from '../backtestFixture'
 import type { BacktestApi } from './api'
 
 export function configure(page: Page, api: BacktestApi) {
@@ -42,9 +41,44 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(short).toHaveValue('20')
       await expect(error).toBeVisible()
       await expect(run).toBeDisabled()
-      await page.getByRole('button', { name: /6\s*개월/ }).click()
-      await expect(start).toHaveValue('2025-07-01')
+      await start.fill('2025-07-01')
+      await page.getByRole('button', { name: /^1\s*년$/ }).click()
+      await expect(start).toHaveValue('2025-01-01')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    },
+
+    async canRunTenYears({ symbol, name, from, to, finalEquity }: {
+      symbol: string; name: string; from: string; to: string; finalEquity: string
+    }) {
+      await page.getByRole('combobox', { name: '종목' }).click()
+      await page.getByRole('option', { name }).click()
+      await page.getByRole('combobox', { name: '투자 전략' }).click()
+      await page.getByRole('option', { name: '매수 후 보유' }).click()
+      await page.getByRole('button', { name: 'Max' }).click()
+      await expect(start).toHaveValue(from)
+      await expect(end).toHaveValue(to)
+      await expect(criteria).toContainText('10,000,000원')
+
+      const tradingDay = {
+        candle: { date: from, open: '29.38', high: '29.5', low: '29.05', close: '29.19' },
+        equity: finalEquity,
+      }
+      api.replyNext({
+        ...result,
+        currency: 'USD',
+        finalEquity,
+        series: [tradingDay],
+        fills: [{ date: from, side: 'BUY', quantity: 1, price: '29.38' }],
+      })
+      await run.click()
+      await expect.poll(() => api.requests).toEqual([defaults, {
+        symbol, strategy: 'BUY_AND_HOLD', start: from, end: to, initialCash: 10_000,
+      }])
+      await expect(page.getByRole('region', { name: '종목 정보' })).toContainText(name)
+      await expect(criteria).toContainText('10,000달러')
+      await expect(summary).toContainText(Number(finalEquity).toLocaleString('ko-KR') + '달러')
+      await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('29.38달러')
+      await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /달러/)
     },
 
     async hasInvalidPeriods(shortDays: number) {
@@ -134,7 +168,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(run).toBeDisabled()
       const invalidDate = page.locator('input[aria-invalid=true]').first()
       await expect(invalidDate).toHaveAccessibleDescription(new RegExp(message))
-      if (!to) await expect(page.getByRole('button', { name: /3\s*개월/ })).toBeDisabled()
+      if (!to) await expect(page.getByRole('button', { name: /^3\s*년$/ })).toBeDisabled()
       expect(api.requests).toEqual([defaults])
     },
 
@@ -199,16 +233,37 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(error).toContainText(suggestion)
     },
 
-    async canCorrectStart(button: string, date: string) {
-      await expect(error.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
-      await error.getByRole('button', { name: button }).click()
+    async hasWarmupFailure({ from, to, earliestStart }: { from: string; to: string; earliestStart: string }) {
+      await page.setViewportSize({ width: 390, height: 720 })
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: 'Max', exact: true }).click()
+      const respond = api.holdNext()
+      respond({
+        status: 422,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({
+          code: 'INSUFFICIENT_WARMUP', action: 'DELAY_START',
+          detail: '장기 이동평균 계산에 필요한 선행 일봉이 부족합니다.',
+          suggestion: '시작일을 늦춰 주세요.',
+          warmup: { availableDays: 0, earliestStart },
+        }),
+      })
+      await run.click()
+      await expect(error).toContainText(earliestStart.replaceAll('-', '.'))
+      await expect(error).toContainText('시작일 전 일봉은 0개')
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
+    },
+
+    async canApplyEarliestStart(date: string, unchangedEnd: string) {
+      await error.getByRole('button', { name: '시작일 수정' }).click()
       await expect(start).toBeFocused()
-      await expect(start).toHaveValue(defaults.start)
-      await start.fill(date)
+      await expect(start).toHaveValue(date)
+      await expect(end).toHaveValue(unchangedEnd)
+      expect(api.requests).toHaveLength(2)
       await run.click()
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
-      expect(api.requests).toEqual([defaults, { ...defaults, start: date }])
+      await expect.poll(() => api.requests.at(-1)).toEqual({ ...defaults, start: date, end: unchangedEnd })
     },
 
     async canCorrectCash(amount: number) {

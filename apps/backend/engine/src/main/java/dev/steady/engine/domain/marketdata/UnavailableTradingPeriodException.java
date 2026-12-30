@@ -1,5 +1,7 @@
 package dev.steady.engine.domain.marketdata;
 
+import java.time.LocalDate;
+
 public final class UnavailableTradingPeriodException extends RuntimeException {
     public enum Reason {
         OUTSIDE_HISTORY("투자 기간이 일봉 수집 범위를 벗어났습니다."),
@@ -13,11 +15,23 @@ public final class UnavailableTradingPeriodException extends RuntimeException {
         }
     }
 
+    public record Warmup(int availableDays, LocalDate earliestStart) {}
+
     private final Reason reason;
+    private final Warmup warmup;
 
     public UnavailableTradingPeriodException(Reason reason) {
+        this(reason, null);
+    }
+
+    public UnavailableTradingPeriodException(Reason reason, Warmup warmup) {
         super(reason.description);
         this.reason = reason;
+        this.warmup = warmup;
+    }
+
+    public Warmup warmup() {
+        return warmup;
     }
 
     public Reason reason() {

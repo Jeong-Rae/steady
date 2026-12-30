@@ -30,13 +30,17 @@ public class BacktestExceptionHandler {
 
     @ExceptionHandler(UnavailableTradingPeriodException.class)
     public ProblemDetail handleUnavailableTradingPeriod(UnavailableTradingPeriodException error) {
-        return problem(HttpStatus.UNPROCESSABLE_CONTENT, error.reason().name(), error.getMessage(),
+        var response = problem(HttpStatus.UNPROCESSABLE_CONTENT, error.reason().name(), error.getMessage(),
                 Recovery.forPeriod(error.reason()));
+        if (error.warmup() != null) {
+            response.setProperty("warmup", error.warmup());
+        }
+        return response;
     }
 
     @ExceptionHandler(BacktestEngineUnavailableException.class)
     public ProblemDetail handleEngineUnavailable(BacktestEngineUnavailableException error) {
-        log.error("POST /simulations 호출 실패 requestId={}", error.requestId(), error);
+        log.error("백테스트 엔진 호출 실패 requestId={}", error.requestId(), error);
         var problem = problem(HttpStatus.BAD_GATEWAY, "ENGINE_UNAVAILABLE", "백테스트 결과를 받을 수 없습니다.",
                 Recovery.RETRY);
         problem.setProperty("requestId", error.requestId());

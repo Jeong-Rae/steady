@@ -1,7 +1,9 @@
 package dev.steady.app.backtest.application.port.in;
 
+import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import dev.steady.app.backtest.domain.backtest.Backtest;
 import dev.steady.app.backtest.domain.result.BacktestResult;
+import java.util.List;
 
 public interface RunBacktestUsecase {
     /**
@@ -15,4 +17,6 @@ public interface RunBacktestUsecase {
      * </ul>
      */
     BacktestResult run(Backtest backtest);
+
+    List<AvailableInstrument> instruments();
 }

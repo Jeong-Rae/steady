@@ -1,30 +1,32 @@
 import styles from './Results.module.css'
 import { Button } from '~/Button'
-import { BacktestFailure, editActions, type Action, type EditAction } from '../failure'
+import { BacktestFailure, editActions, type Action, type EditSettings } from '../failure'
 import { Delay } from '@suspensive/react'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades, TradeSummary } from '../trades'
 import { RetryButton } from '../run'
 import type { Conditions } from '../conditions'
 import type { Result } from '../result'
+import type { Instrument } from '../instruments'
 
 type ResultsProps = {
   request: Conditions
+  instrument: Instrument | undefined
   pending: boolean
   onRetry: () => void
-  onEdit: (action: EditAction) => void
+  onEdit: EditSettings
 } & (
   | { error: null; result: Result | undefined }
   | { error: Error; result: undefined }
 )
 
-export function Results({ request, result, pending, error, onRetry, onEdit }: ResultsProps) {
+export function Results({ request, instrument, result, pending, error, onRetry, onEdit }: ResultsProps) {
   return (
     <>
-      <PerformanceChart request={request} result={result}>
+      <PerformanceChart request={request} instrument={instrument} result={result}>
         <ResultMessage error={error} onRetry={onRetry} onEdit={onEdit} />
       </PerformanceChart>
-      <Trades pending={pending} fills={result?.fills} />
+      <Trades pending={pending} result={result} />
       <TradeSummary className={styles['trade-summary']} result={result} initialCash={request.initialCash} />
       <Valuation className={styles.valuation} pending={pending} initialCash={request.initialCash} result={result} />
     </>
@@ -33,12 +35,12 @@ export function Results({ request, result, pending, error, onRetry, onEdit }: Re
 
 function ResultMessage({ error, onRetry, onEdit }: Pick<ResultsProps, 'error' | 'onRetry' | 'onEdit'>) {
   if (error) {
-    const action = error instanceof BacktestFailure ? error.action : 'RETRY'
+    const failure = error instanceof BacktestFailure ? error : undefined
 
     return (
       <div className={styles.message} role="alert">
         {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
-        <FailureActionButton action={action} onRetry={onRetry} onEdit={onEdit} />
+        <FailureActionButton action={failure?.action ?? 'RETRY'} onRetry={onRetry} onEdit={action => onEdit(action, failure?.earliestStart)} />
       </div>
     )
   }

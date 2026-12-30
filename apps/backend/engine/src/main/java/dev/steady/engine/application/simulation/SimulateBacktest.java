@@ -5,6 +5,9 @@ import dev.steady.engine.application.port.out.DailyPrices;
 import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.portfolio.BacktestResult;
 import dev.steady.engine.domain.portfolio.Portfolio;
+import dev.steady.engine.domain.shared.Instrument;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,6 +18,17 @@ class SimulateBacktest implements RunSimulationUsecase {
     SimulateBacktest(DailyPrices prices, TradingStrategies strategies) {
         this.prices = prices;
         this.strategies = strategies;
+    }
+
+    @Override
+    public List<AvailableInstrument> instruments() {
+        var available = new ArrayList<AvailableInstrument>();
+        for (var instrument : Instrument.values()) {
+            var history = prices.load(instrument);
+            available.add(new AvailableInstrument(instrument.symbol(), instrument.displayName(), instrument.currency(),
+                    history.firstTradingDay().date(), history.lastTradingDate()));
+        }
+        return available;
     }
 
     @Override

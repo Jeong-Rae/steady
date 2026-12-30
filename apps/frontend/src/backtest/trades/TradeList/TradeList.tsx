@@ -5,12 +5,12 @@ import { Divider } from '~/Divider'
 import { LabeledDivider } from '~/LabeledDivider'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
-import { amount } from '../../format'
+import { amount, moneyUnit, type Unit } from '../../format'
 import { Money } from '../../Money'
-import type { Fill } from '../../result'
+import type { Currency, Fill } from '../../result'
 import styles from './TradeList.module.css'
 
-export function TradeList({ fills }: { fills: Fill[] }) {
+export function TradeList({ fills, currency }: { fills: Fill[]; currency: Currency }) {
   const byMonth = groupBy(fills, fill => fill.date.slice(0, 7))
 
   return Object.entries(byMonth).map(([month, trades]) => {
@@ -21,7 +21,7 @@ export function TradeList({ fills }: { fills: Fill[] }) {
         <LabeledDivider label={label} />
         <ul aria-label={label}>
           <Separated by={<li aria-hidden="true"><Divider decorative /></li>}>
-            {trades.map(fill => <TradeItem key={fill.date + fill.side} fill={fill} />)}
+            {trades.map(fill => <TradeItem key={fill.date + fill.side} fill={fill} unit={moneyUnit(currency)} />)}
           </Separated>
         </ul>
       </div>
@@ -29,7 +29,7 @@ export function TradeList({ fills }: { fills: Fill[] }) {
   })
 }
 
-function TradeItem({ fill }: { fill: Fill }) {
+function TradeItem({ fill, unit }: { fill: Fill; unit: Unit }) {
   const { date, side, price, quantity } = fill
   const [, month, day] = date.split('-')
   const isBuy = side === 'BUY'
@@ -46,10 +46,10 @@ function TradeItem({ fill }: { fill: Fill }) {
           <Numeral>{amount(quantity)}</Numeral>주
         </span>
         <span aria-hidden="true">·</span>
-        <span><Money value={Number(price)} unit="원" /></span>
+        <span><Money value={Number(price)} unit={unit} /></span>
       </Text>
       <Text size="xs" className={styles.caption}>거래금액</Text>
-      <Text className={styles.total} size="s" weight="semibold"><Money value={new Decimal(price).times(quantity).toNumber()} unit="원" /></Text>
+      <Text className={styles.total} size="s" weight="semibold"><Money value={new Decimal(price).times(quantity).toNumber()} unit={unit} /></Text>
     </li>
   )
 }

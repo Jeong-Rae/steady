@@ -82,11 +82,12 @@ test('좁은 화면에서 이동평균 기간을 하루씩 조절하고 투자 �
   await investor.canAdjustPeriodsAtWidth(320)
 })
 
-test('선행 일봉이 부족하면 좁은 화면에서도 시작일을 수정하고 다시 실행한다', async ({ investor }) => {
-  await investor.hasFailure(422, 'DELAY_START', 'INSUFFICIENT_WARMUP', '시작일을 늦춰 주세요.')
+test('Max에서 일봉이 부족하면 시작일 수정으로 가장 이른 날짜를 적용한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasWarmupFailure({ from: '2016-12-29', to: '2026-12-29', earliestStart: '2017-01-27' })
 
 
-  await investor.canCorrectStart('시작일 수정', '2025-03-04')
+  await investor.canApplyEarliestStart('2017-01-27', '2026-12-29')
 })
 
 test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조건은 유지한다', async ({ investor }) => {
@@ -94,6 +95,25 @@ test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조�
 
 
   await investor.canCorrectCash(5_000_000)
+})
+
+test('Apple의 10년 일봉으로 백테스트를 실행하고 달러로 표시한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canRunTenYears({ symbol: 'AAPL', name: 'Apple', from: '2016-12-28', to: '2026-12-28', finalEquity: '10029.19' })
+})
+
+test('서버가 제공한 새 종목의 이름과 통화, 거래일 범위로 실행한다', async ({ investor }) => {
+  investor.hasInstrument({
+    symbol: 'VTI', name: 'Vanguard Total Stock Market ETF', currency: 'USD',
+    firstDate: '2017-01-03', lastDate: '2026-12-28',
+  })
+  await investor.hasResult()
+
+  await investor.canRunTenYears({
+    symbol: 'VTI', name: 'Vanguard Total Stock Market ETF',
+    from: '2017-01-03', to: '2026-12-28', finalEquity: '10029.19',
+  })
 })
 
 test('좁은 화면에서 연도와 월을 골라 장기 투자 시작일을 변경한다', async ({ investor }) => {

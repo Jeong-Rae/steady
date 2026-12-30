@@ -5,11 +5,14 @@ import dev.steady.app.backtest.adapter.in.web.dto.BacktestResponse;
 import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
 import dev.steady.app.backtest.application.replay.BacktestReplay;
+import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.Spliterators;
 import java.util.stream.StreamSupport;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +23,11 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 public class BacktestController {
     private final RunBacktestUsecase backtests;
     private final NdjsonStream streams;
+
+    @GetMapping("/api/backtests/instruments")
+    public List<AvailableInstrument> instruments() {
+        return backtests.instruments();
+    }
 
     @PostMapping("/api/backtests")
     public BacktestResponse run(@RequestBody BacktestRequest request) {

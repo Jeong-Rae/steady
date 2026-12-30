@@ -73,7 +73,7 @@ type ChartBodyProps = {
   onCursorChange: (index: number) => void
 }
 
-export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicators: ReactNode }) {
+export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyProps & { indicators: ReactNode; instrumentName: string }) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [chartTarget, setChartTarget] = useState<HTMLDivElement | null>(null)
@@ -87,6 +87,7 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
         trigger={currentTarget}
         chartRef={setChartTarget}
         rangeRef={setRangeTarget}
+        instrumentName={instrumentName}
       />
     ))
   }
@@ -145,6 +146,7 @@ function ChartBody({ result, children, mode, initialCash, cursor, onCursorChange
 }
 
 type ExpandedChartDialogProps = {
+  instrumentName: string
   open: boolean
   onClose: () => void
   trigger: HTMLButtonElement
@@ -152,7 +154,7 @@ type ExpandedChartDialogProps = {
   rangeRef: Ref<HTMLDivElement>
 }
 
-function ExpandedChartDialog({ open, onClose, trigger, chartRef, rangeRef }: ExpandedChartDialogProps) {
+function ExpandedChartDialog({ open, onClose, trigger, chartRef, rangeRef, instrumentName }: ExpandedChartDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal container={portalContainer(trigger)}>
@@ -163,7 +165,7 @@ function ExpandedChartDialog({ open, onClose, trigger, chartRef, rangeRef }: Exp
           onCloseAutoFocus={restoreFocus(trigger)}
         >
           <div className={`row ${styles['chart-title']}`}>
-            <Dialog.Title>삼성전자</Dialog.Title>
+            <Dialog.Title>{instrumentName}</Dialog.Title>
             <div className={styles['value-ranges']} ref={rangeRef} />
             <Dialog.Close asChild>
               <Button>차트 축소</Button>

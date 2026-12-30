@@ -1,6 +1,7 @@
 import { attempt, isBoolean, isPlainObject, isString } from 'es-toolkit'
 import { isFinite as isFiniteNumber } from 'es-toolkit/compat'
 import type { Conditions } from '../conditions'
+import { dateText } from '../format'
 import { BacktestFailure, editActions, type Action } from '../failure'
 import type { Fill, Point, Result } from '../result'
 
@@ -13,7 +14,7 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
     body: JSON.stringify(request),
     signal,
   })
-  if (!response.ok) throw await readFailure(response)
+  if (!response.ok) throw await readFailure(response, request)
   const interrupted = new Error('결과를 끝까지 받지 못했어요. 다시 실행해 주세요.')
   if (!response.body) throw interrupted
 
@@ -108,9 +109,31 @@ function isBacktestProblem(value: unknown): value is BacktestProblem {
   )
 }
 
-async function readFailure(response: Response) {
+function warmupFailure(problem: BacktestProblem & { warmup?: unknown }, request: Conditions) {
+  const { warmup } = problem
+  if (request.strategy !== 'SMA_CROSSOVER' || !isPlainObject(warmup)) return
+  const { availableDays, earliestStart } = warmup
+  if (typeof availableDays !== 'number' || !Number.isInteger(availableDays) || availableDays < 0) return
+  const start = isString(earliestStart) && /^\d{4}-\d{2}-\d{2}$/.test(earliestStart)
+    && earliestStart > request.start && earliestStart <= request.end ? earliestStart : undefined
+  const canShorten = availableDays > request.shortPeriod
+  const startHint = start
+    ? `장기 ${request.longPeriod}일을 유지하려면 시작일을 ${dateText(start)}부터로 설정해 주세요.`
+    : `현재 종료일까지는 장기 ${request.longPeriod}일에 필요한 일봉이 부족해요.`
+  const periodHint = canShorten
+    ? `지금 시작일을 유지하려면 장기 기간을 최대 ${availableDays}일로 줄여 주세요.`
+    : `지금 시작일 전 일봉은 ${availableDays}개라 현재 단기 기간보다 긴 장기 기간을 설정할 수 없어요.`
+  const action = start ? 'DELAY_START' : canShorten ? 'EDIT_PERIODS' : 'EDIT_DATES'
+  return new BacktestFailure(`${problem.detail} ${startHint} ${periodHint}`, action, start)
+}
+
+async function readFailure(response: Response, request: Conditions) {
   const problem: unknown = await response.json().catch(() => null)
   if (isBacktestProblem(problem)) {
+    if (problem.code === 'INSUFFICIENT_WARMUP') {
+      const failure = warmupFailure(problem, request)
+      if (failure) return failure
+    }
     return new BacktestFailure(`${problem.detail} ${problem.suggestion}`, problem.action)
   }
 

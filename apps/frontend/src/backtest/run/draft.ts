@@ -1,11 +1,29 @@
 import { isCalendarDate } from '~/DatePicker'
 import { createContext, use } from 'react'
 import { createStore } from 'zustand'
-import { defaults, type Conditions, type Draft } from '../conditions'
+import type { Conditions, Draft } from '../conditions'
 import { dateText } from '../format'
+import type { Instrument, TradingDates } from '../instruments'
+import type { Currency } from '../result'
 
-export function createDraft() {
-  return createStore<Draft>(() => defaults)
+export function defaultCash(currency: Currency) {
+  return currency === 'USD' ? 10_000 : 10_000_000
+}
+
+export function initialConditions(instrument: Instrument): Conditions {
+  const { symbol, currency, firstDate, lastDate } = instrument
+  const initialCash = defaultCash(currency)
+  const start = '2025-01-01'
+  const end = '2025-12-31'
+
+  if (start <= firstDate || end > lastDate) {
+    return { symbol, initialCash, start: firstDate, end: lastDate, strategy: 'BUY_AND_HOLD' }
+  }
+  return { symbol, initialCash, start, end, strategy: 'SMA_CROSSOVER', shortPeriod: 5, longPeriod: 20 }
+}
+
+export function createDraft(initial: Conditions) {
+  return createStore<Draft>(() => initial)
 }
 
 export const DraftContext = createContext<ReturnType<typeof createDraft> | null>(null)
@@ -18,14 +36,11 @@ export function useDraftStore() {
 
 export const maxInitialCash = 100_000_000
 
-export const firstDate = '2016-12-29'
-export const lastDate = '2026-12-29'
-
-export function inDateRange(date: string) {
+export function inDateRange(date: string, { firstDate, lastDate }: TradingDates) {
   return isCalendarDate(date) && date >= firstDate && date <= lastDate
 }
 
-export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>) {
+export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>, range: TradingDates) {
   if (!start || !end) {
     return { start: !start, end: !end, message: '시작일과 종료일을 모두 입력해 주세요.' }
   }
@@ -38,13 +53,13 @@ export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>) {
       message: '실제 날짜를 2025-01-01 형식으로 입력해 주세요.',
     }
   }
-  const invalidStart = !inDateRange(start)
-  const invalidEnd = !inDateRange(end)
+  const invalidStart = !inDateRange(start, range)
+  const invalidEnd = !inDateRange(end, range)
   if (invalidStart || invalidEnd) {
     return {
       start: invalidStart,
       end: invalidEnd,
-      message: `${dateText(firstDate)}부터 ${dateText(lastDate)}까지 선택할 수 있어요.`,
+      message: `${dateText(range.firstDate)}부터 ${dateText(range.lastDate)}까지 선택할 수 있어요.`,
     }
   }
   if (start > end) {
@@ -79,11 +94,11 @@ export function movingAveragePeriodError({ strategy, shortPeriod, longPeriod }: 
   }
 }
 
-export function requestConditions(draft: Draft): Conditions | undefined {
+export function requestConditions(draft: Draft, range: TradingDates | undefined): Conditions | undefined {
   const { strategy, shortPeriod, longPeriod, ...common } = draft
   const { initialCash } = common
   if (!Number.isSafeInteger(initialCash) || initialCash < 1 || initialCash > maxInitialCash) return
-  if (dateRangeError(draft)) return
+  if (!range || dateRangeError(draft, range)) return
   if (strategy === 'BUY_AND_HOLD') return { ...common, strategy }
   if (shortPeriod == null || longPeriod == null || movingAveragePeriodError(draft)) return
   return { ...common, strategy, shortPeriod, longPeriod }

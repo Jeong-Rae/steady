@@ -1,13 +1,15 @@
 import fieldStyles from '../field.module.css'
-import { Numeral } from '~/Numeral'
+import { Select } from '~/Select'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
-import type { EditAction } from '../../failure'
+import type { EditAction, EditSettings } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions } from '../../conditions'
-import { createDraft, DraftContext, requestConditions } from '../draft'
+import type { Instrument } from '../../instruments'
+import { createDraft, defaultCash, DraftContext, inDateRange, requestConditions } from '../draft'
+import { useStore } from 'zustand'
 import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
 import { PeriodField } from '../PeriodField'
@@ -16,11 +18,14 @@ import { RunBacktestButton } from '../RunBacktestButton'
 
 type SettingsProps = {
   pending: boolean
+  instruments: Instrument[]
+  initial: Conditions
+  submitted: Conditions
   onRun: (value: Conditions) => void
-  ref: Ref<(action: EditAction) => void>
+  ref: Ref<EditSettings>
 }
 
-const strategySelector = '[role="combobox"]'
+const strategySelector = '[role="combobox"][aria-label="투자 전략"]'
 const targets: Record<EditAction, string> = {
   EDIT_CASH: '#initialCash',
   EDIT_PERIODS: '#shortPeriod',
@@ -30,23 +35,47 @@ const targets: Record<EditAction, string> = {
   CHECK_SETTINGS: strategySelector,
 }
 
-export function Settings({ pending, onRun, ref }: SettingsProps) {
+export function Settings({ pending, instruments, initial, submitted, onRun, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
-  const [store] = useState(createDraft)
+  const [store] = useState(() => createDraft(initial))
+  const symbol = useStore(store, draft => draft.symbol)
+  const instrument = instruments.find(item => item.symbol === symbol)
+  const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
-  useImperativeHandle(ref, () => (action) => {
-    flushSync(expand)
+  useImperativeHandle(ref, () => (action, start) => {
+    flushSync(() => {
+      expand()
+      const draft = store.getState()
+      if (action === 'DELAY_START' && start && draft.symbol === submitted.symbol
+        && draft.strategy === 'SMA_CROSSOVER' && draft.longPeriod === submitted.longPeriod
+        && draft.start < start && start <= draft.end) {
+        store.setState({ start })
+      }
+    })
     const target = form.current?.querySelector<HTMLElement>(targets[action])
       ?? form.current?.querySelector<HTMLElement>(strategySelector)
     target?.focus()
     target?.scrollIntoView({ block: 'center' })
-  }, [expand])
+  }, [expand, store, submitted])
+
+  function changeSymbol(nextSymbol: string) {
+    const next = instruments.find(item => item.symbol === nextSymbol)
+    if (!next) return
+
+    store.setState(draft => ({
+      symbol: next.symbol,
+      start: inDateRange(draft.start, next) ? draft.start : next.firstDate,
+      end: inDateRange(draft.end, next) ? draft.end : next.lastDate,
+      initialCash: instrument?.currency === next.currency ? draft.initialCash : defaultCash(next.currency),
+    }))
+  }
 
   function submit() {
     if (pending) return
-    const request = requestConditions(store.getState())
+    const draft = store.getState()
+    const request = requestConditions(draft, instrument)
     if (!request) return
     onRun(request)
     collapse()
@@ -71,14 +100,12 @@ export function Settings({ pending, onRun, ref }: SettingsProps) {
         <form ref={form} id={formId} action={submit}>
           <div className={fieldStyles.field}>
             <span>종목</span>
-            <div className={styles.stock}>
-              <span className={styles.samsung}>SAMSUNG</span>삼성전자 <small><Numeral>005930</Numeral></small>
-            </div>
+            <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
           </div>
           <StrategyFields />
-          <PeriodField />
-          <InitialCashField />
-          <RunBacktestButton pending={pending} />
+          <PeriodField range={instrument} />
+          {instrument && <InitialCashField currency={instrument.currency} />}
+          <RunBacktestButton pending={pending} range={instrument} />
         </form>
       </Panel>
     </DraftContext>
