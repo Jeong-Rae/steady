@@ -253,8 +253,9 @@ export function configure(page: Page, api: BacktestApi) {
       await page.getByRole('button', { name: 'Max', exact: true }).click()
       replyWarmup(0, earliestStart)
       await run.click()
-      await expect(error.getByRole('strong')).toHaveText(dateLabel)
-      await expect(error.getByRole('button')).toHaveText(['시작일 수정'])
+      await expect(error.getByRole('strong')).toHaveText([dateLabel, '매수 후 보유'])
+      await expect(error.getByRole('button')).toHaveText(['시작일 수정', '투자 전략 변경'])
+      await expect(error).toContainText('시작일을 그대로 두려면 매수 후 보유 전략을 선택해 주세요.')
       await expect(error).toContainText('시작일 전 일봉은 0개예요. 최소 20개가 필요해요.')
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
@@ -287,6 +288,22 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
       expect(api.requests).toEqual([defaults, { ...defaults, longPeriod: days }])
+    },
+
+    async canKeepMaxDates(from: string, to: string) {
+      await error.getByRole('button', { name: '투자 전략 변경' }).click()
+      const strategy = page.getByLabel('투자 전략')
+      await expect(strategy).toBeFocused()
+      await strategy.click()
+      await page.getByRole('option', { name: '매수 후 보유' }).click()
+      await expect(start).toHaveValue(from)
+      await expect(end).toHaveValue(to)
+      await run.click()
+      await expect(error).toBeHidden()
+      await expect(summary).toContainText('10,375,000원')
+      expect(api.requests.at(-1)).toEqual({
+        symbol: '005930', strategy: 'BUY_AND_HOLD', initialCash: 10_000_000, start: from, end: to,
+      })
     },
 
     async canApplyEarliestStart(date: string, unchangedEnd: string) {

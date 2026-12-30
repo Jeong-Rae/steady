@@ -100,6 +100,7 @@ function WarmupNotice({ warmup, onEdit }: { warmup: Warmup; onEdit: EditSettings
           {earliestStart && <p>{requiredDays}일 이동평균을 유지하려면 <strong>{startDateFormat.format(new Date(earliestStart))}</strong>부터 시작할 수 있어요.</p>}
           {canShorten && <p>시작일을 그대로 두려면 장기 이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
           {changeDates && <p><strong>시작일과 종료일</strong>을 더 늦은 날짜로 변경해 주세요.</p>}
+          {!canShorten && <p>시작일을 그대로 두려면 <strong>매수 후 보유</strong> 전략을 선택해 주세요.</p>}
         </>
       }
       action={
@@ -111,6 +112,7 @@ function WarmupNotice({ warmup, onEdit }: { warmup: Warmup; onEdit: EditSettings
             <Button variant="weak" onClick={() => onEdit('EDIT_PERIODS', warmup)}>장기 이동평균 수정</Button>
           )}
           {changeDates && <Button variant="weak" onClick={() => onEdit('EDIT_DATES')}>투자 기간 수정</Button>}
+          {!canShorten && <Button variant="weak" onClick={() => onEdit('EDIT_STRATEGY')}>투자 전략 변경</Button>}
         </>
       }
     />
