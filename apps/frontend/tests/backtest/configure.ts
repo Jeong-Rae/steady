@@ -247,25 +247,42 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(error).toContainText(suggestion)
     },
 
-    async hasWarmupFailure({ from, to, earliestStart }: { from: string; to: string; earliestStart: string }) {
+    async hasWarmupFailure({ from, to, earliestStart, dateLabel }: { from: string; to: string; earliestStart: string; dateLabel: string }) {
       await page.setViewportSize({ width: 390, height: 720 })
       await page.getByRole('button', { name: '조건 변경' }).click()
       await page.getByRole('button', { name: 'Max', exact: true }).click()
       replyWarmup(0, earliestStart)
       await run.click()
-      await expect(error.getByRole('strong')).toHaveText(earliestStart.replaceAll('-', '.'))
-      await expect(error.getByRole('button')).toHaveText(['시작일 수정'])
+      await expect(error.getByRole('strong')).toHaveText([dateLabel, '매수 후 보유'])
+      await expect(error.getByRole('button')).toHaveText(['시작일 수정', '투자 전략 변경'])
+      await expect(error).toContainText('시작일을 그대로 두려면 매수 후 보유 전략을 선택해 주세요.')
       await expect(error).toContainText('시작일 전 일봉은 0개예요. 최소 20개가 필요해요.')
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
-    async hasWarmupChoices(availableDays: number, earliestStart: string) {
+    async hasWarmupChoices(availableDays: number, earliestStart: string, dateLabel: string) {
       await page.setViewportSize({ width: 320, height: 720 })
       replyWarmup(availableDays, earliestStart)
       await page.goto('/')
-      await expect(error.getByRole('strong')).toHaveText([earliestStart.replaceAll('-', '.'), availableDays + '일 이하'])
+      await expect(error.locator('p')).toHaveText([
+        `시작일 전 일봉은 ${availableDays}개예요. 최소 20개가 필요해요.`,
+        `20일 이동평균을 유지하려면 ${dateLabel}부터 시작할 수 있어요.`,
+        `시작일을 그대로 두려면 장기 이동평균을 ${availableDays}일 이하로 줄여 주세요.`,
+      ])
+      await expect(error.getByRole('strong')).toHaveText([dateLabel, availableDays + '일 이하'])
       await expect(error.getByRole('button')).toHaveText(['시작일 수정', '장기 이동평균 수정'])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    },
+
+    async canKeepEditedPeriod(days: number) {
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      const long = page.getByLabel('장기 이동평균', { exact: true })
+      await long.fill(String(days))
+      await error.getByRole('button', { name: '장기 이동평균 수정' }).click()
+
+      await expect(long).toBeFocused()
+      await expect(long).toHaveValue(String(days))
+      expect(api.requests).toEqual([defaults])
     },
 
     async canShortenLongPeriod(days: number, unchangedStart: string) {
@@ -282,6 +299,22 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
       expect(api.requests).toEqual([defaults, { ...defaults, longPeriod: days }])
+    },
+
+    async canKeepMaxDates(from: string, to: string) {
+      await error.getByRole('button', { name: '투자 전략 변경' }).click()
+      const strategy = page.getByLabel('투자 전략')
+      await expect(strategy).toBeFocused()
+      await strategy.click()
+      await page.getByRole('option', { name: '매수 후 보유' }).click()
+      await expect(start).toHaveValue(from)
+      await expect(end).toHaveValue(to)
+      await run.click()
+      await expect(error).toBeHidden()
+      await expect(summary).toContainText('10,375,000원')
+      expect(api.requests.at(-1)).toEqual({
+        symbol: '005930', strategy: 'BUY_AND_HOLD', initialCash: 10_000_000, start: from, end: to,
+      })
     },
 
     async canApplyEarliestStart(date: string, unchangedEnd: string) {
@@ -331,7 +364,7 @@ export function configure(page: Page, api: BacktestApi) {
       respond({ status })
       await expect(error.getByRole('heading', { name: '백테스트를 완료하지 못했어요.' })).toBeVisible()
       await page.getByRole('tab', { name: '매도', exact: true }).click()
-      await expect(page.getByRole('tabpanel', { name: '매도', exact: true })).toContainText('거래 내역을 불러오지 못했어요.')
+      await expect(page.getByRole('tabpanel', { name: '매도', exact: true })).toContainText('백테스트가 완료되면 거래 내역이 표시돼요.')
       await expectPanelsWithoutData()
       await page.getByRole('button', { name: '다시 시도' }).click()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()

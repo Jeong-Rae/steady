@@ -30,14 +30,15 @@ test.each([
   await expect(firstStep(body, status)).rejects.toMatchObject({ action })
 })
 
-test('시작일을 유지하면서 사용할 수 있는 장기 기간의 상한을 안내한다', async () => {
+test('일봉 부족 오류 코드와 서버가 보낸 일봉 수와 시작일을 전달한다', async () => {
   const body = JSON.stringify({
     ...problem, code: 'INSUFFICIENT_WARMUP', action: 'DELAY_START',
     warmup: { availableDays: 12, earliestStart: '2025-02-01' },
   })
 
   await expect(firstStep(body, 422)).rejects.toMatchObject({
-    guidance: { requiredDays: 20, availableDays: 12, canShorten: true, earliestStart: '2025-02-01' },
+    code: 'INSUFFICIENT_WARMUP',
+    warmup: { availableDays: 12, earliestStart: '2025-02-01' },
     action: 'DELAY_START',
   })
 })
