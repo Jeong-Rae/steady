@@ -1,3 +1,9 @@
+.instruments {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
 .backtest {
   display: grid;
   grid-template-columns: clamp(300px, 28vw, 336px) minmax(0, 1fr) clamp(310px, 26vw, 400px);

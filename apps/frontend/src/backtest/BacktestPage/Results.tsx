@@ -1,3 +1,4 @@
+import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
 import { Button } from '~/Button'
 import { BacktestFailure, editActions, type Action, type EditSettings } from '../failure'
@@ -38,10 +39,17 @@ function ResultMessage({ error, onRetry, onEdit }: Pick<ResultsProps, 'error' | 
     const failure = error instanceof BacktestFailure ? error : undefined
 
     return (
-      <div className={styles.message} role="alert">
-        {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
-        <FailureActionButton action={failure?.action ?? 'RETRY'} onRetry={onRetry} onEdit={action => onEdit(action, failure?.earliestStart)} />
-      </div>
+      <FailureNotice
+        title="백테스트 결과를 불러오지 못했어요."
+        description={error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
+        action={
+          <FailureActionButton
+            action={failure?.action ?? 'RETRY'}
+            onRetry={onRetry}
+            onEdit={action => onEdit(action, failure?.earliestStart)}
+          />
+        }
+      />
     )
   }
   return (

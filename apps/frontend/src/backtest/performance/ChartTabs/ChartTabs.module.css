@@ -3,6 +3,8 @@
 }
 .chart {
   composes: chart from '../chart-viewport.module.css';
+  display: grid;
+  align-items: center;
 }
 
 .performance-chart {

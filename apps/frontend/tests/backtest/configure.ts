@@ -285,7 +285,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expectPanelsWithoutData()
       await page.getByRole('tab', { name: '주가' }).click()
       respond({ status })
-      await expect(error).toBeVisible()
+      await expect(error.getByRole('heading', { name: '백테스트 결과를 불러오지 못했어요.' })).toBeVisible()
       await expectPanelsWithoutData()
       await page.getByRole('button', { name: '다시 시도' }).click()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
