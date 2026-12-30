@@ -110,9 +110,11 @@ export function navigate(page: Page) {
       await expect(dialog).toBeInViewport({ ratio: 0.99 })
       await expect(start).toHaveAttribute('aria-expanded', 'true')
       const trigger = (await start.boundingBox())!
+      const endTrigger = (await page.getByRole('button', { name: '종료일 달력 열기' }).boundingBox())!
+      expect(endTrigger.y).toBe(trigger.y)
       const popover = (await dialog.boundingBox())!
       expect(popover).toMatchObject({ width: 280, height: 360 })
-      const horizontalGap = Math.max(trigger.x - popover.x - popover.width, popover.x - trigger.x - trigger.width)
+      const horizontalGap = Math.max(trigger.x - popover.x - popover.width, popover.x - endTrigger.x - endTrigger.width)
       const verticalGap = Math.max(trigger.y - popover.y - popover.height, popover.y - trigger.y - trigger.height)
       expect(Math.max(horizontalGap, verticalGap)).toBeCloseTo(8, 0)
 
@@ -135,7 +137,13 @@ export function navigate(page: Page) {
       const rows = await buttons.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
       expect(new Set(rows).size).toBe(1)
       await periods.getByRole('button', { name: /^3\s*년$/ }).click()
-      await expect(page.getByLabel('시작일', { exact: true })).toHaveValue('2023-01-01')
+      const start = page.getByLabel('시작일', { exact: true })
+      const end = page.getByLabel('종료일', { exact: true })
+      await expect(start).toHaveValue('2023-01-01')
+      expect((await start.boundingBox())!.y).toBe((await end.boundingBox())!.y)
+      for (const date of [start, end]) {
+        expect(await date.evaluate(input => input.scrollWidth <= input.clientWidth)).toBe(true)
+      }
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
       await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2023.01.01')

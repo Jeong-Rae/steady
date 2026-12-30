@@ -14,3 +14,18 @@
 .presets button {
   padding: 0;
 }
+
+.dates {
+  composes: field from '../field.module.css';
+  --field-columns: repeat(2, minmax(0, 1fr));
+}
+.inputs {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+@container (height < 405px) {
+  .dates label {
+    display: none;
+  }
+}

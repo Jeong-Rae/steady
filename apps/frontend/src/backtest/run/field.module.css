@@ -1,6 +1,6 @@
 .field {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: var(--field-columns, 76px minmax(0, 1fr));
   align-items: center;
   gap: var(--space-s);
   font-size: var(--font-s);
@@ -13,8 +13,8 @@
   border-top: 1px solid var(--s3d-comp-panel-stroke);
   padding-top: var(--space-l);
   margin-top: var(--space-s);
-  @container (height < 491px) {
-    padding-top: var(--space-xs);
+  @container (height < 510px) {
+    padding-top: var(--space-s);
     margin-top: 0;
   }
 }

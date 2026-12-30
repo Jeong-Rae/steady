@@ -1,15 +1,34 @@
 .cash {
   composes: field section from '../field.module.css';
-  row-gap: var(--space-xs);
+  --field-columns: 76px auto minmax(0, 1fr);
+}
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: var(--leading-xs);
+}
+.currency [role='tab'] {
+  width: var(--height-xs);
+  padding: 0;
+}
+.amount {
+  min-width: 0;
 }
 .hint {
   composes: hint from '../field.module.css';
-  grid-column: 2;
 }
-.fields {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  row-gap: var(--space-xs);
+.cash > span,
+.cash > .hint {
+  grid-column: 2 / -1;
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .cash {
+    --field-columns: auto minmax(0, 1fr);
+  }
+  .caption {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+  }
 }

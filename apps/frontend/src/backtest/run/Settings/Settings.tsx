@@ -90,13 +90,15 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
       }
     >
       <form ref={form} id={formId} onSubmit={submit}>
-        <div className={fieldStyles.field}>
-          <span>종목</span>
-          <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
+        <div className={styles.fields}>
+          <div className={fieldStyles.field}>
+            <span>종목</span>
+            <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
+          </div>
+          <StrategyFields />
+          <PeriodField range={instrument} />
+          {instrument && <InitialCashField currency={instrument.currency} />}
         </div>
-        <StrategyFields />
-        <PeriodField range={instrument} />
-        {instrument && <InitialCashField currency={instrument.currency} />}
         <RunBacktestButton pending={pending} range={instrument} />
       </form>
     </Panel>

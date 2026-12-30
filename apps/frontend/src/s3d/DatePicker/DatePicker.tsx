@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { range } from 'es-toolkit'
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react-dom'
 import { overlay, useOverlayData, type OverlayControllerComponent } from 'overlay-kit'
-import { useId, useRef, useState, type AriaAttributes, type ComponentProps } from 'react'
+import { useId, useRef, useState, type AriaAttributes, type ComponentProps, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { BottomSheet, useBottomSheetLayout } from '../BottomSheet'
 import { Button } from '../Button'
@@ -13,6 +13,7 @@ import { dateAt, isCalendarDate } from './date'
 import styles from './DatePicker.module.css'
 
 type DatePickerProps = {
+  popoverAnchor?: RefObject<HTMLElement | null>
   id: string
   label: string
   value: string
@@ -71,16 +72,16 @@ type CalendarProps = DatePickerProps & {
   controller: ComponentProps<OverlayControllerComponent>
 }
 
-function Calendar({ value, min, max, label, onChange, trigger, controller }: CalendarProps) {
+function Calendar({ value, min, max, label, onChange, trigger, controller, popoverAnchor }: CalendarProps) {
   const mobile = useBottomSheetLayout()
   const restoreFocus = useRef(true)
   const { refs, floatingStyles } = useFloating({
-    elements: { reference: trigger },
+    elements: { reference: popoverAnchor?.current ?? trigger },
     strategy: 'fixed',
     placement: 'bottom-end',
     middleware: [
       offset(8),
-      flip({ fallbackPlacements: ['top-end', 'right', 'left'], padding: 8 }),
+      flip({ fallbackPlacements: ['top-end', 'right', 'left'], crossAxis: false, padding: 8 }),
       shift({ padding: 8, crossAxis: true }),
     ],
     whileElementsMounted: autoUpdate,

@@ -35,25 +35,15 @@ export function InitialCashField({ currency: source }: { currency: Currency }) {
 
   return (
     <SegmentedControl className={styles.cash} value={currency} onChange={changeCurrency}>
-      <span>표시 통화</span>
-      <SegmentedControl.List aria-label="표시 통화">
-        <SegmentedControl.Item value="KRW">원</SegmentedControl.Item>
-        <SegmentedControl.Item value="USD">달러</SegmentedControl.Item>
-      </SegmentedControl.List>
-      <SegmentedControl.Content value={currency} className={styles.fields} tabIndex={-1}>
-        {converting && (
-          <>
-            <label htmlFor="exchangeRate">1달러</label>
-            <UnitInput id="exchangeRate" unit="원" aria-label="달러당 원화 환율" inputMode="decimal"
-              className={fieldStyles.number} value={rate} aria-invalid={invalidRate}
-              onChange={event => {
-                const rate = event.target.value
-                if (/^\d{0,8}(\.\d{0,6})?$/.test(rate)) store.setState({ rate })
-              }} />
-            {invalidRate && <small role="alert" className={styles.hint}>0보다 큰 환율을 입력해 주세요.</small>}
-          </>
-        )}
+      <div className={styles.caption}>
         <label htmlFor="initialCash">초기 투자금</label>
+        <small className={styles.hint}>최대 {currency === 'USD' ? '10만 달러' : '1억 원'}</small>
+      </div>
+      <SegmentedControl.List aria-label="표시 통화" className={styles.currency}>
+        <SegmentedControl.Item value="KRW" aria-label="원">₩</SegmentedControl.Item>
+        <SegmentedControl.Item value="USD" aria-label="달러">$</SegmentedControl.Item>
+      </SegmentedControl.List>
+      <SegmentedControl.Content value={currency} className={styles.amount} tabIndex={-1}>
         <UnitInput
           className={fieldStyles.number}
           id="initialCash"
@@ -63,13 +53,24 @@ export function InitialCashField({ currency: source }: { currency: Currency }) {
           value={cash ? (editingCash ? cash : amount(cash)) : ''}
           onChange={event => editCash(event.target.value)}
         />
-        <small className={styles.hint}>최대 {currency === 'USD' ? '10만 달러' : '1억 원'}</small>
-        {!invalidRate && invalidCash && (converting || cash > 0) && (
-          <small role="alert" className={styles.hint}>
-            환산 후 1원~1억 원, 1달러~10만 달러 범위로 입력해 주세요.
-          </small>
-        )}
       </SegmentedControl.Content>
+      {converting && (
+        <>
+          <label htmlFor="exchangeRate">1달러</label>
+          <UnitInput id="exchangeRate" unit="원" aria-label="달러당 원화 환율" inputMode="decimal"
+            className={fieldStyles.number} value={rate} aria-invalid={invalidRate}
+            onChange={event => {
+              const rate = event.target.value
+              if (/^\d{0,8}(\.\d{0,6})?$/.test(rate)) store.setState({ rate })
+            }} />
+          {invalidRate && <small role="alert" className={styles.hint}>0보다 큰 환율을 입력해 주세요.</small>}
+        </>
+      )}
+      {!invalidRate && invalidCash && (converting || cash > 0) && (
+        <small role="alert" className={styles.hint}>
+          환산 후 1원~1억 원, 1달러~10만 달러 범위로 입력해 주세요.
+        </small>
+      )}
     </SegmentedControl>
   )
 }

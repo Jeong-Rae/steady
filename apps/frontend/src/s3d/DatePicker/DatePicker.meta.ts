@@ -10,6 +10,7 @@ export default {
     path: 's3d/DatePicker',
   },
   props: {
+    popoverAnchor: { description: '달력을 배치할 기준 요소입니다. 생략하면 달력 열기 버튼을 사용합니다.' },
     id: { description: '입력란과 라벨을 연결하는 ID' },
     label: { description: '입력란과 달력에서 안내할 날짜 이름' },
     value: { description: 'YYYY-MM-DD 날짜 또는 입력 중인 문자열' },
