@@ -19,11 +19,4 @@
     border-radius: 0 0 var(--radius-xl) var(--radius-xl);
     outline-offset: -3px;
   }
-  @media (max-width: 960px) {
-    [role='tabpanel'] {
-      flex-basis: auto;
-      min-height: 0;
-      max-height: calc(9 * var(--height-m));
-    }
-  }
 }

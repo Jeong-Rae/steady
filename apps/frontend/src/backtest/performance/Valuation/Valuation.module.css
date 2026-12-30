@@ -9,16 +9,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    min-width: 0;
     gap: var(--space-xs) var(--space-m);
   }
   dt {
+    flex-shrink: 0;
     color: var(--s3d-comp-page-caption-fg);
   }
   dd {
     margin-left: auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: auto;
     letter-spacing: -0.035em;
-    overflow-wrap: anywhere;
   }
   dd .unit {
     line-height: 1;

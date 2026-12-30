@@ -115,7 +115,7 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
           />
         )}
       </div>
-      <SegmentedControl.Content value={metric}>
+      <SegmentedControl.Content value={metric} data-mode={metric === 'price' ? 'price' : mode}>
         <BacktestResult
           request={chart.request}
           pending={pending}
@@ -159,7 +159,7 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
 
 function CalculationPending() {
   return (
-    <div className={styles.chart}>
+    <div className={styles.chart} aria-busy="true">
       <Delay ms={150}>
         <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
       </Delay>
