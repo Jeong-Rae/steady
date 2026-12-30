@@ -7,6 +7,7 @@ import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.portfolio.Portfolio;
 import dev.steady.engine.domain.shared.Candle;
 import dev.steady.engine.domain.shared.Instrument;
+import dev.steady.engine.domain.shared.money.Currency;
 import dev.steady.engine.domain.shared.money.Won;
 import dev.steady.engine.domain.strategy.MovingAveragePeriods;
 import dev.steady.engine.domain.strategy.TradeSignal;
@@ -19,6 +20,8 @@ import org.junit.jupiter.api.Test;
 
 @DisplayName("거래 구간 재생")
 class TradingWindowTest {
+    private static final Instrument SAMSUNG = new Instrument("005930", "삼성전자", Currency.KRW);
+
     @Test
     void 휴장일이_있어도_필요한_일봉을_확보하는_첫_날짜를_안내한다() {
         var thursday = LocalDate.of(2024, 4, 25);
@@ -43,7 +46,7 @@ class TradingWindowTest {
         var first = new Candle(firstDay, 10, 12, 10, 12, 100);
         var second = new Candle(secondDay, 9, 11, 9, 11, 100);
         var window = new TradingWindow(List.of(first, second), 0);
-        var portfolio = Portfolio.open(Instrument.SAMSUNG, 100);
+        var portfolio = Portfolio.open(SAMSUNG, 100);
         TradingStrategy strategy = tradingDay -> tradingDay == 1 ? TradeSignal.BUY : TradeSignal.HOLD;
 
 
