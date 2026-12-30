@@ -56,6 +56,7 @@ const rangeError = '2016.12.29부터 2026.12.29까지 선택할 수 있어요.'
 for (const [reason, from, to, message] of [
   ['시작일이 허용 범위보다 이르면', '2016-12-28', '2025-12-31', rangeError],
   ['종료일이 허용 범위보다 늦으면', '2016-12-29', '2026-12-30', rangeError],
+  ['윤년이 아닌 해에 2월 29일을 입력하면', '2025-02-29', '2025-12-31', '날짜를'],
   ['종료일을 지우면', '2016-12-29', '', '모두 입력'],
   ['시작일이 종료일보다 늦으면', '2025-01-01', '2024-01-01', '더 이른 날짜'],
 ]) {
@@ -113,4 +114,16 @@ test('서버가 제공한 새 종목의 이름과 통화, 거래일 범위로 �
     symbol: 'VTI', name: 'Vanguard Total Stock Market ETF',
     from: '2017-01-03', to: '2026-12-28', finalEquity: '10029.19',
   })
+})
+
+test('좁은 화면에서 연도와 월을 골라 장기 투자 시작일을 변경한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canPickStartAtWidth(320, 2020, 2, 29, '2020-02-29')
+})
+
+test('시작일을 숫자로 입력하면 종료일 달력에서 같은 날부터 선택할 수 있다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canPickSameDay('20251230', '2025-12-30')
 })

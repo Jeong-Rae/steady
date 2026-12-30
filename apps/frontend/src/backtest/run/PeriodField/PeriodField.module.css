@@ -1,9 +1,6 @@
 .period {
   composes: field section from '../field.module.css';
 }
-.date {
-  composes: field from '../field.module.css';
-}
 
 .presets {
   display: grid;
@@ -16,16 +13,4 @@
 }
 .presets button {
   padding: 0;
-}
-.date input {
-  width: 100%;
-}
-.date input::-webkit-calendar-picker-indicator {
-  opacity: 0.56;
-  cursor: pointer;
-  padding: 0;
-  margin: 0;
-}
-.date input[aria-invalid='true']:not(:focus) {
-  box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke-error);
 }

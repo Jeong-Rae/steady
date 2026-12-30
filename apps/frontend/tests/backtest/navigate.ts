@@ -30,6 +30,44 @@ export function navigate(page: Page) {
       await fitsScreen()
     },
 
+    async canOpenDateSheet(width: number) {
+      await page.setViewportSize({ width, height: 720 })
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '시작일 달력 열기' }).click()
+
+      await expect(dialog).toBeInViewport({ ratio: 0.99 })
+      const sheet = await dialog.boundingBox()
+      expect(sheet?.width).toBe(width)
+      expect(sheet!.y + sheet!.height).toBe(720)
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('button', { name: '시작일 달력 열기' })).toBeFocused()
+    },
+
+    async canOpenDatePopover(width: number) {
+      await page.setViewportSize({ width, height: 760 })
+      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+      const start = page.getByRole('button', { name: '시작일 달력 열기' })
+      await start.click()
+
+      await expect(dialog).toBeInViewport({ ratio: 0.99 })
+      await expect(start).toHaveAttribute('aria-expanded', 'true')
+      const trigger = (await start.boundingBox())!
+      const popover = (await dialog.boundingBox())!
+      expect(popover).toMatchObject({ width: 280, height: 360 })
+      const horizontalGap = Math.max(trigger.x - popover.x - popover.width, popover.x - trigger.x - trigger.width)
+      const verticalGap = Math.max(trigger.y - popover.y - popover.height, popover.y - trigger.y - trigger.height)
+      expect(Math.max(horizontalGap, verticalGap)).toBeCloseTo(8, 0)
+
+      await dialog.getByRole('button', { name: '2025년 1월', exact: true }).click()
+      await expect(dialog.getByRole('spinbutton', { name: '연도' })).toBeVisible()
+      expect(await dialog.boundingBox()).toEqual(popover)
+
+      const end = page.getByLabel('종료일', { exact: true })
+      await end.click({ position: { x: 20, y: 16 } })
+      await expect(dialog).toBeHidden()
+      await expect(end).toBeFocused()
+    },
+
     async canChangeConditionsAtWidth(width: number) {
       await page.setViewportSize({ width, height: 720 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
@@ -39,7 +77,7 @@ export function navigate(page: Page) {
       const rows = await buttons.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
       expect(new Set(rows).size).toBe(1)
       await periods.getByRole('button', { name: /^3\s*년$/ }).click()
-      await expect(page.getByLabel('시작일')).toHaveValue('2023-01-01')
+      await expect(page.getByLabel('시작일', { exact: true })).toHaveValue('2023-01-01')
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
       await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2023.01.01')

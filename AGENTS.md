@@ -18,6 +18,7 @@
 ## PR 작성과 검증 기록
 
 - PR 작성 전에 [PR 작성 스킬](.agents/skills/guidelines-for-pr/SKILL.md)을 확인합니다. 본문에 변경 파일 수나 테스트 수를 적지 않습니다. 검증한 동작과 결과를 적습니다.
+- PR이나 답변에 첨부할 자료를 GitHub에 올릴 때는 [Gist 게시 스킬](.agents/skills/publish-gist/SKILL.md)을 따릅니다.
 - 스크린샷으로 검증했다면 PR의 `검증 완료`에 화면과 상태, 검증 조건 및 결과를 적고 대표 이미지를 첨부합니다.
 
 ## Guidebook 지침과 제안서
