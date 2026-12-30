@@ -10,6 +10,8 @@ export default {
     path: 's3d/ScrollArea',
   },
   props: {
+    scrollFog: { description: '더 스크롤할 수 있는 위아래 가장자리를 흐리게 표시합니다.', defaultValue: 'false' },
+    hideScrollbar: { description: '스크롤 동작을 유지하며 스크롤바만 숨깁니다.', defaultValue: 'false' },
     label: { description: '스크롤 영역의 접근성 이름' },
     children: { description: '높이나 너비가 제한된 영역에서 탐색할 내용' },
   },
