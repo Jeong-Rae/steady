@@ -1,22 +1,24 @@
 import { expect, test } from 'vitest'
-import { format, moneyFormats, moneyParts, moneyText, percentageText } from '../../src/backtest/format'
+import { format, moneyFormatters, percentageText } from '../../src/backtest/format'
 
 test('금액이 없으면 단위를 생략하고 손익이 0이면 부호 없이 표시한다', () => {
-  expect(moneyText(undefined, moneyFormats('KRW').profit)).toBe('-')
-  expect(moneyText(null, moneyFormats('KRW').profit)).toBe('-')
-  expect(moneyText(0, moneyFormats('KRW').profit)).toBe('0원')
+  const { profit } = moneyFormatters('KRW')
+  expect(profit(undefined).text).toBe('-')
+  expect(profit(null).unit).toBe('')
+  expect(profit(0).text).toBe('0원')
 })
 
 test('평가 손익은 소수 금액을 유지하고 일일 손익 범위는 절댓값을 반올림한다', () => {
-  expect(moneyText(1200.5, moneyFormats('KRW').profit)).toBe('+1,200.5원')
-  expect(moneyText(1200.5, moneyFormats('KRW').dailyProfit)).toBe('+1,201원')
-  expect(moneyText(-1200.5, moneyFormats('KRW').dailyProfit)).toBe('-1,201원')
+  const { profit, dailyProfit } = moneyFormatters('KRW')
+  expect(profit(1200.5).text).toBe('+1,200.5원')
+  expect(dailyProfit(1200.5).text).toBe('+1,201원')
+  expect(dailyProfit(-1200.5).text).toBe('-1,201원')
 })
 
-test('개별 설정은 업무 형식보다 우선하고 단위를 바꿔도 환산하지 않는다', () => {
-  expect(moneyParts(12.5, { unit: '달러', round: 2, fixed: true })).toEqual({ numeral: '12.50', unit: '달러' })
-  expect(moneyParts(12.5, { format: moneyFormats('KRW').profit, change: false, round: 0, unit: '달러' }))
-    .toEqual({ numeral: '13', unit: '달러' })
+test('달러 체결가는 소수 둘째 자리까지 표시한다', () => {
+  const { executionPrice, stockPrice } = moneyFormatters('USD')
+  expect(executionPrice(12.345)).toEqual({ numeral: '12.35', unit: '달러', text: '12.35달러' })
+  expect(stockPrice(12.345).text).toBe('12.345달러')
 })
 
 test('수익률과 낙폭은 두 자리를 유지하고 거래일 비중은 소수 한 자리까지 표시한다', () => {
