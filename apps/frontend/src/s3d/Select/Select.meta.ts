@@ -13,7 +13,7 @@ export default {
     value: { description: 'options에 있는 현재 선택 키' },
     options: { description: '키별 표시 문구' },
     icons: { description: '아이콘 모드를 사용하면 모든 선택지의 아이콘을 지정합니다.' },
-    descriptions: { description: '항목에 마우스나 키보드 초점을 옮기거나 물음표를 누르면 표시할 설명' },
+    descriptions: { description: '마우스를 올리거나 키보드 초점을 옮기면 표시할 설명입니다. 호버를 지원하지 않는 환경에서는 물음표를 눌러 확인합니다.' },
     disabled: { defaultValue: 'false', description: '선택 차단 여부' },
     onChange: { description: '새로 선택한 키를 받는 함수' },
   },

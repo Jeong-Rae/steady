@@ -22,6 +22,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await expect(bubble).toBeHidden()
       for (const [name, description] of Object.entries(descriptions)) {
         const option = page.getByRole('option', { name, exact: true })
+        await expect(option.locator('[data-help]')).toBeHidden()
         await option.hover()
         await expect(bubble).toContainText(description)
         await expect(option).toHaveAccessibleDescription(new RegExp(description))
@@ -37,6 +38,9 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     async canPreviewChartMode(name: string, description: string, current: string) {
       await shape.tap()
       const option = page.getByRole('option', { name, exact: true })
+      await expect(option.locator('[data-help]')).toBeVisible()
+      await option.hover()
+      await expect(page.getByRole('tooltip')).toBeHidden()
       await option.locator('[data-help]').tap()
 
       await expect(page.getByRole('tooltip')).toContainText(description)

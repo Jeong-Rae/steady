@@ -6,6 +6,8 @@ import { useBooleanState } from 'react-simplikit'
 import styles from './Select.module.css'
 import * as R from '@radix-ui/react-select'
 
+const hoverPointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+
 export function Select<T extends string>({
   label,
   disabled,
@@ -94,10 +96,10 @@ export function Select<T extends string>({
                 aria-description={descriptions?.[key]}
                 onPointerMove={event => {
                   keyboard.current = false
-                  if (event.pointerType === 'mouse') showHelp(event.currentTarget, key)
+                  if (hoverPointer.matches && event.pointerType === 'mouse') showHelp(event.currentTarget, key)
                 }}
                 onPointerLeave={event => {
-                  if (event.pointerType === 'mouse') hideHelp()
+                  if (hoverPointer.matches && event.pointerType === 'mouse') hideHelp()
                 }}
                 onFocus={event => {
                   if (keyboard.current) showHelp(event.currentTarget, key)
