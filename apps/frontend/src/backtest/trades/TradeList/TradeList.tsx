@@ -3,7 +3,8 @@ import { groupBy } from 'es-toolkit'
 import { List } from '~/List'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
-import { amount, moneyUnit, type Unit } from '../../format'
+import { useMoneyFormats } from '../../displayCurrency'
+import { amount, type MoneyFormat } from '../../format'
 import { Money } from '../../Money'
 import type { Currency, Fill } from '../../result'
 import styles from './TradeList.module.css'
@@ -11,7 +12,7 @@ import styles from './TradeList.module.css'
 export function TradeList({ fills, currency }: { fills: Fill[]; currency: Currency }) {
   const byMonth = groupBy(fills, fill => fill.date.slice(0, 7))
 
-  const unit = moneyUnit(currency)
+  const format = useMoneyFormats(currency).stockPrice
 
   return (
     <List label="거래 목록" divider scrollFog hideScrollbar>
@@ -19,7 +20,7 @@ export function TradeList({ fills, currency }: { fills: Fill[]; currency: Curren
         const [year, monthNumber] = month.split('-')
         return (
           <List.Group key={month} label={`${year}년 ${Number(monthNumber)}월`}>
-            {trades.map(fill => <TradeItem key={fill.date + fill.side} fill={fill} unit={unit} />)}
+            {trades.map(fill => <TradeItem key={fill.date + fill.side} fill={fill} format={format} />)}
           </List.Group>
         )
       })}
@@ -27,7 +28,7 @@ export function TradeList({ fills, currency }: { fills: Fill[]; currency: Curren
   )
 }
 
-function TradeItem({ fill, unit }: { fill: Fill; unit: Unit }) {
+function TradeItem({ fill, format }: { fill: Fill; format: MoneyFormat }) {
   const { date, side, price, quantity } = fill
   const [, month, day] = date.split('-')
   const isBuy = side === 'BUY'
@@ -49,13 +50,13 @@ function TradeItem({ fill, unit }: { fill: Fill; unit: Unit }) {
             <Numeral>{amount(quantity)}</Numeral>주
           </span>
           <span aria-hidden="true">·</span>
-          <span><Money value={Number(price)} unit={unit} /></span>
+          <span><Money value={Number(price)} format={format} /></span>
         </Text>
       }
       right={
         <>
           <Text size="xs" className={styles.caption}>거래금액</Text>
-          <Text size="s" weight="semibold"><Money value={total} unit={unit} /></Text>
+          <Text size="s" weight="semibold"><Money value={total} format={format} /></Text>
         </>
       }
     />

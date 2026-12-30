@@ -1,3 +1,4 @@
+import { useMoneyFormats } from '../../displayCurrency'
 import viewport from '../chart-viewport.module.css'
 import styles from './Chart.module.css'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
@@ -5,7 +6,7 @@ import { useRefEffect } from 'react-simplikit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { Money } from '../../Money'
 import { Text } from '~/Text'
-import { amount, dateText, moneyFormats, moneyText } from '../../format'
+import { amount, dateText, moneyText } from '../../format'
 import type { Result } from '../../result'
 import { chartData, tradingDayForKey, type Mode } from '../equity'
 
@@ -45,24 +46,24 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
   const day = data[index]
   const stock = mode === 'price'
   const currency = result.currency
-  const money = moneyFormats(currency)
+  const money = useMoneyFormats(currency)
 
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
     const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
-    const axisFormat = moneyFormats(currency).assetRange
+    const axisFormat = money.assetRange
     const chart = createChart(node, {
       autoSize: true,
       layout: { colorParsers: [parseColor], textColor: color('label-fg'), fontFamily: style.fontFamily },
       grid: { vertLines: { visible: false }, horzLines: { color: color('grid-stroke') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
-      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' ? axisWon : (value: number) => moneyText(value, axisFormat) },
+      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' && !axisFormat.wonPerDollar ? axisWon : (value: number) => moneyText(value, axisFormat) },
     })
     const options = {
       priceLineVisible: false,
       lastValueVisible: false,
-      priceFormat: { type: 'price' as const, precision: axisFormat.round, minMove: 10 ** -axisFormat.round },
+      priceFormat: { type: 'price' as const, precision: currency === 'USD' ? 2 : 0, minMove: currency === 'USD' ? 0.01 : 1 },
     }
     const values = data.map(({ time, value }) => ({ time, value }))
     const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
@@ -138,7 +139,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
       observer.disconnect()
       chart.remove()
     }
-  }, [data, initialCash, mode, stock, currency, onCursorChange])
+  }, [data, initialCash, mode, stock, currency, money, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     const next = tradingDayForKey(event.key, index, last)

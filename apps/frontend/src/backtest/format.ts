@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js'
 import type { Currency } from './result'
 
 export const dateText = (date: string) => date.replaceAll('-', '.')
@@ -5,23 +6,23 @@ export const amount = (n: number) => n.toLocaleString('ko-KR')
 
 type NumberOptions = { change?: boolean; round?: 0 | 1 | 2 | 3; fixed?: boolean }
 export type Unit = '원' | '달러'
-export type MoneyFormat = NumberOptions & { kind: 'money'; unit: Unit }
+export type MoneyFormat = NumberOptions & { kind: 'money'; unit: Unit; wonPerDollar?: number }
 type PercentageFormat = NumberOptions & { kind: 'percentage' }
 
 export function moneyUnit(currency: Currency): Unit {
   return currency === 'USD' ? '달러' : '원'
 }
 
-export function moneyFormats(currency: Currency) {
+export function moneyFormats(currency: Currency, wonPerDollar?: number) {
   const unit = moneyUnit(currency)
   const round = currency === 'USD' ? 2 : 0
   return {
-    equity: { kind: 'money', unit },
-    stockPrice: { kind: 'money', unit },
-    profit: { kind: 'money', unit, change: true },
-    assetRange: { kind: 'money', unit, round },
-    executionPrice: { kind: 'money', unit, round },
-    dailyProfit: { kind: 'money', unit, round, change: true },
+    equity: { kind: 'money', unit, wonPerDollar },
+    stockPrice: { kind: 'money', unit, wonPerDollar },
+    profit: { kind: 'money', unit, wonPerDollar, change: true },
+    assetRange: { kind: 'money', unit, wonPerDollar, round },
+    executionPrice: { kind: 'money', unit, wonPerDollar, round },
+    dailyProfit: { kind: 'money', unit, wonPerDollar, round, change: true },
   } as const satisfies Record<string, MoneyFormat>
 }
 
@@ -45,6 +46,10 @@ function sign(value: number, change = false) {
 export function moneyParts(value: Value, options: MoneyOptions) {
   if (value == null) return null
   const { format, change = format?.change, round = format?.round ?? 3, fixed = format?.fixed } = options
+  if (format?.wonPerDollar) {
+    const amount = new Decimal(value)
+    value = format.unit === '원' ? amount.times(format.wonPerDollar).toNumber() : amount.div(format.wonPerDollar).toNumber()
+  }
   const numeral = round === 3 && !fixed
     ? amount(value)
     : value.toLocaleString('ko-KR', { maximumFractionDigits: round, minimumFractionDigits: fixed ? round : 0 })

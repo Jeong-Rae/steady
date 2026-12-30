@@ -37,3 +37,8 @@ test('비율의 고정 자릿수는 반올림과 천 단위 구분을 유지한�
     expect(percentageText(12.34, { fixed })).toBe(fixed ? '1,234.00%' : '1,234%')
   }
 })
+
+test('종목 통화로 계산한 손익을 환산한 뒤 표시 자릿수에 맞춘다', () => {
+  expect(moneyText(-0.1234, moneyFormats('KRW', 1250).dailyProfit)).toBe('-154원')
+  expect(moneyText(1256, moneyFormats('USD', 1250).dailyProfit)).toBe('+1달러')
+})

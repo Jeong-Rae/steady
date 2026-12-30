@@ -97,8 +97,10 @@ export function exploreChart(page: Page, requests: Conditions[]) {
 
     async canChooseBaselineInExpandedChart(names: string[]) {
       await expand.click()
-      await expect(shape).toHaveAccessibleName('차트 모양: 영역')
-      await shape.press('Enter')
+      await expect(page.getByRole('button', { name: '차트 축소' })).toBeFocused()
+      const expandedShape = page.getByRole('dialog').getByRole('combobox', { name: '차트 모양' })
+      await expect(expandedShape).toHaveAccessibleName('차트 모양: 영역')
+      await expandedShape.press('Enter')
       const options = page.getByRole('option')
       await expect(options).toHaveCount(names.length)
       for (const [index, name] of names.entries()) {
