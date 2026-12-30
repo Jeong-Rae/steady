@@ -18,3 +18,12 @@ export const Grouped = {
     </div>
   ),
 }
+
+export const Compact = {
+  render: () => (
+    <List.Group compact divider>
+      <List.Row title="상품 금액" right="11,000원" />
+      <List.Row title="배송비" right="무료" />
+    </List.Group>
+  ),
+}

@@ -5,7 +5,13 @@
   transform: translate(-50%, -50%);
   width: min(480px, 92%);
   max-height: 88dvh;
-  overflow: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-s);
+
+  section {
+    padding-right: var(--space-m);
+  }
 }
 .guide h3 {
   margin: var(--space-xl) 0 6px;

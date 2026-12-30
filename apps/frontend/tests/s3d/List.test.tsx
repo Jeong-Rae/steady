@@ -59,9 +59,29 @@ testTransitions(meta, () => {
       '목록 처음': () => expectFog(false, true),
       '목록 중간': () => expectFog(true, true),
       '목록 끝': () => expectFog(true, false),
+      '요약 목록'() {
+        const list = view.getByRole('list').element()
+        const title = view.getByText('상품 금액').element()
+        const price = view.getByText('11,000원').element()
+
+        expect(view.getByRole('region').elements()).toHaveLength(0)
+        expect(list.querySelectorAll('hr')).toHaveLength(1)
+        expect(list.scrollWidth).toBe(list.clientWidth)
+        expect(price.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom)
+      },
       '짧은 목록': () => expectFog(false, false),
     },
     events: {
+      async '좁은 영역에 그룹만 표시'() {
+        await view.rerender(
+          <div style={{ width: 96 }}>
+            <List.Group compact divider>
+              <List.Row title="상품 금액" right="11,000원" />
+              <List.Row title="배송비" right="무료" />
+            </List.Group>
+          </div>,
+        )
+      },
       async '옵션 적용'() { await view.rerender(sample(true)) },
       'PageDown': pageDown,
       async 'End'() { await userEvent.keyboard('{End}') },

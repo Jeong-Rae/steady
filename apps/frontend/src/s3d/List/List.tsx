@@ -17,14 +17,16 @@ export function List({ divider = false, children, ...scroll }: ListProps) {
   )
 }
 
-List.Group = function Group({ label, children }: { label?: string; children: ReactNode }) {
-  const divider = use(ShowDivider)
+type GroupProps = { label?: string; divider?: boolean; compact?: boolean; children: ReactNode }
+
+List.Group = function Group({ label, divider, compact = false, children }: GroupProps) {
+  const showDivider = divider ?? use(ShowDivider)
 
   return (
-    <div className={styles.group}>
+    <div className={styles.group} data-compact={compact || undefined}>
       {label && <LabeledDivider label={label} />}
       <ul aria-label={label}>
-        {divider
+        {showDivider
           ? <Separated by={<li aria-hidden="true"><Divider decorative /></li>}>{children}</Separated>
           : children}
       </ul>
