@@ -61,6 +61,17 @@
     "priority": "medium"
   },
   {
+    "name": "List",
+    "category": "molecules",
+    "path": "s3d/List",
+    "keywords": [
+      "목록",
+      "행",
+      "스크롤"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Numeral",
     "category": "atoms",
     "path": "s3d/Numeral",

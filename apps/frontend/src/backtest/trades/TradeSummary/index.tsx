@@ -1,5 +1,6 @@
 import { BacktestResult } from '../../run'
 import type { Conditions } from '../../conditions'
+import { List } from '~/List'
 import { Panel } from '../../Panel'
 import { amount, dateText, format, moneyFormats, moneyText, percentageText, type MoneyFormat } from '../../format'
 import type { Result } from '../../result'
@@ -87,12 +88,15 @@ function DailyProfit({ loss, gain, days, formatTradingDate, profitFormat }: Pick
       </div>
       <details open>
         <summary>연속 손익 구간</summary>
-        {streaks.map(({ label, longest }) => (
-          <div className={styles.row} key={label}>
-            <span>{label} {longest.days > 0 && formatTradingDate(longest.start) + ' ~ ' + formatTradingDate(longest.end)}</span>
-            {longest.days ? moneyText(longest.total, profitFormat) : '-'}
-          </div>
-        ))}
+        <List.Group compact>
+          {streaks.map(({ label, longest }) => (
+            <List.Row
+              key={label}
+              title={longest.days ? `${label} ${formatTradingDate(longest.start)} ~ ${formatTradingDate(longest.end)}` : label}
+              right={longest.days ? moneyText(longest.total, profitFormat) : '-'}
+            />
+          ))}
+        </List.Group>
       </details>
     </>
   )
