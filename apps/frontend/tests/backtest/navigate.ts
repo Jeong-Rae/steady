@@ -47,6 +47,25 @@ export function navigate(page: Page) {
       await expect(page.getByRole('button', { name: '시작일 달력 열기' })).toBeFocused()
     },
 
+    async canDismissDateSheet(original: string) {
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      const trigger = page.getByRole('button', { name: '시작일 달력 열기' })
+      await trigger.click()
+      await dialog.getByRole('button', { name: /1월 31일/ }).click()
+      await expect(dialog.getByRole('button', { name: '확인' })).toBeInViewport({ ratio: 1 })
+      const { x, y, width, height } = (await dialog.boundingBox())!
+
+      await page.mouse.move(x + width / 2, y + 12)
+      await page.mouse.down()
+      await page.mouse.move(x + width / 2, y + height / 2, { steps: 6 })
+      await page.mouse.up()
+
+      await expect(trigger).toBeFocused()
+      await expect(page.getByLabel('시작일', { exact: true })).toHaveValue(original)
+      await trigger.click()
+      await expect(dialog.getByRole('button', { name: /1월 1일/ })).toHaveAttribute('aria-pressed', 'true')
+    },
+
     async canOpenDatePopover(width: number) {
       await page.setViewportSize({ width, height: 760 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
