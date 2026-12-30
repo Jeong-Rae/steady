@@ -17,7 +17,6 @@ import { dateText } from '../../format'
 import type { Currency, Result } from '../../result'
 
 type PerformanceChartProps = {
-  currencyControls: ReactNode
   request: Conditions
   instrument: Instrument | undefined
   resultCurrency: Currency | undefined
@@ -25,7 +24,7 @@ type PerformanceChartProps = {
   errorFallback: (error: BacktestFailure) => ReactNode
 }
 
-export function PerformanceChart({ currencyControls, request, instrument, resultCurrency, pending, errorFallback }: PerformanceChartProps) {
+export function PerformanceChart({ request, instrument, resultCurrency, pending, errorFallback }: PerformanceChartProps) {
   const initialCash = request.initialCash
   const name = instrument?.name ?? request.symbol
   const currency = instrument?.currency ?? resultCurrency
@@ -62,7 +61,6 @@ export function PerformanceChart({ currencyControls, request, instrument, result
             </Text>
           </section>
         </div>
-        {currencyControls}
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
       <ChartTabs

@@ -1,10 +1,10 @@
 import { FailureNotice } from '../FailureNotice'
 import styles from './BacktestPage.module.css'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { EditSettings } from '../failure'
 import type { Conditions } from '../conditions'
 import { InstrumentLoadError, useInstruments, type Instrument } from '../instruments'
-import { initialConditions } from '../run/draft'
+import { createDraft, DraftContext, initialConditions } from '../run/draft'
 import { Button } from '~/Button'
 import { QueryErrorResetBoundary } from '@tanstack/react-query'
 import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
@@ -56,20 +56,23 @@ function InstrumentNotice({ title, onRetry }: { title: string; onRetry: () => vo
 }
 
 function Backtest({ instruments, initial }: { instruments: Instrument[]; initial: Conditions }) {
+  const [store] = useState(() => createDraft(initial, instruments[0].currency))
   const editSettings = useRef<EditSettings>(null)
   const { requestKey, run, request, resultCurrency, isFetching, refetch } = useBacktest(initial)
   return (
     <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={isFetching}>
-      <Settings ref={editSettings} pending={isFetching} instruments={instruments} initial={initial} submitted={request} onRun={run} />
-      <Results
-        key={requestKey}
-        request={request}
-        instrument={instruments.find(item => item.symbol === request.symbol)}
-        resultCurrency={resultCurrency}
-        pending={isFetching}
-        onRetry={refetch}
-        onEdit={(action, warmup) => editSettings.current?.(action, warmup)}
-      />
+      <DraftContext value={store}>
+        <Settings ref={editSettings} pending={isFetching} instruments={instruments} submitted={request} onRun={run} />
+        <Results
+          key={requestKey}
+          request={request}
+          instrument={instruments.find(item => item.symbol === request.symbol)}
+          resultCurrency={resultCurrency}
+          pending={isFetching}
+          onRetry={refetch}
+          onEdit={(action, warmup) => editSettings.current?.(action, warmup)}
+        />
+      </DraftContext>
     </main>
   )
 }

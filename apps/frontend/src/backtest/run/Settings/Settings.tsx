@@ -2,13 +2,13 @@ import fieldStyles from '../field.module.css'
 import { Select } from '~/Select'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
-import { useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { useImperativeHandle, useRef, type SubmitEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { EditAction, EditSettings, Warmup } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions, Draft } from '../../conditions'
 import type { Instrument } from '../../instruments'
-import { createDraft, DraftContext, draftForInstrument, requestConditions } from '../draft'
+import { useDraftStore, draftForInstrument, requestConditions } from '../draft'
 import { useStore } from 'zustand'
 import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
@@ -19,7 +19,6 @@ import { RunBacktestButton } from '../RunBacktestButton'
 type SettingsProps = {
   pending: boolean
   instruments: Instrument[]
-  initial: Conditions
   submitted: Conditions
   onRun: (value: Conditions) => void
   ref: Ref<EditSettings>
@@ -35,10 +34,10 @@ const targets: Record<EditAction, string> = {
   CHECK_SETTINGS: strategySelector,
 }
 
-export function Settings({ pending, instruments, initial, submitted, onRun, ref }: SettingsProps) {
+export function Settings({ pending, instruments, submitted, onRun, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
-  const [store] = useState(() => createDraft(initial))
+  const store = useDraftStore()
   const symbol = useStore(store, draft => draft.symbol)
   const instrument = instruments.find(item => item.symbol === symbol)
   const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
@@ -65,7 +64,8 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
     store.setState(draft => draftForInstrument(draft, instrument, next))
   }
 
-  function submit() {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
     if (pending) return
     const draft = store.getState()
     const request = requestConditions(draft, instrument)
@@ -76,32 +76,30 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
   }
 
   return (
-    <DraftContext value={store}>
-      <Panel
-        as="aside"
-        className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
-        title="백테스트 설정"
-        actions={
-          <SettingsActions
-            formId={formId}
-            onReset={() => store.setState(store.getInitialState(), true)}
-            expanded={expanded}
-            onToggle={toggle}
-          />
-        }
-      >
-        <form ref={form} id={formId} action={submit}>
-          <div className={fieldStyles.field}>
-            <span>종목</span>
-            <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
-          </div>
-          <StrategyFields />
-          <PeriodField range={instrument} />
-          {instrument && <InitialCashField currency={instrument.currency} />}
-          <RunBacktestButton pending={pending} range={instrument} />
-        </form>
-      </Panel>
-    </DraftContext>
+    <Panel
+      as="aside"
+      className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
+      title="백테스트 설정"
+      actions={
+        <SettingsActions
+          formId={formId}
+          onReset={() => store.setState(store.getInitialState(), true)}
+          expanded={expanded}
+          onToggle={toggle}
+        />
+      }
+    >
+      <form ref={form} id={formId} onSubmit={submit}>
+        <div className={fieldStyles.field}>
+          <span>종목</span>
+          <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
+        </div>
+        <StrategyFields />
+        <PeriodField range={instrument} />
+        {instrument && <InitialCashField currency={instrument.currency} />}
+        <RunBacktestButton pending={pending} range={instrument} />
+      </form>
+    </Panel>
   )
 }
 
