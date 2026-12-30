@@ -7,6 +7,15 @@ import type { Fill, Point, Result } from '../result'
 export type Step = Result & { start: number; complete: boolean }
 
 export async function* simulate(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
+  try {
+    yield* readSimulation(request, signal)
+  } catch (error) {
+    if (signal.aborted || error instanceof BacktestFailure) throw error
+    throw new BacktestFailure('서버와 연결이 끊겼어요.', 'RETRY', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
+  }
+}
+
+async function* readSimulation(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
   const response = await fetch('/api/backtests/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

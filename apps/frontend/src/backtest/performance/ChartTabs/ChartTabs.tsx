@@ -13,9 +13,10 @@ import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
-import { modes, type Mode } from '../equity'
+import { modes } from '../equity'
 import type { Conditions } from '../../conditions'
-import { useBacktestResult } from '../../run'
+import type { BacktestFailure } from '../../failure'
+import { BacktestResult } from '../../run'
 
 const Chart = lazy(() => import('../Chart'))
 
@@ -67,17 +68,14 @@ const icons = mapValues(shapes, shape => (
   </svg>
 ))
 
-type ChartBodyProps = {
+type ChartTabsProps = {
   request: Conditions
   cursor: number | undefined
   onCursorChange: (index: number) => void
-}
-
-type ChartTabsProps = ChartBodyProps & {
   indicators: ReactNode
   instrumentName: string
   pending: boolean
-  errorFallback: (error: Error) => ReactNode
+  errorFallback: (error: BacktestFailure) => ReactNode
 }
 
 export function ChartTabs({ indicators, instrumentName, pending, errorFallback, ...chart }: ChartTabsProps) {
@@ -118,14 +116,26 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
         )}
       </div>
       <SegmentedControl.Content value={metric}>
-        <ErrorBoundary
-          resetKeys={[pending]}
-          fallback={({ error }) => <div className={styles.chart}>{errorFallback(error)}</div>}
+        <BacktestResult
+          request={chart.request}
+          pending={pending}
+          placeholder={<CalculationPending />}
+          errorFallback={error => <div className={styles.chart}>{errorFallback(error)}</div>}
         >
-          <Suspense fallback={<CalculationPending />}>
-            <ChartBody {...chart} mode={metric === 'price' ? 'price' : mode} />
-          </Suspense>
-        </ErrorBoundary>
+          {result => (
+            <ErrorBoundary fallback={<ChartError />}>
+              <Suspense fallback={<div className={styles.chart} aria-busy="true" />}>
+                <Chart
+                  result={result}
+                  initialCash={chart.request.initialCash}
+                  mode={metric === 'price' ? 'price' : mode}
+                  cursor={chart.cursor}
+                  onCursorChange={chart.onCursorChange}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
+        </BacktestResult>
       </SegmentedControl.Content>
       <small className={styles.attribution}>
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
@@ -154,18 +164,6 @@ function CalculationPending() {
         <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
       </Delay>
     </div>
-  )
-}
-
-function ChartBody({ request, mode, cursor, onCursorChange }: ChartBodyProps & { mode: Mode }) {
-  const result = useBacktestResult(request)
-
-  return (
-    <ErrorBoundary fallback={<ChartError />}>
-      <Suspense fallback={<div className={styles.chart} aria-busy="true" />}>
-        <Chart mode={mode} result={result} initialCash={request.initialCash} cursor={cursor} onCursorChange={onCursorChange} />
-      </Suspense>
-    </ErrorBoundary>
   )
 }
 

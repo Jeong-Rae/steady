@@ -2,12 +2,12 @@ import { dateText } from '../format'
 import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
 import { Button } from '~/Button'
-import { BacktestFailure, editActions, type Action, type EditSettings, type Warmup } from '../failure'
+import { type BacktestFailure, editActions, type Action, type EditSettings, type Warmup } from '../failure'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades, TradeSummary } from '../trades'
 import { RetryButton } from '../run'
 import type { Conditions } from '../conditions'
-import type { Result } from '../result'
+import type { Currency } from '../result'
 import type { Instrument } from '../instruments'
 
 type ResultsProps = {
@@ -16,44 +16,42 @@ type ResultsProps = {
   pending: boolean
   onRetry: () => void
   onEdit: EditSettings
-  result: Result | undefined
+  resultCurrency: Currency | undefined
 }
 
-export function Results({ request, instrument, result, pending, onRetry, onEdit }: ResultsProps) {
+export function Results({ request, instrument, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
   return (
     <>
       <PerformanceChart
         request={request}
         instrument={instrument}
-        result={result}
+        resultCurrency={resultCurrency}
         pending={pending}
         errorFallback={error => <BacktestError error={error} onRetry={onRetry} onEdit={onEdit} />}
       />
-      <Trades pending={pending} result={result} />
-      <TradeSummary className={styles['trade-summary']} result={result} initialCash={request.initialCash} />
-      <Valuation className={styles.valuation} pending={pending} initialCash={request.initialCash} result={result} />
+      <Trades request={request} pending={pending} />
+      <TradeSummary className={styles['trade-summary']} request={request} pending={pending} />
+      <Valuation className={styles.valuation} request={request} pending={pending} />
     </>
   )
 }
 
-function BacktestError({ error, onRetry, onEdit }: Pick<ResultsProps, 'onRetry' | 'onEdit'> & { error: Error }) {
-  const failure = error instanceof BacktestFailure ? error : undefined
-  const guidance = failure?.guidance
+function BacktestError({ error: failure, onRetry, onEdit }: Pick<ResultsProps, 'onRetry' | 'onEdit'> & { error: BacktestFailure }) {
+  const guidance = failure.guidance
   const warmup = typeof guidance === 'object' ? guidance : undefined
-  const message = error instanceof TypeError ? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.' : error.message
 
   return (
     <FailureNotice
       title={warmup ? '이동평균을 계산할 수 없어요.' : '백테스트를 완료하지 못했어요.'}
       description={warmup ? <WarmupGuide {...warmup} /> : (
         <>
-          <p>{message}</p>
+          <p>{failure.message}</p>
           {typeof guidance === 'string' && <p>{guidance}</p>}
         </>
       )}
       action={
         <FailureActionButton
-          action={failure?.action ?? 'RETRY'}
+          action={failure.action}
           onRetry={onRetry}
           onEdit={action => onEdit(action, warmup?.earliestStart)}
         />

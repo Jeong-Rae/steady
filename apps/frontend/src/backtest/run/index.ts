@@ -1,3 +1,4 @@
 export { Settings } from './Settings/Settings'
-export { useBacktest, useBacktestResult } from './useBacktest'
+export { BacktestResult } from './BacktestResult'
+export { useBacktest } from './useBacktest'
 export { RetryButton } from './RetryButton'

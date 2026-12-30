@@ -1,3 +1,6 @@
+import { BacktestResult } from '../../run'
+import { PanelBoundary } from '../../Panel/PanelBoundary'
+import type { BacktestFailure } from '../../failure'
 import { Money } from '../../Money'
 import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '../../daily'
@@ -10,30 +13,31 @@ import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
 import { dateText, moneyFormats, moneyUnit } from '../../format'
-import type { Result } from '../../result'
+import type { Currency, Result } from '../../result'
 
 type PerformanceChartProps = {
   request: Conditions
   instrument: Instrument | undefined
-  result: Result | undefined
+  resultCurrency: Currency | undefined
   pending: boolean
-  errorFallback: (error: Error) => ReactNode
+  errorFallback: (error: BacktestFailure) => ReactNode
 }
 
-export function PerformanceChart({ request, instrument, result, pending, errorFallback }: PerformanceChartProps) {
+export function PerformanceChart({ request, instrument, resultCurrency, pending, errorFallback }: PerformanceChartProps) {
   const initialCash = request.initialCash
   const name = instrument?.name ?? request.symbol
-  const currency = instrument?.currency ?? result?.currency
-  const money = moneyFormats(result?.currency ?? currency ?? 'KRW')
+  const currency = instrument?.currency ?? resultCurrency
   const [cursor, setCursor] = useState<number>()
-  const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
-  const last = (result?.series.length ?? 0) - 1
-  const index = Math.min(cursor ?? last, last)
   const indicators = (
-    <>
-      <ValueRange label="자산 범위" format={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
-      <ValueRange label="일일 손익 범위" format={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
-    </>
+    <PanelBoundary>
+      <BacktestResult
+        request={request}
+        pending={pending}
+        placeholder={<Indicators initialCash={initialCash} cursor={cursor} />}
+      >
+        {result => <Indicators result={result} initialCash={initialCash} cursor={cursor} />}
+      </BacktestResult>
+    </PanelBoundary>
   )
   return (
     <>
@@ -66,6 +70,25 @@ export function PerformanceChart({ request, instrument, result, pending, errorFa
         onCursorChange={setCursor}
         indicators={indicators}
       />
+    </>
+  )
+}
+
+type IndicatorProps = {
+  result?: Result
+  initialCash: number
+  cursor: number | undefined
+}
+
+function Indicators({ result, initialCash, cursor }: IndicatorProps) {
+  const money = moneyFormats(result?.currency ?? 'KRW')
+  const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
+  const last = (result?.series.length ?? 0) - 1
+  const index = Math.min(cursor ?? last, last)
+  return (
+    <>
+      <ValueRange label="자산 범위" format={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
+      <ValueRange label="일일 손익 범위" format={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
 }
