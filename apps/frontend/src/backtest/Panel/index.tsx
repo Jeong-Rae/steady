@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { PanelBoundary } from './PanelBoundary'
 import { Text } from '~/Text'
 import styles from './Panel.module.css'
 
@@ -18,7 +19,7 @@ export function Panel({ as: Container = 'section', className = '', title, action
         </Text>
         {actions}
       </div>
-      {children}
+      <PanelBoundary>{children}</PanelBoundary>
     </Container>
   )
 }

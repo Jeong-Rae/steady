@@ -1,3 +1,5 @@
+import { BacktestResult } from '../../run'
+import type { Conditions } from '../../conditions'
 import Decimal from 'decimal.js'
 import type { ReactNode } from 'react'
 import { Panel } from '../../Panel'
@@ -8,25 +10,39 @@ import styles from './Valuation.module.css'
 import { format, moneyFormats } from '../../format'
 import type { Result } from '../../result'
 
-type ValuationProps = { className?: string; initialCash: number; result: Result | undefined; pending: boolean }
+type ValuationProps = { className?: string; request: Conditions; pending: boolean }
 
-export function Valuation({ className = '', initialCash, result, pending }: ValuationProps) {
+export function Valuation({ className = '', request, pending }: ValuationProps) {
+  return (
+    <Panel className={`${styles.summary} ${className}`} title="평가가치">
+      <BacktestResult
+        request={request}
+        pending={pending}
+        placeholder={<ValuationItems initialCash={request.initialCash} pending={pending} />}
+      >
+        {result => <ValuationItems result={result} initialCash={request.initialCash} pending={pending} />}
+      </BacktestResult>
+    </Panel>
+  )
+}
+
+type ValuationItemsProps = { result?: Result; initialCash: number; pending: boolean }
+
+function ValuationItems({ result, pending, initialCash }: ValuationItemsProps) {
   const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
   const money = moneyFormats(result?.currency ?? 'KRW')
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
-    <Panel className={`${styles.summary} ${className}`} title="평가가치">
-      <dl aria-live="polite" aria-atomic="true">
-        <ValuationItem label="투자 손익" direction={direction}>
-          <Money value={profit} format={money.profit} unitClassName={styles.unit} />
-        </ValuationItem>
-        <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
-        <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
-          <Money value={result && Number(result.finalEquity)} format={money.equity} unitClassName={styles.unit} />
-        </ValuationItem>
-        <MaxDrawdown depth={result?.maxDrawdown} />
-      </dl>
-    </Panel>
+    <dl aria-live="polite" aria-atomic="true">
+      <ValuationItem label="투자 손익" direction={direction}>
+        <Money value={profit} format={money.profit} unitClassName={styles.unit} />
+      </ValuationItem>
+      <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
+      <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
+        <Money value={result && Number(result.finalEquity)} format={money.equity} unitClassName={styles.unit} />
+      </ValuationItem>
+      <MaxDrawdown depth={result?.maxDrawdown} />
+    </dl>
   )
 }
 

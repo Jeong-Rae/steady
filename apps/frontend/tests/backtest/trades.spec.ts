@@ -74,3 +74,9 @@ test('스크롤이 필요한 매수 탭과 한 건인 매도 탭을 오가도 �
 
   await investor.canKeepTradeLayout('매수', '매도')
 })
+
+test('거래 요약만 표시하지 못하면 선택한 거래 탭을 유지하고 재요청 없이 요약을 복구한다', async ({ investor }) => {
+  await investor.hasTradeSummaryError()
+
+  await investor.canRestoreSummaryWithoutRerun('매도', '4거래일 중 보합 1일')
+})

@@ -8,11 +8,18 @@ export const editActions = {
 }
 
 export type EditAction = keyof typeof editActions
-export type EditSettings = (action: EditAction, start?: string) => void
+export type EditSettings = (action: EditAction, warmup?: Warmup) => void
 export type Action = EditAction | 'RELOAD' | 'RETRY'
 
+export type Warmup = {
+  requiredDays: number
+  availableDays: number
+  earliestStart?: string
+  canShorten: boolean
+}
+
 export class BacktestFailure extends Error {
-  constructor(message: string, readonly action: Action, readonly earliestStart?: string) {
+  constructor(message: string, readonly action: Action, readonly guidance?: string | Warmup) {
     super(message)
   }
 }

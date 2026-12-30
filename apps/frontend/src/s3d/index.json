@@ -82,6 +82,17 @@
     "priority": "medium"
   },
   {
+    "name": "ResultSection",
+    "category": "molecules",
+    "path": "s3d/ResultSection",
+    "keywords": [
+      "결과",
+      "오류",
+      "빈 상태"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "ScrollArea",
     "category": "molecules",
     "path": "s3d/ScrollArea",

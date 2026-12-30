@@ -1,3 +1,5 @@
+import { BacktestResult } from '../../run'
+import type { Conditions } from '../../conditions'
 import { List } from '~/List'
 import { Panel } from '../../Panel'
 import { amount, dateText, format, moneyFormats, moneyText, percentageText, type MoneyFormat } from '../../format'
@@ -7,40 +9,54 @@ import { summarizeTrades } from '../summarizeTrades'
 import styles from './TradeSummary.module.css'
 
 type Stats = ReturnType<typeof summarizeTrades>
-type TradeSummaryProps = { className?: string; result: Result | undefined; initialCash: number }
+type TradeSummaryProps = { className?: string; request: Conditions; pending: boolean }
 
-export function TradeSummary({ className = '', result, initialCash }: TradeSummaryProps) {
+export function TradeSummary({ className = '', request, pending }: TradeSummaryProps) {
+  return (
+    <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
+      <BacktestResult
+        request={request}
+        pending={pending}
+        placeholder={<TradeStats initialCash={request.initialCash} />}
+      >
+        {result => <TradeStats result={result} initialCash={request.initialCash} />}
+      </BacktestResult>
+    </Panel>
+  )
+}
+
+type TradeStatsProps = { result?: Result; initialCash: number }
+
+function TradeStats({ result, initialCash }: TradeStatsProps) {
   const stats = result && {
     ...summarizeTrades(result, initialCash),
     money: moneyFormats(result.currency),
     formatTradingDate: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
   return (
-    <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
-      <div className={styles.experience}>
-        <div>
-          <h3>
-            일별 손익
-            {stats && <small>{amount(stats.days)}거래일 중 보합 {amount(stats.flat)}일</small>}
-          </h3>
-          {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} profitFormat={stats.money.dailyProfit} />}
-        </div>
-        <div>
-          <h3>원금과 비교</h3>
-          {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
-          <h3>최대 낙폭과 회복</h3>
-          {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}
-        </div>
-        <div>
-          <h3>주식 보유</h3>
-          {stats && <HoldingPeriod held={stats.held} days={stats.days} />}
-        </div>
-        <div>
-          <h3>체결가 범위와 평균</h3>
-          {stats && <ExecutionPrices buy={stats.buy} sell={stats.sell} priceFormat={stats.money.executionPrice} />}
-        </div>
+    <div className={styles.experience}>
+      <div>
+        <h3>
+          일별 손익
+          {stats && <small>{amount(stats.days)}거래일 중 보합 {amount(stats.flat)}일</small>}
+        </h3>
+        {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} profitFormat={stats.money.dailyProfit} />}
       </div>
-    </Panel>
+      <div>
+        <h3>원금과 비교</h3>
+        {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
+        <h3>최대 낙폭과 회복</h3>
+        {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}
+      </div>
+      <div>
+        <h3>주식 보유</h3>
+        {stats && <HoldingPeriod held={stats.held} days={stats.days} />}
+      </div>
+      <div>
+        <h3>체결가 범위와 평균</h3>
+        {stats && <ExecutionPrices buy={stats.buy} sell={stats.sell} priceFormat={stats.money.executionPrice} />}
+      </div>
+    </div>
   )
 }
 

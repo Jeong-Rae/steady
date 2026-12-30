@@ -1,38 +1,63 @@
+import { FailureNotice } from '../FailureNotice'
 import styles from './BacktestPage.module.css'
 import { useRef } from 'react'
 import type { EditSettings } from '../failure'
 import type { Conditions } from '../conditions'
-import { useInstruments, type Instrument } from '../instruments'
+import { InstrumentLoadError, useInstruments, type Instrument } from '../instruments'
 import { initialConditions } from '../run/draft'
 import { Button } from '~/Button'
-import { Delay } from '@suspensive/react'
+import { QueryErrorResetBoundary } from '@tanstack/react-query'
+import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
 import { Settings, useBacktest } from '../run'
 import { Results } from './Results'
 
 export function BacktestPage() {
-  const { data: instruments, isPending, refetch } = useInstruments()
-  const first = instruments?.[0]
-  if (!instruments || !first) {
-    return (
-      <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={isPending}>
-        {isPending ? (
-          <Delay ms={150}><output>백테스트 종목을 불러오고 있어요.</output></Delay>
-        ) : (
-          <div role="alert">
-            {instruments ? '백테스트할 종목이 없어요.' : '백테스트 종목을 불러오지 못했어요.'}
-            {' '}<Button onClick={() => void refetch()}>종목 다시 불러오기</Button>
-          </div>
-        )}
-      </main>
-    )
-  }
+  return (
+    <QueryErrorResetBoundary>
+      {({ reset: resetQuery }) => (
+        <ErrorBoundary
+          shouldCatch={InstrumentLoadError}
+          onReset={resetQuery}
+          fallback={({ reset }) => <InstrumentNotice title="종목 목록을 불러오지 못했어요." onRetry={reset} />}
+        >
+          <Suspense fallback={<InstrumentLoading />}>
+            <InstrumentBacktest />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+    </QueryErrorResetBoundary>
+  )
+}
+
+function InstrumentLoading() {
+  return (
+    <main aria-label="백테스트" className={`wrap ${styles.instruments}`} aria-busy="true">
+      <Delay ms={150}><output>종목 목록을 불러오고 있어요.</output></Delay>
+    </main>
+  )
+}
+
+function InstrumentBacktest() {
+  const { instruments, reload } = useInstruments()
+  const first = instruments[0]
+  if (!first) return <InstrumentNotice title="지금은 백테스트할 종목이 없어요." onRetry={reload} />
   return <Backtest instruments={instruments} initial={initialConditions(first)} />
+}
+
+function InstrumentNotice({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return (
+    <main aria-label="백테스트" className={`wrap ${styles.instruments}`}>
+      <FailureNotice
+        title={title}
+        action={<Button onClick={() => onRetry()}>종목 다시 불러오기</Button>}
+      />
+    </main>
+  )
 }
 
 function Backtest({ instruments, initial }: { instruments: Instrument[]; initial: Conditions }) {
   const editSettings = useRef<EditSettings>(null)
-  const { requestKey, run, request, data, isFetching, error, refetch } = useBacktest(initial)
-  const outcome = error ? { error, result: undefined } : { error: null, result: data }
+  const { requestKey, run, request, resultCurrency, isFetching, refetch } = useBacktest(initial)
   return (
     <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={isFetching}>
       <Settings ref={editSettings} pending={isFetching} instruments={instruments} initial={initial} submitted={request} onRun={run} />
@@ -40,10 +65,10 @@ function Backtest({ instruments, initial }: { instruments: Instrument[]; initial
         key={requestKey}
         request={request}
         instrument={instruments.find(item => item.symbol === request.symbol)}
-        {...outcome}
+        resultCurrency={resultCurrency}
         pending={isFetching}
         onRetry={refetch}
-        onEdit={(action, start) => editSettings.current?.(action, start)}
+        onEdit={(action, warmup) => editSettings.current?.(action, warmup)}
       />
     </main>
   )

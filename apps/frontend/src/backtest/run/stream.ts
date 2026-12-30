@@ -1,13 +1,21 @@
 import { attempt, isBoolean, isPlainObject, isString } from 'es-toolkit'
 import { isFinite as isFiniteNumber } from 'es-toolkit/compat'
 import type { Conditions } from '../conditions'
-import { dateText } from '../format'
 import { BacktestFailure, editActions, type Action } from '../failure'
 import type { Fill, Point, Result } from '../result'
 
 export type Step = Result & { start: number; complete: boolean }
 
 export async function* simulate(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
+  try {
+    yield* readSimulation(request, signal)
+  } catch (error) {
+    if (signal.aborted || error instanceof BacktestFailure) throw error
+    throw new BacktestFailure('서버와 연결이 끊겼어요.', 'RETRY', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
+  }
+}
+
+async function* readSimulation(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
   const response = await fetch('/api/backtests/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -15,7 +23,7 @@ export async function* simulate(request: Conditions, signal: AbortSignal): Async
     signal,
   })
   if (!response.ok) throw await readFailure(response, request)
-  const interrupted = new Error('결과를 끝까지 받지 못했어요. 다시 실행해 주세요.')
+  const interrupted = new BacktestFailure('결과를 끝까지 받지 못했어요.', 'RETRY', '같은 조건으로 다시 시도해 주세요.')
   if (!response.body) throw interrupted
 
   let currency: Result['currency'] | undefined
@@ -116,15 +124,14 @@ function warmupFailure(problem: BacktestProblem & { warmup?: unknown }, request:
   if (typeof availableDays !== 'number' || !Number.isInteger(availableDays) || availableDays < 0) return
   const start = isString(earliestStart) && /^\d{4}-\d{2}-\d{2}$/.test(earliestStart)
     && earliestStart > request.start && earliestStart <= request.end ? earliestStart : undefined
-  const canShorten = availableDays > request.shortPeriod
-  const startHint = start
-    ? `장기 ${request.longPeriod}일을 유지하려면 시작일을 ${dateText(start)}부터로 설정해 주세요.`
-    : `현재 종료일까지는 장기 ${request.longPeriod}일에 필요한 일봉이 부족해요.`
-  const periodHint = canShorten
-    ? `지금 시작일을 유지하려면 장기 기간을 최대 ${availableDays}일로 줄여 주세요.`
-    : `지금 시작일 전 일봉은 ${availableDays}개라 현재 단기 기간보다 긴 장기 기간을 설정할 수 없어요.`
+  const canShorten = availableDays > request.shortPeriod && availableDays < request.longPeriod
   const action = start ? 'DELAY_START' : canShorten ? 'EDIT_PERIODS' : 'EDIT_DATES'
-  return new BacktestFailure(`${problem.detail} ${startHint} ${periodHint}`, action, start)
+  return new BacktestFailure(problem.detail, action, {
+    requiredDays: request.longPeriod,
+    availableDays,
+    earliestStart: start,
+    canShorten,
+  })
 }
 
 async function readFailure(response: Response, request: Conditions) {
@@ -134,14 +141,14 @@ async function readFailure(response: Response, request: Conditions) {
       const failure = warmupFailure(problem, request)
       if (failure) return failure
     }
-    return new BacktestFailure(`${problem.detail} ${problem.suggestion}`, problem.action)
+    return new BacktestFailure(problem.detail, problem.action, problem.suggestion)
   }
 
   if (response.status === 422) {
-    return new BacktestFailure('거래일이나 선행 일봉이 부족해요. 투자 기간을 조정해 주세요.', 'EDIT_DATES')
+    return new BacktestFailure('선택한 기간에 거래 데이터가 부족해요.', 'EDIT_DATES', '투자 기간을 조정해 주세요.')
   }
   if (response.status === 400) {
     return new BacktestFailure('기간과 초기 투자금, 전략 설정을 확인해 주세요.', 'CHECK_SETTINGS')
   }
-  return new BacktestFailure('서버에 연결할 수 없어요. 잠시 후 다시 실행해 주세요.', 'RETRY')
+  return new BacktestFailure('서버에서 결과를 받지 못했어요.', 'RETRY', '잠시 후 다시 시도해 주세요.')
 }

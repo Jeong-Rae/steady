@@ -48,6 +48,18 @@ test('응답을 기다리며 투자금을 수정해도 실행 당시 금액으�
   })
 })
 
+test('종목 조회에 실패하면 종목을 다시 불러와 백테스트를 시작한다', async ({ investor }) => {
+  await investor.hasInstrumentNotice({ status: 500 }, '종목 목록을 불러오지 못했어요.')
+
+  await investor.canReloadInstruments()
+})
+
+test('빈 종목 목록을 다시 조회하면 첫 종목으로 백테스트를 시작한다', async ({ investor }) => {
+  await investor.hasInstrumentNotice({ json: [] }, '지금은 백테스트할 종목이 없어요.')
+
+  await investor.canReloadInstruments()
+})
+
 test('첫 요청이 실패하면 계산 안내와 오류를 거쳐 같은 조건으로 재시도한다', async ({ investor }) => {
   await investor.canRetryAfterFailure(500)
 })
@@ -88,6 +100,12 @@ test('Max에서 일봉이 부족하면 시작일 수정으로 가장 이른 날�
 
 
   await investor.canApplyEarliestStart('2017-01-27', '2026-12-29')
+})
+
+test('시작일을 유지하면 사용 가능한 일봉 수만큼 장기 이동평균을 줄여 실행한다', async ({ investor }) => {
+  await investor.hasWarmupChoices(12, '2025-02-01')
+
+  await investor.canShortenLongPeriod(12, '2025-01-01')
 })
 
 test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조건은 유지한다', async ({ investor }) => {

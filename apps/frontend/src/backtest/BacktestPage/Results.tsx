@@ -1,12 +1,13 @@
+import { dateText } from '../format'
+import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
 import { Button } from '~/Button'
-import { BacktestFailure, editActions, type Action, type EditSettings } from '../failure'
-import { Delay } from '@suspensive/react'
+import { type BacktestFailure, editActions, type Action, type EditSettings, type Warmup } from '../failure'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades, TradeSummary } from '../trades'
 import { RetryButton } from '../run'
 import type { Conditions } from '../conditions'
-import type { Result } from '../result'
+import type { Currency } from '../result'
 import type { Instrument } from '../instruments'
 
 type ResultsProps = {
@@ -15,39 +16,70 @@ type ResultsProps = {
   pending: boolean
   onRetry: () => void
   onEdit: EditSettings
-} & (
-  | { error: null; result: Result | undefined }
-  | { error: Error; result: undefined }
-)
+  resultCurrency: Currency | undefined
+}
 
-export function Results({ request, instrument, result, pending, error, onRetry, onEdit }: ResultsProps) {
+export function Results({ request, instrument, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
   return (
     <>
-      <PerformanceChart request={request} instrument={instrument} result={result}>
-        <ResultMessage error={error} onRetry={onRetry} onEdit={onEdit} />
-      </PerformanceChart>
-      <Trades pending={pending} result={result} />
-      <TradeSummary className={styles['trade-summary']} result={result} initialCash={request.initialCash} />
-      <Valuation className={styles.valuation} pending={pending} initialCash={request.initialCash} result={result} />
+      <PerformanceChart
+        request={request}
+        instrument={instrument}
+        resultCurrency={resultCurrency}
+        pending={pending}
+        errorFallback={error => <BacktestError error={error} onRetry={onRetry} onEdit={onEdit} />}
+      />
+      <Trades request={request} pending={pending} />
+      <TradeSummary className={styles['trade-summary']} request={request} pending={pending} />
+      <Valuation className={styles.valuation} request={request} pending={pending} />
     </>
   )
 }
 
-function ResultMessage({ error, onRetry, onEdit }: Pick<ResultsProps, 'error' | 'onRetry' | 'onEdit'>) {
-  if (error) {
-    const failure = error instanceof BacktestFailure ? error : undefined
+function BacktestError({ error: failure, onRetry, onEdit }: Pick<ResultsProps, 'onRetry' | 'onEdit'> & { error: BacktestFailure }) {
+  const guidance = failure.guidance
+  if (typeof guidance === 'object') return <WarmupNotice warmup={guidance} onEdit={onEdit} />
 
-    return (
-      <div className={styles.message} role="alert">
-        {error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
-        <FailureActionButton action={failure?.action ?? 'RETRY'} onRetry={onRetry} onEdit={action => onEdit(action, failure?.earliestStart)} />
-      </div>
-    )
-  }
   return (
-    <Delay ms={150}>
-      <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
-    </Delay>
+    <FailureNotice
+      title="백테스트를 완료하지 못했어요."
+      description={
+        <>
+          <p>{failure.message}</p>
+          {guidance && <p>{guidance}</p>}
+        </>
+      }
+      action={<FailureActionButton action={failure.action} onRetry={onRetry} onEdit={onEdit} />}
+    />
+  )
+}
+
+function WarmupNotice({ warmup, onEdit }: { warmup: Warmup; onEdit: EditSettings }) {
+  const { requiredDays, availableDays, earliestStart, canShorten } = warmup
+  const changeDates = !earliestStart && !canShorten
+  return (
+    <FailureNotice
+      title="이동평균을 계산할 수 없어요."
+      description={
+        <>
+          <p>시작일 전 일봉은 {availableDays}개예요. 최소 {requiredDays}개가 필요해요.</p>
+          {earliestStart && <p>{requiredDays}일 이동평균을 유지하면 <strong>{dateText(earliestStart)}</strong>부터 시작할 수 있어요.</p>}
+          {canShorten && <p>시작일을 그대로 두려면 장기&nbsp;이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
+          {changeDates && <p><strong>시작일과 종료일</strong>을 더 늦은 날짜로 변경해 주세요.</p>}
+        </>
+      }
+      action={
+        <>
+          {earliestStart && (
+            <Button variant="weak" onClick={() => onEdit('DELAY_START', warmup)}>시작일 수정</Button>
+          )}
+          {canShorten && (
+            <Button variant="weak" onClick={() => onEdit('EDIT_PERIODS', warmup)}>장기 이동평균 수정</Button>
+          )}
+          {changeDates && <Button variant="weak" onClick={() => onEdit('EDIT_DATES')}>투자 기간 수정</Button>}
+        </>
+      }
+    />
   )
 }
 
