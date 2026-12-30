@@ -1,5 +1,4 @@
 import fieldStyles from '../field.module.css'
-import { Button } from '~/Button'
 import { Select } from '~/Select'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
@@ -7,9 +6,9 @@ import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { EditAction } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
-import { defaults, instrumentCurrency, instruments, type Conditions, type Symbol } from '../../conditions'
-import { createDraft, DraftContext, inDateRange, requestConditions } from '../draft'
-import { useTradingDates } from '../tradingDates'
+import type { Conditions } from '../../conditions'
+import type { Instrument } from '../../instruments'
+import { createDraft, defaultCash, DraftContext, inDateRange, requestConditions } from '../draft'
 import { useStore } from 'zustand'
 import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
@@ -19,6 +18,8 @@ import { RunBacktestButton } from '../RunBacktestButton'
 
 type SettingsProps = {
   pending: boolean
+  instruments: Instrument[]
+  initial: Conditions
   onRun: (value: Conditions) => void
   ref: Ref<(action: EditAction) => void>
 }
@@ -33,13 +34,13 @@ const targets: Record<EditAction, string> = {
   CHECK_SETTINGS: strategySelector,
 }
 
-export function Settings({ pending, onRun, ref }: SettingsProps) {
+export function Settings({ pending, instruments, initial, onRun, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
-  const [store] = useState(createDraft)
+  const [store] = useState(() => createDraft(initial))
   const symbol = useStore(store, draft => draft.symbol)
-  const { data: tradingDates, error, refetch } = useTradingDates()
-  const range = tradingDates?.[symbol]
+  const instrument = instruments.find(item => item.symbol === symbol)
+  const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
   useImperativeHandle(ref, () => (action) => {
@@ -50,24 +51,22 @@ export function Settings({ pending, onRun, ref }: SettingsProps) {
     target?.scrollIntoView({ block: 'center' })
   }, [expand])
 
-  function changeSymbol(nextSymbol: Symbol) {
-    const nextRange = tradingDates?.[nextSymbol]
-    if (!nextRange) return
+  function changeSymbol(nextSymbol: string) {
+    const next = instruments.find(item => item.symbol === nextSymbol)
+    if (!next) return
 
-    const currency = instrumentCurrency(nextSymbol)
-    const initialCash = currency === 'USD' ? 10_000 : defaults.initialCash
     store.setState(draft => ({
-      symbol: nextSymbol,
-      start: inDateRange(draft.start, nextRange) ? draft.start : nextRange.firstDate,
-      end: inDateRange(draft.end, nextRange) ? draft.end : nextRange.lastDate,
-      initialCash: instrumentCurrency(draft.symbol) === currency ? draft.initialCash : initialCash,
+      symbol: next.symbol,
+      start: inDateRange(draft.start, next) ? draft.start : next.firstDate,
+      end: inDateRange(draft.end, next) ? draft.end : next.lastDate,
+      initialCash: instrument?.currency === next.currency ? draft.initialCash : defaultCash(next.currency),
     }))
   }
 
   function submit() {
     if (pending) return
     const draft = store.getState()
-    const request = requestConditions(draft, tradingDates?.[draft.symbol])
+    const request = requestConditions(draft, instrument)
     if (!request) return
     onRun(request)
     collapse()
@@ -92,17 +91,12 @@ export function Settings({ pending, onRun, ref }: SettingsProps) {
         <form ref={form} id={formId} action={submit}>
           <div className={fieldStyles.field}>
             <span>종목</span>
-            <Select label="종목" options={instruments} value={symbol} onChange={changeSymbol} disabled={!tradingDates} />
+            <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
           </div>
           <StrategyFields />
-          <PeriodField range={range} />
-          {error && (
-            <div role="alert">
-              종목별 일봉 범위를 불러오지 못했어요. <Button onClick={() => void refetch()}>일봉 범위 다시 불러오기</Button>
-            </div>
-          )}
-          <InitialCashField />
-          <RunBacktestButton pending={pending} range={range} />
+          <PeriodField range={instrument} />
+          {instrument && <InitialCashField currency={instrument.currency} />}
+          <RunBacktestButton pending={pending} range={instrument} />
         </form>
       </Panel>
     </DraftContext>

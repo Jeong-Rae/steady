@@ -6,8 +6,8 @@ import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.portfolio.BacktestResult;
 import dev.steady.engine.domain.portfolio.Portfolio;
 import dev.steady.engine.domain.shared.Instrument;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,13 +21,14 @@ class SimulateBacktest implements RunSimulationUsecase {
     }
 
     @Override
-    public Map<String, TradingDates> tradingDates() {
-        var dates = new LinkedHashMap<String, TradingDates>();
+    public List<AvailableInstrument> instruments() {
+        var available = new ArrayList<AvailableInstrument>();
         for (var instrument : Instrument.values()) {
             var history = prices.load(instrument);
-            dates.put(instrument.symbol(), new TradingDates(history.firstTradingDay().date(), history.lastTradingDate()));
+            available.add(new AvailableInstrument(instrument.symbol(), instrument.displayName(), instrument.currency(),
+                    history.firstTradingDay().date(), history.lastTradingDate()));
         }
-        return dates;
+        return available;
     }
 
     @Override

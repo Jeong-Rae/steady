@@ -5,10 +5,10 @@ import dev.steady.app.backtest.adapter.in.web.dto.BacktestResponse;
 import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
 import dev.steady.app.backtest.application.replay.BacktestReplay;
-import dev.steady.app.backtest.domain.backtest.TradingDates;
+import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
-import java.util.Map;
+import java.util.List;
 import java.util.Spliterators;
 import java.util.stream.StreamSupport;
 import lombok.RequiredArgsConstructor;
@@ -24,9 +24,9 @@ public class BacktestController {
     private final RunBacktestUsecase backtests;
     private final NdjsonStream streams;
 
-    @GetMapping("/api/backtests/trading-dates")
-    public Map<String, TradingDates> tradingDates() {
-        return backtests.tradingDates();
+    @GetMapping("/api/backtests/instruments")
+    public List<AvailableInstrument> instruments() {
+        return backtests.instruments();
     }
 
     @PostMapping("/api/backtests")

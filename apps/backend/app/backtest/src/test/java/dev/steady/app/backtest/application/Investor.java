@@ -8,6 +8,7 @@ import dev.steady.app.backtest.domain.backtest.Backtest;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException.Reason;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.result.Fill;
+import dev.steady.app.backtest.domain.shared.InvalidBacktestException;
 import java.math.BigDecimal;
 
 record Investor(RunBacktestUsecase backtests) {
@@ -21,6 +22,12 @@ record Investor(RunBacktestUsecase backtests) {
             assertThat(day.equity()).isEqualByComparingTo(BigDecimal.valueOf(closingEquity));
         });
         assertThat(result.finalEquity()).isEqualByComparingTo(BigDecimal.valueOf(closingEquity));
+    }
+
+    void cannotRunUnsupportedSymbol(Backtest request) {
+        assertThatExceptionOfType(InvalidBacktestException.class)
+                .isThrownBy(() -> backtests.run(request))
+                .satisfies(error -> assertThat(error.reason()).isEqualTo(InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL));
     }
 
     void cannotRunBacktest(Backtest request, Reason reason) {

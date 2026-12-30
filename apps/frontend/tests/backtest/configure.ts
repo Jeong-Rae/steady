@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { defaults } from '../../src/backtest/conditions'
-import { result } from '../backtestFixture'
+import { defaults, result } from '../backtestFixture'
 import type { BacktestApi } from './api'
 
 export function configure(page: Page, api: BacktestApi) {
@@ -47,9 +46,11 @@ export function configure(page: Page, api: BacktestApi) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 
-    async canRunTenYearsForApple({ from, to, finalEquity }: { from: string; to: string; finalEquity: string }) {
+    async canRunTenYears({ symbol, name, from, to, finalEquity }: {
+      symbol: string; name: string; from: string; to: string; finalEquity: string
+    }) {
       await page.getByRole('combobox', { name: '종목' }).click()
-      await page.getByRole('option', { name: 'Apple' }).click()
+      await page.getByRole('option', { name }).click()
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await page.getByRole('button', { name: /^10\s*년$/ }).click()
@@ -70,9 +71,9 @@ export function configure(page: Page, api: BacktestApi) {
       })
       await run.click()
       await expect.poll(() => api.requests).toEqual([defaults, {
-        symbol: 'AAPL', strategy: 'BUY_AND_HOLD', start: from, end: to, initialCash: 10_000,
+        symbol, strategy: 'BUY_AND_HOLD', start: from, end: to, initialCash: 10_000,
       }])
-      await expect(page.getByRole('region', { name: '종목 정보' })).toContainText('Apple')
+      await expect(page.getByRole('region', { name: '종목 정보' })).toContainText(name)
       await expect(criteria).toContainText('10,000달러')
       await expect(summary).toContainText(Number(finalEquity).toLocaleString('ko-KR') + '달러')
       await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('29.38달러')

@@ -2,8 +2,9 @@ package dev.steady.engine.application.port.in;
 
 import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.portfolio.BacktestResult;
+import dev.steady.engine.domain.shared.money.Currency;
 import java.time.LocalDate;
-import java.util.Map;
+import java.util.List;
 
 public interface RunSimulationUsecase {
     /**
@@ -17,7 +18,7 @@ public interface RunSimulationUsecase {
      */
     BacktestResult run(Backtest backtest);
 
-    Map<String, TradingDates> tradingDates();
+    List<AvailableInstrument> instruments();
 
-    record TradingDates(LocalDate firstDate, LocalDate lastDate) {}
+    record AvailableInstrument(String symbol, String name, Currency currency, LocalDate firstDate, LocalDate lastDate) {}
 }

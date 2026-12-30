@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { experimental_streamedQuery as streamedQuery, hashKey, useQuery } from '@tanstack/react-query'
-import { defaults, type Conditions } from '../conditions'
+import type { Conditions } from '../conditions'
 import type { Result } from '../result'
 import { simulate, type Step } from './stream'
 
 const backtestKey = (conditions: Conditions) => ['backtest', conditions] as const
 
-export function useBacktest() {
-  const [request, setRequest] = useState<Conditions>(defaults)
+export function useBacktest(initial: Conditions) {
+  const [request, setRequest] = useState(initial)
   const queryKey = backtestKey(request)
   const { data, error, isFetching, refetch } = useQuery({
     queryKey,

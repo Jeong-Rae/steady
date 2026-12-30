@@ -34,22 +34,28 @@ final class EngineFixture implements AutoCloseable {
     private void simulate(HttpExchange exchange) throws IOException {
         try (exchange) {
             var request = json.readTree(exchange.getRequestBody());
+            var symbol = request.required("symbol").asString();
             if (!"POST".equals(exchange.getRequestMethod())
                     || !"/simulations".equals(exchange.getRequestURI().getPath())
-                    || !"005930".equals(request.required("symbol").asString())
                     || !"2024-04-22".equals(request.required("start").asString())
                     || !"2024-04-22".equals(request.required("end").asString())
                     || request.required("initialCash").asLong() != 100) {
                 exchange.sendResponseHeaders(400, -1);
                 return;
             }
+            if (!"005930".equals(symbol) && !"VTI".equals(symbol)) {
+                respond(exchange, 400, "application/problem+json",
+                        new Problem(400, "UNSUPPORTED_SYMBOL", "지원하지 않는 종목입니다."));
+                return;
+            }
+            var currency = "005930".equals(symbol) ? "KRW" : "USD";
             var strategy = request.required("strategy").asString();
             if ("BUY_AND_HOLD".equals(strategy)) {
                 var candle = new Price("2024-04-22", "10", "12", "10", "12", 100, 1);
                 var point = new Point(candle, "120");
                 var fill = new Trade(candle.date(), "BUY", "10", 10);
                 respond(exchange, 200, "application/json",
-                        new Result("005930", "KRW", "120", 0.2, 0, List.of(point), List.of(fill)));
+                        new Result(symbol, currency, "120", 0.2, 0, List.of(point), List.of(fill)));
             } else if ("SMA_CROSSOVER".equals(strategy)
                     && request.required("shortPeriod").asInt() == 5
                     && request.required("longPeriod").asInt() == 20) {

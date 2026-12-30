@@ -6,7 +6,7 @@ import { pick } from 'es-toolkit'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { dateRangeError, inDateRange, useDraftStore } from '../draft'
-import type { TradingDates } from '../tradingDates'
+import type { TradingDates } from '../../instruments'
 import { Button } from '~/Button'
 import type { Conditions } from '../../conditions'
 

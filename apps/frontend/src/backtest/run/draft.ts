@@ -1,11 +1,28 @@
 import { createContext, use } from 'react'
 import { createStore } from 'zustand'
-import { defaults, type Conditions, type Draft } from '../conditions'
+import type { Conditions, Draft } from '../conditions'
 import { dateText } from '../format'
-import type { TradingDates } from './tradingDates'
+import type { Instrument, TradingDates } from '../instruments'
+import type { Currency } from '../result'
 
-export function createDraft() {
-  return createStore<Draft>(() => defaults)
+export function defaultCash(currency: Currency) {
+  return currency === 'USD' ? 10_000 : 10_000_000
+}
+
+export function initialConditions(instrument: Instrument): Conditions {
+  const { symbol, currency, firstDate, lastDate } = instrument
+  const initialCash = defaultCash(currency)
+  const start = '2025-01-01'
+  const end = '2025-12-31'
+
+  if (start <= firstDate || end > lastDate) {
+    return { symbol, initialCash, start: firstDate, end: lastDate, strategy: 'BUY_AND_HOLD' }
+  }
+  return { symbol, initialCash, start, end, strategy: 'SMA_CROSSOVER', shortPeriod: 5, longPeriod: 20 }
+}
+
+export function createDraft(initial: Conditions) {
+  return createStore<Draft>(() => initial)
 }
 
 export const DraftContext = createContext<ReturnType<typeof createDraft> | null>(null)

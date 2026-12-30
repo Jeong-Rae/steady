@@ -6,12 +6,12 @@ import { maxInitialCash, useDraftStore } from '../draft'
 import { Numeral } from '~/Numeral'
 import { UnitInput } from '~/UnitInput'
 import { amount, moneyUnit } from '../../format'
-import { instrumentCurrency } from '../../conditions'
+import type { Currency } from '../../result'
 
-export function InitialCashField() {
+export function InitialCashField({ currency }: { currency: Currency }) {
   const store = useDraftStore()
   const cash = useStore(store, draft => draft.initialCash)
-  const unit = useStore(store, draft => moneyUnit(instrumentCurrency(draft.symbol)))
+  const unit = moneyUnit(currency)
   const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
   const displayCash = editingCash ? cash : amount(cash)
 

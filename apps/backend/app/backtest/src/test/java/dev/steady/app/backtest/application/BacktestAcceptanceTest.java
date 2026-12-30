@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -40,14 +42,25 @@ class BacktestAcceptanceTest {
     @Autowired
     private RunBacktestUsecase backtests;
 
-    @Test
-    void 투자자는_신청한_백테스트의_체결과_종가_평가액을_확인한다() {
+    @ParameterizedTest
+    @ValueSource(strings = {"005930", "VTI"})
+    void 엔진이_지원하는_종목의_체결과_종가_평가액을_확인한다(String symbol) {
         var investor = new Investor(backtests);
-        var request = new Backtest("005930", DAY, DAY, 100,
+        var request = new Backtest(symbol, DAY, DAY, 100,
                 new StrategySelection(Strategy.BUY_AND_HOLD, null, null));
 
 
         investor.canBuyAndHold(request, 10, 10, 120);
+    }
+
+    @Test
+    void 엔진에_등록되지_않은_종목은_지원하지_않는다고_안내한다() {
+        var investor = new Investor(backtests);
+        var request = new Backtest("UNKNOWN", DAY, DAY, 100,
+                new StrategySelection(Strategy.BUY_AND_HOLD, null, null));
+
+
+        investor.cannotRunUnsupportedSymbol(request);
     }
 
     @Test

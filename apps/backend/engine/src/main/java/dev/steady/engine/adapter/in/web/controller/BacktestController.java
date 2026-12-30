@@ -2,9 +2,9 @@ package dev.steady.engine.adapter.in.web.controller;
 
 import dev.steady.engine.adapter.in.web.dto.BacktestRequest;
 import dev.steady.engine.adapter.in.web.dto.BacktestResponse;
+import dev.steady.engine.application.port.in.RunSimulationUsecase.AvailableInstrument;
 import dev.steady.engine.application.port.in.RunSimulationUsecase;
-import dev.steady.engine.application.port.in.RunSimulationUsecase.TradingDates;
-import java.util.Map;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,9 +18,9 @@ public class BacktestController {
         this.simulations = simulations;
     }
 
-    @GetMapping("/simulations/trading-dates")
-    public Map<String, TradingDates> tradingDates() {
-        return simulations.tradingDates();
+    @GetMapping("/simulations/instruments")
+    public List<AvailableInstrument> instruments() {
+        return simulations.instruments();
     }
 
     @PostMapping("/simulations")

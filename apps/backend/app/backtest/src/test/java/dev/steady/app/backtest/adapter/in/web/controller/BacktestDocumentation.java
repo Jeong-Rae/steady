@@ -12,7 +12,7 @@ import org.springframework.restdocs.payload.ResponseFieldsSnippet;
 final class BacktestDocumentation {
     static RequestFieldsSnippet requestFieldsForStrategy() {
         return requestFields(
-                fieldWithPath("symbol").type(STRING).description("종목 코드(005930, AAPL, SPY, QQQ)"),
+                fieldWithPath("symbol").type(STRING).description("종목 코드"),
                 fieldWithPath("strategy").type(STRING).description("BUY_AND_HOLD 또는 SMA_CROSSOVER"),
                 fieldWithPath("start").type(STRING).description("시작일(포함)"),
                 fieldWithPath("end").type(STRING).description("종료일(포함)"),
@@ -23,7 +23,7 @@ final class BacktestDocumentation {
 
     static ResponseFieldsSnippet resultFields() {
         return responseFields(
-                fieldWithPath("symbol").type(STRING).description("종목 코드(005930, AAPL, SPY, QQQ)"),
+                fieldWithPath("symbol").type(STRING).description("종목 코드"),
                 fieldWithPath("currency").type(STRING).description("통화(KRW 또는 USD)"),
                 fieldWithPath("finalEquity").type(STRING).description("최종 평가액(종목 통화)"),
                 fieldWithPath("cumulativeReturn").type(NUMBER).description("누적 수익률(비율)"),

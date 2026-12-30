@@ -98,5 +98,18 @@ test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조�
 test('Apple의 10년 일봉으로 백테스트를 실행하고 달러로 표시한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canRunTenYearsForApple({ from: '2016-12-28', to: '2026-12-28', finalEquity: '10029.19' })
+  await investor.canRunTenYears({ symbol: 'AAPL', name: 'Apple', from: '2016-12-28', to: '2026-12-28', finalEquity: '10029.19' })
+})
+
+test('서버가 제공한 새 종목의 이름과 통화, 거래일 범위로 실행한다', async ({ investor }) => {
+  investor.hasInstrument({
+    symbol: 'VTI', name: 'Vanguard Total Stock Market ETF', currency: 'USD',
+    firstDate: '2017-01-03', lastDate: '2026-12-28',
+  })
+  await investor.hasResult()
+
+  await investor.canRunTenYears({
+    symbol: 'VTI', name: 'Vanguard Total Stock Market ETF',
+    from: '2017-01-03', to: '2026-12-28', finalEquity: '10029.19',
+  })
 })

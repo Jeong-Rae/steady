@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { defaults } from '../../src/backtest/conditions'
-import { result } from '../backtestFixture'
+import { defaults, result } from '../backtestFixture'
 import type { BacktestApi } from './api'
 
 export function reviewTrades(page: Page, api: BacktestApi) {

@@ -24,11 +24,11 @@ import dev.steady.app.backtest.adapter.in.web.handler.BacktestExceptionHandler;
 import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
-import dev.steady.app.backtest.domain.backtest.TradingDates;
+import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.strategy.Strategy;
 import java.time.LocalDate;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -62,20 +62,21 @@ class BacktestControllerTest {
     }
 
     @Test
-    void 종목마다_첫_거래일과_마지막_거래일을_반환한다() throws Exception {
-        when(backtests.tradingDates()).thenReturn(Map.of(
-                "005930", new TradingDates(LocalDate.parse("2016-12-29"), LocalDate.parse("2026-12-29")),
-                "AAPL", new TradingDates(LocalDate.parse("2016-12-28"), LocalDate.parse("2026-12-28"))));
+    void 선택할_수_있는_종목의_이름과_통화_일봉_범위를_반환한다() throws Exception {
+        when(backtests.instruments()).thenReturn(List.of(
+                new AvailableInstrument("VTI", "Vanguard Total Stock Market ETF", "USD",
+                        LocalDate.parse("2017-01-03"), LocalDate.parse("2026-12-28"))));
 
 
-        var response = mvc.perform(get("/api/backtests/trading-dates"));
+        var response = mvc.perform(get("/api/backtests/instruments"));
 
 
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.005930.firstDate").value("2016-12-29"))
-                .andExpect(jsonPath("$.005930.lastDate").value("2026-12-29"))
-                .andExpect(jsonPath("$.AAPL.firstDate").value("2016-12-28"))
-                .andExpect(jsonPath("$.AAPL.lastDate").value("2026-12-28"));
+                .andExpect(jsonPath("$[0].symbol").value("VTI"))
+                .andExpect(jsonPath("$[0].name").value("Vanguard Total Stock Market ETF"))
+                .andExpect(jsonPath("$[0].currency").value("USD"))
+                .andExpect(jsonPath("$[0].firstDate").value("2017-01-03"))
+                .andExpect(jsonPath("$[0].lastDate").value("2026-12-28"));
     }
 
     @Test

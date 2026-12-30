@@ -7,9 +7,11 @@ import { Trades, TradeSummary } from '../trades'
 import { RetryButton } from '../run'
 import type { Conditions } from '../conditions'
 import type { Result } from '../result'
+import type { Instrument } from '../instruments'
 
 type ResultsProps = {
   request: Conditions
+  instrument: Instrument | undefined
   pending: boolean
   onRetry: () => void
   onEdit: (action: EditAction) => void
@@ -18,10 +20,10 @@ type ResultsProps = {
   | { error: Error; result: undefined }
 )
 
-export function Results({ request, result, pending, error, onRetry, onEdit }: ResultsProps) {
+export function Results({ request, instrument, result, pending, error, onRetry, onEdit }: ResultsProps) {
   return (
     <>
-      <PerformanceChart request={request} result={result}>
+      <PerformanceChart request={request} instrument={instrument} result={result}>
         <ResultMessage error={error} onRetry={onRetry} onEdit={onEdit} />
       </PerformanceChart>
       <Trades pending={pending} result={result} />

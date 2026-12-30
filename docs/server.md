@@ -36,7 +36,8 @@ curl http://127.0.0.1:8080/api/backtests \
 
 Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다.
 
-- `symbol`은 `005930`(KRW), `AAPL`, `SPY`, `QQQ`(USD) 중 하나입니다. `initialCash`는 해당 통화 기준 1부터 1억까지 정수로 받습니다. 환율 변환은 적용하지 않습니다.
+- `GET /api/backtests/instruments`는 엔진에 등록된 종목의 코드(`symbol`), 이름(`name`), 통화(`currency`), 첫 거래일(`firstDate`)과 마지막 거래일(`lastDate`)을 배열로 반환합니다. 화면의 초기 종목은 배열의 첫 항목입니다.
+- 실행 요청의 `symbol`은 목록의 종목 코드를 사용합니다. `initialCash`는 해당 통화 기준 1부터 1억까지 정수로 받습니다. 환율 변환은 적용하지 않습니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
 - `BUY_AND_HOLD`는 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
@@ -107,7 +108,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 서울 기준 오늘까지 최근 5년을 조회합니다. 그보다 오래된 일봉은 보존합니다. 종목, 날짜, 가격, 거래량을 검증하고 기존 거래일이 빠지지 않았는지 확인한 뒤 [CSV](../apps/backend/engine/data/005930.csv)를 한 번에 교체합니다. 실패하면 기존 파일을 유지합니다. 공급처를 자동으로 전환하지 않습니다. 공급처에 따라 가격 보정 방식과 최신 거래일이 다를 수 있습니다.
 
-실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. 웹 화면은 `GET /api/backtests/trading-dates`에서 종목별 첫 거래일(`firstDate`)과 마지막 거래일(`lastDate`)을 읽습니다. [10년]을 선택하면 마지막 거래일 기준 최대 10년을 설정합니다.
+실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. [10년]을 선택하면 마지막 거래일 기준 최대 10년을 설정합니다. 종목을 추가하려면 엔진의 [Instrument](../apps/backend/engine/src/main/java/dev/steady/engine/domain/shared/Instrument.java)에 코드, 표시 이름과 통화를 등록하고 해당 코드의 CSV를 준비한 뒤 엔진을 다시 시작합니다.
 
 Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise run backend:dev`로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 

@@ -1,6 +1,16 @@
+import type { Conditions } from '../src/backtest/conditions'
 import type { Result } from '../src/backtest/result'
 
 export const initial = 10_000_000
+export const defaults: Conditions = {
+  symbol: '005930',
+  strategy: 'SMA_CROSSOVER',
+  start: '2025-01-01',
+  end: '2025-12-31',
+  initialCash: initial,
+  shortPeriod: 5,
+  longPeriod: 20,
+}
 export const result: Result = {
   currency: 'KRW',
   finalEquity: '10375000',

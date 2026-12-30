@@ -1,7 +1,7 @@
 import { useStore } from 'zustand'
 import { requestConditions, useDraftStore } from '../draft'
 import { Button } from '~/Button'
-import type { TradingDates } from '../tradingDates'
+import type { TradingDates } from '../../instruments'
 
 export function RunBacktestButton({ pending, range }: { pending: boolean; range: TradingDates | undefined }) {
   const invalid = useStore(useDraftStore(), draft => !requestConditions(draft, range))
