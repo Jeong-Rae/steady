@@ -6,13 +6,13 @@ import { dateText } from '../format'
 import type { Instrument, TradingDates } from '../instruments'
 import type { Currency } from '../result'
 
-export function defaultCash(currency: Currency) {
+function defaultInitialCash(currency: Currency) {
   return currency === 'USD' ? 10_000 : 10_000_000
 }
 
 export function initialConditions(instrument: Instrument): Conditions {
   const { symbol, currency, firstDate, lastDate } = instrument
-  const initialCash = defaultCash(currency)
+  const initialCash = defaultInitialCash(currency)
   const start = '2025-01-01'
   const end = '2025-12-31'
 
@@ -38,6 +38,19 @@ export const maxInitialCash = 100_000_000
 
 export function inDateRange(date: string, { firstDate, lastDate }: TradingDates) {
   return isCalendarDate(date) && date >= firstDate && date <= lastDate
+}
+
+export function draftForInstrument(draft: Draft, current: Instrument | undefined, next: Instrument) {
+  return {
+    symbol: next.symbol,
+    start: inDateRange(draft.start, next) ? draft.start : next.firstDate,
+    end: inDateRange(draft.end, next) ? draft.end : next.lastDate,
+    initialCash: initialCashAfterInstrumentChange(draft.initialCash, current?.currency, next.currency),
+  }
+}
+
+function initialCashAfterInstrumentChange(cash: number, current: Currency | undefined, next: Currency) {
+  return current === next ? cash : defaultInitialCash(next)
 }
 
 export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>, range: TradingDates) {

@@ -5,24 +5,29 @@ export const amount = (n: number) => n.toLocaleString('ko-KR')
 
 type NumberOptions = { change?: boolean; round?: 0 | 1 | 2 | 3; fixed?: boolean }
 export type Unit = '원' | '달러'
-export type MoneyFormat = NumberOptions & { kind: 'money'; unit: Unit }
 type PercentageFormat = NumberOptions & { kind: 'percentage' }
 
 export function moneyUnit(currency: Currency): Unit {
   return currency === 'USD' ? '달러' : '원'
 }
 
-export function moneyFormats(currency: Currency) {
+export function marketPriceDecimals(currency: Currency) {
+  return currency === 'USD' ? 2 : 0
+}
+
+export function moneyFormatters(currency: Currency) {
   const unit = moneyUnit(currency)
-  const round = currency === 'USD' ? 2 : 0
+  const round = marketPriceDecimals(currency)
   return {
-    equity: { kind: 'money', unit },
-    stockPrice: { kind: 'money', unit },
-    profit: { kind: 'money', unit, change: true },
-    assetRange: { kind: 'money', unit, round },
-    executionPrice: { kind: 'money', unit, round },
-    dailyProfit: { kind: 'money', unit, round, change: true },
-  } as const satisfies Record<string, MoneyFormat>
+    initialCash: value => formatMoney(value, { unit }),
+    equity: value => formatMoney(value, { unit }),
+    stockPrice: value => formatMoney(value, { unit }),
+    tradeTotal: value => formatMoney(value, { unit }),
+    profit: value => formatMoney(value, { unit, change: true }),
+    assetRange: value => formatMoney(value, { unit, round }),
+    executionPrice: value => formatMoney(value, { unit, round }),
+    dailyProfit: value => formatMoney(value, { unit, round, change: true }),
+  } satisfies Record<string, MoneyFormatter>
 }
 
 export const format = {
@@ -31,10 +36,6 @@ export const format = {
   dayShare: { kind: 'percentage', round: 1 },
 } as const satisfies Record<string, PercentageFormat>
 
-export type MoneyOptions = NumberOptions & (
-  | { unit: Unit; format?: MoneyFormat }
-  | { unit?: Unit; format: MoneyFormat }
-)
 export type PercentageOptions = NumberOptions & { format?: PercentageFormat }
 type Value = number | null | undefined
 
@@ -42,18 +43,14 @@ function sign(value: number, change = false) {
   return change && value > 0 ? '+' : ''
 }
 
-export function moneyParts(value: Value, options: MoneyOptions) {
-  if (value == null) return null
-  const { format, change = format?.change, round = format?.round ?? 3, fixed = format?.fixed } = options
-  const numeral = round === 3 && !fixed
-    ? amount(value)
-    : value.toLocaleString('ko-KR', { maximumFractionDigits: round, minimumFractionDigits: fixed ? round : 0 })
-  return { numeral: sign(value, change) + numeral, unit: options.unit ?? options.format?.unit }
-}
+export type MoneyDisplay = { numeral: string; unit: Unit | ''; text: string }
+export type MoneyFormatter = (value: Value) => MoneyDisplay
 
-export function moneyText(value: Value, format: MoneyFormat) {
-  const parts = moneyParts(value, { format })
-  return parts ? parts.numeral + parts.unit : '-'
+function formatMoney(value: Value, { unit, change, round = 3 }: Omit<NumberOptions, 'fixed'> & { unit: Unit }): MoneyDisplay {
+  if (value == null) return { numeral: '-', unit: '', text: '-' }
+  const digits = round === 3 ? amount(value) : value.toLocaleString('ko-KR', { maximumFractionDigits: round })
+  const numeral = sign(value, change) + digits
+  return { numeral, unit, text: numeral + unit }
 }
 
 export function percentageText(ratio: Value, options: PercentageOptions) {
