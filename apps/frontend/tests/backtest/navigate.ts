@@ -10,6 +10,41 @@ export function navigate(page: Page) {
   }
 
   return {
+    async canResizeDesktop(width: number, height: number) {
+      await page.setViewportSize({ width, height })
+      const main = page.getByRole('main')
+      const chart = page.getByRole('region', { name: '차트', exact: true })
+      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      await expect(chart.getByRole('slider')).toBeVisible()
+      await fitsScreen()
+      await expect(main).toBeInViewport({ ratio: 1 })
+      for (const panel of await main.locator(':scope > [aria-label]').all()) {
+        await expect(panel).toBeInViewport({ ratio: 1 })
+      }
+      const frame = (await main.boundingBox())!
+      expect(frame.x).toBeGreaterThanOrEqual(24)
+      expect(width - frame.x - frame.width).toBeCloseTo(frame.x, 1)
+      const bounds = (await chart.boundingBox())!
+      const controls = (await settings.boundingBox())!
+      if (height > width) {
+        expect(bounds.width).toBe(frame.width)
+        expect(bounds.y + bounds.height).toBeLessThan(controls.y)
+      } else {
+        expect(bounds.y).toBe(controls.y)
+        expect(bounds.height).toBe(controls.height)
+        expect(bounds.width).toBeGreaterThan(width * 0.4)
+      }
+      await expect.poll(() => chart.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+    },
+
+    async canScrollToSummary(width: number, height: number) {
+      await page.setViewportSize({ width, height })
+      const summary = page.getByRole('region', { name: '거래 요약' })
+      await summary.scrollIntoViewIfNeeded()
+      await expect(summary).toBeInViewport({ ratio: 1 })
+      await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 })
+    },
+
     async canReadGuide() {
       const guide = page.getByRole('button', { name: '이용 가이드' })
       await guide.click()

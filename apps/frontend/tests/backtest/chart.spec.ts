@@ -25,15 +25,19 @@ test('같은 조건으로 한 번만 재실행하고 캔들에서 새 결과를 
   await investor.canRerunWithoutLosingCandle('10,375,000원')
 })
 
-test('중간 결과를 표시하고 마지막 거래일까지 차트와 체결을 누적한다', async ({ investor }) => {
-  await investor.hasFirstTradingDay()
-  await investor.canSeeCompletedStream()
-})
+for (const width of [390, 768, 961, 1440]) {
+  test(`${width}px에서 첫 거래일부터 계산 완료까지 패널 위치와 높이를 유지한다`, async ({ investor }) => {
+    await investor.hasPendingBacktest(width)
+    await investor.canSeeFirstTradingDay()
+    await investor.canSeeCompletedStream()
+  })
+}
 
 for (const feature of ['ReadableStream.asyncIterator', 'TextDecoderStream'] as const) {
   test(`${feature} 없이도 중간 결과부터 마지막 거래일까지 표시한다`, async ({ investor }) => {
     await investor.hasBrowserWithout(feature)
-    await investor.hasFirstTradingDay()
+    await investor.hasPendingBacktest(1280)
+    await investor.canSeeFirstTradingDay()
     await investor.canSeeCompletedStream()
   })
 }
