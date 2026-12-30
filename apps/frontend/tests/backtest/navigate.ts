@@ -21,10 +21,13 @@ export function navigate(page: Page) {
       for (const panel of await main.locator(':scope > [aria-label]').all()) {
         await expect(panel).toBeInViewport({ ratio: 1 })
       }
+      const frame = (await main.boundingBox())!
+      expect(frame.x).toBeGreaterThanOrEqual(24)
+      expect(width - frame.x - frame.width).toBeCloseTo(frame.x, 1)
       const bounds = (await chart.boundingBox())!
       const controls = (await settings.boundingBox())!
       if (height > width) {
-        expect(bounds.width).toBe((await main.boundingBox())!.width)
+        expect(bounds.width).toBe(frame.width)
         expect(bounds.y + bounds.height).toBeLessThan(controls.y)
       } else {
         expect(bounds.y).toBe(controls.y)

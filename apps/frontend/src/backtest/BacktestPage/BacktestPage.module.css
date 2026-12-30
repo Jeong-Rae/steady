@@ -18,7 +18,11 @@
     height: 100dvh;
   }
   .backtest {
-    grid-template-columns: clamp(300px, 25vw, 400px) minmax(0, 1fr) clamp(310px, 24vw, 560px);
+    --extra-gutters: calc(2 * (var(--page-gutter) - var(--space-m)));
+    grid-template-columns:
+      clamp(300px, 25vw, 400px)
+      minmax(0, 1fr)
+      calc(clamp(310px, 24vw, 560px) - var(--extra-gutters));
     grid-template-rows: auto minmax(365px, 1fr) clamp(205px, 100dvh - 610px, 330px);
     padding-bottom: var(--space-m);
     overflow: auto;
