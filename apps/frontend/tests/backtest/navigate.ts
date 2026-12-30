@@ -10,6 +10,28 @@ export function navigate(page: Page) {
   }
 
   return {
+    async canSeeCenteredCurrencySymbols(width: number) {
+      await page.setViewportSize({ width, height: 720 })
+      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+      const tabs = page.getByRole('tablist', { name: '표시 통화' }).getByRole('tab')
+      await expect(tabs).toHaveText(['₩', '$'])
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      for (const tab of await tabs.all()) {
+        const offset = await tab.evaluate(button => {
+          const range = document.createRange()
+          range.selectNodeContents(button)
+          const symbol = range.getBoundingClientRect()
+          const box = button.getBoundingClientRect()
+          return {
+            x: symbol.x + symbol.width / 2 - (box.x + box.width / 2),
+            y: symbol.y + symbol.height / 2 - (box.y + box.height / 2),
+          }
+        })
+        expect(Math.abs(offset.x)).toBeLessThan(1)
+        expect(Math.abs(offset.y)).toBeLessThan(1)
+      }
+    },
+
     async canResizeDesktop(width: number, height: number) {
       await page.setViewportSize({ width, height })
       const main = page.getByRole('main')
