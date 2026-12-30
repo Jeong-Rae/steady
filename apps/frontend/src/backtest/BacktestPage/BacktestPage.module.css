@@ -6,12 +6,30 @@
 
 .backtest {
   display: grid;
-  grid-template-columns: clamp(300px, 28vw, 336px) minmax(0, 1fr) clamp(310px, 26vw, 400px);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-m);
   padding: var(--space-m) 0 32px;
 }
-@media (max-width: 960px) {
+
+@media (min-width: 961px) {
+  :global(#root):has(> .backtest) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
   .backtest {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: clamp(300px, 25vw, 400px) minmax(0, 1fr) clamp(310px, 24vw, 560px);
+    grid-template-rows: auto minmax(365px, 1fr) clamp(205px, 100dvh - 610px, 330px);
+    padding-bottom: var(--space-m);
+    overflow: auto;
+    margin-block: 0;
+  }
+}
+
+@media (min-width: 961px) and (orientation: portrait) and (min-height: 1200px) {
+  .backtest {
+    --chart-area: 2 / 1 / 3 / -1;
+    grid-template-columns: clamp(320px, 32vw, 440px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(380px, 1fr) clamp(420px, 33dvh, 660px) clamp(250px, 24dvh, 460px);
   }
 }

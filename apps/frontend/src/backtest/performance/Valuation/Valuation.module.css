@@ -29,3 +29,14 @@
     margin-left: 2px;
   }
 }
+
+@media (min-width: 961px) {
+  .summary {
+    overflow: auto;
+    padding-bottom: var(--space-s);
+    dl {
+      margin-top: var(--space-s);
+      gap: var(--space-xs);
+    }
+  }
+}

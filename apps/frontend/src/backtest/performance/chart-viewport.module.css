@@ -1,5 +1,6 @@
 .chart {
   isolation: isolate;
+  contain: size;
   flex: 1;
   min-height: clamp(240px, 34vh, 360px);
 }
@@ -7,5 +8,11 @@
 @media (max-width: 640px) {
   .chart {
     min-height: 190px;
+  }
+}
+
+@media (min-width: 961px) {
+  .chart {
+    min-height: 150px;
   }
 }

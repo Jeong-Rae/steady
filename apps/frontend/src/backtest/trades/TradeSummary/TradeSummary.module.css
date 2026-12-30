@@ -96,3 +96,13 @@
     background: var(--s3d-comp-chart-up-stroke);
   }
 }
+
+@media (min-width: 961px) {
+  .trade-summary {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .experience {
+    height: auto;
+  }
+}

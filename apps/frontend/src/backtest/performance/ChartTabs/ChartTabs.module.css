@@ -94,3 +94,10 @@
     border-bottom: 1px solid var(--s3d-comp-panel-stroke);
   }
 }
+
+@media (min-width: 961px) {
+  .performance-chart {
+    grid-area: var(--chart-area, auto);
+    overflow: auto;
+  }
+}
