@@ -6,6 +6,20 @@
 }
 .viewport {
   outline-offset: -3px;
+
+  &[data-fog-top] {
+    --fog-top: 16px;
+  }
+  &[data-fog-bottom] {
+    --fog-bottom: 16px;
+  }
+  &[data-fog-top], &[data-fog-bottom] {
+    mask-image: linear-gradient(transparent, black var(--fog-top, 0px),
+      black calc(100% - var(--fog-bottom, 0px)), transparent);
+  }
+}
+.track[hidden] {
+  display: none;
 }
 .track {
   display: flex;

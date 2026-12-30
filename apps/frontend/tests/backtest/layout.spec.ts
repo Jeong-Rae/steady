@@ -2,7 +2,7 @@ import { test } from './investor'
 
 test.use({ viewport: { width: 320, height: 720 } })
 
-test('좁은 화면에서 가이드를 닫으면 초점이 돌아온다', async ({ investor }) => {
+test('좁은 화면에서 가이드 끝까지 읽어도 닫기 버튼이 보이고 닫으면 초점이 돌아온다', async ({ investor }) => {
   await investor.hasResult()
 
 
