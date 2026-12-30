@@ -3,7 +3,7 @@ import { ResultSection } from '~/ResultSection'
 
 type FailureNoticeProps = {
   title: string
-  description?: string
+  description?: ReactNode
   action: ReactNode
 }
 

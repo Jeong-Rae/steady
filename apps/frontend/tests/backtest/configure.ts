@@ -249,8 +249,8 @@ export function configure(page: Page, api: BacktestApi) {
         }),
       })
       await run.click()
-      await expect(error).toContainText(earliestStart.replaceAll('-', '.'))
-      await expect(error).toContainText('시작일 전 일봉은 0개')
+      await expect(error.getByRole('strong')).toHaveText(earliestStart.replaceAll('-', '.'))
+      await expect(error).toContainText('시작일 전 일봉은 0개예요. 최소 20개가 필요해요.')
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
@@ -299,7 +299,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expectPanelsWithoutData()
       await page.getByRole('tab', { name: '주가' }).click()
       respond({ status })
-      await expect(error.getByRole('heading', { name: '백테스트 결과를 불러오지 못했어요.' })).toBeVisible()
+      await expect(error.getByRole('heading', { name: '백테스트를 완료하지 못했어요.' })).toBeVisible()
       await expectPanelsWithoutData()
       await page.getByRole('button', { name: '다시 시도' }).click()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()

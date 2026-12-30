@@ -15,7 +15,8 @@ const problem = { code: 'INVALID', action: 'EDIT_CASH', detail: '금액 오류',
 
 test('검증한 오류 응답에서 안내 문구와 수정 동작을 전달한다', async () => {
   await expect(firstStep(JSON.stringify(problem), 400)).rejects.toMatchObject({
-    message: '금액 오류 금액을 수정해 주세요.',
+    message: '금액 오류',
+    guidance: '금액을 수정해 주세요.',
     action: 'EDIT_CASH',
   })
 })
@@ -36,8 +37,8 @@ test('시작일을 유지하면서 사용할 수 있는 장기 기간의 상한�
   })
 
   await expect(firstStep(body, 422)).rejects.toMatchObject({
-    message: expect.stringContaining('장기 기간을 최대 12일로'),
-    earliestStart: '2025-02-01',
+    guidance: { requiredDays: 20, availableDays: 12, canShorten: true, earliestStart: '2025-02-01' },
+    action: 'DELAY_START',
   })
 })
 

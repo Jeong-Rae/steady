@@ -21,6 +21,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     },
 
     async canReloadChart() {
+      await expect(page.getByRole('alert').getByRole('strong')).toHaveText('백테스트 설정이 초기화돼요.')
       await page.unroute('**/assets/Chart-*.js')
       await page.getByRole('button', { name: '새로고침' }).click()
       await expect(equity).toBeVisible()

@@ -5,6 +5,7 @@
   gap: var(--space-s);
   padding: var(--space-m);
   text-align: center;
+  text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: anywhere;
 
@@ -20,10 +21,23 @@
 }
 
 .description {
-  max-width: 42ch;
+  max-width: min(100%, 28em);
   color: var(--s3d-comp-resultsection-description-fg);
   font-size: var(--font-s);
   line-height: var(--leading-s);
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: var(--space-xs);
+  }
+
+  strong {
+    color: var(--s3d-comp-resultsection-emphasis-fg);
+    font-weight: 700;
+  }
 }
 
 .action {

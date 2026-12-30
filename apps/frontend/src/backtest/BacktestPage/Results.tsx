@@ -1,7 +1,8 @@
+import { dateText } from '../format'
 import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
 import { Button } from '~/Button'
-import { BacktestFailure, editActions, type Action, type EditSettings } from '../failure'
+import { BacktestFailure, editActions, type Action, type EditSettings, type Warmup } from '../failure'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades, TradeSummary } from '../trades'
 import { RetryButton } from '../run'
@@ -37,19 +38,38 @@ export function Results({ request, instrument, result, pending, onRetry, onEdit 
 
 function BacktestError({ error, onRetry, onEdit }: Pick<ResultsProps, 'onRetry' | 'onEdit'> & { error: Error }) {
   const failure = error instanceof BacktestFailure ? error : undefined
+  const guidance = failure?.guidance
+  const warmup = typeof guidance === 'object' ? guidance : undefined
+  const message = error instanceof TypeError ? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.' : error.message
 
   return (
     <FailureNotice
-      title="백테스트 결과를 불러오지 못했어요."
-      description={error instanceof TypeError ? '서버 연결을 확인해 주세요.' : error.message}
+      title={warmup ? '이동평균을 계산할 수 없어요.' : '백테스트를 완료하지 못했어요.'}
+      description={warmup ? <WarmupGuide {...warmup} /> : (
+        <>
+          <p>{message}</p>
+          {typeof guidance === 'string' && <p>{guidance}</p>}
+        </>
+      )}
       action={
         <FailureActionButton
           action={failure?.action ?? 'RETRY'}
           onRetry={onRetry}
-          onEdit={action => onEdit(action, failure?.earliestStart)}
+          onEdit={action => onEdit(action, warmup?.earliestStart)}
         />
       }
     />
+  )
+}
+
+function WarmupGuide({ requiredDays, availableDays, earliestStart, canShorten }: Warmup) {
+  return (
+    <>
+      <p>시작일 전 일봉은 {availableDays}개예요. 최소 {requiredDays}개가 필요해요.</p>
+      {earliestStart && <p>{requiredDays}일 이동평균을 유지하면 <strong>{dateText(earliestStart)}</strong>부터 시작할 수 있어요.</p>}
+      {canShorten && <p>시작일을 그대로 두려면 장기&nbsp;이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
+      {!earliestStart && !canShorten && <p><strong>시작일과 종료일</strong>을 더 늦은 날짜로 변경해 주세요.</p>}
+    </>
   )
 }
 

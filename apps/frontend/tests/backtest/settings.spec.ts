@@ -49,13 +49,13 @@ test('응답을 기다리며 투자금을 수정해도 실행 당시 금액으�
 })
 
 test('종목 조회에 실패하면 종목을 다시 불러와 백테스트를 시작한다', async ({ investor }) => {
-  await investor.hasInstrumentNotice({ status: 500 }, '백테스트 종목을 불러오지 못했어요.')
+  await investor.hasInstrumentNotice({ status: 500 }, '종목 목록을 불러오지 못했어요.')
 
   await investor.canReloadInstruments()
 })
 
 test('빈 종목 목록을 다시 조회하면 첫 종목으로 백테스트를 시작한다', async ({ investor }) => {
-  await investor.hasInstrumentNotice({ json: [] }, '백테스트할 종목이 없어요.')
+  await investor.hasInstrumentNotice({ json: [] }, '지금은 백테스트할 종목이 없어요.')
 
   await investor.canReloadInstruments()
 })

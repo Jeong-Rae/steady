@@ -180,6 +180,7 @@
   --s3d-comp-badge-fg: var(--s3d-sem-fg-on-neutral-weak);
   --s3d-comp-divider-stroke: var(--s3d-sem-stroke-neutral-subtle);
   --s3d-comp-labeleddivider-fg: var(--s3d-sem-fg-neutral-muted);
+  --s3d-comp-resultsection-emphasis-fg: var(--s3d-sem-fg-neutral);
   --s3d-comp-resultsection-description-fg: var(--s3d-sem-fg-neutral-muted);
 
   --s3d-comp-form-bg: var(--s3d-sem-bg-surface);

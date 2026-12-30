@@ -18,7 +18,7 @@ export function BacktestPage() {
         <ErrorBoundary
           shouldCatch={InstrumentLoadError}
           onReset={resetQuery}
-          fallback={({ reset }) => <InstrumentNotice title="백테스트 종목을 불러오지 못했어요." onRetry={reset} />}
+          fallback={({ reset }) => <InstrumentNotice title="종목 목록을 불러오지 못했어요." onRetry={reset} />}
         >
           <Suspense fallback={<InstrumentLoading />}>
             <InstrumentBacktest />
@@ -32,7 +32,7 @@ export function BacktestPage() {
 function InstrumentLoading() {
   return (
     <main aria-label="백테스트" className={`wrap ${styles.instruments}`} aria-busy="true">
-      <Delay ms={150}><output>백테스트 종목을 불러오고 있어요.</output></Delay>
+      <Delay ms={150}><output>종목 목록을 불러오고 있어요.</output></Delay>
     </main>
   )
 }
@@ -40,7 +40,7 @@ function InstrumentLoading() {
 function InstrumentBacktest() {
   const { instruments, reload } = useInstruments()
   const first = instruments[0]
-  if (!first) return <InstrumentNotice title="백테스트할 종목이 없어요." onRetry={reload} />
+  if (!first) return <InstrumentNotice title="지금은 백테스트할 종목이 없어요." onRetry={reload} />
   return <Backtest instruments={instruments} initial={initialConditions(first)} />
 }
 

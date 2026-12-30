@@ -174,7 +174,7 @@ function ChartError() {
     <div className={styles.chart}>
       <FailureNotice
         title="차트를 표시할 수 없어요."
-        description="페이지를 새로고침해 차트를 다시 불러와 주세요."
+        description={<>새로고침하면 <strong>백테스트 설정이 초기화돼요.</strong></>}
         action={<Button variant="weak" onClick={() => window.location.reload()}>새로고침</Button>}
       />
     </div>
