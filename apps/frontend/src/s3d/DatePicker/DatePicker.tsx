@@ -160,18 +160,20 @@ function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: 
             </div>
           ) : (
             <div className={styles.days}>
-              {Array.from(weekdays, name => <span key={name} aria-hidden="true">{name}</span>)}
+              {Array.from(weekdays, (name, index) => <span key={name} data-weekday={index} aria-hidden="true">{name}</span>)}
               {range(1, lastDay + 1).map(d => {
                 const date = dateAt(year, month, d)
+                const weekday = (firstWeekday + d - 1) % 7
                 return (
                   <button
                     type="button"
                     key={date}
+                    data-weekday={weekday}
                     ref={cursor === date ? active : undefined}
                     tabIndex={cursor === date ? 0 : -1}
                     style={d === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined}
                     disabled={date < min || date > max}
-                    aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[(firstWeekday + d - 1) % 7]}요일`}
+                    aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[weekday]}요일`}
                     aria-pressed={date === selected}
                     onClick={() => {
                       setCursor(date)

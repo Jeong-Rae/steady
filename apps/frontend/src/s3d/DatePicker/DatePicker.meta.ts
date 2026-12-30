@@ -59,6 +59,8 @@ export default {
       'datepicker-fg-selected': '--s3d-sem-fg-on-brand-solid',
       'datepicker-bg-hover': '--s3d-sem-bg-brand-weak',
       'datepicker-fg-muted': '--s3d-sem-fg-neutral-subtle',
+      'datepicker-fg-sunday': '--s3d-sem-fg-danger',
+      'datepicker-fg-saturday': '--s3d-sem-fg-brand',
     },
   },
   aiHints: {

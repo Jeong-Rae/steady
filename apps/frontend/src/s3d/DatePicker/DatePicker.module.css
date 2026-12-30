@@ -138,6 +138,12 @@
   font-size: var(--font-s);
   color: var(--s3d-comp-datepicker-fg-muted);
 }
+.days > [data-weekday='0']:not(:disabled) {
+  color: color-mix(in srgb, var(--s3d-comp-datepicker-fg-sunday) 80%, var(--s3d-comp-form-fg));
+}
+.days > [data-weekday='6']:not(:disabled) {
+  color: color-mix(in srgb, var(--s3d-comp-datepicker-fg-saturday) 90%, var(--s3d-comp-form-fg));
+}
 .days button {
   grid-template-columns: minmax(0, 1fr);
   display: grid;
