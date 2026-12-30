@@ -138,14 +138,8 @@
   font-size: var(--font-s);
   color: var(--s3d-comp-datepicker-fg-muted);
 }
-.days > span[data-weekday='0'] {
-  color: color-mix(in srgb, var(--s3d-comp-datepicker-fg-sunday) 60%, var(--s3d-comp-form-fg));
-}
-.days > span[data-weekday='6'] {
-  color: color-mix(in srgb, var(--s3d-comp-datepicker-fg-saturday) 65%, var(--s3d-comp-form-fg));
-}
 .days button:enabled:is([data-weekday='0'], [data-weekday='6']) {
-  color: var(--s3d-comp-datepicker-fg-muted);
+  color: color-mix(in srgb, var(--s3d-comp-form-fg) 64%, transparent);
 }
 .days button {
   grid-template-columns: minmax(0, 1fr);

@@ -160,7 +160,7 @@ function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: 
             </div>
           ) : (
             <div className={styles.days}>
-              {Array.from(weekdays, (name, index) => <span key={name} data-weekday={index} aria-hidden="true">{name}</span>)}
+              {Array.from(weekdays, name => <span key={name} aria-hidden="true">{name}</span>)}
               {range(1, lastDay + 1).map(d => {
                 const date = dateAt(year, month, d)
                 const weekday = (firstWeekday + d - 1) % 7

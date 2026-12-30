@@ -192,8 +192,6 @@
   --s3d-comp-datepicker-fg-selected: var(--s3d-sem-fg-on-brand-solid);
   --s3d-comp-datepicker-bg-hover: var(--s3d-sem-bg-brand-weak);
   --s3d-comp-datepicker-fg-muted: var(--s3d-sem-fg-neutral-subtle);
-  --s3d-comp-datepicker-fg-sunday: var(--s3d-sem-fg-danger);
-  --s3d-comp-datepicker-fg-saturday: var(--s3d-sem-fg-brand);
   --s3d-comp-select-icon-fg: var(--s3d-sem-fg-neutral-subtle);
   --s3d-comp-select-bg: var(--s3d-sem-bg-surface-raised);
   --s3d-comp-select-bg-highlighted: var(--s3d-sem-bg-neutral-weak);
