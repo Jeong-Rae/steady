@@ -22,10 +22,10 @@ const down = 'var(--s3d-comp-chart-down-stroke)'
 const line = 'var(--s3d-comp-chart-line-stroke)'
 
 const descriptions = {
-  range: '직전 거래일과 비교해요. 막대 길이는 하루 손익이에요.',
+  range: '직전 거래일과 자산을 비교해요. 막대 길이가 하루 손익을 나타내요.',
   candle: '몸통은 시작·마감 평가액을, 꼬리는 최고·최저를 나타내요.',
-  area: '매일 마감 평가액을 이었어요. 자산 흐름을 볼 수 있어요.',
-  baseline: '초기 투자금보다 높으면 수익, 낮으면 손실이에요.',
+  area: '매일 장 마감 평가액을 연결했어요. 자산의 흐름을 볼 수 있어요.',
+  baseline: '평가액이 초기 투자금보다 높았던 기간과 낮았던 기간을 보여 줘요.',
 }
 
 const shapes = {
