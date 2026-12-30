@@ -15,7 +15,8 @@ export default {
     value: { description: 'YYYY-MM-DD 날짜 또는 입력 중인 문자열' },
     min: { description: '선택 가능한 첫날(YYYY-MM-DD)' },
     max: { description: '선택 가능한 마지막 날(YYYY-MM-DD)' },
-    onChange: { description: '입력 중인 문자열이나 달력에서 선택한 날짜를 받는 함수' },
+    describeSelection: { description: '확인 전 선택한 날짜로 제목 아래 안내 문구를 만듭니다.' },
+    onChange: { description: '입력 중인 문자열이나 달력에서 확인한 날짜를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
   behavior: {
@@ -25,6 +26,7 @@ export default {
       '달력 열림': '모바일은 하단 시트, 태블릿과 데스크톱은 입력란에 붙는 팝오버로 열립니다. 선택한 날짜에 초점이 있습니다.',
       '연월 선택': '연도와 월 휠이 달력에 표시 중인 연월에서 시작합니다.',
       '다음 달 탐색': '월 휠을 바꿔도 입력한 날짜는 유지됩니다.',
+      '확인 대기': '새 날짜가 달력에서만 선택되고 입력값은 유지됩니다.',
       '다음 날에 초점': '달이 바뀌어도 선택값을 유지합니다.',
     },
     transitions: [
@@ -34,13 +36,15 @@ export default {
       { from: '다음 달 탐색', event: 'Enter', to: '다음 날에 초점', effect: '선택 유지' },
       { from: '달력 열림', event: 'ArrowRight', to: '다음 날에 초점', effect: '선택 유지' },
       { from: '다음 날에 초점', event: 'Escape', to: '달력 닫힘', effect: '선택 유지' },
-      { from: '다음 날에 초점', event: 'Enter', to: '달력 닫힘', effect: '날짜 전달과 초점 복원' },
+      { from: '다음 날에 초점', event: 'Enter', to: '확인 대기', effect: '선택 유지' },
+      { from: '확인 대기', event: '닫기', to: '달력 닫힘', effect: '선택 유지' },
+      { from: '확인 대기', event: '확인', to: '달력 닫힘', effect: '날짜 전달과 초점 복원' },
     ],
   } as const,
   relationships: {
     role: 'textbox / dialog',
     keyboardSupport: '위아래 방향키로 연월 조정, 달력에서 방향키로 하루 또는 일주일 이동, Enter로 선택, Escape로 닫기',
-    screenReader: '날짜와 요일, 선택 여부 및 허용 범위 안내',
+    screenReader: '날짜와 요일, 선택 여부와 확인 전 선택값 안내',
     triggers: ['onChange'],
   },
   tokens: {

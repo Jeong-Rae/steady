@@ -9,6 +9,12 @@ import { dateRangeError, firstDate, inDateRange, lastDate, useDraftStore } from 
 import { Button } from '~/Button'
 import type { Conditions } from '../../conditions'
 
+function periodDate(date: string) {
+  if (!inDateRange(date)) return '미선택'
+  const [year, month, day] = date.split('-').map(Number)
+  return `${year}년 ${month}월 ${day}일`
+}
+
 function periodStart(end: string, months: number) {
   const d = new Date(end)
   d.setUTCDate(d.getUTCDate() + 1)
@@ -69,6 +75,11 @@ export function PeriodField() {
               min={key === 'end' && inDateRange(dates.start) ? dates.start : firstDate}
               max={key === 'start' && inDateRange(dates.end) ? dates.end : lastDate}
               value={dates[key]}
+              describeSelection={date => {
+                const start = key === 'start' ? date : dates.start
+                const end = key === 'end' ? date : dates.end
+                return <><strong>선택된 기간</strong> {periodDate(start)} – {periodDate(end)}</>
+              }}
               onChange={date => update({ [key]: date })}
             />
           </div>

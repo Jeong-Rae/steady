@@ -32,19 +32,30 @@
   font-size: var(--font-s);
   font-weight: 600;
 }
-.header {
+.actions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
 }
-.header h2 {
+.actions button {
+  min-width: 76px;
+  min-height: var(--height-m);
+}
+.title {
   font-size: var(--font-l);
   margin: 0;
 }
 .calendar p {
-  margin: 0 0 var(--space-l);
+  margin: var(--space-xs) 0 var(--space-l);
+  font-size: var(--font-s);
   color: var(--s3d-comp-datepicker-fg-muted);
   font-weight: 500;
+}
+.calendar p strong {
+  margin-right: var(--space-xs);
+  font-weight: 600;
+  color: var(--s3d-comp-form-fg);
 }
 .navigation {
   display: grid;

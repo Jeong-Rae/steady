@@ -43,6 +43,11 @@ testTransitions(meta, () => {
       '달력 닫힘': mount,
       '달력 열림': open,
       '연월 선택': openWheels,
+      async '확인 대기'() {
+        await open()
+
+        await userEvent.keyboard('{ArrowRight}{Enter}')
+      },
       async '다음 달 탐색'() {
         await openWheels()
 
@@ -55,6 +60,10 @@ testTransitions(meta, () => {
       },
     },
     states: {
+      async '확인 대기'() {
+        await expect.element(next).toHaveAttribute('aria-pressed', 'true')
+        await expect.element(page.getByRole('dialog')).toHaveAccessibleDescription('2024-03-01')
+      },
       async '연월 선택'() {
         await expect.element(page.getByRole('spinbutton', { name: '연도' })).toHaveAttribute('aria-valuenow', '2024')
         await expect.element(month).toHaveAttribute('aria-valuenow', '2')
@@ -77,6 +86,8 @@ testTransitions(meta, () => {
       },
     },
     events: {
+      닫기: () => page.getByRole('button', { name: '닫기' }).click(),
+      확인: () => page.getByRole('button', { name: '확인' }).click(),
       열기: () => trigger.click(),
       '연월 클릭': () => heading.click(),
       '월 휠에서 ArrowDown': () => userEvent.keyboard('{ArrowDown}'),

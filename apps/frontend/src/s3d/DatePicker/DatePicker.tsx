@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { range } from 'es-toolkit'
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react-dom'
 import { overlay, useOverlayData } from 'overlay-kit'
-import { useId, useRef, useState, type AriaAttributes } from 'react'
+import { useId, useRef, useState, type AriaAttributes, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../Button'
 import { portalContainer } from '../portalContainer'
@@ -17,6 +17,7 @@ type DatePickerProps = {
   value: string
   min: string
   max: string
+  describeSelection?: (date: string) => ReactNode
   onChange: (value: string) => void
 } & Pick<AriaAttributes, 'aria-invalid' | 'aria-describedby'>
 
@@ -71,7 +72,7 @@ type CalendarProps = DatePickerProps & {
   onClose: () => void
 }
 
-function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: CalendarProps) {
+function Calendar({ value, min, max, label, describeSelection, onChange, trigger, open, onClose }: CalendarProps) {
   const { viewport } = useVisualViewport()
   const mobile = (viewport?.width ?? window.innerWidth) <= 640
   const restoreFocus = useRef(true)
@@ -93,6 +94,9 @@ function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: 
     return date
   }
 
+  const [selected, setSelected] = useState(() =>
+    isCalendarDate(value) && withinBounds(value) === value ? value : '',
+  )
   const [cursor, setCursor] = useState(() => withinBounds(isCalendarDate(value) ? value : max))
   const [showWheels, { toggle, setFalse: hideWheels }] = useBooleanState()
   const active = useRef<HTMLButtonElement>(null)
@@ -137,11 +141,10 @@ function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: 
             }
           }}
         >
-          <div className={styles.header}>
-            <Dialog.Title>{label} 선택</Dialog.Title>
-            <Dialog.Close asChild><Button>닫기</Button></Dialog.Close>
-          </div>
-          <Dialog.Description>{min.replaceAll('-', '.')} ~ {max.replaceAll('-', '.')}</Dialog.Description>
+          <Dialog.Title className={styles.title}>{label} 선택</Dialog.Title>
+          <Dialog.Description aria-live="polite">
+            {describeSelection ? describeSelection(selected) : selected || '날짜를 선택해 주세요.'}
+          </Dialog.Description>
           <div className={styles.navigation}>
             <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
               {year}년 {month}월
@@ -164,15 +167,19 @@ function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: 
               {range(1, lastDay + 1).map(d => {
                 const date = dateAt(year, month, d)
                 return (
-                  <Dialog.Close
+                  <button
+                    type="button"
                     key={date}
                     ref={cursor === date ? active : undefined}
                     tabIndex={cursor === date ? 0 : -1}
                     style={d === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined}
                     disabled={date < min || date > max}
                     aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[(firstWeekday + d - 1) % 7]}요일`}
-                    aria-pressed={date === value}
-                    onClick={() => onChange(date)}
+                    aria-pressed={date === selected}
+                    onClick={() => {
+                      setCursor(date)
+                      setSelected(date)
+                    }}
                     onKeyDown={event => {
                       const offset = arrows[event.key]
                       if (!offset) return
@@ -182,11 +189,21 @@ function Calendar({ value, min, max, label, onChange, trigger, open, onClose }: 
                     }}
                   >
                     {d}
-                  </Dialog.Close>
+                  </button>
                 )
               })}
             </div>
           )}
+          <div className={styles.actions}>
+            <Dialog.Close asChild><Button variant="weak">닫기</Button></Dialog.Close>
+            {showWheels ? (
+              <Button variant="fill" onClick={returnToDays}>선택</Button>
+            ) : (
+              <Dialog.Close asChild>
+                <Button variant="fill" disabled={!selected} onClick={() => onChange(selected)}>확인</Button>
+              </Dialog.Close>
+            )}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
