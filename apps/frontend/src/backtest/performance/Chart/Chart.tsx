@@ -5,7 +5,7 @@ import { useRefEffect } from 'react-simplikit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { Money } from '../../Money'
 import { Text } from '~/Text'
-import { amount, dateText, format, moneyText } from '../../format'
+import { amount, dateText, moneyFormats, moneyText } from '../../format'
 import type { Result } from '../../result'
 import { chartData, tradingDayForKey, type Mode } from '../equity'
 
@@ -20,7 +20,7 @@ function parseColor(color: string): [number, number, number, number] {
   return [r, g, b, a / 255]
 }
 
-function axisAmount(value: number) {
+function axisWon(value: number) {
   const won = Math.round(value)
   if (won >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
   if (won >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
@@ -44,22 +44,25 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
   const index = Math.min(cursor ?? last, last)
   const day = data[index]
   const stock = mode === 'price'
+  const currency = result.currency
+  const money = moneyFormats(currency)
 
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
     const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
+    const axisFormat = moneyFormats(currency).assetRange
     const chart = createChart(node, {
       autoSize: true,
       layout: { colorParsers: [parseColor], textColor: color('label-fg'), fontFamily: style.fontFamily },
       grid: { vertLines: { visible: false }, horzLines: { color: color('grid-stroke') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
-      localization: { locale: 'ko-KR', priceFormatter: axisAmount },
+      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' ? axisWon : (value: number) => moneyText(value, axisFormat) },
     })
     const options = {
       priceLineVisible: false,
       lastValueVisible: false,
-      priceFormat: { type: 'price' as const, precision: 0, minMove: 1 },
+      priceFormat: { type: 'price' as const, precision: axisFormat.round, minMove: 10 ** -axisFormat.round },
     }
     const values = data.map(({ time, value }) => ({ time, value }))
     const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
@@ -135,7 +138,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
       observer.disconnect()
       chart.remove()
     }
-  }, [data, initialCash, mode, stock, onCursorChange])
+  }, [data, initialCash, mode, stock, currency, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     const next = tradingDayForKey(event.key, index, last)
@@ -146,8 +149,8 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
 
   const lot = result.series[index].candle.sharesPerOldShare ?? 1
   const splitLabel = lot > 1 ? `분할 반영 · ${lot}주 단위` : '분할 반영'
-  const valueFormat = stock ? format.stockPrice : format.equity
-  const profit = moneyText(day.profit, format.profit)
+  const valueFormat = stock ? money.stockPrice : money.equity
+  const profit = moneyText(day.profit, money.profit)
   return (
     <>
       <div className={styles.daily}>
@@ -164,10 +167,10 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         {!stock && <span className={styles['initial-line']}>초기 투자금</span>}
         {mode === 'candle' && (
           <div className={styles.ohlc}>
-            <span>시작 {moneyText(day.open, format.stockPrice)}</span>
-            <span>최고 {moneyText(day.high, format.stockPrice)}</span>
-            <span>최저 {moneyText(day.low, format.stockPrice)}</span>
-            <span>마감 {moneyText(day.close, format.stockPrice)}</span>
+            <span>시작 {moneyText(day.open, money.stockPrice)}</span>
+            <span>최고 {moneyText(day.high, money.stockPrice)}</span>
+            <span>최저 {moneyText(day.low, money.stockPrice)}</span>
+            <span>마감 {moneyText(day.close, money.stockPrice)}</span>
           </div>
         )}
       </div>

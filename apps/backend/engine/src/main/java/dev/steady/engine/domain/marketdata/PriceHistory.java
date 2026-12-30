@@ -24,6 +24,10 @@ public final class PriceHistory {
         return candles.getFirst();
     }
 
+    public LocalDate lastTradingDate() {
+        return candles.getLast().date();
+    }
+
     /**
      * 요청한 거래 기간과 이동평균 계산에 사용할 선행 일봉을 반환합니다.
      *
@@ -55,7 +59,7 @@ public final class PriceHistory {
 
     private void requireCoveredPeriod(LocalDate start, LocalDate end) {
         boolean startsBeforeHistory = start.isBefore(firstTradingDay().date());
-        boolean endsAfterHistory = end.isAfter(candles.getLast().date());
+        boolean endsAfterHistory = end.isAfter(lastTradingDate());
         boolean isOutsideHistory = startsBeforeHistory || endsAfterHistory;
 
         if (isOutsideHistory) {

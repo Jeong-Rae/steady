@@ -5,10 +5,13 @@ import dev.steady.app.backtest.adapter.out.engine.dto.SimulationResponse;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.application.port.out.TradingEngine;
 import dev.steady.app.backtest.domain.backtest.Backtest;
+import dev.steady.app.backtest.domain.backtest.TradingDates;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.result.BacktestResult;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -20,6 +23,18 @@ import tools.jackson.databind.JsonNode;
 @RequiredArgsConstructor
 class HttpTradingEngine implements TradingEngine {
     private final RestClient client;
+
+    @Override
+    public Map<String, TradingDates> tradingDates() {
+        var requestId = UUID.randomUUID();
+        try {
+            return client.get().uri("/simulations/trading-dates")
+                    .header("X-Request-Id", requestId.toString())
+                    .retrieve().requiredBody(new ParameterizedTypeReference<>() {});
+        } catch (RestClientException exception) {
+            throw new BacktestEngineUnavailableException(requestId, exception);
+        }
+    }
 
     @Override
     public BacktestResult simulate(Backtest backtest) {

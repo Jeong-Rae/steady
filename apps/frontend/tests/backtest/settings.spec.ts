@@ -94,3 +94,9 @@ test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조�
 
   await investor.canCorrectCash(5_000_000)
 })
+
+test('Apple의 10년 일봉으로 백테스트를 실행하고 달러로 표시한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canRunTenYearsForApple({ from: '2016-12-28', to: '2026-12-28', finalEquity: '10029.19' })
+})

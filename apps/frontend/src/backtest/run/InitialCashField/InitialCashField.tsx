@@ -5,11 +5,13 @@ import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
 import { Numeral } from '~/Numeral'
 import { UnitInput } from '~/UnitInput'
-import { amount } from '../../format'
+import { amount, moneyUnit } from '../../format'
+import { instrumentCurrency } from '../../conditions'
 
 export function InitialCashField() {
   const store = useDraftStore()
   const cash = useStore(store, draft => draft.initialCash)
+  const unit = useStore(store, draft => moneyUnit(instrumentCurrency(draft.symbol)))
   const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
   const displayCash = editingCash ? cash : amount(cash)
 
@@ -28,13 +30,13 @@ export function InitialCashField() {
       <UnitInput
         className={fieldStyles.number}
         id="initialCash"
-        unit="원"
+        unit={unit}
         required
         onBlur={stopEditing}
         value={cash ? displayCash : ''}
         onChange={(event) => editCash(event.target.value)}
       />
-      <small className={styles.hint}>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 원</small>
+      <small className={styles.hint}>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 {unit}</small>
     </label>
   )
 }

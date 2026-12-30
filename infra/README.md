@@ -12,7 +12,7 @@ gcloud auth login --no-launch-browser
 ./mise run start
 ```
 
-`pull`은 거래소별 종목 경로에서 `adjusted.csv`만 내려받아 `.prices/adjusted/<종목>.csv`로 저장합니다. 로컬 엔진은 삼성전자 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
+`pull`은 거래소별 종목 경로에서 `adjusted.csv`만 내려받아 `.prices/adjusted/<종목>.csv`로 저장합니다. 로컬 엔진은 시작할 때 네 종목의 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
 
 ## 수집과 게시
 

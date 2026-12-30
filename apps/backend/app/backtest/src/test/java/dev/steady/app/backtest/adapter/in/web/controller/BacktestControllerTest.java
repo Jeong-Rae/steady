@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,9 +24,11 @@ import dev.steady.app.backtest.adapter.in.web.handler.BacktestExceptionHandler;
 import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
 import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
+import dev.steady.app.backtest.domain.backtest.TradingDates;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.strategy.Strategy;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -56,6 +59,23 @@ class BacktestControllerTest {
                 .setControllerAdvice(new BacktestExceptionHandler())
                 .apply(documentationConfiguration(documentation))
                 .build();
+    }
+
+    @Test
+    void 종목마다_첫_거래일과_마지막_거래일을_반환한다() throws Exception {
+        when(backtests.tradingDates()).thenReturn(Map.of(
+                "005930", new TradingDates(LocalDate.parse("2016-12-29"), LocalDate.parse("2026-12-29")),
+                "AAPL", new TradingDates(LocalDate.parse("2016-12-28"), LocalDate.parse("2026-12-28"))));
+
+
+        var response = mvc.perform(get("/api/backtests/trading-dates"));
+
+
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.005930.firstDate").value("2016-12-29"))
+                .andExpect(jsonPath("$.005930.lastDate").value("2026-12-29"))
+                .andExpect(jsonPath("$.AAPL.firstDate").value("2016-12-28"))
+                .andExpect(jsonPath("$.AAPL.lastDate").value("2026-12-28"));
     }
 
     @Test

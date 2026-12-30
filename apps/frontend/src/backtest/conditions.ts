@@ -1,7 +1,15 @@
 export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
 
+export const instruments = { '005930': '삼성전자', AAPL: 'Apple', QQQ: 'QQQ', SPY: 'SPY' }
+
+export type Symbol = keyof typeof instruments
+
+export function instrumentCurrency(symbol: Symbol) {
+  return symbol === '005930' ? 'KRW' : 'USD'
+}
+
 type CommonConditions = {
-  symbol: '005930'
+  symbol: Symbol
   start: string
   end: string
   initialCash: number

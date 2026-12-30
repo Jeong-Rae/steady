@@ -5,20 +5,25 @@ import { Money } from '../../Money'
 import { Percentage } from '../../Percentage'
 import { Text } from '~/Text'
 import styles from './Valuation.module.css'
-import { format } from '../../format'
+import { format, moneyFormats } from '../../format'
 import type { Result } from '../../result'
 
 type ValuationProps = { className?: string; initialCash: number; result: Result | undefined; pending: boolean }
 
 export function Valuation({ className = '', initialCash, result, pending }: ValuationProps) {
   const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
+  const money = moneyFormats(result?.currency ?? 'KRW')
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
     <Panel className={`${styles.summary} ${className}`} title="평가가치">
       <dl aria-live="polite" aria-atomic="true">
-        <InvestmentProfit value={profit} direction={direction} />
+        <ValuationItem label="투자 손익" direction={direction}>
+          <Money value={profit} format={money.profit} unitClassName={styles.unit} />
+        </ValuationItem>
         <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
-        <Equity value={result && Number(result.finalEquity)} pending={pending} />
+        <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
+          <Money value={result && Number(result.finalEquity)} format={money.equity} unitClassName={styles.unit} />
+        </ValuationItem>
         <MaxDrawdown depth={result?.maxDrawdown} />
       </dl>
     </Panel>
@@ -37,31 +42,13 @@ function ValuationItem({ label, direction, children }: ValuationItemProps) {
 }
 
 type Direction = 'up' | 'down' | 'flat'
-type ProfitProps = { value: number | undefined; direction: Direction }
 type ReturnProps = { ratio: number | undefined; direction: Direction }
-type EquityProps = { value: number | undefined; pending: boolean }
 type DrawdownProps = { depth: number | undefined }
-
-function InvestmentProfit({ value, direction }: ProfitProps) {
-  return (
-    <ValuationItem label="투자 손익" direction={direction}>
-      <Money value={value} format={format.profit} unitClassName={styles.unit} />
-    </ValuationItem>
-  )
-}
 
 function CumulativeReturn({ ratio, direction }: ReturnProps) {
   return (
     <ValuationItem label="누적 수익률" direction={direction}>
       <Percentage ratio={ratio} format={format.returnRate} />
-    </ValuationItem>
-  )
-}
-
-function Equity({ value, pending }: EquityProps) {
-  return (
-    <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
-      <Money value={value} format={format.equity} unitClassName={styles.unit} />
     </ValuationItem>
   )
 }

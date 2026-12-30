@@ -9,6 +9,15 @@ type Reply = { json: Result } | { status: number; body?: string; contentType?: s
 
 export async function mockBacktests(page: Page) {
   const requests: Conditions[] = []
+  const usDates = { firstDate: '2016-12-28', lastDate: '2026-12-28' }
+  await page.route('**/api/backtests/trading-dates', route => route.fulfill({
+    json: {
+      '005930': { firstDate: '2016-12-29', lastDate: '2026-12-29' },
+      AAPL: usDates,
+      QQQ: usDates,
+      SPY: usDates,
+    },
+  }))
   let next: Reply | Promise<Reply> | undefined
   await page.route('**/api/backtests/stream', async route => {
     requests.push(route.request().postDataJSON())

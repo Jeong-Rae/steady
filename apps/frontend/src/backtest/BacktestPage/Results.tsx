@@ -24,7 +24,7 @@ export function Results({ request, result, pending, error, onRetry, onEdit }: Re
       <PerformanceChart request={request} result={result}>
         <ResultMessage error={error} onRetry={onRetry} onEdit={onEdit} />
       </PerformanceChart>
-      <Trades pending={pending} fills={result?.fills} />
+      <Trades pending={pending} result={result} />
       <TradeSummary className={styles['trade-summary']} result={result} initialCash={request.initialCash} />
       <Valuation className={styles.valuation} pending={pending} initialCash={request.initialCash} result={result} />
     </>

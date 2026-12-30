@@ -36,7 +36,7 @@ public class BacktestExceptionHandler {
 
     @ExceptionHandler(BacktestEngineUnavailableException.class)
     public ProblemDetail handleEngineUnavailable(BacktestEngineUnavailableException error) {
-        log.error("POST /simulations 호출 실패 requestId={}", error.requestId(), error);
+        log.error("백테스트 엔진 호출 실패 requestId={}", error.requestId(), error);
         var problem = problem(HttpStatus.BAD_GATEWAY, "ENGINE_UNAVAILABLE", "백테스트 결과를 받을 수 없습니다.",
                 Recovery.RETRY);
         problem.setProperty("requestId", error.requestId());

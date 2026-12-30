@@ -2,6 +2,8 @@ package dev.steady.engine.application.port.in;
 
 import dev.steady.engine.domain.backtest.Backtest;
 import dev.steady.engine.domain.portfolio.BacktestResult;
+import java.time.LocalDate;
+import java.util.Map;
 
 public interface RunSimulationUsecase {
     /**
@@ -14,4 +16,8 @@ public interface RunSimulationUsecase {
      * </ul>
      */
     BacktestResult run(Backtest backtest);
+
+    Map<String, TradingDates> tradingDates();
+
+    record TradingDates(LocalDate firstDate, LocalDate lastDate) {}
 }
