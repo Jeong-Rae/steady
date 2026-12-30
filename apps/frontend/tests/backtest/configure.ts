@@ -41,8 +41,9 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(short).toHaveValue('20')
       await expect(error).toBeVisible()
       await expect(run).toBeDisabled()
-      await page.getByRole('button', { name: /6\s*개월/ }).click()
-      await expect(start).toHaveValue('2025-07-01')
+      await start.fill('2025-07-01')
+      await page.getByRole('button', { name: /^1\s*년$/ }).click()
+      await expect(start).toHaveValue('2025-01-01')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 
@@ -53,7 +54,7 @@ export function configure(page: Page, api: BacktestApi) {
       await page.getByRole('option', { name }).click()
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
-      await page.getByRole('button', { name: /^10\s*년$/ }).click()
+      await page.getByRole('button', { name: 'Max' }).click()
       await expect(start).toHaveValue(from)
       await expect(end).toHaveValue(to)
       await expect(criteria).toContainText('10,000,000원')
@@ -167,7 +168,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(run).toBeDisabled()
       const invalidDate = page.locator('input[type=date][aria-invalid=true]').first()
       await expect(invalidDate).toHaveAccessibleDescription(new RegExp(message))
-      if (!to) await expect(page.getByRole('button', { name: /3\s*개월/ })).toBeDisabled()
+      if (!to) await expect(page.getByRole('button', { name: /^3\s*년$/ })).toBeDisabled()
       expect(api.requests).toEqual([defaults])
     },
 

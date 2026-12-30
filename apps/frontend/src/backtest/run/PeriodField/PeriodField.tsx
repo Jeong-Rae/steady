@@ -20,28 +20,30 @@ function periodStart(end: string, months: number, includeEnd = true) {
   return d.toISOString().slice(0, 10)
 }
 
+const presets = [1, 3, 5, 'Max'] as const
+type Preset = typeof presets[number]
+
 type Dates = Pick<Conditions, 'start' | 'end'>
 type PeriodButtonProps = {
   dates: Dates
-  months: number
+  period: Preset
   range: TradingDates | undefined
   onChange: (dates: Dates) => void
 }
 
-function presetDates(end: string, months: number, range: TradingDates | undefined): Dates | undefined {
+function presetDates(end: string, period: Preset, range: TradingDates | undefined): Dates | undefined {
   if (!range) return
-  if (months === 120) {
-    const start = periodStart(range.lastDate, months, false)
+  if (period === 'Max') {
+    const start = periodStart(range.lastDate, 120, false)
     return { start: start < range.firstDate ? range.firstDate : start, end: range.lastDate }
   }
   if (!inDateRange(end, range)) return
-  const start = periodStart(end, months)
+  const start = periodStart(end, period * 12)
   if (inDateRange(start, range)) return { start, end }
 }
 
-function PeriodButton({ dates, onChange, months, range }: PeriodButtonProps) {
-  const preset = presetDates(dates.end, months, range)
-  const [duration, unit] = months < 12 ? [months, '개월'] : [months / 12, '년']
+function PeriodButton({ dates, onChange, period, range }: PeriodButtonProps) {
+  const preset = presetDates(dates.end, period, range)
   return (
     <Button
       variant="weak"
@@ -49,9 +51,7 @@ function PeriodButton({ dates, onChange, months, range }: PeriodButtonProps) {
       pressed={preset?.start === dates.start && preset.end === dates.end}
       onClick={() => { if (preset) onChange(preset) }}
     >
-      <span>
-        <Numeral>{duration}</Numeral>{unit}
-      </span>
+      {period === 'Max' ? period : <span><Numeral>{period}</Numeral>년</span>}
     </Button>
   )
 }
@@ -65,12 +65,12 @@ export function PeriodField({ range }: { range: TradingDates | undefined }) {
   return (
     <>
       <div className={styles.period}>
-        <span>투자 기간</span>
-        <div className={styles.presets}>
-          {[3, 6, 12, 36, 60, 120].map((months) => (
-            <PeriodButton key={months} months={months} dates={dates} range={range} onChange={update} />
+        <span id="investment-period">투자 기간</span>
+        <fieldset className={styles.presets} aria-labelledby="investment-period">
+          {presets.map(period => (
+            <PeriodButton key={period} period={period} dates={dates} range={range} onChange={update} />
           ))}
-        </div>
+        </fieldset>
       </div>
       {(['start', 'end'] as const).map(key => {
         const invalid = error?.[key] ?? false

@@ -33,11 +33,16 @@ export function navigate(page: Page) {
     async canChangeConditionsAtWidth(width: number) {
       await page.setViewportSize({ width, height: 720 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
-      await page.getByRole('button', { name: /3\s*개월/ }).click()
-      await expect(page.getByLabel('시작일')).toHaveValue('2025-10-01')
+      const periods = page.getByRole('group', { name: '투자 기간' })
+      const buttons = periods.getByRole('button')
+      await expect(buttons).toHaveText([/^1\s*년$/, /^3\s*년$/, /^5\s*년$/, 'Max'])
+      const rows = await buttons.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
+      expect(new Set(rows).size).toBe(1)
+      await periods.getByRole('button', { name: /^3\s*년$/ }).click()
+      await expect(page.getByLabel('시작일')).toHaveValue('2023-01-01')
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
-      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2025.10.01')
+      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2023.01.01')
       await fitsScreen()
     },
   }
