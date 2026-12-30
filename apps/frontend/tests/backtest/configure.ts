@@ -274,6 +274,17 @@ export function configure(page: Page, api: BacktestApi) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     },
 
+    async canKeepEditedPeriod(days: number) {
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      const long = page.getByLabel('장기 이동평균', { exact: true })
+      await long.fill(String(days))
+      await error.getByRole('button', { name: '장기 이동평균 수정' }).click()
+
+      await expect(long).toBeFocused()
+      await expect(long).toHaveValue(String(days))
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canShortenLongPeriod(days: number, unchangedStart: string) {
       await error.getByRole('button', { name: '장기 이동평균 수정' }).click()
 

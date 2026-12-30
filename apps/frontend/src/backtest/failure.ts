@@ -1,25 +1,25 @@
-export const editActions = {
-  CHECK_SETTINGS: '설정 확인',
-  EDIT_STRATEGY: '투자 전략 변경',
-  EDIT_PERIODS: '이동평균 기간 수정',
-  EDIT_DATES: '투자 기간 수정',
-  DELAY_START: '시작일 수정',
-  EDIT_CASH: '초기 투자금 수정',
-}
+export const actions = {
+  CHECK_SETTINGS: { label: '설정 확인', kind: 'edit', field: 'strategy' },
+  EDIT_STRATEGY: { label: '투자 전략 변경', kind: 'edit', field: 'strategy' },
+  EDIT_PERIODS: { label: '이동평균 기간 수정', kind: 'edit', field: 'shortPeriod' },
+  EDIT_DATES: { label: '투자 기간 수정', kind: 'edit', field: 'start' },
+  DELAY_START: { label: '시작일 수정', kind: 'edit', field: 'start' },
+  EDIT_CASH: { label: '초기 투자금 수정', kind: 'edit', field: 'initialCash' },
+  RELOAD: { label: '새로고침', kind: 'reload' },
+  RETRY: { label: '다시 시도', kind: 'retry' },
+} as const
 
-export type EditAction = keyof typeof editActions
-export type EditSettings = (action: EditAction, warmup?: Warmup) => void
-export type Action = EditAction | 'RELOAD' | 'RETRY'
-
-export type Warmup = {
-  requiredDays: number
-  availableDays: number
-  earliestStart?: string
-  canShorten: boolean
-}
+export type Action = keyof typeof actions
+export type Warmup = { availableDays: number; earliestStart?: string }
 
 export class BacktestFailure extends Error {
-  constructor(message: string, readonly action: Action, readonly guidance?: string | Warmup) {
+  constructor(
+    message: string,
+    readonly action: Action,
+    readonly guidance?: string,
+    readonly code?: string,
+    readonly warmup?: Warmup,
+  ) {
     super(message)
   }
 }

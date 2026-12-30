@@ -1,7 +1,8 @@
 import { attempt, isBoolean, isPlainObject, isString } from 'es-toolkit'
 import { isFinite as isFiniteNumber } from 'es-toolkit/compat'
+import { isCalendarDate } from '~/DatePicker/date'
 import type { Conditions } from '../conditions'
-import { BacktestFailure, editActions, type Action } from '../failure'
+import { BacktestFailure, actions, type Action, type Warmup } from '../failure'
 import type { Fill, Point, Result } from '../result'
 
 export type Step = Result & { start: number; complete: boolean }
@@ -22,7 +23,7 @@ async function* readSimulation(request: Conditions, signal: AbortSignal): AsyncG
     body: JSON.stringify(request),
     signal,
   })
-  if (!response.ok) throw await readFailure(response, request)
+  if (!response.ok) throw await readFailure(response)
   const interrupted = new BacktestFailure('결과를 끝까지 받지 못했어요.', 'RETRY', '같은 조건으로 다시 시도해 주세요.')
   if (!response.body) throw interrupted
 
@@ -102,10 +103,10 @@ async function* readLines(body: ReadableStream<Uint8Array>) {
 }
 
 function isAction(value: unknown): value is Action {
-  return isString(value) && (value === 'RETRY' || value === 'RELOAD' || Object.hasOwn(editActions, value))
+  return isString(value) && Object.hasOwn(actions, value)
 }
 
-type BacktestProblem = { code: string; action: Action; detail: string; suggestion: string }
+type BacktestProblem = { code: string; action: Action; detail: string; suggestion: string; warmup?: unknown }
 
 function isBacktestProblem(value: unknown): value is BacktestProblem {
   return (
@@ -117,31 +118,20 @@ function isBacktestProblem(value: unknown): value is BacktestProblem {
   )
 }
 
-function warmupFailure(problem: BacktestProblem & { warmup?: unknown }, request: Conditions) {
-  const { warmup } = problem
-  if (request.strategy !== 'SMA_CROSSOVER' || !isPlainObject(warmup)) return
-  const { availableDays, earliestStart } = warmup
+function readWarmup(value: unknown): Warmup | undefined {
+  if (!isPlainObject(value)) return
+  const { availableDays, earliestStart } = value
   if (typeof availableDays !== 'number' || !Number.isInteger(availableDays) || availableDays < 0) return
-  const start = isString(earliestStart) && /^\d{4}-\d{2}-\d{2}$/.test(earliestStart)
-    && earliestStart > request.start && earliestStart <= request.end ? earliestStart : undefined
-  const canShorten = availableDays > request.shortPeriod && availableDays < request.longPeriod
-  const action = start ? 'DELAY_START' : canShorten ? 'EDIT_PERIODS' : 'EDIT_DATES'
-  return new BacktestFailure(problem.detail, action, {
-    requiredDays: request.longPeriod,
+  return {
     availableDays,
-    earliestStart: start,
-    canShorten,
-  })
+    earliestStart: isString(earliestStart) && isCalendarDate(earliestStart) ? earliestStart : undefined,
+  }
 }
 
-async function readFailure(response: Response, request: Conditions) {
+async function readFailure(response: Response) {
   const problem: unknown = await response.json().catch(() => null)
   if (isBacktestProblem(problem)) {
-    if (problem.code === 'INSUFFICIENT_WARMUP') {
-      const failure = warmupFailure(problem, request)
-      if (failure) return failure
-    }
-    return new BacktestFailure(problem.detail, problem.action, problem.suggestion)
+    return new BacktestFailure(problem.detail, problem.action, problem.suggestion, problem.code, readWarmup(problem.warmup))
   }
 
   if (response.status === 422) {
