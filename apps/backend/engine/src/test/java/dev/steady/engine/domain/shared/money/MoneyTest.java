@@ -61,7 +61,9 @@ class MoneyTest {
         var cash = new Dollar(1);
         var price = new Dollar(new BigDecimal("0.3333"));
 
+
         var balance = cash.minus(price.times(cash.affordableSharesAt(price)));
+
 
         assertThat(balance.amount()).isEqualByComparingTo("0.0001");
     }

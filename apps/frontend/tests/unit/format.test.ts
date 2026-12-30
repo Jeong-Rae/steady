@@ -7,10 +7,39 @@ test('금액이 없으면 단위를 생략하고 손익이 0이면 부호 없이
   expect(moneyText(0, moneyFormats('KRW').profit)).toBe('0원')
 })
 
-test('평가 손익은 소수 금액을 유지하고 일일 손익 범위는 절댓값을 반올림한다', () => {
-  expect(moneyText(1200.5, moneyFormats('KRW').profit)).toBe('+1,200.5원')
-  expect(moneyText(1200.5, moneyFormats('KRW').dailyProfit)).toBe('+1,201원')
-  expect(moneyText(-1200.5, moneyFormats('KRW').dailyProfit)).toBe('-1,201원')
+test.each([
+  [1.2, '+1,200원'],
+  [1.20049, '+1,200원'],
+  [1.2005, '+1,200원'],
+  [1.20051, '+1,201원'],
+  [1.2015, '+1,202원'],
+  [-1.2005, '-1,200원'],
+  [-1.2015, '-1,202원'],
+  [-0.0005, '0원'],
+  [0.0005, '0원'],
+] as const)('달러 손익 %s을 원화로 환산할 때 정확히 반 원이면 짝수로 반올림한다', (dollars, expected) => {
+  const won = moneyFormats('KRW', 1000)
+
+
+  const profit = moneyText(dollars, won.profit)
+  const dailyProfit = moneyText(dollars, won.dailyProfit)
+
+
+  expect(profit).toBe(expected)
+  expect(dailyProfit).toBe(expected)
+})
+
+test('원화 평균 체결가는 정수로 표시하고 달러 소수점은 유지한다', () => {
+  const won = moneyFormats('KRW')
+  const dollar = moneyFormats('USD')
+
+
+  const average = moneyText(1200.5, won.executionPrice)
+  const price = moneyText(12.345, dollar.stockPrice)
+
+
+  expect(average).toBe('1,200원')
+  expect(price).toBe('12.345달러')
 })
 
 test('개별 설정은 업무 형식보다 우선하고 단위를 바꿔도 환산하지 않는다', () => {
@@ -38,7 +67,12 @@ test('비율의 고정 자릿수는 반올림과 천 단위 구분을 유지한�
   }
 })
 
-test('종목 통화로 계산한 손익을 환산한 뒤 표시 자릿수에 맞춘다', () => {
-  expect(moneyText(-0.1234, moneyFormats('KRW', 1250).dailyProfit)).toBe('-154원')
-  expect(moneyText(1256, moneyFormats('USD', 1250).dailyProfit)).toBe('+1달러')
+test('원화 손익을 달러로 환산한 뒤 표시 자릿수에 맞춘다', () => {
+  const dollar = moneyFormats('USD', 1250)
+
+
+  const profit = moneyText(1256, dollar.dailyProfit)
+
+
+  expect(profit).toBe('+1달러')
 })

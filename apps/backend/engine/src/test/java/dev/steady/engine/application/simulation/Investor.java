@@ -17,6 +17,7 @@ record Investor(RunSimulationUsecase simulations) {
     void canRunBacktest(Backtest request, Fill expectedFill, long expectedFinalEquity) {
         var result = simulations.run(request);
 
+
         assertThat(result.symbol()).isEqualTo(request.symbol());
         assertThat(result.series().getFirst().candle().date()).isEqualTo(request.start());
         assertThat(result.series().getLast().equity()).isEqualTo(new Won(expectedFinalEquity));
@@ -26,6 +27,7 @@ record Investor(RunSimulationUsecase simulations) {
 
     void canInvestInUsMarket(Backtest request, long quantity, BigDecimal expectedEquity) {
         var result = simulations.run(request);
+
 
         assertThat(result.symbol()).isEqualTo(request.symbol());
         assertThat(result.fills()).singleElement().satisfies(fill -> {

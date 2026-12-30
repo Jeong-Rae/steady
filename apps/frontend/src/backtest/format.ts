@@ -46,14 +46,17 @@ function sign(value: number, change = false) {
 export function moneyParts(value: Value, options: MoneyOptions) {
   if (value == null) return null
   const { format, change = format?.change, round = format?.round ?? 3, fixed = format?.fixed } = options
-  if (format?.wonPerDollar) {
-    const amount = new Decimal(value)
-    value = format.unit === '원' ? amount.times(format.wonPerDollar).toNumber() : amount.div(format.wonPerDollar).toNumber()
+  const unit = options.unit ?? format?.unit
+  if (unit === '원') {
+    const won = new Decimal(value).times(format?.wonPerDollar ?? 1).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN)
+    const integer = won.isZero() ? 0 : won.toNumber()
+    return { numeral: sign(integer, change) + amount(integer), unit }
   }
+  if (format?.wonPerDollar) value = new Decimal(value).div(format.wonPerDollar).toNumber()
   const numeral = round === 3 && !fixed
     ? amount(value)
     : value.toLocaleString('ko-KR', { maximumFractionDigits: round, minimumFractionDigits: fixed ? round : 0 })
-  return { numeral: sign(value, change) + numeral, unit: options.unit ?? options.format?.unit }
+  return { numeral: sign(value, change) + numeral, unit }
 }
 
 export function moneyText(value: Value, format: MoneyFormat) {
