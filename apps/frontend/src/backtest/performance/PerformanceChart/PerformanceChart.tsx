@@ -16,10 +16,11 @@ type PerformanceChartProps = {
   request: Conditions
   instrument: Instrument | undefined
   result: Result | undefined
-  children: ReactNode
+  pending: boolean
+  errorFallback: (error: Error) => ReactNode
 }
 
-export function PerformanceChart({ request, instrument, result, children }: PerformanceChartProps) {
+export function PerformanceChart({ request, instrument, result, pending, errorFallback }: PerformanceChartProps) {
   const initialCash = request.initialCash
   const name = instrument?.name ?? request.symbol
   const currency = instrument?.currency ?? result?.currency
@@ -56,9 +57,15 @@ export function PerformanceChart({ request, instrument, result, children }: Perf
         </div>
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
-      <ChartTabs instrumentName={name} result={result} initialCash={initialCash} cursor={cursor} onCursorChange={setCursor} indicators={indicators}>
-        {children}
-      </ChartTabs>
+      <ChartTabs
+        instrumentName={name}
+        request={request}
+        pending={pending}
+        errorFallback={errorFallback}
+        cursor={cursor}
+        onCursorChange={setCursor}
+        indicators={indicators}
+      />
     </>
   )
 }

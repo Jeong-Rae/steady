@@ -6,8 +6,3 @@
     grid-column: 2 / -1;
   }
 }
-.message {
-  text-align: center;
-  font-size: var(--font-s);
-  color: var(--s3d-comp-page-description-fg);
-}

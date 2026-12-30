@@ -276,6 +276,20 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults, { ...defaults, initialCash: amount }])
     },
 
+    async hasInstrumentNotice(response: { status: number } | { json: [] }, title: string) {
+      await page.route('**/api/backtests/instruments', route => route.fulfill(response), { times: 1 })
+      await page.goto('/')
+      await expect(error.getByRole('heading', { name: title })).toBeVisible()
+      expect(api.requests).toEqual([])
+    },
+
+    async canReloadInstruments() {
+      await error.getByRole('button', { name: '종목 다시 불러오기' }).click()
+      await expect(summary).toContainText('10,375,000원')
+      await expect(error).toBeHidden()
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canRetryAfterFailure(status: number) {
       const respond = api.holdNext()
       await page.goto('/')

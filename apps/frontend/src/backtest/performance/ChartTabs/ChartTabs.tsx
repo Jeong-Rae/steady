@@ -9,12 +9,13 @@ import { lazy, useState, type MouseEvent, type ReactNode, type Ref } from 'react
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
-import { ErrorBoundary, Suspense } from '@suspensive/react'
+import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
 import { modes, type Mode } from '../equity'
-import type { Result } from '../../result'
+import type { Conditions } from '../../conditions'
+import { useBacktestResult } from '../../run'
 
 const Chart = lazy(() => import('../Chart'))
 
@@ -67,14 +68,19 @@ const icons = mapValues(shapes, shape => (
 ))
 
 type ChartBodyProps = {
-  result: Result | undefined
-  children: ReactNode
-  initialCash: number
+  request: Conditions
   cursor: number | undefined
   onCursorChange: (index: number) => void
 }
 
-export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyProps & { indicators: ReactNode; instrumentName: string }) {
+type ChartTabsProps = ChartBodyProps & {
+  indicators: ReactNode
+  instrumentName: string
+  pending: boolean
+  errorFallback: (error: Error) => ReactNode
+}
+
+export function ChartTabs({ indicators, instrumentName, pending, errorFallback, ...chart }: ChartTabsProps) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [chartTarget, setChartTarget] = useState<HTMLDivElement | null>(null)
@@ -112,7 +118,14 @@ export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyPro
         )}
       </div>
       <SegmentedControl.Content value={metric}>
-        <ChartBody {...chart} mode={metric === 'price' ? 'price' : mode} />
+        <ErrorBoundary
+          resetKeys={[pending]}
+          fallback={({ error }) => <div className={styles.chart}>{errorFallback(error)}</div>}
+        >
+          <Suspense fallback={<CalculationPending />}>
+            <ChartBody {...chart} mode={metric === 'price' ? 'price' : mode} />
+          </Suspense>
+        </ErrorBoundary>
       </SegmentedControl.Content>
       <small className={styles.attribution}>
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
@@ -134,13 +147,23 @@ export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyPro
   )
 }
 
-function ChartBody({ result, children, mode, initialCash, cursor, onCursorChange }: ChartBodyProps & { mode: Mode }) {
-  if (!result) return <div className={styles.chart}>{children}</div>
+function CalculationPending() {
+  return (
+    <div className={styles.chart}>
+      <Delay ms={150}>
+        <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
+      </Delay>
+    </div>
+  )
+}
+
+function ChartBody({ request, mode, cursor, onCursorChange }: ChartBodyProps & { mode: Mode }) {
+  const result = useBacktestResult(request)
 
   return (
     <ErrorBoundary fallback={<ChartError />}>
       <Suspense fallback={<div className={styles.chart} aria-busy="true" />}>
-        <Chart mode={mode} result={result} initialCash={initialCash} cursor={cursor} onCursorChange={onCursorChange} />
+        <Chart mode={mode} result={result} initialCash={request.initialCash} cursor={cursor} onCursorChange={onCursorChange} />
       </Suspense>
     </ErrorBoundary>
   )
