@@ -55,21 +55,23 @@ export function StrategyFields() {
                     value={days ?? ''}
                     onChange={(e) => update({ [key]: e.target.valueAsNumber || undefined })}
                   />
-                  <Button
-                    variant="weak"
-                    aria-label={label + ' 하루 줄이기'}
-                    disabled={!canDecreasePeriod}
-                    onClick={() => update({ [key]: (days ?? 1) - 1 })}
-                  >
-                    −
-                  </Button>
-                  <Button
-                    variant="weak"
-                    aria-label={label + ' 하루 늘리기'}
-                    onClick={() => update({ [key]: (days ?? 0) + 1 })}
-                  >
-                    +
-                  </Button>
+                  <fieldset aria-label={label + ' 기간 조절'} className={styles.adjustments}>
+                    <Button
+                      variant="weak"
+                      aria-label={label + ' 하루 줄이기'}
+                      disabled={!canDecreasePeriod}
+                      onClick={() => update({ [key]: (days ?? 1) - 1 })}
+                    >
+                      −
+                    </Button>
+                    <Button
+                      variant="weak"
+                      aria-label={label + ' 하루 늘리기'}
+                      onClick={() => update({ [key]: (days ?? 0) + 1 })}
+                    >
+                      +
+                    </Button>
+                  </fieldset>
                 </div>
               </div>
             )

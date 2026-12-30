@@ -9,7 +9,6 @@
   color: var(--s3d-comp-form-fg);
   font-size: var(--font-s);
   line-height: var(--leading-s);
-  font-weight: 620;
   outline: none;
 }
 .input input[type='number'] {
