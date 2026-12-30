@@ -38,36 +38,48 @@ export function Results({ request, instrument, resultCurrency, pending, onRetry,
 
 function BacktestError({ error: failure, onRetry, onEdit }: Pick<ResultsProps, 'onRetry' | 'onEdit'> & { error: BacktestFailure }) {
   const guidance = failure.guidance
-  const warmup = typeof guidance === 'object' ? guidance : undefined
+  if (typeof guidance === 'object') return <WarmupNotice warmup={guidance} onEdit={onEdit} />
 
   return (
     <FailureNotice
-      title={warmup ? '이동평균을 계산할 수 없어요.' : '백테스트를 완료하지 못했어요.'}
-      description={warmup ? <WarmupGuide {...warmup} /> : (
+      title="백테스트를 완료하지 못했어요."
+      description={
         <>
           <p>{failure.message}</p>
-          {typeof guidance === 'string' && <p>{guidance}</p>}
+          {guidance && <p>{guidance}</p>}
         </>
-      )}
-      action={
-        <FailureActionButton
-          action={failure.action}
-          onRetry={onRetry}
-          onEdit={action => onEdit(action, warmup?.earliestStart)}
-        />
       }
+      action={<FailureActionButton action={failure.action} onRetry={onRetry} onEdit={onEdit} />}
     />
   )
 }
 
-function WarmupGuide({ requiredDays, availableDays, earliestStart, canShorten }: Warmup) {
+function WarmupNotice({ warmup, onEdit }: { warmup: Warmup; onEdit: EditSettings }) {
+  const { requiredDays, availableDays, earliestStart, canShorten } = warmup
+  const changeDates = !earliestStart && !canShorten
   return (
-    <>
-      <p>시작일 전 일봉은 {availableDays}개예요. 최소 {requiredDays}개가 필요해요.</p>
-      {earliestStart && <p>{requiredDays}일 이동평균을 유지하면 <strong>{dateText(earliestStart)}</strong>부터 시작할 수 있어요.</p>}
-      {canShorten && <p>시작일을 그대로 두려면 장기&nbsp;이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
-      {!earliestStart && !canShorten && <p><strong>시작일과 종료일</strong>을 더 늦은 날짜로 변경해 주세요.</p>}
-    </>
+    <FailureNotice
+      title="이동평균을 계산할 수 없어요."
+      description={
+        <>
+          <p>시작일 전 일봉은 {availableDays}개예요. 최소 {requiredDays}개가 필요해요.</p>
+          {earliestStart && <p>{requiredDays}일 이동평균을 유지하면 <strong>{dateText(earliestStart)}</strong>부터 시작할 수 있어요.</p>}
+          {canShorten && <p>시작일을 그대로 두려면 장기&nbsp;이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
+          {changeDates && <p><strong>시작일과 종료일</strong>을 더 늦은 날짜로 변경해 주세요.</p>}
+        </>
+      }
+      action={
+        <>
+          {earliestStart && (
+            <Button variant="weak" onClick={() => onEdit('DELAY_START', warmup)}>시작일 수정</Button>
+          )}
+          {canShorten && (
+            <Button variant="weak" onClick={() => onEdit('EDIT_PERIODS', warmup)}>장기 이동평균 수정</Button>
+          )}
+          {changeDates && <Button variant="weak" onClick={() => onEdit('EDIT_DATES')}>투자 기간 수정</Button>}
+        </>
+      }
+    />
   )
 }
 

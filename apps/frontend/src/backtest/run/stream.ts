@@ -124,7 +124,7 @@ function warmupFailure(problem: BacktestProblem & { warmup?: unknown }, request:
   if (typeof availableDays !== 'number' || !Number.isInteger(availableDays) || availableDays < 0) return
   const start = isString(earliestStart) && /^\d{4}-\d{2}-\d{2}$/.test(earliestStart)
     && earliestStart > request.start && earliestStart <= request.end ? earliestStart : undefined
-  const canShorten = availableDays > request.shortPeriod
+  const canShorten = availableDays > request.shortPeriod && availableDays < request.longPeriod
   const action = start ? 'DELAY_START' : canShorten ? 'EDIT_PERIODS' : 'EDIT_DATES'
   return new BacktestFailure(problem.detail, action, {
     requiredDays: request.longPeriod,

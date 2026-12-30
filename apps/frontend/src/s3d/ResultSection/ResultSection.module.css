@@ -41,5 +41,9 @@
 }
 
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
   margin-top: var(--space-s);
 }

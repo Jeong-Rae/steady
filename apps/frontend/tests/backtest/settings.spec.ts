@@ -102,6 +102,12 @@ test('Max에서 일봉이 부족하면 시작일 수정으로 가장 이른 날�
   await investor.canApplyEarliestStart('2017-01-27', '2026-12-29')
 })
 
+test('시작일을 유지하면 사용 가능한 일봉 수만큼 장기 이동평균을 줄여 실행한다', async ({ investor }) => {
+  await investor.hasWarmupChoices(12, '2025-02-01')
+
+  await investor.canShortenLongPeriod(12, '2025-01-01')
+})
+
 test('투자금 오류 안내에서 초기 투자금을 바꾸고 나머지 조건은 유지한다', async ({ investor }) => {
   await investor.hasFailure(400, 'EDIT_CASH', 'INVALID_CASH', '초기 투자금을 조정해 주세요.')
 

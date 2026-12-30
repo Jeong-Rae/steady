@@ -8,7 +8,7 @@ export const editActions = {
 }
 
 export type EditAction = keyof typeof editActions
-export type EditSettings = (action: EditAction, start?: string) => void
+export type EditSettings = (action: EditAction, warmup?: Warmup) => void
 export type Action = EditAction | 'RELOAD' | 'RETRY'
 
 export type Warmup = {

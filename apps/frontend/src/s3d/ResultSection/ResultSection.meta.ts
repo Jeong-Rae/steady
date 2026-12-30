@@ -13,7 +13,7 @@ export default {
     figure: { description: '제목 위에 표시할 장식용 이미지' },
     title: { description: '결과를 요약하는 제목', required: true },
     description: { description: '원인과 해결 방법은 p로 나누고 입력할 값이나 주의할 내용은 strong으로 강조합니다.' },
-    action: { description: '다음 작업을 실행하는 버튼이나 링크' },
+    action: { description: '가능한 작업을 안내 순서대로 나열한 버튼이나 링크' },
   },
   variants: { axes: {}, purpose: {} },
   behavior: {

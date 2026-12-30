@@ -44,17 +44,23 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
   const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
-  useImperativeHandle(ref, () => (action, start) => {
+  useImperativeHandle(ref, () => (action, warmup) => {
+    const shorten = action === 'EDIT_PERIODS' && warmup?.canShorten
     flushSync(() => {
       expand()
       const draft = store.getState()
-      if (action === 'DELAY_START' && start && draft.symbol === submitted.symbol
-        && draft.strategy === 'SMA_CROSSOVER' && draft.longPeriod === submitted.longPeriod
-        && draft.start < start && start <= draft.end) {
+      if (!warmup || draft.strategy !== 'SMA_CROSSOVER' || draft.symbol !== submitted.symbol
+        || draft.start !== submitted.start || draft.longPeriod !== submitted.longPeriod) return
+
+      const start = warmup.earliestStart
+      if (action === 'DELAY_START' && start && start <= draft.end) {
         store.setState({ start })
       }
+      if (shorten && draft.shortPeriod !== undefined && draft.shortPeriod < warmup.availableDays) {
+        store.setState({ longPeriod: warmup.availableDays })
+      }
     })
-    const target = form.current?.querySelector<HTMLElement>(targets[action])
+    const target = form.current?.querySelector<HTMLElement>(shorten ? '#longPeriod' : targets[action])
       ?? form.current?.querySelector<HTMLElement>(strategySelector)
     target?.focus()
     target?.scrollIntoView({ block: 'center' })

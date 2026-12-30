@@ -68,7 +68,7 @@ function Backtest({ instruments, initial }: { instruments: Instrument[]; initial
         resultCurrency={resultCurrency}
         pending={isFetching}
         onRetry={refetch}
-        onEdit={(action, start) => editSettings.current?.(action, start)}
+        onEdit={(action, warmup) => editSettings.current?.(action, warmup)}
       />
     </main>
   )
