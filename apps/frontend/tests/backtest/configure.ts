@@ -193,16 +193,37 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(error).toContainText(suggestion)
     },
 
-    async canCorrectStart(button: string, date: string) {
-      await expect(error.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
-      await error.getByRole('button', { name: button }).click()
+    async hasWarmupFailure({ from, to, earliestStart }: { from: string; to: string; earliestStart: string }) {
+      await page.setViewportSize({ width: 390, height: 720 })
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: 'Max', exact: true }).click()
+      const respond = api.holdNext()
+      respond({
+        status: 422,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({
+          code: 'INSUFFICIENT_WARMUP', action: 'DELAY_START',
+          detail: '장기 이동평균 계산에 필요한 선행 일봉이 부족합니다.',
+          suggestion: '시작일을 늦춰 주세요.',
+          warmup: { availableDays: 0, earliestStart },
+        }),
+      })
+      await run.click()
+      await expect(error).toContainText(earliestStart.replaceAll('-', '.'))
+      await expect(error).toContainText('시작일 전 일봉은 0개')
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
+    },
+
+    async canApplyEarliestStart(date: string, unchangedEnd: string) {
+      await error.getByRole('button', { name: '시작일 수정' }).click()
       await expect(start).toBeFocused()
-      await expect(start).toHaveValue(defaults.start)
-      await start.fill(date)
+      await expect(start).toHaveValue(date)
+      await expect(end).toHaveValue(unchangedEnd)
+      expect(api.requests).toHaveLength(2)
       await run.click()
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
-      expect(api.requests).toEqual([defaults, { ...defaults, start: date }])
+      await expect.poll(() => api.requests.at(-1)).toEqual({ ...defaults, start: date, end: unchangedEnd })
     },
 
     async canCorrectCash(amount: number) {

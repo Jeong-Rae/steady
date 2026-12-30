@@ -4,7 +4,7 @@ import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
-import type { EditAction } from '../../failure'
+import type { EditAction, EditSettings } from '../../failure'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
@@ -20,8 +20,9 @@ type SettingsProps = {
   pending: boolean
   instruments: Instrument[]
   initial: Conditions
+  submitted: Conditions
   onRun: (value: Conditions) => void
-  ref: Ref<(action: EditAction) => void>
+  ref: Ref<EditSettings>
 }
 
 const strategySelector = '[role="combobox"][aria-label="투자 전략"]'
@@ -34,7 +35,7 @@ const targets: Record<EditAction, string> = {
   CHECK_SETTINGS: strategySelector,
 }
 
-export function Settings({ pending, instruments, initial, onRun, ref }: SettingsProps) {
+export function Settings({ pending, instruments, initial, submitted, onRun, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
   const [store] = useState(() => createDraft(initial))
@@ -43,13 +44,21 @@ export function Settings({ pending, instruments, initial, onRun, ref }: Settings
   const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
-  useImperativeHandle(ref, () => (action) => {
-    flushSync(expand)
+  useImperativeHandle(ref, () => (action, start) => {
+    flushSync(() => {
+      expand()
+      const draft = store.getState()
+      if (action === 'DELAY_START' && start && draft.symbol === submitted.symbol
+        && draft.strategy === 'SMA_CROSSOVER' && draft.longPeriod === submitted.longPeriod
+        && draft.start < start && start <= draft.end) {
+        store.setState({ start })
+      }
+    })
     const target = form.current?.querySelector<HTMLElement>(targets[action])
       ?? form.current?.querySelector<HTMLElement>(strategySelector)
     target?.focus()
     target?.scrollIntoView({ block: 'center' })
-  }, [expand])
+  }, [expand, store, submitted])
 
   function changeSymbol(nextSymbol: string) {
     const next = instruments.find(item => item.symbol === nextSymbol)

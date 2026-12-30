@@ -1,10 +1,12 @@
 package dev.steady.engine.domain.marketdata;
 
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
+import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Warmup;
 import dev.steady.engine.domain.portfolio.Portfolio;
 import dev.steady.engine.domain.shared.Candle;
 import dev.steady.engine.domain.strategy.MovingAveragePeriods;
 import dev.steady.engine.domain.strategy.TradingStrategy;
+import java.time.LocalDate;
 import java.util.List;
 
 public final class TradingWindow {
@@ -41,10 +43,13 @@ public final class TradingWindow {
      * </ul>
      */
     public void requireWarmup(MovingAveragePeriods periods) {
-        boolean hasInsufficientPrices = startIndex < periods.longPeriod();
-
-        if (hasInsufficientPrices) {
-            throw new UnavailableTradingPeriodException(Reason.INSUFFICIENT_WARMUP);
+        int requiredDays = periods.longPeriod();
+        if (startIndex < requiredDays) {
+            LocalDate earliestStart = requiredDays < historyThroughEnd.size()
+                    ? historyThroughEnd.get(requiredDays - 1).date().plusDays(1)
+                    : null;
+            throw new UnavailableTradingPeriodException(Reason.INSUFFICIENT_WARMUP,
+                    new Warmup(startIndex, earliestStart));
         }
     }
 }

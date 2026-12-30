@@ -73,9 +73,11 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 | 400 | `MISSING_DATES`, `REVERSED_DATES` | `EDIT_DATES` | 시작일과 종료일 입력 순서 확인 |
 | 400 | `INVALID_CASH` | `EDIT_CASH` | 종목 통화 기준 1부터 1억까지 입력 |
 | 422 | `OUTSIDE_HISTORY`, `NO_TRADING_DAYS` | `EDIT_DATES` | 수집 범위 안에서 거래일을 포함하는 기간 선택 |
-| 422 | `INSUFFICIENT_WARMUP` | `DELAY_START` | 시작일을 늦추거나 장기 이동평균 기간 단축 |
+| 422 | `INSUFFICIENT_WARMUP` | `DELAY_START` | 가능한 시작일과 장기 기간 상한 확인 |
 | 422 | `UNAVAILABLE_PERIOD` | `EDIT_DATES` | 엔진이 세부 사유를 제공하지 않으면 기간 확인 |
 | 502 | `ENGINE_UNAVAILABLE` | `RETRY` | 같은 조건으로 재시도 |
+
+선행 일봉이 부족하면 `warmup.availableDays`에 현재 시작일 전 일봉 수를 반환합니다. 현재 종료일까지 계산할 수 있다면 `warmup.earliestStart`에 가장 이른 시작일을 반환합니다.
 
 도메인의 `InvalidBacktestException`과 `UnavailableTradingPeriodException`은 위반된 조건을 구분합니다. 엔진의 웹 핸들러는 사유를 코드로 변환합니다. 앱의 `HttpTradingEngine`은 엔진의 422 응답에서 아는 코드만 읽고, `Recovery`가 앱에서 안내할 행동을 결정합니다. 화면은 지원하는 행동만 실행합니다. 이전 응답이나 알 수 없는 행동은 HTTP 상태에 따라 설정 확인 또는 재시도로 안내합니다.
 

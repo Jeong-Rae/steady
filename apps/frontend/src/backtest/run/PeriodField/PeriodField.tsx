@@ -59,7 +59,6 @@ function PeriodButton({ dates, onChange, period, range }: PeriodButtonProps) {
 export function PeriodField({ range }: { range: TradingDates | undefined }) {
   const store = useDraftStore()
   const dates = useStore(store, useShallow(state => pick(state, ['start', 'end'])))
-  const strategy = useStore(store, state => state.strategy)
   const update = store.setState
   const error = range && dateRangeError(dates, range)
   return (
@@ -92,9 +91,6 @@ export function PeriodField({ range }: { range: TradingDates | undefined }) {
           </label>
         )
       })}
-      {!error && strategy === 'SMA_CROSSOVER' && dates.start === range?.firstDate && (
-        <p className={fieldStyles.hint}>첫 거래일부터 계산하려면 매수 후 보유를 선택해 주세요.</p>
-      )}
       {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}
     </>
   )

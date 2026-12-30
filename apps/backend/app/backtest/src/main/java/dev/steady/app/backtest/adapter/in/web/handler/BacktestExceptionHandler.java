@@ -30,8 +30,12 @@ public class BacktestExceptionHandler {
 
     @ExceptionHandler(UnavailableTradingPeriodException.class)
     public ProblemDetail handleUnavailableTradingPeriod(UnavailableTradingPeriodException error) {
-        return problem(HttpStatus.UNPROCESSABLE_CONTENT, error.reason().name(), error.getMessage(),
+        var response = problem(HttpStatus.UNPROCESSABLE_CONTENT, error.reason().name(), error.getMessage(),
                 Recovery.forPeriod(error.reason()));
+        if (error.warmup() != null) {
+            response.setProperty("warmup", error.warmup());
+        }
+        return response;
     }
 
     @ExceptionHandler(BacktestEngineUnavailableException.class)

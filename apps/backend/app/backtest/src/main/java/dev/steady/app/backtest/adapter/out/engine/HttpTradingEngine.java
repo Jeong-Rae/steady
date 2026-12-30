@@ -9,6 +9,8 @@ import dev.steady.app.backtest.domain.backtest.Backtest;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.result.BacktestResult;
 import dev.steady.app.backtest.domain.shared.InvalidBacktestException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -50,10 +52,12 @@ class HttpTradingEngine implements TradingEngine {
             return response.toResult();
         } catch (HttpClientErrorException exception) {
             if (HttpStatus.UNPROCESSABLE_CONTENT.isSameCodeAs(exception.getStatusCode())) {
-                throw new UnavailableTradingPeriodException(periodReason(problemCode(exception)));
+                var problem = readProblem(exception);
+                var reason = periodReason(problem.path("code").asString(""));
+                throw new UnavailableTradingPeriodException(reason, warmup(problem.path("warmup")));
             }
             if (HttpStatus.BAD_REQUEST.isSameCodeAs(exception.getStatusCode())
-                    && InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL.name().equals(problemCode(exception))) {
+                    && InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL.name().equals(readProblem(exception).path("code").asString(""))) {
                 throw new InvalidBacktestException(InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL);
             }
             throw new BacktestEngineUnavailableException(requestId, exception);
@@ -62,12 +66,29 @@ class HttpTradingEngine implements TradingEngine {
         }
     }
 
-    private String problemCode(HttpClientErrorException exception) {
+    private JsonNode readProblem(HttpClientErrorException exception) {
         try {
             var problem = exception.getResponseBodyAs(JsonNode.class);
-            return problem == null ? "" : problem.path("code").asString("");
+            if (problem != null) {
+                return problem;
+            }
         } catch (RestClientException ignored) {
-            return "";
+            // 엔진이 오류 본문을 보내지 않으면 HTTP 상태로 처리합니다.
+        }
+        return tools.jackson.databind.node.MissingNode.getInstance();
+    }
+
+    private UnavailableTradingPeriodException.Warmup warmup(JsonNode node) {
+        int availableDays = node.path("availableDays").asInt(-1);
+        if (availableDays < 0) {
+            return null;
+        }
+        var earliestStart = node.path("earliestStart").asString("");
+        try {
+            return new UnavailableTradingPeriodException.Warmup(availableDays,
+                    earliestStart.isEmpty() ? null : LocalDate.parse(earliestStart));
+        } catch (DateTimeParseException ignored) {
+            return null;
         }
     }
 

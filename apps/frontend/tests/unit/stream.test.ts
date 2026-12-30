@@ -29,6 +29,18 @@ test.each([
   await expect(firstStep(body, status)).rejects.toMatchObject({ action })
 })
 
+test('시작일을 유지하면서 사용할 수 있는 장기 기간의 상한을 안내한다', async () => {
+  const body = JSON.stringify({
+    ...problem, code: 'INSUFFICIENT_WARMUP', action: 'DELAY_START',
+    warmup: { availableDays: 12, earliestStart: '2025-02-01' },
+  })
+
+  await expect(firstStep(body, 422)).rejects.toMatchObject({
+    message: expect.stringContaining('장기 기간을 최대 12일로'),
+    earliestStart: '2025-02-01',
+  })
+})
+
 const step = { ...result, start: 0, complete: true }
 
 test.each([

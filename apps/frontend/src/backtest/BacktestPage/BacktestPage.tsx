@@ -1,6 +1,6 @@
 import styles from './BacktestPage.module.css'
 import { useRef } from 'react'
-import type { EditAction } from '../failure'
+import type { EditSettings } from '../failure'
 import type { Conditions } from '../conditions'
 import { useInstruments, type Instrument } from '../instruments'
 import { initialConditions } from '../run/draft'
@@ -30,12 +30,12 @@ export function BacktestPage() {
 }
 
 function Backtest({ instruments, initial }: { instruments: Instrument[]; initial: Conditions }) {
-  const editSettings = useRef<(action: EditAction) => void>(null)
+  const editSettings = useRef<EditSettings>(null)
   const { requestKey, run, request, data, isFetching, error, refetch } = useBacktest(initial)
   const outcome = error ? { error, result: undefined } : { error: null, result: data }
   return (
     <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={isFetching}>
-      <Settings ref={editSettings} pending={isFetching} instruments={instruments} initial={initial} onRun={run} />
+      <Settings ref={editSettings} pending={isFetching} instruments={instruments} initial={initial} submitted={request} onRun={run} />
       <Results
         key={requestKey}
         request={request}
@@ -43,7 +43,7 @@ function Backtest({ instruments, initial }: { instruments: Instrument[]; initial
         {...outcome}
         pending={isFetching}
         onRetry={refetch}
-        onEdit={action => editSettings.current?.(action)}
+        onEdit={(action, start) => editSettings.current?.(action, start)}
       />
     </main>
   )
