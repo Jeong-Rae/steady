@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Select } from '~/Select'
 import { UnitInput } from '~/UnitInput'
 import { DisplayCurrency } from '../displayCurrency'
-import { dateText } from '../format'
 import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
 import { Button } from '~/Button'
@@ -85,6 +84,10 @@ function BacktestError({ error: failure, onRetry, onEdit }: Pick<ResultsProps, '
   )
 }
 
+const startDateFormat = new Intl.DateTimeFormat('ko-KR', {
+  year: '2-digit', month: 'long', day: 'numeric', timeZone: 'UTC',
+})
+
 function WarmupNotice({ warmup, onEdit }: { warmup: Warmup; onEdit: EditSettings }) {
   const { requiredDays, availableDays, earliestStart, canShorten } = warmup
   const changeDates = !earliestStart && !canShorten
@@ -94,8 +97,8 @@ function WarmupNotice({ warmup, onEdit }: { warmup: Warmup; onEdit: EditSettings
       description={
         <>
           <p>시작일 전 일봉은 {availableDays}개예요. 최소 {requiredDays}개가 필요해요.</p>
-          {earliestStart && <p>{requiredDays}일 이동평균을 유지하면 <strong>{dateText(earliestStart)}</strong>부터 시작할 수 있어요.</p>}
-          {canShorten && <p>시작일을 그대로 두려면 장기&nbsp;이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
+          {earliestStart && <p>{requiredDays}일 이동평균을 유지하려면 <strong>{startDateFormat.format(new Date(earliestStart))}</strong>부터 시작할 수 있어요.</p>}
+          {canShorten && <p>시작일을 그대로 두려면 장기 이동평균을 <strong>{availableDays}일&nbsp;이하</strong>로 줄여 주세요.</p>}
           {changeDates && <p><strong>시작일과 종료일</strong>을 더 늦은 날짜로 변경해 주세요.</p>}
         </>
       }

@@ -96,14 +96,14 @@ test('좁은 화면에서 이동평균 기간을 하루씩 조절하고 투자 �
 
 test('Max에서 일봉이 부족하면 시작일 수정으로 가장 이른 날짜를 적용한다', async ({ investor }) => {
   await investor.hasResult()
-  await investor.hasWarmupFailure({ from: '2016-12-29', to: '2026-12-29', earliestStart: '2017-01-27' })
+  await investor.hasWarmupFailure({ from: '2016-12-29', to: '2026-12-29', earliestStart: '2017-01-27', dateLabel: '17년 1월 27일' })
 
 
   await investor.canApplyEarliestStart('2017-01-27', '2026-12-29')
 })
 
 test('시작일을 유지하면 사용 가능한 일봉 수만큼 장기 이동평균을 줄여 실행한다', async ({ investor }) => {
-  await investor.hasWarmupChoices(12, '2025-02-01')
+  await investor.hasWarmupChoices(12, '2025-02-01', '25년 2월 1일')
 
   await investor.canShortenLongPeriod(12, '2025-01-01')
 })

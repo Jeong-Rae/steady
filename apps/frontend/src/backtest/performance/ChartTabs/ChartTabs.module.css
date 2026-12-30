@@ -3,6 +3,8 @@
 }
 .chart {
   composes: chart from '../chart-viewport.module.css';
+  contain: inline-size;
+  overflow: auto;
   display: grid;
   align-items: center;
 }
