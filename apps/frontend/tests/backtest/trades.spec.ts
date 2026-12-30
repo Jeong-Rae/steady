@@ -80,3 +80,10 @@ test('거래 요약만 표시하지 못하면 선택한 거래 탭을 유지하�
 
   await investor.canRestoreSummaryWithoutRerun('매도', '4거래일 중 보합 1일')
 })
+
+test('표시 통화를 바꾸면 재실행 없이 평가액과 거래 내역을 같은 환율로 환산한다', async ({ investor }) => {
+  await investor.hasResult()
+
+
+  await investor.canDisplayDollars('1250', '8,300달러', '64달러', '8,000달러')
+})

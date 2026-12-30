@@ -1,8 +1,9 @@
+import { useMoneyFormats } from '../../displayCurrency'
 import { BacktestResult } from '../../run'
 import type { Conditions } from '../../conditions'
 import { List } from '~/List'
 import { Panel } from '../../Panel'
-import { amount, dateText, format, moneyFormatters, percentageText, type MoneyFormatter } from '../../format'
+import { amount, dateText, format, percentageText, type MoneyFormatter } from '../../format'
 import type { Result } from '../../result'
 import { ValueRange } from '../../ValueRange'
 import { summarizeTrades } from '../summarizeTrades'
@@ -28,9 +29,10 @@ export function TradeSummary({ className = '', request, pending }: TradeSummaryP
 type TradeStatsProps = { result?: Result; initialCash: number }
 
 function TradeStats({ result, initialCash }: TradeStatsProps) {
+  const money = useMoneyFormats(result?.currency ?? 'KRW')
   const stats = result && {
     ...summarizeTrades(result, initialCash),
-    money: moneyFormatters(result.currency),
+    money,
     formatTradingDate: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
   return (

@@ -44,6 +44,16 @@ class SimulationAcceptanceTest {
     }
 
     @Test
+    void 저장소에_없는_종목은_거래할_수_없다() {
+        var investor = new Investor(simulations);
+        var request = new Backtest("UNKNOWN", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
+                StrategySelection.buyAndHold());
+
+
+        investor.cannotInvestInUnknownInstrument(request);
+    }
+
+    @Test
     void 선행_일봉이_부족하면_교차_전략을_거부한다() {
         var investor = new Investor(simulations);
         var request = new Backtest("005930", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,

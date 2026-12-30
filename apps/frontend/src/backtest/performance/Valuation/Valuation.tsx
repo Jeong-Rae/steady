@@ -1,3 +1,4 @@
+import { useMoneyFormats } from '../../displayCurrency'
 import { BacktestResult } from '../../run'
 import type { Conditions } from '../../conditions'
 import Decimal from 'decimal.js'
@@ -7,7 +8,7 @@ import { Money } from '../../Money'
 import { Percentage } from '../../Percentage'
 import { Text } from '~/Text'
 import styles from './Valuation.module.css'
-import { format, moneyFormatters } from '../../format'
+import { format } from '../../format'
 import type { Result } from '../../result'
 
 type ValuationProps = { className?: string; request: Conditions; pending: boolean }
@@ -30,7 +31,7 @@ type ValuationItemsProps = { result?: Result; initialCash: number; pending: bool
 
 function ValuationItems({ result, pending, initialCash }: ValuationItemsProps) {
   const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
-  const money = moneyFormatters(result?.currency ?? 'KRW')
+  const money = useMoneyFormats(result?.currency ?? 'KRW')
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
     <dl aria-live="polite" aria-atomic="true">

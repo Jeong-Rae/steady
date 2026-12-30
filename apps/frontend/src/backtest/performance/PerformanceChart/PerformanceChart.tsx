@@ -1,3 +1,4 @@
+import { useMoneyFormats } from '../../displayCurrency'
 import { BacktestResult } from '../../run'
 import { PanelBoundary } from '../../Panel/PanelBoundary'
 import type { BacktestFailure } from '../../failure'
@@ -12,10 +13,11 @@ import { chartRanges } from '../equity'
 import { ChartTabs } from '../ChartTabs'
 import { strategies, type Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
-import { dateText, moneyFormatters } from '../../format'
+import { dateText } from '../../format'
 import type { Currency, Result } from '../../result'
 
 type PerformanceChartProps = {
+  currencyControls: ReactNode
   request: Conditions
   instrument: Instrument | undefined
   resultCurrency: Currency | undefined
@@ -23,10 +25,11 @@ type PerformanceChartProps = {
   errorFallback: (error: BacktestFailure) => ReactNode
 }
 
-export function PerformanceChart({ request, instrument, resultCurrency, pending, errorFallback }: PerformanceChartProps) {
+export function PerformanceChart({ currencyControls, request, instrument, resultCurrency, pending, errorFallback }: PerformanceChartProps) {
   const initialCash = request.initialCash
   const name = instrument?.name ?? request.symbol
   const currency = instrument?.currency ?? resultCurrency
+  const money = useMoneyFormats(currency ?? 'KRW')
   const [cursor, setCursor] = useState<number>()
   const indicators = (
     <PanelBoundary>
@@ -55,10 +58,11 @@ export function PerformanceChart({ request, instrument, resultCurrency, pending,
                   {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
                 </>
               ) : null}
-              {currency && <> {' · '}<Money value={moneyFormatters(currency).initialCash(initialCash)} /></>}
+              {currency && <> {' · '}<Money value={money.initialCash(initialCash)} /></>}
             </Text>
           </section>
         </div>
+        {currencyControls}
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
       <ChartTabs
@@ -81,7 +85,7 @@ type IndicatorProps = {
 }
 
 function Indicators({ result, initialCash, cursor }: IndicatorProps) {
-  const money = moneyFormatters(result?.currency ?? 'KRW')
+  const money = useMoneyFormats(result?.currency ?? 'KRW')
   const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
   const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)

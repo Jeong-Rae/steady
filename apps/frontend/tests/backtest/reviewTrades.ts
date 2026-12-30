@@ -18,6 +18,37 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('tab', { name, exact: true }).click()
 
   return {
+    async canDisplayDollars(rate: string, equity: string, price: string, total: string) {
+      const currency = page.getByRole('combobox', { name: '표시 통화' })
+      const input = page.getByLabel('달러당 원화 환율')
+      const valuation = page.getByRole('region', { name: '평가가치' })
+
+
+      await currency.click()
+      await page.getByRole('option', { name: '달러' }).click()
+      await input.fill('0')
+
+
+      await expect(valuation).toContainText('10,375,000원')
+
+
+      await input.fill(rate)
+
+
+      await expect(valuation).toContainText(equity)
+      await expect(trades).toContainText(price)
+      await expect(trades).toContainText(total)
+      await expect(summary).toContainText('평균 매수가 ' + price)
+
+
+      await currency.click()
+      await page.getByRole('option', { name: '원', exact: true }).click()
+
+
+      await expect(valuation).toContainText('10,375,000원')
+      expect(api.requests).toEqual([defaults])
+    },
+
     async hasTradeSummaryError() {
       await page.addInitScript(() => {
         const format = Number.prototype.toLocaleString

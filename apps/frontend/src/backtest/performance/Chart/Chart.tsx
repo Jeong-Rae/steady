@@ -1,3 +1,4 @@
+import { useMoneyFormats } from '../../displayCurrency'
 import viewport from '../chart-viewport.module.css'
 import styles from './Chart.module.css'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
@@ -5,7 +6,7 @@ import { useRefEffect } from 'react-simplikit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { Money } from '../../Money'
 import { Text } from '~/Text'
-import { amount, dateText, marketPriceDecimals, moneyFormatters } from '../../format'
+import { amount, dateText, marketPriceDecimals } from '../../format'
 import type { Result } from '../../result'
 import { chartData, tradingDayForKey, type Mode } from '../equity'
 
@@ -45,12 +46,12 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
   const day = data[index]
   const stock = mode === 'price'
   const currency = result.currency
-  const money = moneyFormatters(currency)
+  const money = useMoneyFormats(currency)
 
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
     const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
-    const formatAxisValue = moneyFormatters(currency).assetRange
+    const formatAxisValue = money.assetRange
     const precision = marketPriceDecimals(currency)
     const chart = createChart(node, {
       autoSize: true,
@@ -58,7 +59,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
       grid: { vertLines: { visible: false }, horzLines: { color: color('grid-stroke') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
-      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' ? axisWon : (value: number) => formatAxisValue(value).text },
+      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' && money.currency === 'KRW' ? axisWon : (value: number) => formatAxisValue(value).text },
     })
     const options = {
       priceLineVisible: false,
@@ -139,7 +140,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
       observer.disconnect()
       chart.remove()
     }
-  }, [data, initialCash, mode, stock, currency, onCursorChange])
+  }, [data, initialCash, mode, stock, currency, money, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     const next = tradingDayForKey(event.key, index, last)

@@ -1,9 +1,10 @@
+import { useMoneyFormats } from '../../displayCurrency'
 import Decimal from 'decimal.js'
 import { groupBy } from 'es-toolkit'
 import { List } from '~/List'
 import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
-import { amount, moneyFormatters } from '../../format'
+import { amount } from '../../format'
 import { Money } from '../../Money'
 import type { Currency, Fill } from '../../result'
 import styles from './TradeList.module.css'
@@ -11,7 +12,7 @@ import styles from './TradeList.module.css'
 export function TradeList({ fills, currency }: { fills: Fill[]; currency: Currency }) {
   const byMonth = groupBy(fills, fill => fill.date.slice(0, 7))
 
-  const money = moneyFormatters(currency)
+  const money = useMoneyFormats(currency)
 
   return (
     <List label="거래 목록" divider scrollFog hideScrollbar>
@@ -27,7 +28,7 @@ export function TradeList({ fills, currency }: { fills: Fill[]; currency: Curren
   )
 }
 
-function TradeItem({ fill, money }: { fill: Fill; money: ReturnType<typeof moneyFormatters> }) {
+function TradeItem({ fill, money }: { fill: Fill; money: ReturnType<typeof useMoneyFormats> }) {
   const { date, side, price, quantity } = fill
   const [, month, day] = date.split('-')
   const isBuy = side === 'BUY'
