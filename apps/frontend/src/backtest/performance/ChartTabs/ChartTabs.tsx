@@ -21,6 +21,13 @@ const up = 'var(--s3d-comp-chart-up-stroke)'
 const down = 'var(--s3d-comp-chart-down-stroke)'
 const line = 'var(--s3d-comp-chart-line-stroke)'
 
+const descriptions = {
+  range: '직전 거래일과 자산을 비교해요. 막대 길이가 하루 손익을 나타내요.',
+  candle: '몸통은 시작·마감 평가액을, 꼬리는 최고·최저를 나타내요.',
+  area: '매일 장 마감 평가액을 연결했어요. 자산의 흐름을 볼 수 있어요.',
+  baseline: '평가액이 초기 투자금보다 높았던 기간과 낮았던 기간을 보여 줘요.',
+}
+
 const shapes = {
   range: (
     <g strokeWidth="4" strokeLinecap="butt">
@@ -92,7 +99,14 @@ export function ChartTabs({ indicators, ...chart }: ChartBodyProps & { indicator
           <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
         </SegmentedControl.List>
         {metric === 'equity' && (
-          <Select label="차트 모양" value={mode} options={modes} icons={icons} onChange={setMode} />
+          <Select
+            label="차트 모양"
+            value={mode}
+            options={modes}
+            icons={icons}
+            descriptions={descriptions}
+            onChange={setMode}
+          />
         )}
       </div>
       <SegmentedControl.Content value={metric}>

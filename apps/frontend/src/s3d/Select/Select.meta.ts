@@ -13,6 +13,7 @@ export default {
     value: { description: 'options에 있는 현재 선택 키' },
     options: { description: '키별 표시 문구' },
     icons: { description: '아이콘 모드를 사용하면 모든 선택지의 아이콘을 지정합니다.' },
+    descriptions: { description: '마우스를 올리거나 키보드 초점을 옮기면 표시할 설명입니다. 호버를 지원하지 않는 환경에서는 물음표를 눌러 확인합니다.' },
     disabled: { defaultValue: 'false', description: '선택 차단 여부' },
     onChange: { description: '새로 선택한 키를 받는 함수' },
   },
@@ -26,6 +27,8 @@ export default {
     },
     transitions: [
       { from: '목록 닫힘', event: 'Enter', to: '목록 열림', effect: '선택 항목에 초점' },
+      { from: '목록 열림', event: 'ArrowDown', to: '다른 항목에 초점', condition: '도움말', effect: '초점 항목 설명 표시' },
+      { from: '다른 항목에 초점', event: 'Escape', to: '목록 닫힘', condition: '도움말', effect: '설명 닫기' },
       { from: '목록 열림', event: 'ArrowDown', to: '다른 항목에 초점', effect: '선택 유지' },
       { from: '다른 항목에 초점', event: 'Enter', to: '목록 닫힘', effect: '새 값 표시와 초점 복원' },
       { from: '다른 항목에 초점', event: 'Escape', to: '목록 닫힘', effect: '기존 값과 초점 복원' },

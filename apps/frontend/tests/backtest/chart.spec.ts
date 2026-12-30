@@ -59,3 +59,24 @@ test('분할 전후 거래일을 이동하면 환산 종가와 당시 주문 단
 
   await investor.canInspectSplitPrices('2018-04-27 53,000원 분할 반영 · 50주 단위', '2018-05-04 51,900원 분할 반영')
 })
+
+test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선택할 수 있다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canCompareChartModes({
+    레인지바: '하루 손익',
+    캔들: '최고·최저',
+    영역: '마감 평가액',
+    베이스라인: '초기 투자금',
+  }, '캔들')
+})
+
+test.describe('터치 화면', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 720 } })
+
+  test('물음표를 눌러 차트 모양을 바꾸지 않고 설명을 확인한다', async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.canPreviewChartMode('캔들', '최고·최저', '영역')
+  })
+})

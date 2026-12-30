@@ -1,3 +1,4 @@
+import { OverlayProvider } from 'overlay-kit'
 import { useArgs } from 'storybook/preview-api'
 import type { StoryObj } from '@storybook/react-vite'
 import { Select } from './Select'
@@ -32,4 +33,13 @@ export const Sort: StoryObj<typeof Select<'recent' | 'oldest'>> = {
 export const IconSort: typeof Sort = {
   ...Sort,
   args: { ...Sort.args, icons: { recent: '↓', oldest: '↑' } },
+}
+
+export const WithDescriptions: typeof Sort = {
+  decorators: [Story => <OverlayProvider><Story /></OverlayProvider>],
+  ...IconSort,
+  args: {
+    ...IconSort.args,
+    descriptions: { recent: '최근 거래부터 보여 줘요.', oldest: '첫 거래부터 보여 줘요.' },
+  },
 }

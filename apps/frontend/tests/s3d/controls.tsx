@@ -14,7 +14,8 @@ export function Toggle({ onClick }: { onClick: () => void }) {
   return <Button variant="weak" pressed={selected} onClick={select}>선택</Button>
 }
 
-export function Sort({ icon, disabled, onChange }: {
+export function Sort({ icon, disabled, descriptions, onChange }: {
+  descriptions?: boolean
   icon: boolean
   disabled: boolean
   onChange: (value: string) => void
@@ -32,6 +33,7 @@ export function Sort({ icon, disabled, onChange }: {
       value={sort}
       disabled={disabled}
       options={{ recent: '최신순', oldest: '오래된순' }}
+      descriptions={descriptions ? { recent: '최근 거래부터', oldest: '첫 거래부터' } : undefined}
       icons={icon ? { recent: '↓', oldest: '↑' } : undefined}
       onChange={change}
     />

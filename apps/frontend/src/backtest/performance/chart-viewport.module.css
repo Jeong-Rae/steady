@@ -1,4 +1,5 @@
 .chart {
+  isolation: isolate;
   flex: 1;
   min-height: clamp(240px, 34vh, 360px);
 }

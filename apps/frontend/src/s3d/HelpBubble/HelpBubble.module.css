@@ -1,0 +1,19 @@
+.bubble {
+  z-index: 3;
+  pointer-events: none;
+  max-width: min(216px, 100vw - 16px);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-m);
+  color: var(--s3d-comp-helpbubble-fg);
+  background: var(--s3d-comp-helpbubble-bg);
+  box-shadow: 0 4px 12px var(--s3d-comp-helpbubble-shadow-bg);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.arrow {
+  fill: var(--s3d-comp-helpbubble-bg);
+}

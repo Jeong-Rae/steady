@@ -1,0 +1,20 @@
+import { useState } from 'react'
+import { documentation } from '../documentation'
+import { HelpBubble } from './HelpBubble'
+import meta from './HelpBubble.meta'
+
+export default {
+  component: HelpBubble,
+  ...documentation(meta),
+}
+
+export function Default() {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+  return (
+    <button type="button" onMouseEnter={event => setAnchor(event.currentTarget)} onMouseLeave={() => setAnchor(null)}
+      onFocus={event => setAnchor(event.currentTarget)} onBlur={() => setAnchor(null)}>
+      베이스라인
+      {anchor && <HelpBubble anchor={anchor} description="초기 투자금보다 높으면 수익, 낮으면 손실이에요." />}
+    </button>
+  )
+}
