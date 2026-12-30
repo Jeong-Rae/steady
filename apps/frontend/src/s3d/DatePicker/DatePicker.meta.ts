@@ -10,7 +10,6 @@ export default {
     path: 's3d/DatePicker',
   },
   props: {
-    popoverAnchor: { description: '달력을 배치할 기준 요소입니다. 생략하면 달력 열기 버튼을 사용합니다.' },
     id: { description: '입력란과 라벨을 연결하는 ID' },
     label: { description: '입력란과 달력에서 안내할 날짜 이름' },
     value: { description: 'YYYY-MM-DD 날짜 또는 입력 중인 문자열' },
@@ -67,8 +66,8 @@ export default {
     keywords: ['날짜', '달력'],
     selectionCriteria: { '날짜 입력': 'DatePicker' },
     usage: {
-      useCases: ['투자 시작일과 종료일 선택'],
-      commonPatterns: [{ name: '기간 선택', composition: '시작일과 종료일의 min, max를 서로 연결합니다.' }],
+      useCases: ['단일 날짜 선택'],
+      commonPatterns: [{ name: '날짜 선택', composition: 'min과 max로 선택 가능한 날짜를 제한합니다.' }],
       antiPatterns: [],
     },
   },

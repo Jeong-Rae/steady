@@ -1,0 +1,93 @@
+import { OverlayProvider } from 'overlay-kit'
+import { expect, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { DateRangePicker } from '../../src/s3d/DateRangePicker'
+import meta from '../../src/s3d/DateRangePicker/DateRangePicker.meta'
+import { testTransitions } from './transitions'
+
+testTransitions(meta, () => {
+  const change = vi.fn()
+  const button = (name: string | RegExp) => page.getByRole('button', { name })
+  const trigger = button('기간 달력 열기')
+  const first = button(/12월 20일/)
+  const last = button(/12월 24일/)
+  const confirm = button('확인')
+
+  async function mount() {
+    await render(
+      <OverlayProvider>
+        <DateRangePicker
+          ids={{ start: 'start', end: 'end' }}
+          label="기간"
+          value={{ start: '2025-12-15', end: '2026-01-14' }}
+          min="2025-12-15"
+          max="2026-01-14"
+          onChange={change}
+        />
+      </OverlayProvider>,
+    )
+  }
+
+  async function open() {
+    await mount()
+    await trigger.click()
+  }
+
+  async function chooseStart() {
+    await open()
+    await first.click()
+  }
+
+  return {
+    conditions: {},
+    prepare: {
+      닫힘: mount,
+      열림: open,
+      '종료일 대기': chooseStart,
+      async '기간 선택'() {
+        await chooseStart()
+        await last.click()
+      },
+    },
+    states: {
+      async 닫힘() {
+        await expect.element(trigger).toBeVisible()
+        await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+      },
+      async 열림() {
+        await expect.element(button(/12월 15일/)).toHaveFocus()
+        await expect.element(button(/12월 31일/)).toHaveAttribute('data-range', 'middle')
+      },
+      async '종료일 대기'() {
+        await expect.element(first).toHaveAttribute('aria-pressed', 'true')
+        await expect.element(confirm).toBeDisabled()
+      },
+      async '기간 선택'() {
+        await expect.element(first).toHaveAttribute('data-range', 'start')
+        await expect.element(button(/12월 21일/)).toHaveAttribute('data-range', 'middle')
+        await expect.element(last).toHaveAttribute('data-range', 'end')
+        await expect.element(confirm).toBeEnabled()
+      },
+    },
+    events: {
+      열기: () => trigger.click(),
+      '시작일 선택': () => first.click(),
+      '종료일 선택': () => last.click(),
+      확인: () => confirm.click(),
+      Escape: () => userEvent.keyboard('{Escape}'),
+    },
+    effects: {
+      async '이동 범위 제한'() {
+        await expect.element(button('이전 달')).toBeDisabled()
+        await expect.element(button(/12월 14일/)).toBeDisabled()
+      },
+      '변경 보류'() {
+        expect(change).not.toHaveBeenCalled()
+      },
+      '두 날짜 전달'() {
+        expect(change).toHaveBeenCalledExactlyOnceWith({ start: '2025-12-20', end: '2025-12-24' })
+      },
+    },
+  }
+})

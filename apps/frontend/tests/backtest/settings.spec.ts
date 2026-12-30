@@ -146,7 +146,13 @@ test('좁은 화면에서 연도와 월을 골라 장기 투자 시작일을 변
   await investor.canPickStartAtWidth(320, 2020, 2, 29, '2020-02-29')
 })
 
-test('시작일을 숫자로 입력하면 종료일 달력에서 같은 날부터 선택할 수 있다', async ({ investor }) => {
+test('한 달력에서 다음 달까지 선택하면 확인한 기간으로 실행한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canPickAcrossMonths('2025-01-29', '2025-02-04')
+})
+
+test('시작일을 숫자로 입력하면 같은 날을 종료일로 선택할 수 있다', async ({ investor }) => {
   await investor.hasResult()
 
   await investor.canPickSameDay('20251230', '2025-12-30')

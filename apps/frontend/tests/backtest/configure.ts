@@ -58,7 +58,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(run).toBeDisabled()
       await start.fill('2025-07-01')
       await page.getByRole('button', { name: /^1\s*년$/ }).click()
-      await expect(start).toHaveValue('2025-01-01')
+      await expect(start).toHaveValue('2025.01.01')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 
@@ -70,8 +70,8 @@ export function configure(page: Page, api: BacktestApi) {
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await page.getByRole('button', { name: 'Max' }).click()
-      await expect(start).toHaveValue(from)
-      await expect(end).toHaveValue(to)
+      await expect(start).toHaveValue(from.replaceAll('-', '.'))
+      await expect(end).toHaveValue(to.replaceAll('-', '.'))
       await expect(criteria).toContainText('10,000달러')
 
       const tradingDay = {
@@ -201,17 +201,36 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults])
     },
 
+    async canPickAcrossMonths(from: string, to: string) {
+      await page.getByRole('button', { name: '투자 기간 달력 열기' }).click()
+      const calendar = page.getByRole('dialog', { name: '투자 기간 선택' })
+      await calendar.getByRole('button', { name: /1월 29일/ }).click()
+      await expect(calendar.getByRole('button', { name: '확인' })).toBeDisabled()
+      await calendar.getByRole('button', { name: '다음 달' }).click()
+      await calendar.getByRole('button', { name: /2월 4일/ }).click()
+      await expect(calendar.getByRole('button', { name: /2월 1일/ })).toHaveAttribute('aria-pressed', 'true')
+      await expect(start).toHaveValue('2025.01.01')
+      await expect(end).toHaveValue('2025.12.31')
+
+      await calendar.getByRole('button', { name: '확인' }).click()
+      await expect(start).toHaveValue(from.replaceAll('-', '.'))
+      await expect(end).toHaveValue(to.replaceAll('-', '.'))
+      await run.click()
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
+    },
+
     async canPickSameDay(digits: string, date: string) {
       await start.fill(digits)
-      await page.getByRole('button', { name: '종료일 달력 열기' }).click()
-      const calendar = page.getByRole('dialog', { name: '종료일 선택' })
+      await page.getByRole('button', { name: '투자 기간 달력 열기' }).click()
+      const calendar = page.getByRole('dialog', { name: '투자 기간 선택' })
+      await calendar.getByRole('button', { name: /^종료일/ }).click()
       await expect(calendar.getByRole('button', { name: /12월 29일/ })).toBeDisabled()
       await calendar.getByRole('button', { name: /12월 30일/ }).click()
 
-      await expect(end).toHaveValue(defaults.end)
+      await expect(end).toHaveValue(defaults.end.replaceAll('-', '.'))
       await calendar.getByRole('button', { name: '확인' }).click()
-      await expect(start).toHaveValue(date)
-      await expect(end).toHaveValue(date)
+      await expect(start).toHaveValue(date.replaceAll('-', '.'))
+      await expect(end).toHaveValue(date.replaceAll('-', '.'))
       await run.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: date, end: date }])
     },
@@ -219,8 +238,9 @@ export function configure(page: Page, api: BacktestApi) {
     async canPickStartAtWidth(width: number, year: number, month: number, day: number, expected: string) {
       await page.setViewportSize({ width, height: 720 })
       await page.getByRole('button', { name: '조건 변경' }).click()
-      await page.getByRole('button', { name: '시작일 달력 열기' }).click()
-      const calendar = page.getByRole('dialog', { name: '시작일 선택' })
+      await page.getByRole('button', { name: '투자 기간 달력 열기' }).click()
+      const calendar = page.getByRole('dialog', { name: '투자 기간 선택' })
+      await calendar.getByRole('button', { name: /^시작일/ }).click()
       await expect(calendar).toBeInViewport({ ratio: 0.99 })
       await calendar.getByRole('button', { name: '2025년 1월', exact: true }).click()
       const years = calendar.getByRole('spinbutton', { name: '연도' })
@@ -232,10 +252,10 @@ export function configure(page: Page, api: BacktestApi) {
       await calendar.getByRole('button', { name: `${year}년 ${month}월`, exact: true }).click()
       await calendar.getByRole('button', { name: new RegExp(`^${year}년 ${month}월 ${day}일`) }).click()
 
-      await expect(start).toHaveValue(defaults.start)
+      await expect(start).toHaveValue(defaults.start.replaceAll('-', '.'))
       await calendar.getByRole('button', { name: '확인' }).click()
-      await expect(start).toHaveValue(expected)
-      await expect(end).toHaveValue(defaults.end)
+      await expect(start).toHaveValue(expected.replaceAll('-', '.'))
+      await expect(end).toHaveValue(defaults.end.replaceAll('-', '.'))
       expect(api.requests).toEqual([defaults])
       await run.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: expected }])
@@ -289,7 +309,7 @@ export function configure(page: Page, api: BacktestApi) {
       const long = page.getByLabel('장기 이동평균', { exact: true })
       await expect(long).toBeFocused()
       await expect(long).toHaveValue(String(days))
-      await expect(start).toHaveValue(unchangedStart)
+      await expect(start).toHaveValue(unchangedStart.replaceAll('-', '.'))
       expect(api.requests).toEqual([defaults])
 
       await run.click()
@@ -302,8 +322,8 @@ export function configure(page: Page, api: BacktestApi) {
     async canApplyEarliestStart(date: string, unchangedEnd: string) {
       await error.getByRole('button', { name: '시작일 수정' }).click()
       await expect(start).toBeFocused()
-      await expect(start).toHaveValue(date)
-      await expect(end).toHaveValue(unchangedEnd)
+      await expect(start).toHaveValue(date.replaceAll('-', '.'))
+      await expect(end).toHaveValue(unchangedEnd.replaceAll('-', '.'))
       expect(api.requests).toHaveLength(2)
       await run.click()
       await expect(summary).toContainText('10,375,000원')

@@ -1,8 +1,7 @@
-import { useRef } from 'react'
 import fieldStyles from '../field.module.css'
 import styles from './PeriodField.module.css'
 import { Numeral } from '~/Numeral'
-import { DatePicker } from '~/DatePicker'
+import { DateRangePicker } from '~/DateRangePicker'
 import { pick } from 'es-toolkit'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -58,7 +57,6 @@ function PeriodButton({ dates, onChange, period, range }: PeriodButtonProps) {
 }
 
 export function PeriodField({ range }: { range: TradingDates | undefined }) {
-  const dateRow = useRef<HTMLDivElement>(null)
   const store = useDraftStore()
   const dates = useStore(store, useShallow(state => pick(state, ['start', 'end'])))
   const update = store.setState
@@ -75,29 +73,16 @@ export function PeriodField({ range }: { range: TradingDates | undefined }) {
           ))}
         </fieldset>
       </div>
-      <div className={styles.dates}>
-        <label htmlFor="start">시작일</label>
-        <label htmlFor="end">종료일</label>
-        <div ref={dateRow} className={styles.inputs}>
-          {(['start', 'end'] as const).map(key => {
-            const invalid = error?.[key] ?? false
-            return (
-              <DatePicker
-                key={key}
-                id={key}
-                popoverAnchor={dateRow}
-                label={key === 'start' ? '시작일' : '종료일'}
-                aria-invalid={invalid}
-                aria-describedby={invalid ? 'period-error' : undefined}
-                min={key === 'end' && inDateRange(dates.start, range) ? dates.start : range.firstDate}
-                max={key === 'start' && inDateRange(dates.end, range) ? dates.end : range.lastDate}
-                value={dates[key]}
-                onChange={date => update({ [key]: date })}
-              />
-            )
-          })}
-        </div>
-      </div>
+      <DateRangePicker
+        label="투자 기간"
+        ids={{ start: 'start', end: 'end' }}
+        value={dates}
+        min={range.firstDate}
+        max={range.lastDate}
+        invalid={error}
+        errorId="period-error"
+        onChange={update}
+      />
       {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}
     </>
   )

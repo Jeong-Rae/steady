@@ -74,7 +74,7 @@ export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>, ran
     return {
       start: malformedStart,
       end: malformedEnd,
-      message: '실제 날짜를 2025-01-01 형식으로 입력해 주세요.',
+      message: '실제 날짜를 2025.01.01 형식으로 입력해 주세요.',
     }
   }
   const invalidStart = !inDateRange(start, range)
