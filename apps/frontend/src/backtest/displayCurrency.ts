@@ -1,5 +1,5 @@
 import { createContext, use, useMemo } from 'react'
-import { moneyFormats } from './format'
+import { moneyFormatters } from './format'
 import type { Currency } from './result'
 
 export const DisplayCurrency = createContext<{ currency: Currency; wonPerDollar: number } | null>(null)
@@ -7,7 +7,8 @@ export const DisplayCurrency = createContext<{ currency: Currency; wonPerDollar:
 export function useMoneyFormats(source: Currency) {
   const display = use(DisplayCurrency)
   return useMemo(() => {
-    if (!display || source === display.currency) return moneyFormats(source)
-    return moneyFormats(display.currency, display.wonPerDollar)
+    const currency = display?.currency ?? source
+    const rate = currency === source ? undefined : display?.wonPerDollar
+    return { currency, ...moneyFormatters(currency, rate) }
   }, [source, display])
 }

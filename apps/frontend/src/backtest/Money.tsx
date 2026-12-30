@@ -1,16 +1,14 @@
 import { Numeral } from '~/Numeral'
-import { moneyParts, type MoneyOptions } from './format'
+import type { MoneyDisplay } from './format'
 
-type MoneyProps = MoneyOptions & { value: number | null | undefined; unitClassName?: string }
-
-export function Money(props: MoneyProps) {
-  const parts = moneyParts(props.value, props)
-  if (!parts) return '-'
+export function Money({ value, unitClassName }: { value: MoneyDisplay; unitClassName?: string }) {
+  const { numeral, unit } = value
+  if (!unit) return numeral
 
   return (
     <>
-      <Numeral>{parts.numeral}</Numeral>
-      {props.unitClassName ? <span className={props.unitClassName}>{parts.unit}</span> : parts.unit}
+      <Numeral>{numeral}</Numeral>
+      {unitClassName ? <span className={unitClassName}>{unit}</span> : unit}
     </>
   )
 }

@@ -58,11 +58,11 @@ export function PerformanceChart({ currencyControls, request, instrument, result
                   {' '}<Numeral>{request.shortPeriod}</Numeral>일 / <Numeral>{request.longPeriod}</Numeral>일
                 </>
               ) : null}
-              {currency && <> {' · '}<Money value={request.initialCash} format={money.equity} /></>}
+              {currency && <> {' · '}<Money value={money.initialCash(initialCash)} /></>}
             </Text>
           </section>
-          {currencyControls}
         </div>
+        {currencyControls}
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
       <ChartTabs
@@ -91,8 +91,8 @@ function Indicators({ result, initialCash, cursor }: IndicatorProps) {
   const index = Math.min(cursor ?? last, last)
   return (
     <>
-      <ValueRange label="자산 범위" format={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
-      <ValueRange label="일일 손익 범위" format={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
+      <ValueRange label="자산 범위" formatValue={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
+      <ValueRange label="일일 손익 범위" formatValue={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
 }

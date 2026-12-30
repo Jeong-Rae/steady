@@ -1,6 +1,6 @@
 @media (min-width: 961px) {
   .valuation {
-    grid-area: 3 / 1;
+    grid-area: -2 / 1;
   }
   .trade-summary {
     grid-column: 2 / -1;

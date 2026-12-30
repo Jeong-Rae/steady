@@ -10,6 +10,16 @@
     "priority": "medium"
   },
   {
+    "name": "BottomSheet",
+    "category": "molecules",
+    "path": "s3d/BottomSheet",
+    "keywords": [
+      "바텀시트",
+      "모바일"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Button",
     "category": "atoms",
     "path": "s3d/Button",

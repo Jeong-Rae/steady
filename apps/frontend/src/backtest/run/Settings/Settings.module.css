@@ -21,3 +21,20 @@
     }
   }
 }
+
+@media (min-width: 961px) {
+  .settings {
+    container-type: size;
+    padding-bottom: var(--space-s);
+    overflow: auto;
+    @container (height < 491px) {
+      form {
+        gap: var(--space-xs);
+        padding-top: var(--space-l);
+      }
+      form > button[type='submit'] {
+        margin-top: 0;
+      }
+    }
+  }
+}

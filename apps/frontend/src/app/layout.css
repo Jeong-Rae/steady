@@ -7,7 +7,11 @@ p {
   margin: 0;
 }
 .wrap {
-  width: min(1680px, 100% - 2 * var(--space-m));
+  --page-gutter: var(--space-m);
+  width: calc(100% - 2 * var(--page-gutter));
+  @media (min-width: 961px) {
+    --page-gutter: clamp(24px, 2vw, 48px);
+  }
   margin: auto;
 }
 .row,

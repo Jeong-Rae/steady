@@ -13,6 +13,15 @@ export function exploreChart(page: Page, requests: Conditions[]) {
   }
   const opening = page.getByText(/시작 10,125,000원/)
 
+  function panelBounds() {
+    return page.locator('main > [aria-label]').evaluateAll(panels =>
+      panels.map(panel => {
+        const { top, height } = panel.getBoundingClientRect()
+        return { name: panel.ariaLabel, top, height }
+      }),
+    )
+  }
+
   return {
     async hasChartLoadFailure() {
       await page.route('**/assets/Chart-*.js', route => route.abort())
@@ -71,20 +80,32 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       }, feature)
     },
 
-    async hasFirstTradingDay() {
+    async hasPendingBacktest(width: number) {
+      await page.setViewportSize({ width, height: 850 })
       await page.addInitScript(streamTradingDays, result)
       await page.goto('/')
+      await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+    },
+
+    async canSeeFirstTradingDay() {
+      const pending = await panelBounds()
+      await page.evaluate(() => window.dispatchEvent(new Event('first-day')))
+      await expect(equity).toBeVisible()
+      expect(await panelBounds()).toEqual(pending)
       await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,500,000원')
       await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(1)
       await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     },
 
     async canSeeCompletedStream() {
+      const partial = await panelBounds()
       await page.evaluate(() => window.dispatchEvent(new Event('finish')))
       await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
       await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,375,000원')
       await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(2)
       await expect(page.getByRole('slider')).toHaveAttribute('aria-valuemax', '3')
+      expect(await panelBounds()).toEqual(partial)
     },
 
     async canSeeInterruptedStreamError() {
@@ -204,8 +225,10 @@ function streamTradingDays(data: typeof result) {
           currency: data.currency, start: 0, complete: false, series: data.series.slice(0, 1), fills: data.fills.slice(0, 1),
           finalEquity: '10500000', cumulativeReturn: 0.05, maxDrawdown: 0,
         })
-        controller.enqueue(encoder.encode(first.slice(0, 20)))
-        controller.enqueue(encoder.encode(first.slice(20) + '\n'))
+        window.addEventListener('first-day', () => {
+          controller.enqueue(encoder.encode(first.slice(0, 20)))
+          controller.enqueue(encoder.encode(first.slice(20) + '\n'))
+        }, { once: true })
         window.addEventListener('finish', () => {
           controller.enqueue(encoder.encode(JSON.stringify({
             ...data, start: 1, complete: true, series: data.series.slice(1), fills: data.fills.slice(1),

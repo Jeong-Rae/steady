@@ -36,11 +36,11 @@ function ValuationItems({ result, pending, initialCash }: ValuationItemsProps) {
   return (
     <dl aria-live="polite" aria-atomic="true">
       <ValuationItem label="투자 손익" direction={direction}>
-        <Money value={profit} format={money.profit} unitClassName={styles.unit} />
+        <Money value={money.profit(profit)} unitClassName={styles.unit} />
       </ValuationItem>
       <CumulativeReturn ratio={result?.cumulativeReturn} direction={direction} />
       <ValuationItem label={pending ? '현재 자산' : '최종 자산'}>
-        <Money value={result && Number(result.finalEquity)} format={money.equity} unitClassName={styles.unit} />
+        <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
       </ValuationItem>
       <MaxDrawdown depth={result?.maxDrawdown} />
     </dl>

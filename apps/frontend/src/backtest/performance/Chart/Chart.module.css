@@ -1,4 +1,7 @@
 .daily {
+  height: var(--daily-height);
+  overflow: auto;
+  align-content: safe center;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;

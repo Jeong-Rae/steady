@@ -23,6 +23,8 @@
   }
   .value-ranges {
     width: min(100%, 360px);
+    height: calc(2lh + 3px);
+    overflow: auto;
     min-width: 0;
   }
 }

@@ -10,6 +10,41 @@ export function navigate(page: Page) {
   }
 
   return {
+    async canResizeDesktop(width: number, height: number) {
+      await page.setViewportSize({ width, height })
+      const main = page.getByRole('main')
+      const chart = page.getByRole('region', { name: '차트', exact: true })
+      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      await expect(chart.getByRole('slider')).toBeVisible()
+      await fitsScreen()
+      await expect(main).toBeInViewport({ ratio: 1 })
+      for (const panel of await main.locator(':scope > [aria-label]').all()) {
+        await expect(panel).toBeInViewport({ ratio: 1 })
+      }
+      const frame = (await main.boundingBox())!
+      expect(frame.x).toBeGreaterThanOrEqual(24)
+      expect(width - frame.x - frame.width).toBeCloseTo(frame.x, 1)
+      const bounds = (await chart.boundingBox())!
+      const controls = (await settings.boundingBox())!
+      if (height > width) {
+        expect(bounds.width).toBe(frame.width)
+        expect(bounds.y + bounds.height).toBeLessThan(controls.y)
+      } else {
+        expect(bounds.y).toBe(controls.y)
+        expect(bounds.height).toBe(controls.height)
+        expect(bounds.width).toBeGreaterThan(width * 0.4)
+      }
+      await expect.poll(() => chart.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+    },
+
+    async canScrollToSummary(width: number, height: number) {
+      await page.setViewportSize({ width, height })
+      const summary = page.getByRole('region', { name: '거래 요약' })
+      await summary.scrollIntoViewIfNeeded()
+      await expect(summary).toBeInViewport({ ratio: 1 })
+      await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 })
+    },
+
     async canReadGuide() {
       const guide = page.getByRole('button', { name: '이용 가이드' })
       await guide.click()
@@ -45,6 +80,25 @@ export function navigate(page: Page) {
       expect(sheet!.y + sheet!.height).toBe(720)
       await page.keyboard.press('Escape')
       await expect(page.getByRole('button', { name: '시작일 달력 열기' })).toBeFocused()
+    },
+
+    async canDismissDateSheet(original: string) {
+      await page.getByRole('button', { name: '조건 변경' }).click()
+      const trigger = page.getByRole('button', { name: '시작일 달력 열기' })
+      await trigger.click()
+      await dialog.getByRole('button', { name: /1월 31일/ }).click()
+      await expect(dialog.getByRole('button', { name: '확인' })).toBeInViewport({ ratio: 1 })
+      const { x, y, width, height } = (await dialog.boundingBox())!
+
+      await page.mouse.move(x + width / 2, y + 12)
+      await page.mouse.down()
+      await page.mouse.move(x + width / 2, y + height / 2, { steps: 6 })
+      await page.mouse.up()
+
+      await expect(trigger).toBeFocused()
+      await expect(page.getByLabel('시작일', { exact: true })).toHaveValue(original)
+      await trigger.click()
+      await expect(dialog.getByRole('button', { name: /1월 1일/ })).toHaveAttribute('aria-pressed', 'true')
     },
 
     async canOpenDatePopover(width: number) {

@@ -6,7 +6,7 @@ import { useRefEffect } from 'react-simplikit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
 import { Money } from '../../Money'
 import { Text } from '~/Text'
-import { amount, dateText, moneyText } from '../../format'
+import { amount, dateText, marketPriceDecimals } from '../../format'
 import type { Result } from '../../result'
 import { chartData, tradingDayForKey, type Mode } from '../equity'
 
@@ -51,19 +51,20 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
   const container = useRefEffect<HTMLDivElement>((node) => {
     const style = getComputedStyle(node)
     const color = (name: string) => style.getPropertyValue('--s3d-comp-chart-' + name).trim()
-    const axisFormat = money.assetRange
+    const formatAxisValue = money.assetRange
+    const precision = marketPriceDecimals(currency)
     const chart = createChart(node, {
       autoSize: true,
       layout: { colorParsers: [parseColor], textColor: color('label-fg'), fontFamily: style.fontFamily },
       grid: { vertLines: { visible: false }, horzLines: { color: color('grid-stroke') } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
-      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' && !axisFormat.wonPerDollar ? axisWon : (value: number) => moneyText(value, axisFormat) },
+      localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' && money.currency === 'KRW' ? axisWon : (value: number) => formatAxisValue(value).text },
     })
     const options = {
       priceLineVisible: false,
       lastValueVisible: false,
-      priceFormat: { type: 'price' as const, precision: currency === 'USD' ? 2 : 0, minMove: currency === 'USD' ? 0.01 : 1 },
+      priceFormat: { type: 'price' as const, precision, minMove: 10 ** -precision },
     }
     const values = data.map(({ time, value }) => ({ time, value }))
     const lineOptions = { ...options, lineWidth: 2 as const, pointMarkersVisible: data.length === 1 }
@@ -150,14 +151,14 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
 
   const lot = result.series[index].candle.sharesPerOldShare ?? 1
   const splitLabel = lot > 1 ? `분할 반영 · ${lot}주 단위` : '분할 반영'
-  const valueFormat = stock ? money.stockPrice : money.equity
-  const profit = moneyText(day.profit, money.profit)
+  const value = stock ? money.stockPrice(day.value) : money.equity(day.value)
+  const profit = money.profit(day.profit).text
   return (
     <>
       <div className={styles.daily}>
         <time>{dateText(day.time)}</time>
         <Text weight="semibold">
-          {stock ? '종가' : '평가 자산'} <Money value={day.value} format={valueFormat} />
+          {stock ? '종가' : '평가 자산'} <Money value={value} />
         </Text>
         {stock && <span>{splitLabel}</span>}
         {!stock && (
@@ -168,10 +169,10 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         {!stock && <span className={styles['initial-line']}>초기 투자금</span>}
         {mode === 'candle' && (
           <div className={styles.ohlc}>
-            <span>시작 {moneyText(day.open, money.stockPrice)}</span>
-            <span>최고 {moneyText(day.high, money.stockPrice)}</span>
-            <span>최저 {moneyText(day.low, money.stockPrice)}</span>
-            <span>마감 {moneyText(day.close, money.stockPrice)}</span>
+            <span>시작 {money.stockPrice(day.open).text}</span>
+            <span>최고 {money.stockPrice(day.high).text}</span>
+            <span>최저 {money.stockPrice(day.low).text}</span>
+            <span>마감 {money.stockPrice(day.close).text}</span>
           </div>
         )}
       </div>
@@ -188,7 +189,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={index}
-        aria-valuetext={day.time + ' ' + moneyText(day.value, valueFormat) + (stock ? ' ' + splitLabel : ' 일일 손익 ' + profit)}
+        aria-valuetext={day.time + ' ' + value.text + (stock ? ' ' + splitLabel : ' 일일 손익 ' + profit)}
         onKeyDown={selectTradingDayWithKeyboard}
       />
     </>

@@ -59,16 +59,17 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  /* 차트를 불러오는 동안에도 선택한 거래일 정보가 들어갈 높이를 유지합니다. */
-  .chart[aria-busy] {
-    font-size: 14px;
-    margin-top: calc(2 * var(--space-m) + 1lh);
-  }
-  @container (max-width: 440px) {
-    .chart[aria-busy] {
-      font-size: var(--font-xs);
-      margin-top: calc(2 * var(--space-m) + 2lh + 6px);
+  [role='tabpanel'] {
+    --daily-height: calc(20px + var(--ohlc-height, 0px));
+    &[data-mode='candle'] {
+      --ohlc-height: 52px;
     }
+    @container (max-width: 560px) {
+      --daily-height: calc(38px + var(--ohlc-height, 0px));
+    }
+  }
+  .chart[aria-busy] {
+    margin-top: calc(2 * var(--space-m) + var(--daily-height));
   }
   .attribution {
     color: var(--s3d-comp-page-caption-fg);
@@ -91,5 +92,12 @@
   .chart-title {
     padding-bottom: var(--space-s);
     border-bottom: 1px solid var(--s3d-comp-panel-stroke);
+  }
+}
+
+@media (min-width: 961px) {
+  .performance-chart {
+    grid-area: var(--chart-area, auto);
+    overflow: auto;
   }
 }
