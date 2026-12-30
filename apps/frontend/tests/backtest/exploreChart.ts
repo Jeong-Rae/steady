@@ -14,6 +14,20 @@ export function exploreChart(page: Page, requests: Conditions[]) {
   const opening = page.getByText(/시작 10,125,000원/)
 
   return {
+    async hasChartLoadFailure() {
+      await page.route('**/assets/Chart-*.js', route => route.abort())
+      await page.goto('/')
+      await expect(page.getByRole('alert').getByRole('heading', { name: '차트를 표시할 수 없어요.' })).toBeVisible()
+    },
+
+    async canReloadChart() {
+      await expect(page.getByRole('alert').getByRole('strong')).toHaveText('백테스트 설정이 초기화돼요.')
+      await page.unroute('**/assets/Chart-*.js')
+      await page.getByRole('button', { name: '새로고침' }).click()
+      await expect(equity).toBeVisible()
+      await expect(page.getByRole('alert')).toBeHidden()
+    },
+
     async canCompareChartModes(descriptions: Record<string, string>, choice: string) {
       await shape.click()
 

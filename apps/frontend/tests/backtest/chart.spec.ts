@@ -80,3 +80,9 @@ test.describe('터치 화면', () => {
     await investor.canPreviewChartMode('캔들', '최고·최저', '영역')
   })
 })
+
+test('차트를 불러오지 못하면 새로고침으로 자산 추이를 다시 표시한다', async ({ investor }) => {
+  await investor.hasChartLoadFailure()
+
+  await investor.canReloadChart()
+})

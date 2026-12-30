@@ -18,6 +18,36 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('tab', { name, exact: true }).click()
 
   return {
+    async hasTradeSummaryError() {
+      await page.addInitScript(() => {
+        const format = Number.prototype.toLocaleString
+        Number.prototype.toLocaleString = function (locales, options) {
+          if (options?.style === 'percent' && options.maximumFractionDigits === 1) {
+            throw new Error('거래일 비율 표시 실패')
+          }
+          return format.call(this, locales, options)
+        }
+        window.addEventListener('restore-format', () => { Number.prototype.toLocaleString = format }, { once: true })
+      })
+      await page.goto('/')
+      await expect(summary.getByRole('alert')).toBeVisible()
+    },
+
+    async canRestoreSummaryWithoutRerun(side: string, expectedSummary: string) {
+      await select(side)
+      await expect(items).toHaveCount(1)
+      await expect(page.getByRole('slider', { name: '자산 추이' })).toBeVisible()
+      await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,375,000원')
+      await page.evaluate(() => window.dispatchEvent(new Event('restore-format')))
+
+      await summary.getByRole('button', { name: '다시 표시' }).click()
+
+      await expect(summary.getByRole('alert')).toBeHidden()
+      await expect(summary).toContainText(expectedSummary)
+      await expect(trades.getByRole('tab', { name: side, selected: true })).toBeVisible()
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canSelectWhileLoading({ side, headings, dailyProfit, details }: {
       side: string; headings: string[]; dailyProfit: RegExp; details: string[]
     }) {

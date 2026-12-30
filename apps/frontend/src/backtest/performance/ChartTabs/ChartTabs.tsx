@@ -1,3 +1,4 @@
+import { FailureNotice } from '../../FailureNotice'
 import { restoreFocus } from '../../dialog'
 import dialogStyles from '../../dialog.module.css'
 import styles from './ChartTabs.module.css'
@@ -8,12 +9,14 @@ import { lazy, useState, type MouseEvent, type ReactNode, type Ref } from 'react
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
-import { ErrorBoundary, Suspense } from '@suspensive/react'
+import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '~/SegmentedControl'
 import { Button } from '~/Button'
 import { Select } from '~/Select'
-import { modes, type Mode } from '../equity'
-import type { Result } from '../../result'
+import { modes } from '../equity'
+import type { Conditions } from '../../conditions'
+import type { BacktestFailure } from '../../failure'
+import { BacktestResult } from '../../run'
 
 const Chart = lazy(() => import('../Chart'))
 
@@ -65,15 +68,17 @@ const icons = mapValues(shapes, shape => (
   </svg>
 ))
 
-type ChartBodyProps = {
-  result: Result | undefined
-  children: ReactNode
-  initialCash: number
+type ChartTabsProps = {
+  request: Conditions
   cursor: number | undefined
   onCursorChange: (index: number) => void
+  indicators: ReactNode
+  instrumentName: string
+  pending: boolean
+  errorFallback: (error: BacktestFailure) => ReactNode
 }
 
-export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyProps & { indicators: ReactNode; instrumentName: string }) {
+export function ChartTabs({ indicators, instrumentName, pending, errorFallback, ...chart }: ChartTabsProps) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [chartTarget, setChartTarget] = useState<HTMLDivElement | null>(null)
@@ -111,7 +116,26 @@ export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyPro
         )}
       </div>
       <SegmentedControl.Content value={metric}>
-        <ChartBody {...chart} mode={metric === 'price' ? 'price' : mode} />
+        <BacktestResult
+          request={chart.request}
+          pending={pending}
+          placeholder={<CalculationPending />}
+          errorFallback={error => <div className={styles.chart}>{errorFallback(error)}</div>}
+        >
+          {result => (
+            <ErrorBoundary fallback={<ChartError />}>
+              <Suspense fallback={<div className={styles.chart} aria-busy="true" />}>
+                <Chart
+                  result={result}
+                  initialCash={chart.request.initialCash}
+                  mode={metric === 'price' ? 'price' : mode}
+                  cursor={chart.cursor}
+                  onCursorChange={chart.onCursorChange}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
+        </BacktestResult>
       </SegmentedControl.Content>
       <small className={styles.attribution}>
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
@@ -133,15 +157,25 @@ export function ChartTabs({ indicators, instrumentName, ...chart }: ChartBodyPro
   )
 }
 
-function ChartBody({ result, children, mode, initialCash, cursor, onCursorChange }: ChartBodyProps & { mode: Mode }) {
-  if (!result) return <div className={styles.chart}>{children}</div>
-
+function CalculationPending() {
   return (
-    <ErrorBoundary fallback={<div className={styles.chart} role="alert">차트를 표시할 수 없어요.</div>}>
-      <Suspense fallback={<div className={styles.chart} aria-busy="true" />}>
-        <Chart mode={mode} result={result} initialCash={initialCash} cursor={cursor} onCursorChange={onCursorChange} />
-      </Suspense>
-    </ErrorBoundary>
+    <div className={styles.chart}>
+      <Delay ms={150}>
+        <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
+      </Delay>
+    </div>
+  )
+}
+
+function ChartError() {
+  return (
+    <div className={styles.chart}>
+      <FailureNotice
+        title="차트를 표시할 수 없어요."
+        description={<>새로고침하면 <strong>백테스트 설정이 초기화돼요.</strong></>}
+        action={<Button variant="weak" onClick={() => window.location.reload()}>새로고침</Button>}
+      />
+    </div>
   )
 }
 

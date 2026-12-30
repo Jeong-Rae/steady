@@ -27,10 +27,3 @@
     }
   }
 }
-
-.empty {
-  text-align: center;
-  padding: var(--space-xl);
-  color: var(--s3d-comp-page-caption-fg);
-  font-size: var(--font-s);
-}
