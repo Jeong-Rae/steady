@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom'
 import { BottomSheet, useBottomSheetLayout } from '../BottomSheet'
 import { Button } from '../Button'
 import { portalContainer } from '../portalContainer'
-import { useBooleanState } from 'react-simplikit'
+import { buildContext, useBooleanState } from 'react-simplikit'
 import { DateWheel } from './DateWheel'
 import { dateAt, isCalendarDate } from './date'
 import styles from './DatePicker.module.css'
@@ -123,23 +123,15 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
 
   const calendar = (
     <div className={styles.calendar}>
-      <div className={styles.navigation}>
-        <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
-          {year}년 {month}월
-        </button>
-        <IconButton
-          icon="chevronLeft"
-          aria-label="이전 달"
-          disabled={dateAt(year, month, 1) <= min}
-          onClick={() => showMonth(year, month - 1)}
-        />
-        <IconButton
-          icon="chevronRight"
-          aria-label="다음 달"
-          disabled={dateAt(year, month, lastDay) >= max}
-          onClick={() => showMonth(year, month + 1)}
-        />
-      </div>
+      <MonthNavigation {...{ year, month, lastDay, min, max, showMonth }}>
+        <div className={styles.navigation}>
+          <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
+            {year}년 {month}월
+          </button>
+          <LastMonthButton />
+          <NextMonthButton />
+        </div>
+      </MonthNavigation>
       {showWheels ? (
         <div className={styles.wheels}>
           <DateWheel label="연도" value={year} values={years} onChange={y => showMonth(y, month)} onConfirm={returnToDays} />
@@ -236,5 +228,40 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+const [MonthNavigation, useMonthNavigation] = buildContext<{
+  year: number
+  month: number
+  lastDay: number
+  min: string
+  max: string
+  showMonth: (year: number, month: number) => void
+}>('MonthNavigation')
+
+function LastMonthButton() {
+  const { year, month, min, showMonth } = useMonthNavigation()
+
+  return (
+    <IconButton
+      icon="chevronLeft"
+      aria-label="이전 달"
+      disabled={dateAt(year, month, 1) <= min}
+      onClick={() => showMonth(year, month - 1)}
+    />
+  )
+}
+
+function NextMonthButton() {
+  const { year, month, lastDay, max, showMonth } = useMonthNavigation()
+
+  return (
+    <IconButton
+      icon="chevronRight"
+      aria-label="다음 달"
+      disabled={dateAt(year, month, lastDay) >= max}
+      onClick={() => showMonth(year, month + 1)}
+    />
   )
 }

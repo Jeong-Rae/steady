@@ -10,6 +10,8 @@ testTransitions(meta, () => {
   const trigger = page.getByRole('button', { name: '시작일 달력 열기' })
   const selected = page.getByRole('button', { name: /2월 29일/ })
   const next = page.getByRole('button', { name: /3월 1일/ })
+  const lastMonth = page.getByRole('button', { name: '이전 달' })
+  const nextMonth = page.getByRole('button', { name: '다음 달' })
   const heading = page.getByRole('button', { name: '2024년 2월', exact: true })
   const month = page.getByRole('spinbutton', { name: '월' })
   const change = vi.fn()
@@ -43,6 +45,11 @@ testTransitions(meta, () => {
       '달력 닫힘': mount,
       '달력 열림': open,
       '연월 선택': openWheels,
+      async '마지막 달 표시'() {
+        await open()
+
+        await nextMonth.click()
+      },
       async '확인 대기'() {
         await open()
 
@@ -60,6 +67,17 @@ testTransitions(meta, () => {
       },
     },
     states: {
+      async '마지막 달 표시'() {
+        await expect.element(page.getByRole('button', { name: '2024년 3월', exact: true })).toBeVisible()
+        await expect.element(lastMonth).toBeEnabled()
+        await expect.element(nextMonth).toBeDisabled()
+      },
+      async '첫 달 표시'() {
+        await expect.element(heading).toBeVisible()
+        await expect.element(selected).toHaveAttribute('aria-pressed', 'true')
+        await expect.element(lastMonth).toBeDisabled()
+        await expect.element(nextMonth).toBeEnabled()
+      },
       async '확인 대기'() {
         await expect.element(next).toHaveAttribute('aria-pressed', 'true')
         await expect.element(page.getByRole('dialog')).toHaveAccessibleName('시작일 선택')
@@ -89,6 +107,8 @@ testTransitions(meta, () => {
       닫기: () => page.getByRole('button', { name: '닫기' }).click(),
       확인: () => page.getByRole('button', { name: '확인' }).click(),
       열기: () => trigger.click(),
+      '다음 달 클릭': () => nextMonth.click(),
+      '이전 달 클릭': () => lastMonth.click(),
       '연월 클릭': () => heading.click(),
       '월 휠에서 ArrowDown': () => userEvent.keyboard('{ArrowDown}'),
       ArrowRight: () => userEvent.keyboard('{ArrowRight}'),
@@ -98,7 +118,7 @@ testTransitions(meta, () => {
     effects: {
       async '범위 밖 선택 차단'() {
         await expect.element(page.getByRole('button', { name: /2월 28일/ })).toBeDisabled()
-        await expect.element(page.getByRole('button', { name: '이전 달' })).toBeDisabled()
+        await expect.element(lastMonth).toBeDisabled()
       },
       '선택 유지'() {
         expect(change).not.toHaveBeenCalled()
