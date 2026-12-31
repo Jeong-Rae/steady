@@ -84,13 +84,19 @@ class SkillStructureTests(unittest.TestCase):
         self.assertEqual(len(blocks), cases.count("**판단/반례:**"))
         for block in blocks:
             with self.subTest(heading=block.splitlines()[0]):
-                for label in ("**상황과 증거:**", "부적절한 설명:", "**판단/반례:**"):
-                    if label == "부적절한 설명:" and "부적절한 수정:" in block:
+                for label in ("**상황과 증거:**", "- 부적절한 설명:", "**판단/반례:**"):
+                    if label == "- 부적절한 설명:" and "- 부적절한 수정:" in block:
                         continue
                     self.assertIn(label, block)
                 self.assertTrue(
-                    "적절한 설명:" in block or "적절한 수정:" in block
+                    "- 적절한 설명:" in block or "- 적절한 수정:" in block
                 )
+
+    def test_repository_template_matches_asset_when_present(self):
+        template = ROOT.parents[2] / ".github" / "pull_request_template.md"
+        if not template.is_file():
+            self.skipTest("skill has no repository template")
+        self.assertEqual(read(template), read(ROOT / "assets" / "pr-template.md"))
 
     def test_all_local_links_resolve(self):
         count = 0
