@@ -1,5 +1,5 @@
 .list {
-  --selection-shadow: 0 0 0 0.75px var(--s3d-comp-segmentedcontrol-stroke), 0 2px 4px var(--s3d-comp-segmentedcontrol-shadow-bg);
+  --selection-shadow: 0 2px 4px var(--s3d-comp-segmentedcontrol-shadow-bg);
   display: grid;
   grid-auto-flow: column;
   position: relative;
@@ -45,9 +45,8 @@
   color: var(--s3d-comp-segmentedcontrol-fg);
 }
 .list > [role='tab']:focus-visible {
+  color: var(--s3d-comp-segmentedcontrol-fg-focus);
   text-decoration: none;
-  outline: 2px solid var(--s3d-comp-segmentedcontrol-stroke-focus);
-  outline-offset: -2px;
 }
 .list > [role='tab']:enabled:not([data-state='active']):hover {
   background: var(--s3d-comp-segmentedcontrol-bg-hover);

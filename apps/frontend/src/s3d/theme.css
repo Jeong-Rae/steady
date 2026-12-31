@@ -209,7 +209,7 @@
   --s3d-comp-select-shadow-light-bg: var(--s3d-sem-bg-shadow-light);
   --s3d-comp-segmentedcontrol-bg: var(--s3d-sem-bg-neutral-weak);
   --s3d-comp-segmentedcontrol-stroke: var(--s3d-sem-stroke-neutral-subtle);
-  --s3d-comp-segmentedcontrol-stroke-focus: var(--s3d-sem-stroke-brand-focus);
+  --s3d-comp-segmentedcontrol-fg-focus: var(--s3d-sem-fg-brand);
   --s3d-comp-segmentedcontrol-fg: var(--s3d-sem-fg-neutral-subtle);
   --s3d-comp-segmentedcontrol-bg-hover: var(--s3d-sem-bg-neutral-weak-hover);
   --s3d-comp-segmentedcontrol-bg-selected: var(--s3d-sem-bg-surface-raised);

@@ -143,8 +143,9 @@ testTransitions(meta, () => {
 
         await expect.element(second).toHaveFocus()
         await expect.element(second).toHaveStyle('text-decoration-line: none')
-        await expect.element(second).toHaveStyle('outline: 2px solid rgb(76, 89, 215)')
-        await expect.element(second).toHaveStyle('outline-offset: -2px')
+        await expect.element(second).toHaveStyle('outline-style: none')
+        await expect.element(second).toHaveStyle('color: rgb(76, 89, 215)')
+        expect(indicator().shadow).not.toContain('0.75px')
       },
 
       async '첫 탭으로 즉시 이동'() {
