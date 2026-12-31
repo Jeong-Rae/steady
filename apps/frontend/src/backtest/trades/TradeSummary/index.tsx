@@ -1,32 +1,32 @@
 import { useMoneyFormats } from '@/backtest/displayCurrency'
-import { BacktestResult } from '@/backtest/run'
-import type { Conditions } from '@/backtest/conditions'
+import { InvestmentResultBoundary } from '@/backtest/run'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import { List } from '@/s3d/List'
 import { Panel } from '@/backtest/Panel'
 import { amount, dateText, format, percentageText, type MoneyFormatter } from '@/backtest/format'
-import type { Result } from '@/backtest/result'
+import type { InvestmentResult } from '@/backtest/result'
 import { ValueRange } from '@/backtest/ValueRange'
 import { summarizeTrades } from '@/backtest/trades/summarizeTrades'
 import styles from '@/backtest/trades/TradeSummary/TradeSummary.module.css'
 
 type Stats = ReturnType<typeof summarizeTrades>
-type TradeSummaryProps = { className?: string; request: Conditions; pending: boolean }
+type TradeSummaryProps = { className?: string; request: InvestmentConditions; pending: boolean }
 
 export function TradeSummary({ className = '', request, pending }: TradeSummaryProps) {
   return (
     <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
-      <BacktestResult
+      <InvestmentResultBoundary
         request={request}
         pending={pending}
         placeholder={<TradeStats initialCash={request.initialCash} />}
       >
         {result => <TradeStats result={result} initialCash={request.initialCash} />}
-      </BacktestResult>
+      </InvestmentResultBoundary>
     </Panel>
   )
 }
 
-type TradeStatsProps = { result?: Result; initialCash: number }
+type TradeStatsProps = { result?: InvestmentResult; initialCash: number }
 
 function TradeStats({ result, initialCash }: TradeStatsProps) {
   const money = useMoneyFormats(result?.currency ?? 'KRW')
@@ -39,15 +39,15 @@ function TradeStats({ result, initialCash }: TradeStatsProps) {
     <div className={styles.experience}>
       <div>
         <h3>
-          일별 손익
-          {stats && <small>{amount(stats.days)}거래일 중 보합 {amount(stats.flat)}일</small>}
+          하루 손익
+          {stats && <small>{amount(stats.days)}거래일 중 변동 없음 {amount(stats.flat)}일</small>}
         </h3>
         {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} formatProfit={stats.money.dailyProfit} />}
       </div>
       <div>
-        <h3>원금과 비교</h3>
+        <h3>시작 투자금과 비교</h3>
         {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
-        <h3>최대 낙폭과 회복</h3>
+        <h3>최대 하락과 회복</h3>
         {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}
       </div>
       <div>
@@ -55,7 +55,7 @@ function TradeStats({ result, initialCash }: TradeStatsProps) {
         {stats && <HoldingPeriod held={stats.held} days={stats.days} />}
       </div>
       <div>
-        <h3>체결가 범위와 평균</h3>
+        <h3>거래 가격 범위와 평균</h3>
         {stats && <ExecutionPrices buy={stats.buy} sell={stats.sell} formatPrice={stats.money.executionPrice} />}
       </div>
     </div>
@@ -131,10 +131,10 @@ function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'abov
   return (
     <>
       <div className={styles.row}>
-        <span>원금 미만 {amount(below)}일 ({dayShare(below, days)})</span>
-        <span>원금 초과 {amount(above)}일 ({dayShare(above, days)})</span>
+        <span>적은 날 {amount(below)}일 ({dayShare(below, days)})</span>
+        <span>많은 날 {amount(above)}일 ({dayShare(above, days)})</span>
       </div>
-      <div className={styles.row}><span>원금과 같은 날</span>{amount(days - above - below)}일</div>
+      <div className={styles.row}><span>같은 날</span>{amount(days - above - below)}일</div>
     </>
   )
 }

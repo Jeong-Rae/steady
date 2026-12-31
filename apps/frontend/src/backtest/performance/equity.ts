@@ -1,9 +1,9 @@
 import Decimal from 'decimal.js'
 import { clamp } from 'es-toolkit'
 import { closingShares, dailyProfit } from '@/backtest/daily'
-import type { Point, Result } from '@/backtest/result'
+import type { Point, InvestmentResult } from '@/backtest/result'
 
-export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
+export const modes = { range: '하루 변화', candle: '캔들', area: '영역', baseline: '투자금 기준' } as const
 export type Mode = keyof typeof modes | 'price'
 
 export function tradingDayForKey(key: string, index: number, last: number) {
@@ -29,7 +29,7 @@ export function chartRanges(series: Point[], initialCash: number) {
   return { assets, profits }
 }
 
-export function chartData(result: Result, initial: number, mode: Mode) {
+export function chartData(result: InvestmentResult, initial: number, mode: Mode) {
   const { series } = result
   const shares = mode === 'candle' ? closingShares(result) : undefined
   return series.map(({ candle, equity }, i) => {
@@ -38,7 +38,7 @@ export function chartData(result: Result, initial: number, mode: Mode) {
     const close = Number(equity)
     const value = mode === 'price' ? Number(candle.close) : close
     if (shares) {
-      // 시가 체결 후에는 보유 수량이 일정하므로 종가와의 차이만 마감 평가액에 반영합니다.
+      // 시가 체결 후에는 보유 수량이 일정하므로 종가와의 차이만 마감 자산에 반영합니다.
       const at = (price: string) => new Decimal(price).minus(candle.close).times(shares[i]).plus(equity).toNumber()
       return { time, value, profit, open: at(candle.open), high: at(candle.high), low: at(candle.low), close }
     }

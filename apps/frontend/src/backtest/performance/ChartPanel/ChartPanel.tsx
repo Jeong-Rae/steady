@@ -8,20 +8,20 @@ import { createPortal } from 'react-dom'
 import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
 import { SegmentedControl } from '@/s3d/SegmentedControl'
 import { Button } from '@/s3d/Button'
-import type { Conditions } from '@/backtest/conditions'
-import type { BacktestFailure } from '@/backtest/failure'
-import { BacktestResult } from '@/backtest/run'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import type { InvestmentCalculationFailure } from '@/backtest/failure'
+import { InvestmentResultBoundary } from '@/backtest/run'
 
 const Chart = lazy(() => import('@/backtest/performance/Chart'))
 
 type ChartPanelProps = {
-  request: Conditions
+  request: InvestmentConditions
   cursor: number | undefined
   onCursorChange: (index: number) => void
   indicators: ReactNode
   instrumentName: string
   pending: boolean
-  errorFallback: (error: BacktestFailure) => ReactNode
+  errorFallback: (error: InvestmentCalculationFailure) => ReactNode
 }
 
 export function ChartPanel({ indicators, instrumentName, pending, errorFallback, ...chart }: ChartPanelProps) {
@@ -38,7 +38,7 @@ export function ChartPanel({ indicators, instrumentName, pending, errorFallback,
         {metric === 'equity' && <ChartModeSelect value={mode} onChange={setMode} />}
       </div>
       <div className={styles.plot} data-mode={displayMode}>
-        <BacktestResult
+        <InvestmentResultBoundary
           request={chart.request}
           pending={pending}
           placeholder={<CalculationPending />}
@@ -57,7 +57,7 @@ export function ChartPanel({ indicators, instrumentName, pending, errorFallback,
               </Suspense>
             </ErrorBoundary>
           )}
-        </BacktestResult>
+        </InvestmentResultBoundary>
       </div>
       <small className={styles.attribution}>
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
@@ -84,7 +84,7 @@ export function ChartPanel({ indicators, instrumentName, pending, errorFallback,
 function ChartMetricControl({ value, onChange }: { value: string; onChange: (metric: string) => void }) {
   return (
     <SegmentedControl aria-label="차트 선택" value={value} onChange={onChange}>
-      <SegmentedControl.Item value="equity">자산 추이</SegmentedControl.Item>
+      <SegmentedControl.Item value="equity">자산 변화</SegmentedControl.Item>
       <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
     </SegmentedControl>
   )
@@ -94,7 +94,7 @@ function CalculationPending() {
   return (
     <div className={styles.chart} aria-busy="true">
       <Delay ms={150}>
-        <output className={styles.message}>백테스트 결과를 계산하고 있어요.</output>
+        <output className={styles.message}>투자 결과를 계산하고 있어요.</output>
       </Delay>
     </div>
   )
@@ -105,7 +105,7 @@ function ChartError() {
     <div className={styles.chart}>
       <FailureNotice
         title="차트를 표시할 수 없어요."
-        description={<>새로고침하면 <strong>백테스트 설정이 초기화돼요.</strong></>}
+        description={<>새로고침하면 <strong>투자 조건이 초기화돼요.</strong></>}
         action={<ReloadButton />}
       />
     </div>

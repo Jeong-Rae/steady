@@ -5,11 +5,11 @@ import { useMemo } from 'react'
 import { Money } from '@/backtest/Money'
 import { Text } from '@/s3d/Text'
 import { dateText } from '@/backtest/format'
-import type { Result } from '@/backtest/result'
+import type { InvestmentResult } from '@/backtest/result'
 import { chartData, type Mode } from '@/backtest/performance/equity'
 
 type Props = {
-  result: Result
+  result: InvestmentResult
   initialCash: number
   mode: Mode
   cursor: number | undefined
@@ -34,15 +34,15 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
       <div className={styles.daily}>
         <time>{dateText(day.time)}</time>
         <Text weight="semibold">
-          {stock ? '종가' : '평가 자산'} <Money value={value} />
+          {stock ? '종가' : '마감 자산'} <Money value={value} />
         </Text>
         {stock && <span>{splitLabel}</span>}
         {!stock && (
           <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
-            일일 손익 {profit}
+            하루 손익 {profit}
           </span>
         )}
-        {!stock && <span className={styles['initial-line']}>초기 투자금</span>}
+        {!stock && <span className={styles['initial-line']}>시작 투자금</span>}
         {mode === 'candle' && (
           <div className={styles.ohlc}>
             <span>시작 {money.stockPrice(day.open).text}</span>
@@ -59,7 +59,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         currency={currency}
         money={money}
         index={index}
-        valueText={day.time + ' ' + value.text + (stock ? ' ' + splitLabel : ' 일일 손익 ' + profit)}
+        valueText={day.time + ' ' + value.text + (stock ? ' ' + splitLabel : ' 하루 손익 ' + profit)}
         onCursorChange={onCursorChange}
       />
     </>

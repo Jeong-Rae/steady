@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 import { isEqual, omit } from 'es-toolkit'
 import type { EditSettings } from '@/backtest/recovery/types'
 import { useBooleanState } from 'react-simplikit'
-import type { Conditions } from '@/backtest/conditions'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import type { Instrument } from '@/backtest/instruments'
 import { useDraftStore, requestConditions } from '@/backtest/run/draft'
 import { useStore } from 'zustand'
@@ -14,17 +14,17 @@ import { SettingsActions } from '@/backtest/run/SettingsActions'
 import { StrategyFields } from '@/backtest/run/StrategyFields'
 import { PeriodField } from '@/backtest/run/PeriodField'
 import { InitialCashField } from '@/backtest/run/InitialCashField'
-import { RunBacktestButton } from '@/backtest/run/RunBacktestButton'
+import { CalculateInvestmentResultButton } from '@/backtest/run/CalculateInvestmentResultButton'
 
 type SettingsProps = {
   pending: boolean
   instruments: Instrument[]
-  submitted: Conditions
-  onRun: (value: Conditions) => void
+  submitted: InvestmentConditions
+  onCalculate: (value: InvestmentConditions) => void
   ref: Ref<EditSettings>
 }
 
-export function Settings({ pending, instruments, submitted, onRun, ref }: SettingsProps) {
+export function Settings({ pending, instruments, submitted, onCalculate, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
   const store = useDraftStore()
@@ -55,7 +55,7 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
     const draft = store.getState()
     const request = requestConditions(draft, instrument)
     if (!request) return
-    onRun(request)
+    onCalculate(request)
     collapse()
     if (expanded) window.scrollTo(0, 0)
   }
@@ -64,7 +64,7 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
     <Panel
       as="aside"
       className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
-      title="백테스트 설정"
+      title="투자 조건"
       actions={<SettingsActions formId={formId} expanded={expanded} onToggle={toggle} />}
     >
       <form ref={form} id={formId} onSubmit={submit}>
@@ -74,7 +74,7 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
           {instrument && <InitialCashField currency={instrument.currency} />}
         </div>
         <BottomActions.Single>
-          <RunBacktestButton pending={pending} range={instrument} />
+          <CalculateInvestmentResultButton pending={pending} range={instrument} />
         </BottomActions.Single>
       </form>
     </Panel>

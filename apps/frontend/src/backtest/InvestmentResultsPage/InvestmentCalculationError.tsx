@@ -1,14 +1,14 @@
 import { Button } from '@/s3d/Button'
 import { FailureNotice } from '@/backtest/FailureNotice'
-import type { Conditions } from '@/backtest/conditions'
-import type { BacktestFailure } from '@/backtest/failure'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import type { InvestmentCalculationFailure } from '@/backtest/failure'
 import { recoveryNotice } from '@/backtest/recovery/registry'
 import type { Choice, EditSettings } from '@/backtest/recovery/types'
 
 type RecoveryActions = { onRetry: () => void; onEdit: EditSettings }
-type BacktestErrorProps = RecoveryActions & { request: Conditions; error: BacktestFailure }
+type InvestmentCalculationErrorProps = RecoveryActions & { request: InvestmentConditions; error: InvestmentCalculationFailure }
 
-export function BacktestError({ request, error, onRetry, onEdit }: BacktestErrorProps) {
+export function InvestmentCalculationError({ request, error, onRetry, onEdit }: InvestmentCalculationErrorProps) {
   const { title, reason, choices } = recoveryNotice(request, error)
 
   return (
@@ -28,7 +28,7 @@ export function BacktestError({ request, error, onRetry, onEdit }: BacktestError
 }
 
 function RecoveryButton({ command, onRetry, onEdit }: RecoveryActions & Pick<Choice, 'command'>) {
-  function execute() {
+  function recover() {
     switch (command.kind) {
       case 'retry': return onRetry()
       case 'reload': return window.location.reload()
@@ -36,5 +36,5 @@ function RecoveryButton({ command, onRetry, onEdit }: RecoveryActions & Pick<Cho
     }
   }
 
-  return <Button variant="weak" onClick={execute}>{command.label}</Button>
+  return <Button variant="weak" onClick={recover}>{command.label}</Button>
 }

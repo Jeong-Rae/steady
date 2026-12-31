@@ -13,10 +13,10 @@ const desktopResizeSequence = [
 
 test.use({ viewport: narrowMobile })
 
-test('모바일에서 설정 아래에 평가가치와 차트가 거래 요약과 내역보다 먼저 보인다', async ({ investor }) => {
+test('모바일에서 설정 아래에 투자 결과 요약과 차트가 거래 요약과 내역보다 먼저 보인다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canSeePanelsInOrder(['백테스트 설정', '평가가치', '차트', '거래 요약', '거래 내역'])
+  await investor.canSeePanelsInOrder(['투자 조건', '투자 결과 요약', '차트', '거래 요약', '거래 내역'])
 })
 
 for (const viewport of settingsViewports) {

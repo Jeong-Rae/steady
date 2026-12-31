@@ -1,0 +1,82 @@
+import { useMoneyFormats } from '@/backtest/displayCurrency'
+import { InvestmentResultBoundary } from '@/backtest/run'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import Decimal from 'decimal.js'
+import type { ReactNode } from 'react'
+import { Panel } from '@/backtest/Panel'
+import { Money } from '@/backtest/Money'
+import { Percentage } from '@/backtest/Percentage'
+import { Text } from '@/s3d/Text'
+import styles from '@/backtest/performance/InvestmentSummary/InvestmentSummary.module.css'
+import { dateText, format } from '@/backtest/format'
+import type { InvestmentResult } from '@/backtest/result'
+
+type InvestmentSummaryProps = { className?: string; request: InvestmentConditions; pending: boolean }
+
+export function InvestmentSummary({ className = '', request, pending }: InvestmentSummaryProps) {
+  return (
+    <Panel className={`${styles.summary} ${className}`} title="투자 결과 요약">
+      <InvestmentResultBoundary
+        request={request}
+        pending={pending}
+        placeholder={<InvestmentSummaryItems initialCash={request.initialCash} pending={pending} />}
+      >
+        {result => <InvestmentSummaryItems result={result} initialCash={request.initialCash} pending={pending} />}
+      </InvestmentResultBoundary>
+    </Panel>
+  )
+}
+
+type InvestmentSummaryItemsProps = { result?: InvestmentResult; initialCash: number; pending: boolean }
+
+function InvestmentSummaryItems({ result, pending, initialCash }: InvestmentSummaryItemsProps) {
+  const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
+  const money = useMoneyFormats(result?.currency ?? 'KRW')
+  const lastDay = result?.series.at(-1)?.candle.date
+  const assetLabel = pending ? '마감 자산' : '최종 자산'
+  const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
+  return (
+    <dl aria-live="polite" aria-atomic="true">
+      <InvestmentSummaryItem label="투자 손익" direction={direction}>
+        <Money value={money.profit(profit)} unitClassName={styles.unit} />
+      </InvestmentSummaryItem>
+      <PeriodReturn ratio={result?.cumulativeReturn} direction={direction} />
+      <InvestmentSummaryItem label={pending && lastDay ? dateText(lastDay) + ' 기준 자산' : assetLabel}>
+        <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
+      </InvestmentSummaryItem>
+      <MaxDrawdown depth={result?.maxDrawdown} />
+    </dl>
+  )
+}
+
+type InvestmentSummaryItemProps = { label: string; direction?: Direction; children: ReactNode }
+
+function InvestmentSummaryItem({ label, direction, children }: InvestmentSummaryItemProps) {
+  return (
+    <div>
+      <Text as="dt" size="s" weight="medium">{label}</Text>
+      <Text as="dd" size="xl" weight="bold" className={direction}>{children}</Text>
+    </div>
+  )
+}
+
+type Direction = 'up' | 'down' | 'flat'
+type ReturnProps = { ratio: number | undefined; direction: Direction }
+type DrawdownProps = { depth: number | undefined }
+
+function PeriodReturn({ ratio, direction }: ReturnProps) {
+  return (
+    <InvestmentSummaryItem label="기간 수익률" direction={direction}>
+      <Percentage ratio={ratio} format={format.returnRate} />
+    </InvestmentSummaryItem>
+  )
+}
+
+function MaxDrawdown({ depth }: DrawdownProps) {
+  const ratio = depth == null ? undefined : -depth
+  return (
+    <InvestmentSummaryItem label="최고점 대비 최대 하락률" direction={depth ? 'down' : 'flat'}>
+      <Percentage ratio={ratio} format={format.drawdown} />
+    </InvestmentSummaryItem>
+  )
+}

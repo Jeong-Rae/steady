@@ -25,7 +25,7 @@
 | 처음 열기 | 종목 목록의 첫 종목과 기본 조건으로 자동 계산 | `InvestmentResultsPage` |
 | 종목 바꾸기 | 새 종목 범위를 벗어난 시작일과 종료일을 각각 보정. 종목 통화가 바뀌면 투자금과 통화를 새 기본값으로 설정 | [draftForInstrument](../src/backtest/run/draft.ts) |
 | 조건 수정·초기화 | 편집 중인 조건(`Draft`)을 수정하거나 처음 값으로 복원. 결과의 기준은 마지막으로 제출한 조건(`InvestmentConditions`) | [조건 구분](../src/backtest/conditions.ts) · [초기화](../src/backtest/run/SettingsActions/SettingsActions.tsx) |
-| 투자 결과 계산하기 | 날짜와 금액, 전략별 입력을 검증해 제출. 요청 중에는 중복 제출을 막고, 완료 후 같은 조건을 제출하면 다시 요청 | [Settings](../src/backtest/run/Settings/Settings.tsx) · [계산 요청](../src/backtest/run) |
+| 투자 결과 계산하기 | 날짜와 금액, 전략별 입력을 검증해 제출. 요청 중에는 중복 제출을 막고, 완료 후 같은 조건을 제출하면 다시 요청 | [Settings](../src/backtest/run/Settings/Settings.tsx) · [계산 요청](../src/backtest/run/useInvestmentCalculation.ts) |
 
 **입력 통화**(`cashCurrency`)는 금액을 마지막으로 입력한 통화입니다. **표시 통화**(`currency`)는 화면에서 고른 통화입니다. **종목 통화**는 서버에 보내는 시작 투자금의 단위입니다. 환율은 1달러당 원화 금액입니다.
 
@@ -35,7 +35,7 @@
 
 ## 결과를 보고 오류에서 복구하기
 
-- **결과 받기.** [첫 구간](../src/backtest/run)이 오면 이전 결과를 교체합니다. 후속 구간은 자산 기록과 거래 내역에 이어 붙입니다. 중간 요약에는 [3월 15일 기준 자산]처럼 기준일을 붙이고, 수신이 끝나면 [최종 자산]으로 표시합니다.
+- **결과 받기.** [첫 구간](../src/backtest/run/useInvestmentCalculation.ts)이 오면 이전 결과를 교체합니다. 후속 구간은 자산 기록과 거래 내역에 이어 붙입니다. 중간 요약에는 [2025.03.15 기준 자산]처럼 기준일을 붙이고, 수신이 끝나면 [최종 자산]으로 표시합니다.
 - **거래일 선택하기.** [차트](../src/backtest/performance/PerformanceChart/PerformanceChart.tsx)에서 선택한 날의 마감 자산과 하루 손익을 확인합니다. 주가 탭의 종가는 주당 가격입니다. 기간 요약의 기준일은 차트 선택과 독립적입니다.
 - **거래 걸러 보기.** [매수·매도 선택](../src/backtest/trades/Trades.tsx)은 표에만 적용합니다. [거래 요약](../src/backtest/trades/summarizeTrades.ts)은 받은 모든 거래일과 체결을 사용합니다. [보유 기간과 평균 체결가 등 세부 집계 기준](../../../docs/design/backtest-metrics.md)
 - **조건 고치기.** [이동평균 기록 부족](../src/backtest/recovery/movingAverage.tsx) 시 가능한 시작일과 장기 기간을 제안합니다. 사용자가 선택하면 종목과 날짜, 전략 설정이 제출 당시와 같고 수정 결과가 유효할 때만 제안값을 적용합니다. 다음 계산은 사용자가 제출할 때 시작합니다.

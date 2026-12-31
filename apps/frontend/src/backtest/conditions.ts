@@ -1,6 +1,6 @@
 import type { Currency } from '@/backtest/result'
 
-export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
+export const strategies = { SMA_CROSSOVER: '이동평균선 교차', BUY_AND_HOLD: '매수 후 보유' }
 
 type CommonConditions = {
   symbol: string
@@ -18,7 +18,7 @@ export type Draft = CommonConditions & {
   longPeriod?: number
 }
 
-export type Conditions = CommonConditions & (
+export type InvestmentConditions = CommonConditions & (
   | { strategy: 'SMA_CROSSOVER'; shortPeriod: number; longPeriod: number }
   | { strategy: 'BUY_AND_HOLD'; shortPeriod?: never; longPeriod?: never }
 )

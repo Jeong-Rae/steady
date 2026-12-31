@@ -1,7 +1,7 @@
 import { narrowMobile, representativeViewports, widths } from '@tests/viewports'
 import { test } from '@tests/backtest/investor'
 
-const chartModes = ['레인지바', '캔들', '영역', '베이스라인'] as const
+const chartModes = ['하루 변화', '캔들', '영역', '투자금 기준'] as const
 const streamHeight = 850
 const streamViewports = [
   ...representativeViewports,
@@ -28,7 +28,7 @@ test('확대 화면에서 선택한 주가와 기존 자산 차트의 거래일�
   await investor.canSwitchToPriceInExpandedChart()
 })
 
-test('같은 조건으로 한 번만 재실행하고 캔들에서 새 결과를 본다', async ({ investor }) => {
+test('같은 조건으로 한 번만 재계산하고 캔들에서 새 결과를 본다', async ({ investor }) => {
   await investor.hasResult(10_000_000)
 
 
@@ -37,7 +37,7 @@ test('같은 조건으로 한 번만 재실행하고 캔들에서 새 결과를 
 
 for (const viewport of streamViewports) {
   test(`${viewport.width}×${viewport.height}에서 첫 거래일부터 계산 완료까지 패널 위치와 높이를 유지한다`, async ({ investor }) => {
-    await investor.hasPendingBacktest(viewport)
+    await investor.hasPendingCalculation(viewport)
     await investor.canSeeFirstTradingDay()
     await investor.canSeeCompletedStream()
   })
@@ -46,7 +46,7 @@ for (const viewport of streamViewports) {
 for (const feature of ['ReadableStream.asyncIterator', 'TextDecoderStream'] as const) {
   test(`${feature} 없이도 중간 결과부터 마지막 거래일까지 표시한다`, async ({ investor }) => {
     await investor.hasBrowserWithout(feature)
-    await investor.hasPendingBacktest({ width: widths.desktop, height: streamHeight })
+    await investor.hasPendingCalculation({ width: widths.desktop, height: streamHeight })
     await investor.canSeeFirstTradingDay()
     await investor.canSeeCompletedStream()
   })
@@ -56,7 +56,7 @@ test('완료 표시 없이 응답이 끝나면 오류를 안내한다', async ({
   await investor.canSeeInterruptedStreamError()
 })
 
-test('확대 화면에서 키보드로 영역을 베이스라인으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
+test('확대 화면에서 키보드로 영역을 투자금 기준으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
   await investor.hasResult()
   await investor.canChooseBaselineInExpandedChart(chartModes)
 })
@@ -78,10 +78,10 @@ test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선
   await investor.hasResult()
 
   await investor.canCompareChartModes({
-    레인지바: '하루 손익',
+    '하루 변화': '하루 손익',
     캔들: '최고·최저',
-    영역: '마감 평가액',
-    베이스라인: '초기 투자금',
+    영역: '마감 자산',
+    '투자금 기준': '시작 투자금',
   }, '캔들')
 })
 
@@ -95,7 +95,7 @@ test.describe('터치 화면', () => {
   })
 })
 
-test('차트를 불러오지 못하면 새로고침으로 자산 추이를 다시 표시한다', async ({ investor }) => {
+test('차트를 불러오지 못하면 새로고침으로 자산 변화를 다시 표시한다', async ({ investor }) => {
   await investor.hasChartLoadFailure()
 
   await investor.canReloadChart()

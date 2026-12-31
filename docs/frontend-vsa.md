@@ -1,6 +1,6 @@
 # Steady 프런트엔드의 수직 슬라이스 설계
 
-프런트엔드 코드는 **사용자가 끝낼 수 있는 일**을 기준으로 묶습니다. 백테스트에서는 조건을 제출하고 결과를 받는 과정이 한 단위입니다. 거래 내역에서 매수만 골라 보는 일은 이미 받은 결과만으로 끝납니다. 이 차이가 요청과 상태를 어디에 둘지 결정합니다.
+프런트엔드 코드는 **사용자가 끝낼 수 있는 일**을 기준으로 묶습니다. 투자 결과 계산에서는 조건을 제출하고 결과를 받는 과정이 한 단위입니다. 거래 내역에서 매수만 골라 보는 일은 이미 받은 결과만으로 끝납니다. 이 차이가 요청과 상태를 어디에 둘지 결정합니다.
 
 수직 슬라이스 아키텍처(Vertical Slice Architecture, VSA)는 한 요구사항을 바꿀 때 함께 수정하는 코드를 가까이 두고 다른 기능에 미치는 영향을 줄이는 방식입니다. [Jimmy Bogard의 VSA 원문](https://www.jimmybogard.com/vertical-slice-architecture/)에서 변경 단위를 정하는 원칙을 가져왔습니다. 아래 디렉터리와 의존 규칙은 Steady에 적용한 규칙입니다.
 
@@ -10,18 +10,18 @@
 
 | 변경 시나리오 | 책임을 둘 곳 | 그대로 유지할 동작 |
 | --- | --- | --- |
-| 매수 후 보유를 선택하면 이동평균 기간을 빼고 실행 | 실행 기능의 입력 검증과 요청 변환 | 차트 계산과 거래 필터 |
-| 응답이 중간에 끊기면 제출했던 조건으로 재시도 | 실행 기능의 스트림 처리와 재조회 | 사용자가 편집 중인 조건 |
+| 매수 후 보유를 선택하면 이동평균 기간을 빼고 계산 | 계산 기능의 입력 검증과 요청 변환 | 차트 계산과 거래 필터 |
+| 응답이 중간에 끊기면 제출했던 조건으로 재시도 | 계산 기능의 스트림 처리와 재조회 | 사용자가 편집 중인 조건 |
 | 매수 탭을 선택하면 매수 체결만 표시 | 거래 내역의 필터와 표 | 서버 요청과 전체 성과 |
-| 차트 모양을 바꿔도 선택한 거래일의 손익 유지 | 성과 영역의 차트와 계산 함수 | 실행 조건과 체결 내역 |
+| 차트 모양을 바꿔도 선택한 거래일의 손익 유지 | 성과 영역의 차트와 계산 함수 | 투자 조건과 체결 내역 |
 
-한 번의 실행에 속하는 입력과 검증, 전송, 재시도는 함께 둡니다. 같은 결과를 읽더라도 독립적으로 바뀌는 표현은 하위 모듈로 나눕니다. 버튼이나 탭마다 슬라이스를 만들 필요는 없습니다.
+한 번의 계산에 속하는 입력과 검증, 전송, 재시도는 함께 둡니다. 같은 결과를 읽더라도 독립적으로 바뀌는 표현은 하위 모듈로 나눕니다. 버튼이나 탭마다 슬라이스를 만들 필요는 없습니다.
 
 [토스의 파일 배치 기준](https://frontend-fundamentals.com/code-quality/code/examples/code-directory.html)처럼 변경 이력도 확인합니다. [std-24](https://github.com/Jeong-Rae/steady/commit/d8bdeb158b0513f48cbf40166d6ef6344725b671)는 순차 응답을 도입하면서 전송과 조회, 결과 표시를 함께 바꿨습니다. 반면 [std-27](https://github.com/Jeong-Rae/steady/commit/e86cd51aa0944f41b7bee3d7921e57f9f74827d9)의 설정 정렬과 거래 필터는 한 번에 반영됐어도 각각 검증할 수 있습니다. 같은 커밋에 포함됐다는 사실만으로 두 기능을 합치지 않습니다.
 
 ## 2. 권장 구조
 
-아래는 `apps/frontend/src`의 주요 파일입니다. `backtest`는 앱에 공개하는 제품 기능입니다. `run`은 실행 흐름을 맡고 `performance`와 `trades`는 결과를 받아 보여 줍니다. `BacktestPage`가 이들을 연결합니다.
+아래는 `apps/frontend/src`의 주요 파일입니다. `backtest`는 앱에 공개하는 제품 기능입니다. `run`은 계산 흐름을 맡고 `performance`와 `trades`는 결과를 받아 보여 줍니다. `InvestmentResultsPage`가 이들을 연결합니다.
 
 ```text
 src/
@@ -30,14 +30,14 @@ src/
     Header/
   backtest/
     index.ts
-    BacktestPage/
-      BacktestPage.tsx
-      BacktestPage.css
+    InvestmentResultsPage/
+      InvestmentResultsPage.tsx
+      InvestmentResultsPage.css
     run/
       index.ts
       Settings/
       draft.ts
-      useBacktest.ts
+      useInvestmentCalculation.ts
       stream.ts
       RetryButton/
     performance/
@@ -45,7 +45,7 @@ src/
       Chart/
       ChartPanel/
       PerformanceChart/
-      Valuation/
+      InvestmentSummary/
       equity.ts
     trades/
       index.ts
@@ -80,39 +80,36 @@ src/
 | 가져오는 곳 | 가져올 수 있는 코드 | 피할 의존 |
 | --- | --- | --- |
 | `app` | 제품 기능의 공개 진입점과 S3D | 폼 저장소와 내부 컴포넌트 |
-| `BacktestPage` | 하위 모듈의 공개 진입점과 백테스트 공통 타입 | 스트림 파서와 필드별 검증 구현 |
-| `run`, `performance`, `trades`, `guide` | 자기 모듈 내부와 백테스트 공통 코드, S3D | 형제 모듈의 저장소와 훅, 상위 페이지, 앱 |
+| `InvestmentResultsPage` | 하위 모듈의 공개 진입점과 투자 결과 계산에 쓰는 공통 타입 | 스트림 파서와 필드별 검증 구현 |
+| `run`, `performance`, `trades`, `guide` | 자기 모듈 내부와 투자 결과 계산에 쓰는 공통 코드, S3D | 형제 모듈의 저장소와 훅, 상위 페이지, 앱 |
 | S3D | 공통 UI와 디자인 토큰 | 제품 기능과 앱 |
 
 ### Do Not
 
 ```tsx
 // apps/frontend/src/backtest/trades/Trades.tsx
-import { useBacktest } from '@/backtest/run/useBacktest'
+import { useInvestmentCalculation } from '@/backtest/run/useInvestmentCalculation'
 import { useDraftStore } from '@/backtest/run/draft'
 ```
 
-거래 표에서 실행 훅을 다시 호출하면 제출 조건을 관리하는 상태가 별도로 생깁니다. 초안까지 읽으면 실행 후 편집한 값이 직전 결과에 섞일 수 있습니다.
+거래 표에서 계산 요청 훅을 다시 호출하면 제출 조건을 관리하는 상태가 별도로 생깁니다. 초안까지 읽으면 제출 후 편집한 값이 직전 결과에 섞일 수 있습니다.
 
 ### Do
 
 ```tsx
-// 페이지에서 결과가 도착한 뒤 렌더링하는 부분
+// 같은 투자 조건으로 거래 내역과 투자 결과 요약을 조회
 <>
-  <PerformanceChart request={request} result={data} />
-  <div className="results">
-    <Trades fills={data.fills} pending={isFetching} />
-    <Valuation request={request} result={data} pending={isFetching} />
-  </div>
+  <Trades request={request} pending={isFetching} />
+  <InvestmentSummary request={request} pending={isFetching} />
 </>
 ```
 
-실행 훅은 페이지에서 한 번 호출합니다. 설정에는 실행 함수와 진행 여부를, 성과에는 제출 조건과 결과를 전달합니다.
+계산 요청 훅은 페이지에서 한 번 호출합니다. 설정에는 계산 함수와 진행 여부를, 성과에는 제출 조건과 결과를 전달합니다.
 
 [Feature-Sliced Design의 공개 API 지침](https://feature-sliced.design/docs/reference/public-api)을 참고해 외부에서 사용할 이름만 명시적으로 내보냅니다. Steady에서는 다음 기준으로 공개 범위를 정합니다.
 
-- 앱에서 사용하는 `@/backtest`에는 `BacktestPage`와 헤더에 배치할 `Guide`만 공개
-- 페이지에서 사용하는 `@/backtest/run`에는 `Settings`와 `useBacktest`, `RetryButton`만 공개
+- 앱에서 사용하는 `@/backtest`에는 `InvestmentResultsPage`와 헤더에 배치할 `Guide`만 공개
+- 페이지에서 사용하는 `@/backtest/run`에는 `Settings`와 `useInvestmentCalculation`, `InvestmentResultBoundary`, `InstrumentSelect`를 공개
 - 모듈 내부에서는 자기 `index.ts`를 거치지 않고 `@/`에서 시작하는 경로로 구현 파일을 직접 참조
 - 단일 내부 파일에 일괄적으로 `index.ts`를 추가하거나 `export *`로 내부 구현을 전부 공개하는 방식은 지양
 
@@ -126,8 +123,8 @@ import { useDraftStore } from '@/backtest/run/draft'
 | --- | --- |
 | [앱 진입점](/apps/frontend/src/app/main.tsx) | 헤더가 한 번만 보이고 가이드를 닫으면 초점이 돌아옵니다. |
 | [응답 처리](/apps/frontend/src/backtest/run/stream.ts) | 응답 순서가 어긋나면 오류를 알리고 요청 취소 신호를 전송 함수에 전달합니다. |
-| [설정](/apps/frontend/src/backtest/run/Settings/Settings.tsx)과 [실행 훅](/apps/frontend/src/backtest/run/useBacktest.ts) | 입력을 고쳐도 직전 결과와 요청 수가 유지됩니다. |
-| [결과 조합](/apps/frontend/src/backtest/BacktestPage/Results.tsx) | 일부 결과를 받은 뒤에도 차트와 거래 표를 계속 사용할 수 있습니다. |
+| [설정](/apps/frontend/src/backtest/run/Settings/Settings.tsx)과 [계산 요청 훅](/apps/frontend/src/backtest/run/useInvestmentCalculation.ts) | 입력을 고쳐도 직전 결과와 요청 수가 유지됩니다. |
+| [결과 조합](/apps/frontend/src/backtest/InvestmentResultsPage/Results.tsx) | 일부 결과를 받은 뒤에도 차트와 거래 표를 계속 사용할 수 있습니다. |
 | [거래 필터](/apps/frontend/src/backtest/trades/filters.ts)와 [차트 계산](/apps/frontend/src/backtest/performance/equity.ts) | 거래 필터를 바꿔도 차트 값과 요청 수가 유지됩니다. |
 
 ## 5. 새 기능을 추가할 때 검토할 기준

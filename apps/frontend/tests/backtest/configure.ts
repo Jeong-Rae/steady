@@ -4,10 +4,10 @@ import { defaultHeight, mobile, narrowMobile } from '@tests/viewports'
 import type { BacktestApi } from '@tests/backtest/api'
 
 export function configure(page: Page, api: BacktestApi) {
-  const cash = page.getByLabel('초기 투자금')
+  const cash = page.getByLabel('시작 투자금')
   const short = page.getByRole('spinbutton', { name: '단기 이동평균' })
-  const run = page.getByRole('button', { name: '백테스트 실행' })
-  const summary = page.getByRole('region', { name: '평가가치' })
+  const calculate = page.getByRole('button', { name: '투자 결과 계산하기' })
+  const summary = page.getByRole('region', { name: '투자 결과 요약' })
   const start = page.getByLabel('시작일', { exact: true })
   const end = page.getByLabel('종료일', { exact: true })
   const error = page.getByRole('alert')
@@ -19,7 +19,7 @@ export function configure(page: Page, api: BacktestApi) {
       contentType: 'application/problem+json',
       body: JSON.stringify({
         code: 'INSUFFICIENT_WARMUP', action: 'DELAY_START',
-        detail: '장기 이동평균 계산에 필요한 선행 일봉이 부족합니다.',
+        detail: '장기 이동평균을 계산하려면 시작일 전 주가 기록이 더 필요해요.',
         suggestion: '시작일을 늦춰 주세요.',
         warmup: { availableDays, earliestStart },
       }),
@@ -27,7 +27,7 @@ export function configure(page: Page, api: BacktestApi) {
   }
 
   async function expectPanelsWithoutData() {
-    for (const name of ['차트', '거래 내역', '거래 요약', '평가가치']) {
+    for (const name of ['차트', '거래 내역', '거래 요약', '투자 결과 요약']) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
     await expect(summary.locator('dd')).toHaveText(['-', '-', '-', '-'])
@@ -54,7 +54,7 @@ export function configure(page: Page, api: BacktestApi) {
       await group.getByRole('button', { name: '단기 이동평균 하루 늘리기' }).click()
       await expect(short).toHaveValue('20')
       await expect(error).toBeVisible()
-      await expect(run).toBeDisabled()
+      await expect(calculate).toBeDisabled()
       await start.fill('2025-07-01')
       await page.getByRole('button', { name: /^1\s*년$/ }).click()
       await expect(start).toHaveValue('2025-01-01')
@@ -74,12 +74,12 @@ export function configure(page: Page, api: BacktestApi) {
       const selected = header.getByRole('button', { name: '종목 선택 ' + selection })
       await expect(selected).toBeFocused()
       await expect.poll(() => selected.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-      await expect(header).toContainText('실행 전까지 삼성전자 결과를 표시해요.')
+      await expect(header).toContainText('다시 계산하기 전까지 삼성전자 결과를 보여 드려요.')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       expect(api.requests).toEqual([defaults])
     },
 
-    async canRunTenYears({ symbol, name, from, to, finalEquity }: {
+    async canCalculateTenYears({ symbol, name, from, to, finalEquity }: {
       symbol: string; name: string; from: string; to: string; finalEquity: string
     }) {
       const header = page.getByRole('region', { name: '종목 정보' })
@@ -89,10 +89,10 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(page.getByRole('option')).toHaveCount(1)
       await page.getByRole('option', { name }).click()
       await expect(header.getByRole('button', { name: '종목 선택 ' + name })).toBeVisible()
-      await expect(header).toContainText('실행 전까지 삼성전자 결과를 표시해요.')
+      await expect(header).toContainText('다시 계산하기 전까지 삼성전자 결과를 보여 드려요.')
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
-      await page.getByRole('button', { name: 'Max' }).click()
+      await page.getByRole('button', { name: '최대' }).click()
       await expect(start).toHaveValue(from)
       await expect(end).toHaveValue(to)
 
@@ -107,7 +107,7 @@ export function configure(page: Page, api: BacktestApi) {
         series: [tradingDay],
         fills: [{ date: from, side: 'BUY', quantity: 1, price: '29.38' }],
       })
-      await run.click()
+      await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, {
         symbol, strategy: 'BUY_AND_HOLD', start: from, end: to, initialCash: 10_000,
       }])
@@ -115,20 +115,20 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(cash).toHaveValue('10,000')
       await expect(summary).toContainText(Number(finalEquity).toLocaleString('ko-KR') + '달러')
       await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('29.38달러')
-      await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /달러/)
+      await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /달러/)
     },
 
     async hasInvalidPeriods(shortDays: number) {
       await short.fill(String(shortDays))
-      await expect(run).toBeDisabled()
+      await expect(calculate).toBeDisabled()
     },
 
-    async cannotRunWithMovingAveragePeriod(field: string, days: string, message: string) {
+    async cannotCalculateWithMovingAveragePeriod(field: string, days: string, message: string) {
       const period = page.getByRole('spinbutton', { name: field })
       await period.fill(days)
       await expect(period).toHaveAccessibleDescription(message)
       await expect(error).toHaveText(message)
-      await expect(run).toBeDisabled()
+      await expect(calculate).toBeDisabled()
       expect(api.requests).toEqual([defaults])
     },
 
@@ -139,7 +139,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(short).toBeHidden()
       expect(api.requests).toEqual([defaults])
 
-      await run.click()
+      await calculate.click()
       const amount = initialCash.toLocaleString('ko-KR')
       await expect(cash).toHaveValue(amount)
       await expect.poll(() => api.requests).toEqual([defaults, {
@@ -151,7 +151,7 @@ export function configure(page: Page, api: BacktestApi) {
     async hasRunWithCash(amount: number) {
       await short.fill('10')
       await cash.fill(String(amount))
-      await run.click()
+      await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, shortPeriod: 10, initialCash: amount }])
       await expect(summary).toContainText('+' + (Number(result.finalEquity) - amount).toLocaleString('ko-KR') + '원')
     },
@@ -164,14 +164,14 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toHaveLength(2)
     },
 
-    async canRunInDollars(limit: number, expectedWon: number) {
-      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+    async canCalculateInDollars(limit: number, expectedWon: number) {
+      const settings = page.getByRole('complementary', { name: '투자 조건' })
       await settings.getByRole('radio', { name: '달러' }).click()
       await expect(settings).toContainText('최대 10만 달러')
       await cash.fill(String(limit))
       await cash.fill(String(limit + 1))
       await expect(cash).toHaveValue(String(limit))
-      await run.click()
+      await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, initialCash: expectedWon }])
       await expect(cash).toHaveValue(limit.toLocaleString('ko-KR'))
       await expect(summary).toContainText('달러')
@@ -179,9 +179,9 @@ export function configure(page: Page, api: BacktestApi) {
 
     async cannotExceedCashLimit(limit: number) {
       await cash.fill('')
-      await expect(run).toBeDisabled()
+      await expect(calculate).toBeDisabled()
       await cash.fill('1')
-      await expect(run).toBeEnabled()
+      await expect(calculate).toBeEnabled()
       await cash.fill(String(limit + 1))
       await expect(cash).toHaveValue('1')
       await cash.fill(limit.toLocaleString('ko-KR'))
@@ -196,7 +196,7 @@ export function configure(page: Page, api: BacktestApi) {
     }) {
       const respond = api.holdNext()
       await cash.fill(String(submitted))
-      await run.click()
+      await calculate.click()
       await expect(page.getByRole('button', { name: '계산 중…' })).toBeDisabled()
       await expect(cash).toHaveValue(submitted.toLocaleString('ko-KR'))
       await cash.fill(String(draft))
@@ -208,10 +208,10 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults, { ...defaults, initialCash: submitted }])
     },
 
-    async cannotRunForDates(from: string, to: string, message: string, invalidFields: readonly ('start' | 'end')[]) {
+    async cannotCalculateForDates(from: string, to: string, message: string, invalidFields: readonly ('start' | 'end')[]) {
       await setDates(from, to)
       await expect(error).toContainText(message)
-      await expect(run).toBeDisabled()
+      await expect(calculate).toBeDisabled()
       for (const key of ['start', 'end'] as const) {
         const input = key === 'start' ? start : end
         const invalid = invalidFields.includes(key)
@@ -247,7 +247,7 @@ export function configure(page: Page, api: BacktestApi) {
       await calendar.getByRole('button', { name: '확인' }).click()
       await expect(start).toHaveValue(date)
       await expect(end).toHaveValue(date)
-      await run.click()
+      await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: date, end: date }])
     },
 
@@ -272,15 +272,15 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(start).toHaveValue(expected)
       await expect(end).toHaveValue(defaults.end)
       expect(api.requests).toEqual([defaults])
-      await run.click()
+      await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: expected }])
     },
 
-    async canRunForDates(from: string, to: string) {
+    async canCalculateForDates(from: string, to: string) {
       await setDates(from, to)
       await expect(error).toHaveCount(0)
       await expect(start).toHaveAttribute('aria-invalid', 'false')
-      await run.click()
+      await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
@@ -299,13 +299,13 @@ export function configure(page: Page, api: BacktestApi) {
     async hasWarmupFailure({ from, to, earliestStart, dateLabel }: { from: string; to: string; earliestStart: string; dateLabel: string }) {
       await page.setViewportSize(mobile)
       await page.getByRole('button', { name: '조건 변경' }).click()
-      await page.getByRole('button', { name: 'Max', exact: true }).click()
+      await page.getByRole('button', { name: '최대', exact: true }).click()
       replyWarmup(0, earliestStart)
-      await run.click()
+      await calculate.click()
       await expect(error.getByRole('strong')).toHaveText([dateLabel, '매수 후 보유'])
       await expect(error.getByRole('button')).toHaveText(['시작일 수정', '투자 전략 변경'])
       await expect(error).toContainText('시작일을 그대로 두려면 매수 후 보유 전략을 선택해 주세요.')
-      await expect(error).toContainText('시작일 전 일봉은 0개예요. 최소 20개가 필요해요.')
+      await expect(error).toContainText('시작일 전 주가 기록은 0거래일분이에요. 최소 20거래일분이 필요해요.')
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 
@@ -314,7 +314,7 @@ export function configure(page: Page, api: BacktestApi) {
       replyWarmup(availableDays, earliestStart)
       await page.goto('/')
       await expect(error.locator('p')).toHaveText([
-        `시작일 전 일봉은 ${availableDays}개예요. 최소 20개가 필요해요.`,
+        `시작일 전 주가 기록은 ${availableDays}거래일분이에요. 최소 20거래일분이 필요해요.`,
         `20일 이동평균을 유지하려면 ${dateLabel}부터 시작할 수 있어요.`,
         `시작일을 그대로 두려면 장기 이동평균을 ${availableDays}일 이하로 줄여 주세요.`,
       ])
@@ -343,7 +343,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(start).toHaveValue(unchangedStart)
       expect(api.requests).toEqual([defaults])
 
-      await run.click()
+      await calculate.click()
 
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
@@ -358,7 +358,7 @@ export function configure(page: Page, api: BacktestApi) {
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await expect(start).toHaveValue(from)
       await expect(end).toHaveValue(to)
-      await run.click()
+      await calculate.click()
       await expect(error).toBeHidden()
       await expect(summary).toContainText('10,375,000원')
       expect(api.requests.at(-1)).toEqual({
@@ -372,17 +372,17 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(start).toHaveValue(date)
       await expect(end).toHaveValue(unchangedEnd)
       expect(api.requests).toHaveLength(2)
-      await run.click()
+      await calculate.click()
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
       await expect.poll(() => api.requests.at(-1)).toEqual({ ...defaults, start: date, end: unchangedEnd })
     },
 
     async canCorrectCash(amount: number) {
-      await error.getByRole('button', { name: '초기 투자금 수정' }).click()
+      await error.getByRole('button', { name: '시작 투자금 수정' }).click()
       await expect(cash).toBeFocused()
       await cash.fill(String(amount))
-      await run.click()
+      await calculate.click()
       await expect(summary).toContainText('10,375,000원')
       await expect(error).toBeHidden()
       expect(api.requests).toEqual([defaults, { ...defaults, initialCash: amount }])
@@ -406,19 +406,19 @@ export function configure(page: Page, api: BacktestApi) {
       const respond = api.holdNext()
       await page.goto('/')
       const main = page.getByRole('main')
-      await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
+      await expect(page.getByText('투자 결과를 계산하고 있어요.')).toBeVisible()
       await expect(main).toHaveAttribute('aria-busy', 'true')
       await expectPanelsWithoutData()
       await page.getByRole('radio', { name: '주가' }).click()
       respond({ status })
-      await expect(error.getByRole('heading', { name: '백테스트를 완료하지 못했어요.' })).toBeVisible()
+      await expect(error.getByRole('heading', { name: '투자 결과를 받지 못했어요.' })).toBeVisible()
       await page.getByRole('radio', { name: '매도', exact: true }).click()
-      await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('백테스트가 완료되면 거래 내역이 표시돼요.')
+      await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('투자 결과를 받으면 거래 내역을 볼 수 있어요.')
       await expectPanelsWithoutData()
       await page.getByRole('button', { name: '다시 시도' }).click()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
       await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(1)
-      await expect(page.getByRole('region', { name: '거래 요약' })).toContainText('4거래일 중 보합 1일')
+      await expect(page.getByRole('region', { name: '거래 요약' })).toContainText('4거래일 중 변동 없음 1일')
       await expect(summary).toContainText('10,375,000원')
       await expect(main).toHaveAttribute('aria-busy', 'false')
       await expect(error).toBeHidden()

@@ -1,11 +1,11 @@
-import type { Conditions } from '@/backtest/conditions'
-import { actions, type BacktestFailure } from '@/backtest/failure'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import { actions, type InvestmentCalculationFailure } from '@/backtest/failure'
 import { movingAverageWarmup } from '@/backtest/recovery/movingAverage'
 import type { Notice } from '@/backtest/recovery/types'
 
-type Strategy = Conditions['strategy']
+type Strategy = InvestmentConditions['strategy']
 type Policies = {
-  [K in Strategy]: Record<string, (request: Conditions & { strategy: K }, failure: BacktestFailure) => Notice | undefined>
+  [K in Strategy]: Record<string, (request: InvestmentConditions & { strategy: K }, failure: InvestmentCalculationFailure) => Notice | undefined>
 }
 
 const policies: Policies = {
@@ -13,7 +13,7 @@ const policies: Policies = {
   BUY_AND_HOLD: {},
 }
 
-export function recoveryNotice<K extends Strategy>(request: Conditions & { strategy: K }, failure: BacktestFailure): Notice {
+export function recoveryNotice<K extends Strategy>(request: InvestmentConditions & { strategy: K }, failure: InvestmentCalculationFailure): Notice {
   const rules = policies[request.strategy]
   const { code } = failure
   if (code && Object.hasOwn(rules, code)) {
@@ -22,7 +22,7 @@ export function recoveryNotice<K extends Strategy>(request: Conditions & { strat
   }
 
   return {
-    title: '백테스트를 완료하지 못했어요.',
+    title: '투자 결과를 받지 못했어요.',
     reason: failure.message,
     choices: [{ explanation: failure.guidance, command: actions[failure.action] }],
   }

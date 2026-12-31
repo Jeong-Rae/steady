@@ -1,4 +1,4 @@
 export { Settings } from '@/backtest/run/Settings/Settings'
-export { BacktestResult } from '@/backtest/run/BacktestResult'
-export { useBacktest } from '@/backtest/run/useBacktest'
+export { InvestmentResultBoundary } from '@/backtest/run/InvestmentResultBoundary'
+export { useInvestmentCalculation } from '@/backtest/run/useInvestmentCalculation'
 export { InstrumentSelect } from '@/backtest/run/InstrumentSelect/InstrumentSelect'

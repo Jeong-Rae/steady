@@ -1,7 +1,7 @@
 import { Button } from '@/s3d/Button'
 import { Field } from '@/s3d/Field'
 import { Numeral } from '@/s3d/Numeral'
-import type { Conditions } from '@/backtest/conditions'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import type { TradingDates } from '@/backtest/instruments'
 import { inDateRange, useDraftStore } from '@/backtest/run/draft'
 import fieldStyles from '@/backtest/run/field.module.css'
@@ -17,10 +17,10 @@ function periodStart(end: string, months: number, includeEnd = true) {
   return d.toISOString().slice(0, 10)
 }
 
-const presets = [1, 3, 5, 'Max'] as const
+const presets = [1, 3, 5, '최대'] as const
 type Preset = typeof presets[number]
 
-type Dates = Pick<Conditions, 'start' | 'end'>
+type Dates = Pick<InvestmentConditions, 'start' | 'end'>
 type PeriodButtonProps = {
   dates: Dates
   period: Preset
@@ -29,7 +29,7 @@ type PeriodButtonProps = {
 }
 
 function presetDates(end: string, period: Preset, range: TradingDates): Dates | undefined {
-  if (period === 'Max') {
+  if (period === '최대') {
     const start = periodStart(range.lastDate, 120, false)
     return { start: start < range.firstDate ? range.firstDate : start, end: range.lastDate }
   }
@@ -47,7 +47,7 @@ function PeriodButton({ dates, onChange, period, range }: PeriodButtonProps) {
       pressed={preset?.start === dates.start && preset.end === dates.end}
       onClick={() => { if (preset) onChange(preset) }}
     >
-      {period === 'Max' ? period : <span><Numeral>{period}</Numeral>년</span>}
+      {period === '최대' ? period : <span><Numeral>{period}</Numeral>년</span>}
     </Button>
   )
 }

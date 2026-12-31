@@ -17,7 +17,7 @@ async function createInvestor(page: Page) {
     async hasResult(finalEquity = Number(result.finalEquity)) {
       api.replyNext({ ...result, finalEquity: String(finalEquity) })
       await page.goto('/')
-      await expect(page.getByRole('region', { name: '평가가치' })).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
+      await expect(page.getByRole('region', { name: '투자 결과 요약' })).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
     },
     async hasSplitPrices() {
       api.replyNext({

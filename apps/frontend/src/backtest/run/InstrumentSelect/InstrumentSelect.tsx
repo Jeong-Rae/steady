@@ -37,7 +37,7 @@ export function InstrumentSelect({ instruments, submitted, resultName }: Instrum
         />
       </h2>
       {symbol !== submitted && (
-        <Text as="div" size="xs" weight="medium">실행 전까지 {resultName} 결과를 표시해요.</Text>
+        <Text as="div" size="xs" weight="medium">다시 계산하기 전까지 {resultName} 결과를 보여 드려요.</Text>
       )}
     </>
   )

@@ -1,11 +1,11 @@
 import Decimal from 'decimal.js'
-import type { Point, Result } from '@/backtest/result'
+import type { Point, InvestmentResult } from '@/backtest/result'
 
 export function dailyProfit(series: Point[], index: number, initial: number) {
   return new Decimal(series[index].equity).minus(series[index - 1]?.equity ?? initial)
 }
 
-export function closingShares({ series, fills }: Result) {
+export function closingShares({ series, fills }: InvestmentResult) {
   let shares = 0
   let next = 0
   return series.map(({ candle }) => {

@@ -2,7 +2,7 @@ export type Fill = { date: string; side: 'BUY' | 'SELL'; price: string; quantity
 export type Point = { candle: { date: string; open: string; high: string; low: string; close: string; sharesPerOldShare?: number }; equity: string }
 export type Currency = 'KRW' | 'USD'
 
-export type Result = {
+export type InvestmentResult = {
   currency: Currency
   finalEquity: string
   cumulativeReturn: number

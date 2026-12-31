@@ -48,7 +48,7 @@ export function navigate(page: Page, api: BacktestApi) {
       const guide = page.getByRole('button', { name: '이용 가이드' })
       await guide.click()
       const content = dialog.getByRole('region', { name: '가이드 본문' })
-      await expect(content).toContainText('레인지바')
+      await expect(content).toContainText('하루 변화')
       await content.press('End')
       await expect(content.getByText(/과거 수익률/)).toBeInViewport({ ratio: 0.99 })
       await expect(dialog.getByRole('button', { name: '닫기' })).toBeInViewport({ ratio: 0.99 })
@@ -133,11 +133,11 @@ export function navigate(page: Page, api: BacktestApi) {
     async canChangeConditions() {
       const periods = page.getByRole('group', { name: '투자 기간' })
       const buttons = periods.getByRole('button')
-      await expect(buttons).toHaveText([/^1\s*년$/, /^3\s*년$/, /^5\s*년$/, 'Max'])
+      await expect(buttons).toHaveText([/^1\s*년$/, /^3\s*년$/, /^5\s*년$/, '최대'])
       await periods.getByRole('button', { name: /^3\s*년$/ }).click()
       await expect(page.getByLabel('시작일', { exact: true })).toHaveValue('2023-01-01')
       await expectFitsScreen(page)
-      await page.getByRole('button', { name: '백테스트 실행' }).click()
+      await page.getByRole('button', { name: '투자 결과 계산하기' }).click()
       await expect.poll(() => api.requests.at(-1)?.start).toBe('2023-01-01')
       await expectFitsScreen(page)
     },

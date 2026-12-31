@@ -120,7 +120,7 @@ export function TradingDaySlider({
     if (!stock) {
       series.createPriceLine({
         price: initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
-        lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
+        lineWidth: 1, axisLabelVisible: false, title: '시작 투자금',
       })
     }
     chart.timeScale().fitContent()
@@ -156,7 +156,7 @@ export function TradingDaySlider({
       tabIndex={0}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 차트의 거래일을 방향키로 선택합니다.
       role="slider"
-      aria-label={stock ? '종가 추이' : '자산 추이'}
+      aria-label={stock ? '종가 추이' : '자산 변화'}
       aria-valuemin={0}
       aria-valuemax={last}
       aria-valuenow={index}

@@ -2,7 +2,7 @@ import Decimal from 'decimal.js'
 import { closingShares, dailyProfit } from '@/backtest/daily'
 import { countBy, mean, partition, sumBy } from 'es-toolkit'
 import { max, min } from 'es-toolkit/compat'
-import type { Fill, Point, Result } from '@/backtest/result'
+import type { Fill, Point, InvestmentResult } from '@/backtest/result'
 
 function outcomes(profits: Decimal[], direction: 1 | -1) {
   const matches = (value: Decimal) => value.comparedTo(0) === direction
@@ -54,7 +54,7 @@ function drawdown(series: Point[], initial: number) {
   return { ...drop, peak: target.toNumber(), end, days: (end < 0 ? series.length - 1 : end) - low }
 }
 
-function holdings(result: Result) {
+function holdings(result: InvestmentResult) {
   let days = 0
   let ongoing = 0
   const periods: number[] = []
@@ -86,7 +86,7 @@ function prices(fills: Fill[]) {
   }
 }
 
-export function summarizeTrades(result: Result, initial: number) {
+export function summarizeTrades(result: InvestmentResult, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
   const [buys, sells] = partition(fills, fill => fill.side === 'BUY')

@@ -1,11 +1,11 @@
 import { DatePicker } from '@/s3d/DatePicker'
 import { Field } from '@/s3d/Field'
 import type { TradingDates } from '@/backtest/instruments'
-import type { Conditions } from '@/backtest/conditions'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import { type dateRangeError, inDateRange, useDraftStore } from '@/backtest/run/draft'
 
 type PeriodProps = {
-  dates: Pick<Conditions, 'start' | 'end'>
+  dates: Pick<InvestmentConditions, 'start' | 'end'>
   range: TradingDates
   error: ReturnType<typeof dateRangeError>
 }

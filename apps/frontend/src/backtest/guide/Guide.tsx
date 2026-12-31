@@ -29,7 +29,7 @@ export function Guide() {
 type GuideDialogProps = { controller: ComponentProps<OverlayControllerComponent>; trigger: HTMLButtonElement }
 
 function GuideDialog({ controller, trigger }: GuideDialogProps) {
-  const title = '백테스트 이용 가이드'
+  const title = '과거 투자 결과 보는 법'
   if (useBottomSheetLayout()) {
     return (
       <BottomSheet

@@ -1,13 +1,13 @@
-import { BacktestError } from '@/backtest/BacktestPage/BacktestError'
-import styles from '@/backtest/BacktestPage/Results.module.css'
+import { InvestmentCalculationError } from '@/backtest/InvestmentResultsPage/InvestmentCalculationError'
+import styles from '@/backtest/InvestmentResultsPage/Results.module.css'
 import type { EditSettings } from '@/backtest/recovery/types'
-import { PerformanceChart, Valuation } from '@/backtest/performance'
+import { PerformanceChart, InvestmentSummary } from '@/backtest/performance'
 import { Trades, TradeSummary } from '@/backtest/trades'
-import type { Conditions } from '@/backtest/conditions'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import type { Instrument } from '@/backtest/instruments'
 
 type ResultsProps = {
-  request: Conditions
+  request: InvestmentConditions
   instruments: Instrument[]
   pending: boolean
   onRetry: () => void
@@ -17,12 +17,12 @@ type ResultsProps = {
 export function Results({ request, instruments, pending, onRetry, onEdit }: ResultsProps) {
   return (
     <>
-      <Valuation className={styles.valuation} request={request} pending={pending} />
+      <InvestmentSummary className={styles.valuation} request={request} pending={pending} />
       <PerformanceChart
         request={request}
         instruments={instruments}
         pending={pending}
-        errorFallback={error => <BacktestError request={request} error={error} onRetry={onRetry} onEdit={onEdit} />}
+        errorFallback={error => <InvestmentCalculationError request={request} error={error} onRetry={onRetry} onEdit={onEdit} />}
       />
       <TradeSummary className={styles['trade-summary']} request={request} pending={pending} />
       <Trades request={request} pending={pending} />

@@ -25,8 +25,8 @@ export function layout(page: Page) {
   return {
     async canSeeSettingsLayout(width: number) {
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
-      const heading = settings.getByRole('heading', { name: '백테스트 설정' })
+      const settings = page.getByRole('complementary', { name: '투자 조건' })
+      const heading = settings.getByRole('heading', { name: '투자 조건' })
       const reset = settings.getByRole('button', { name: '설정 초기화' })
       const collapse = settings.getByRole('button', { name: '접기' })
       await expectOneRow(width <= widths.tabletMax ? [heading, reset, collapse] : [heading, reset])
@@ -66,7 +66,7 @@ export function layout(page: Page) {
       await page.setViewportSize({ width, height })
       const main = page.getByRole('main')
       const chart = page.getByRole('region', { name: '차트', exact: true })
-      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      const settings = page.getByRole('complementary', { name: '투자 조건' })
       await expect(chart).toBeVisible()
       await expectFitsScreen(page)
       await expect(main).toBeInViewport({ ratio: 1 })
