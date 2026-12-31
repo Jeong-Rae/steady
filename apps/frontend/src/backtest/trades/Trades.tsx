@@ -1,3 +1,4 @@
+import { Asset } from '~/Asset'
 import { useState } from 'react'
 import type { Conditions } from '../conditions'
 import { BacktestResult } from '../run'
@@ -47,13 +48,7 @@ function EmptyTrades({ title }: { title: string }) {
   return (
     <div className={styles.empty}>
       <ResultSection
-        figure={
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <rect x="7" y="7" width="29" height="36" rx="5" fill="currentColor" opacity=".1" transform="rotate(-9 21 25)" />
-            <rect x="12" y="4" width="29" height="36" rx="5" fill="currentColor" opacity=".15" />
-            <path d="M19 14h15M19 21h15M19 28h8" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".5" />
-          </svg>
-        }
+        figure={<Asset name="documents" size={48} />}
         title={title}
       />
     </div>

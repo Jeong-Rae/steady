@@ -1,4 +1,5 @@
-.trigger {
+button.trigger {
+  padding: 0;
   align-self: stretch;
   margin-right: calc(-1 * var(--space-m));
   display: grid;
@@ -24,7 +25,6 @@
   height: var(--row-height);
 }
 .navigation > button {
-  font-size: var(--font-xl);
   padding: 0;
   color: inherit;
 }
@@ -164,7 +164,6 @@
 
   .navigation > button {
     min-height: var(--row-height);
-    font-size: 21px;
   }
   .navigation .month {
     font-size: var(--font-s);

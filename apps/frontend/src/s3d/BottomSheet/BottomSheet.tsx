@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import type { OverlayControllerComponent } from 'overlay-kit'
 import { useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
 import { useVisualViewport } from 'react-simplikit'
-import { Button } from '../Button'
+import { IconButton } from '../IconButton'
 import { portalContainer } from '../portalContainer'
 import styles from './BottomSheet.module.css'
 
@@ -68,11 +68,7 @@ export function BottomSheet({ controller, trigger, title, children, footer, init
             />
             <Dialog.Title className={styles.title}>{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <Button aria-label="닫기" className={styles.close}>
-                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M6 18L18 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              </Button>
+              <IconButton icon="close" iconSize={22} aria-label="닫기" className={styles.close} />
             </Dialog.Close>
           </div>
           <div className={styles.body}>{children}</div>

@@ -1,3 +1,4 @@
+import { Icon } from '../Icon'
 import { HelpBubble } from '../HelpBubble'
 import { portalContainer } from '../portalContainer'
 import { overlay } from 'overlay-kit'
@@ -121,14 +122,11 @@ export function Select<T extends string>({
                 {icons?.[key]}
                 <R.ItemText>{options[key]}</R.ItemText>
                 <R.ItemIndicator className={styles.check}>
-                  <span aria-hidden="true">✓</span>
+                  <Icon name="check" size={14} />
                 </R.ItemIndicator>
                 {descriptions && (
                   <span data-help="" aria-hidden="true" className={styles.help}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-                      <circle cx="8" cy="8" r="6.8" strokeWidth="1.4" />
-                      <path d="M6 6a2 2 0 1 1 3 1.7Q8 8.2 8 9M8 11.3v.1" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
+                    <Icon name="help" size={16} />
                   </span>
                 )}
               </R.Item>

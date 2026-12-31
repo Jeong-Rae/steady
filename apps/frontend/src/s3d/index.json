@@ -1,5 +1,16 @@
 [
   {
+    "name": "Asset",
+    "layer": "Primitive",
+    "path": "s3d/Asset",
+    "keywords": [
+      "에셋",
+      "오류",
+      "문서"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Avatar",
     "layer": "Primitive",
     "path": "s3d/Avatar",
@@ -92,6 +103,26 @@
     "keywords": [
       "도움말",
       "말풍선"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "Icon",
+    "layer": "Primitive",
+    "path": "s3d/Icon",
+    "keywords": [
+      "아이콘",
+      "기호"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "IconButton",
+    "layer": "Composition",
+    "path": "s3d/IconButton",
+    "keywords": [
+      "아이콘 버튼",
+      "닫기"
     ],
     "priority": "medium"
   },

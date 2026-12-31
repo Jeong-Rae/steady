@@ -1,3 +1,4 @@
+import { IconButton } from '../IconButton'
 import { BottomActions } from '../BottomActions'
 import { Input } from '../Input'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -39,9 +40,9 @@ export function DatePicker(props: DatePickerProps) {
       value={value}
       onChange={event => onChange(event.target.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'))}
       right={
-        <button
+        <IconButton
+          icon="calendar"
           className={styles.trigger}
-          type="button"
           aria-label={label + ' 달력 열기'}
           aria-haspopup="dialog"
           aria-expanded={expanded}
@@ -51,12 +52,7 @@ export function DatePicker(props: DatePickerProps) {
               <Calendar {...props} trigger={currentTarget} controller={controller} />
             ), { overlayId })
           }}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M8 3v4m8-4v4M3 10h18M8 15h2" />
-          </svg>
-        </button>
+        />
       }
     />
   )
@@ -131,12 +127,18 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
         <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
           {year}년 {month}월
         </button>
-        <Button aria-label="이전 달" disabled={dateAt(year, month, 1) <= min} onClick={() => showMonth(year, month - 1)}>
-          ‹
-        </Button>
-        <Button aria-label="다음 달" disabled={dateAt(year, month, lastDay) >= max} onClick={() => showMonth(year, month + 1)}>
-          ›
-        </Button>
+        <IconButton
+          icon="chevronLeft"
+          aria-label="이전 달"
+          disabled={dateAt(year, month, 1) <= min}
+          onClick={() => showMonth(year, month - 1)}
+        />
+        <IconButton
+          icon="chevronRight"
+          aria-label="다음 달"
+          disabled={dateAt(year, month, lastDay) >= max}
+          onClick={() => showMonth(year, month + 1)}
+        />
       </div>
       {showWheels ? (
         <div className={styles.wheels}>
