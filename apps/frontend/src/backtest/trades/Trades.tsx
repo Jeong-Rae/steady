@@ -1,3 +1,4 @@
+import emptyDocuments from '@/assets/status/empty-documents.svg'
 import { Asset } from '~/Asset'
 import { useState } from 'react'
 import type { Conditions } from '../conditions'
@@ -48,7 +49,7 @@ function EmptyTrades({ title }: { title: string }) {
   return (
     <div className={styles.empty}>
       <ResultSection
-        figure={<Asset name="documents" size={48} />}
+        figure={<Asset src={emptyDocuments} size={48} />}
         title={title}
       />
     </div>

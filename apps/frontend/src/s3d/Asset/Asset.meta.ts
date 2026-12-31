@@ -10,7 +10,7 @@ export default {
     path: 's3d/Asset',
   },
   props: {
-    name: { description: '표시할 그림 이름' },
+    src: { description: '현재 글자색으로 표시할 단색 SVG의 URL' },
     size: { description: '한 변의 길이(px)' },
   },
   variants: { axes: {}, purpose: {} },

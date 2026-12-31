@@ -13,8 +13,11 @@
   letter-spacing: -0.04em;
   gap: 7px;
 }
-.brand svg {
-  color: var(--s3d-comp-header-logo-fg);
+.logo {
+  width: 34px;
+  height: 32px;
+  mask: center / contain no-repeat;
+  background-color: var(--s3d-comp-header-logo-fg);
 }
 @media (max-width: 640px) {
   .content {
@@ -25,7 +28,7 @@
     font-size: 22px;
     gap: var(--space-xs);
   }
-  .brand svg {
+  .logo {
     width: 23px;
   }
 }

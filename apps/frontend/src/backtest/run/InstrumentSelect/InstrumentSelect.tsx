@@ -1,3 +1,7 @@
+import samsungLogo from '@/assets/logos/instruments/005930.svg'
+import appleLogo from '@/assets/logos/instruments/AAPL.svg'
+import qqqLogo from '@/assets/logos/instruments/QQQ.svg'
+import spyLogo from '@/assets/logos/instruments/SPY.svg'
 import { useStore } from 'zustand'
 import { Avatar } from '~/Avatar'
 import { SearchSelect } from '~/SearchSelect'
@@ -7,15 +11,20 @@ import type { Instrument } from '../../instruments'
 import { draftForInstrument, useDraftStore } from '../draft'
 import styles from './InstrumentSelect.module.css'
 
-const logos = new Set(['005930', 'AAPL', 'QQQ', 'SPY'])
+const logos = new Map([
+  ['005930', { src: samsungLogo, className: styles.samsung }],
+  ['AAPL', { src: appleLogo }],
+  ['QQQ', { src: qqqLogo }],
+  ['SPY', { src: spyLogo }],
+])
 
 function InstrumentName({ symbol, name }: Instrument) {
+  const logo = logos.get(symbol)
+
   return (
     <>
       <Avatar>
-        {logos.has(symbol)
-          ? <img className={styles.logo} src={'/instruments/' + symbol + '.svg'} alt="" />
-          : name[0]}
+        {logo ? <img {...logo} alt="" /> : name[0]}
       </Avatar>
       <span className={styles.identity}>
         <span>{name}</span>
