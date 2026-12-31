@@ -1,59 +1,89 @@
 .list {
+  --selection-shadow: 0 2px 4px var(--s3d-comp-segmentedcontrol-shadow-bg);
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
   position: relative;
+  min-width: 0;
   background: var(--s3d-comp-segmentedcontrol-bg);
   padding: 2px;
   border-radius: var(--radius-m);
   box-shadow: inset 0 0 0 0.75px var(--s3d-comp-segmentedcontrol-stroke);
 }
-.list [role='tab'] {
-  position: relative;
-  padding: 0 var(--space-m);
-  height: var(--height-xs);
-  border-radius: var(--radius-xs);
+.small {
+  --item-height: var(--height-xs);
+  --item-padding: var(--space-s);
   font-size: var(--font-s);
-  line-height: var(--leading-s);
-  font-weight: 600;
-  color: var(--s3d-comp-segmentedcontrol-fg);
-  transition: color 200ms;
 }
-.list [role='tab']:enabled:not([data-state='active']):hover {
+.large {
+  --item-height: var(--height-m);
+  --item-padding: var(--space-m);
+  font-size: var(--font-m);
+}
+.fixed {
+  grid-template-rows: auto;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.fluid {
+  grid-auto-columns: max-content;
+  justify-content: start;
+  overflow-x: auto;
+  scroll-padding-inline: 2px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.list > [role='radio'] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--item-height);
+  min-width: var(--item-height);
+  padding: 0 var(--item-padding);
+  border-radius: var(--radius-xs);
+  font-size: inherit;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--s3d-comp-segmentedcontrol-fg);
+}
+.list > [role='radio']:focus-visible {
+  color: var(--s3d-comp-segmentedcontrol-fg-focus);
+  text-decoration: none;
+}
+.list > [role='radio']:enabled:not([aria-checked='true']):hover {
   background: var(--s3d-comp-segmentedcontrol-bg-hover);
 }
-.list [data-state='active'] {
+.list > [aria-checked='true'] {
   color: var(--s3d-comp-segmentedcontrol-fg-selected);
   background: var(--s3d-comp-segmentedcontrol-bg-selected);
-  box-shadow: 0 0 0 0.75px var(--s3d-comp-segmentedcontrol-stroke), 0 2px 4px var(--s3d-comp-segmentedcontrol-shadow-bg);
+  box-shadow: var(--selection-shadow);
 }
-/* 두 탭은 같은 선택 표시를 옮긴다. 다른 개수에서는 활성 탭에 직접 표시한다. */
-.list:has(> :nth-child(2):last-child) {
+
+/* 폼에서 라디오 사이에 추가되는 숨은 input을 제외하고 버튼만 셉니다. */
+.fixed:has(> button:is(:nth-of-type(2), :nth-of-type(3)):last-of-type) {
   &::before {
     content: '';
-    background: var(--s3d-comp-segmentedcontrol-bg-selected);
-    box-shadow: 0 0 0 0.75px var(--s3d-comp-segmentedcontrol-stroke), 0 2px 4px var(--s3d-comp-segmentedcontrol-shadow-bg);
     position: absolute;
-    inset: 2px 50% 2px 2px;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: 0;
     border-radius: var(--radius-xs);
-    transition: transform 200ms ease-out;
+    background: var(--s3d-comp-segmentedcontrol-bg-selected);
+    box-shadow: var(--selection-shadow);
   }
-  &:has(> :last-child[data-state='active'])::before {
+  &:has(> button:nth-of-type(2)[aria-checked='true'])::before {
     transform: translateX(100%);
   }
-  & [data-state='active'] {
+  &:has(> button:nth-of-type(3)[aria-checked='true'])::before {
+    transform: translateX(200%);
+  }
+  & > [aria-checked='true'] {
     background: transparent;
     box-shadow: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .list [role='tab'],
-  .list:has(> :nth-child(2):last-child)::before {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .list > [role='radio'] {
+    transition: color 200ms;
   }
-}
-@media (max-width: 640px) {
-  .list [role='tab'] {
-    padding: 0 9px;
+  .fixed::before {
+    transition: transform 200ms ease-out;
   }
 }

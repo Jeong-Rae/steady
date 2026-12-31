@@ -15,16 +15,16 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     await expect(items).toContainText('거래금액')
   }
 
-  const select = (name: string) => page.getByRole('tab', { name, exact: true }).click()
+  const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
     async canDisplayDollars(rate: string, equity: string, price: string, total: string) {
-      const currency = page.getByRole('tablist', { name: '표시 통화' })
+      const currency = page.getByRole('radiogroup', { name: '표시 통화' })
       const input = page.getByLabel('달러당 원화 환율')
       const valuation = page.getByRole('region', { name: '평가가치' })
 
 
-      await currency.getByRole('tab', { name: '달러' }).click()
+      await currency.getByRole('radio', { name: '달러' }).click()
       await expect(valuation).toContainText('10,375달러')
       await expect(page.getByLabel('초기 투자금')).toHaveValue('10,000')
       await input.fill('0')
@@ -47,7 +47,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(summary).toContainText('평균 매수가 ' + price)
 
 
-      await currency.getByRole('tab', { name: '원', exact: true }).click()
+      await currency.getByRole('radio', { name: '원', exact: true }).click()
 
 
       await expect(valuation).toContainText('10,375,000원')
@@ -80,7 +80,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
 
       await expect(summary.getByRole('alert')).toBeHidden()
       await expect(summary).toContainText(expectedSummary)
-      await expect(trades.getByRole('tab', { name: side, selected: true })).toBeVisible()
+      await expect(trades.getByRole('radio', { name: side, checked: true })).toBeVisible()
       expect(api.requests).toEqual([defaults])
     },
 
@@ -92,12 +92,14 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect.poll(() => api.requests).toEqual([defaults])
       await select(side)
 
-      const panel = page.getByRole('tabpanel', { name: side })
+      await expect(trades.getByRole('radio', { name: side })).toBeChecked()
       await expect(summary.getByRole('heading', { level: 3 })).toHaveText(headings)
-      await expect(panel).toBeEmpty()
+      await expect(items).toHaveCount(0)
+      await expect(trades.getByText(/거래가 없어요|백테스트가 완료되면/)).toHaveCount(0)
 
       respond({ json: result })
       await expectTrade(side, details)
+      await expect(trades.getByRole('radio', { name: side })).toBeChecked()
       await expect(summary.getByRole('heading', { level: 3 })).toHaveText([
         dailyProfit, ...headings.slice(1),
       ])
@@ -122,7 +124,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(trades.getByRole('list')).toBeVisible()
       await expect(trades.getByRole('region', { name: '거래 요약' })).toHaveCount(0)
       await expect(items.getByTitle(side)).toBeInViewport()
-      await expect(page.getByRole('tab', { name: side })).toHaveAttribute('aria-selected', 'true')
+      await expect(page.getByRole('radio', { name: side })).toBeChecked()
       for (const text of expected) await expect(summary).toContainText(text)
     },
 

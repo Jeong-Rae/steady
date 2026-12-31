@@ -10,7 +10,7 @@ test('평가 방식을 바꿔도 재요청 없이 선택한 거래일과 손익�
   }
 })
 
-test('확대 화면에서 선택한 주가 탭과 기존 자산 차트의 거래일을 유지한다', async ({ investor }) => {
+test('확대 화면에서 선택한 주가와 기존 자산 차트의 거래일을 유지한다', async ({ investor }) => {
   await investor.hasResult()
   await investor.hasFirstDayInCandle()
 

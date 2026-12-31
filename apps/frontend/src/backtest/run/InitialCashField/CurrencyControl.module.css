@@ -4,10 +4,3 @@
   gap: var(--space-s);
   align-items: center;
 }
-.control [role='tablist'] [role='tab'] {
-  display: grid;
-  place-items: center;
-  width: var(--height-xs);
-  padding: 0;
-  line-height: 1;
-}

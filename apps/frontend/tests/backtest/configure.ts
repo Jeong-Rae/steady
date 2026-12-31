@@ -32,7 +32,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
     await expect(summary.locator('dd')).toHaveText(['-', '-', '-', '-'])
-    await expect(page.getByRole('tablist', { name: '거래 구분' })).toBeVisible()
+    await expect(page.getByRole('radiogroup', { name: '거래 구분' })).toBeVisible()
   }
 
   async function setDates(from: string, to: string) {
@@ -148,7 +148,7 @@ export function configure(page: Page, api: BacktestApi) {
 
     async canRunInDollars(limit: number, expectedWon: number) {
       const settings = page.getByRole('complementary', { name: '백테스트 설정' })
-      await settings.getByRole('tab', { name: '달러' }).click()
+      await settings.getByRole('radio', { name: '달러' }).click()
       await expect(settings).toContainText('최대 10만 달러')
       await cash.fill(String(limit))
       await cash.fill(String(limit + 1))
@@ -375,15 +375,15 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
       await expect(main).toHaveAttribute('aria-busy', 'true')
       await expectPanelsWithoutData()
-      await page.getByRole('tab', { name: '주가' }).click()
+      await page.getByRole('radio', { name: '주가' }).click()
       respond({ status })
       await expect(error.getByRole('heading', { name: '백테스트를 완료하지 못했어요.' })).toBeVisible()
-      await page.getByRole('tab', { name: '매도', exact: true }).click()
-      await expect(page.getByRole('tabpanel', { name: '매도', exact: true })).toContainText('백테스트가 완료되면 거래 내역이 표시돼요.')
+      await page.getByRole('radio', { name: '매도', exact: true }).click()
+      await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('백테스트가 완료되면 거래 내역이 표시돼요.')
       await expectPanelsWithoutData()
       await page.getByRole('button', { name: '다시 시도' }).click()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
-      await expect(page.getByRole('tabpanel', { name: '매도', exact: true }).getByRole('listitem')).toHaveCount(1)
+      await expect(page.getByRole('region', { name: '거래 내역' }).getByRole('listitem')).toHaveCount(1)
       await expect(page.getByRole('region', { name: '거래 요약' })).toContainText('4거래일 중 보합 1일')
       await expect(summary).toContainText('10,375,000원')
       await expect(main).toHaveAttribute('aria-busy', 'false')

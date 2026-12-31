@@ -24,11 +24,11 @@ export function navigate(page: Page) {
     async canSeeCenteredCurrencySymbols(width: number) {
       await page.setViewportSize({ width, height: 720 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
-      const tabs = page.getByRole('tablist', { name: '표시 통화' }).getByRole('tab')
-      await expect(tabs).toHaveText(['₩', '$'])
+      const options = page.getByRole('radiogroup', { name: '표시 통화' }).getByRole('radio')
+      await expect(options).toHaveText(['₩', '$'])
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      for (const tab of await tabs.all()) {
-        const offset = await tab.evaluate(button => {
+      for (const option of await options.all()) {
+        const offset = await option.evaluate(button => {
           const range = document.createRange()
           range.selectNodeContents(button)
           const symbol = range.getBoundingClientRect()

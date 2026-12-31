@@ -10,7 +10,7 @@ import { Numeral } from '~/Numeral'
 import { Text } from '~/Text'
 import styles from './PerformanceChart.module.css'
 import { chartRanges } from '../equity'
-import { ChartTabs } from '../ChartTabs'
+import { ChartPanel } from '../ChartPanel'
 import { strategies, type Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
 import { dateText } from '../../format'
@@ -63,7 +63,7 @@ export function PerformanceChart({ request, instrument, resultCurrency, pending,
         </div>
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
-      <ChartTabs
+      <ChartPanel
         instrumentName={name}
         request={request}
         pending={pending}

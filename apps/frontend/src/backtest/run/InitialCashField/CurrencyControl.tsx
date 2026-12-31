@@ -14,14 +14,12 @@ export function CurrencyControl({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SegmentedControl className={styles.control} value={currency} onChange={changeCurrency}>
-      <SegmentedControl.List aria-label="표시 통화">
+    <div className={styles.control}>
+      <SegmentedControl aria-label="표시 통화" value={currency} onChange={changeCurrency}>
         <SegmentedControl.Item value="KRW" aria-label="원">₩</SegmentedControl.Item>
         <SegmentedControl.Item value="USD" aria-label="달러">$</SegmentedControl.Item>
-      </SegmentedControl.List>
-      <SegmentedControl.Content value={currency} tabIndex={-1}>
-        {children}
-      </SegmentedControl.Content>
-    </SegmentedControl>
+      </SegmentedControl>
+      {children}
+    </div>
   )
 }
