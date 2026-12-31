@@ -9,6 +9,12 @@ test('좁은 화면에서 가이드 끝까지 읽어도 닫기 버튼이 보이�
   await investor.canReadGuide()
 })
 
+test('좁은 화면에서 가이드 하단의 확인을 누르면 가이드가 닫히고 초점이 돌아온다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canConfirmGuide()
+})
+
 test('좁은 화면에서 차트를 확대하고 닫아도 가로로 넘치지 않는다', async ({ investor }) => {
   await investor.hasResult()
 
