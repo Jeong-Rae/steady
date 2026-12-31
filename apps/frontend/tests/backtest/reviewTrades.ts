@@ -39,7 +39,6 @@ export function reviewTrades(page: Page, api: BacktestApi) {
 
 
       await expect(page.getByLabel('초기 투자금')).toHaveValue('8,000')
-      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('8,000달러')
       await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /달러/)
       await expect(valuation).toContainText(equity)
       await expect(trades).toContainText(price)

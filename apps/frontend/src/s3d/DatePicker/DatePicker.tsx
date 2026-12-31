@@ -80,10 +80,10 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
   const { refs, floatingStyles } = useFloating({
     elements: { reference: trigger },
     strategy: 'fixed',
-    placement: 'bottom-end',
+    placement: 'right',
     middleware: [
       offset(8),
-      flip({ fallbackPlacements: ['top-end', 'right', 'left'], padding: 8 }),
+      flip({ fallbackPlacements: ['top-end', 'bottom-end', 'left'], padding: 8 }),
       shift({ padding: 8, crossAxis: true }),
     ],
     whileElementsMounted: autoUpdate,

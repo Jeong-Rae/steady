@@ -1,5 +1,4 @@
 import { BottomActions } from '~/BottomActions'
-import { InstrumentField } from '../InstrumentField'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, type SubmitEvent, type Ref } from 'react'
@@ -77,7 +76,6 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
     >
       <form ref={form} id={formId} onSubmit={submit}>
         <div className={styles.fields}>
-          <InstrumentField instruments={instruments} instrument={instrument} symbol={symbol} />
           <StrategyFields />
           <PeriodField range={instrument} />
           {instrument && <InitialCashField currency={instrument.currency} />}

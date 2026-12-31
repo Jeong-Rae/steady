@@ -7,26 +7,23 @@ import type { Choice, EditSettings } from '../recovery/types'
 import { PerformanceChart, Valuation } from '../performance'
 import { Trades, TradeSummary } from '../trades'
 import type { Conditions } from '../conditions'
-import type { Currency } from '../result'
 import type { Instrument } from '../instruments'
 
 type ResultsProps = {
   request: Conditions
-  instrument: Instrument | undefined
+  instruments: Instrument[]
   pending: boolean
   onRetry: () => void
   onEdit: EditSettings
-  resultCurrency: Currency | undefined
 }
 
-export function Results({ request, instrument, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
+export function Results({ request, instruments, pending, onRetry, onEdit }: ResultsProps) {
   return (
     <>
       <Valuation className={styles.valuation} request={request} pending={pending} />
       <PerformanceChart
         request={request}
-        instrument={instrument}
-        resultCurrency={resultCurrency}
+        instruments={instruments}
         pending={pending}
         errorFallback={error => <BacktestError request={request} error={error} onRetry={onRetry} onEdit={onEdit} />}
       />
