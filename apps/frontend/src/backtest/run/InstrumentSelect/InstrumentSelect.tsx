@@ -17,8 +17,10 @@ function InstrumentName({ symbol, name }: Instrument) {
           ? <img className={styles.logo} src={'/instruments/' + symbol + '.svg'} alt="" />
           : name[0]}
       </Avatar>
-      <span>{name}</span>
-      {name !== symbol && <Text as="small" size="xs" weight="medium"><Numeral>{symbol}</Numeral></Text>}
+      <span className={styles.identity}>
+        <span>{name}</span>
+        {name !== symbol && <Text as="small" size="xs" weight="medium"><Numeral>{symbol}</Numeral></Text>}
+      </span>
     </>
   )
 }
