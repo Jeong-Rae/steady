@@ -1,0 +1,100 @@
+import { expect, type Locator, type Page } from '@playwright/test'
+import { type Viewport, widths } from '../viewports'
+
+export async function expectFitsScreen(page: Page) {
+  await expect.poll(() => page.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth,
+  )).toBe(true)
+}
+
+async function expectOneRow(items: Locator[]) {
+  const boxes = await Promise.all(items.map(async item => {
+    await expect(item).toBeVisible()
+    return (await item.boundingBox())!
+  }))
+  const first = boxes[0]
+  for (const [index, box] of boxes.entries()) {
+    if (index === 0) continue
+    const previous = boxes[index - 1]
+    expect(box.x, items[index].toString()).toBeGreaterThanOrEqual(previous.x + previous.width)
+    expect(box.y + box.height / 2, items[index].toString()).toBeCloseTo(first.y + first.height / 2, 0)
+  }
+}
+
+export function layout(page: Page) {
+  return {
+    async canSeeSettingsLayout(width: number) {
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      const heading = settings.getByRole('heading', { name: '백테스트 설정' })
+      const reset = settings.getByRole('button', { name: '설정 초기화' })
+      const collapse = settings.getByRole('button', { name: '접기' })
+      await expectOneRow(width <= widths.tabletMax ? [heading, reset, collapse] : [heading, reset])
+
+      const buttons = settings.getByRole('group', { name: '투자 기간' }).getByRole('button')
+      await expect(buttons).toHaveCount(4)
+      await expectOneRow(await buttons.all())
+
+      for (const name of ['시작일', '종료일']) {
+        const label = (await page.getByText(name, { exact: true }).boundingBox())!
+        const date = page.getByLabel(name, { exact: true })
+        const input = (await date.boundingBox())!
+        if (width <= widths.mobileMax) {
+          expect(label.y + label.height).toBeLessThan(input.y)
+        } else {
+          expect(label.x + label.width).toBeLessThan(input.x)
+          expect(label.y).toBeGreaterThanOrEqual(input.y)
+          expect(label.y + label.height).toBeLessThanOrEqual(input.y + input.height)
+        }
+        expect(await date.evaluate(input => input.scrollWidth <= input.clientWidth)).toBe(true)
+      }
+      await expectFitsScreen(page)
+    },
+
+    async canSeePanelsInOrder(names: string[]) {
+      let bottom = 0
+      for (const name of names) {
+        const panel = page.getByLabel(name, { exact: true })
+        await expect(panel).toBeVisible()
+        const bounds = (await panel.boundingBox())!
+        expect(bounds.y, name).toBeGreaterThanOrEqual(bottom)
+        bottom = bounds.y + bounds.height
+      }
+    },
+
+    async canResizeDesktop({ width, height }: Viewport) {
+      await page.setViewportSize({ width, height })
+      const main = page.getByRole('main')
+      const chart = page.getByRole('region', { name: '차트', exact: true })
+      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      await expect(chart).toBeVisible()
+      await expectFitsScreen(page)
+      await expect(main).toBeInViewport({ ratio: 1 })
+      for (const panel of await main.locator(':scope > [aria-label]').all()) {
+        await expect(panel).toBeInViewport({ ratio: 1 })
+      }
+      const frame = (await main.boundingBox())!
+      expect(frame.x).toBeGreaterThanOrEqual(24)
+      expect(width - frame.x - frame.width).toBeCloseTo(frame.x, 1)
+      const bounds = (await chart.boundingBox())!
+      const controls = (await settings.boundingBox())!
+      if (height > width) {
+        expect(bounds.width).toBe(frame.width)
+        expect(bounds.y + bounds.height).toBeLessThan(controls.y)
+      } else {
+        expect(bounds.y).toBe(controls.y)
+        expect(bounds.height).toBe(controls.height)
+        expect(bounds.width).toBeGreaterThan(width * 0.4)
+      }
+      await expect.poll(() => chart.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+    },
+
+    async canScrollToSummary({ width, height }: Viewport) {
+      await page.setViewportSize({ width, height })
+      const summary = page.getByRole('region', { name: '거래 요약' })
+      await summary.scrollIntoViewIfNeeded()
+      await expect(summary).toBeInViewport({ ratio: 1 })
+      await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 })
+    },
+  }
+}
