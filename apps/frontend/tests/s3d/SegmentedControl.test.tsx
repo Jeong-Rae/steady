@@ -26,8 +26,38 @@ testTransitions(meta, () => {
     )
   }
 
+  async function mountSizes(width: number) {
+    await page.viewport(width, 720)
+    await render(
+      <SegmentedControl defaultValue="first">
+        <SegmentedControl.List aria-label="크기" size={size}>
+          <SegmentedControl.Item value="first">첫째</SegmentedControl.Item>
+          <SegmentedControl.Item value="second">둘째</SegmentedControl.Item>
+          <SegmentedControl.Item value="third">셋째</SegmentedControl.Item>
+        </SegmentedControl.List>
+      </SegmentedControl>,
+    )
+  }
+
+  function checkSize(small: number, large: number) {
+    const height = size === 'large' ? large : small
+    const list = page.getByRole('tablist').element()
+    const selected = first.element().getBoundingClientRect()
+    expect(list.getBoundingClientRect().height).toBe(height)
+    expect(selected.height).toBe(height - 4)
+    expect(parseFloat(getComputedStyle(list, '::before').width)).toBeCloseTo(selected.width, 1)
+    expect(first.element().getAttribute('aria-selected')).toBe('true')
+  }
+
+  let size: 'small' | 'large' = 'small'
+  const last = page.getByRole('tab', { name: '마지막 항목' })
+  const rightEdge = () => page.getByRole('tablist').element().getBoundingClientRect().right
+
   return {
     conditions: {
+      large() {
+        size = 'large'
+      },
       '동작 줄이기': () => commands.emulateMedia({ reducedMotion: 'reduce' }),
       '둘째 탭 비활성'() {
         disabled = true
@@ -35,6 +65,23 @@ testTransitions(meta, () => {
     },
 
     prepare: {
+      'PC 크기': () => mountSizes(961),
+      '터치 크기': () => mountSizes(960),
+
+      async '긴 목록 시작'() {
+        await render(
+          <SegmentedControl defaultValue="first" style={{ width: 140 }}>
+            <SegmentedControl.List aria-label="순서" alignment="fluid">
+              <SegmentedControl.Item value="first">첫째</SegmentedControl.Item>
+              <SegmentedControl.Item value="second">가운데 항목</SegmentedControl.Item>
+              <SegmentedControl.Item value="last">마지막 항목</SegmentedControl.Item>
+            </SegmentedControl.List>
+          </SegmentedControl>,
+        )
+
+        first.element().focus()
+      },
+
       async '첫 탭 선택'() {
         await mount('first')
 
@@ -49,6 +96,20 @@ testTransitions(meta, () => {
     },
 
     states: {
+      'PC 크기': () => checkSize(32, 40),
+      '터치 크기': () => checkSize(44, 48),
+
+      async '긴 목록 시작'() {
+        await expect.element(first).toHaveFocus()
+        expect(last.element().getBoundingClientRect().right).toBeGreaterThan(rightEdge())
+      },
+
+      async '긴 목록 끝'() {
+        await expect.element(last).toHaveFocus()
+        await expect.element(last).toHaveAttribute('aria-selected', 'true')
+        await expect.poll(() => last.element().getBoundingClientRect().right).toBeLessThanOrEqual(rightEdge())
+      },
+
       async '첫 탭 선택'() {
         await expect.element(first).toHaveAttribute('aria-selected', 'true')
         await expect.element(page.getByRole('tabpanel')).toHaveTextContent('첫 내용')
@@ -68,6 +129,9 @@ testTransitions(meta, () => {
     },
 
     events: {
+      '960px로 축소': () => page.viewport(960, 720),
+      '961px로 확대': () => page.viewport(961, 720),
+      End: () => userEvent.keyboard('{End}'),
       ArrowRight: () => userEvent.keyboard('{ArrowRight}'),
       Home: () => userEvent.keyboard('{Home}'),
     },

@@ -11,8 +11,30 @@ export function SegmentedControl({ onChange, ...props }: Props) {
   return <Radix.Root {...props} onValueChange={onChange} />
 }
 
-SegmentedControl.List = function List({ className = '', ...props }: ComponentProps<typeof Radix.List>) {
-  return <Radix.List {...props} className={styles.list + ' ' + className} />
+type ListProps = ComponentProps<typeof Radix.List> & {
+  size?: 'small' | 'large'
+  alignment?: 'fixed' | 'fluid'
+}
+
+SegmentedControl.List = function List({
+  size = 'small',
+  alignment = 'fixed',
+  className = '',
+  onFocus,
+  ...props
+}: ListProps) {
+  return (
+    <Radix.List
+      {...props}
+      className={`${styles.list} ${styles[size]} ${styles[alignment]} ${className}`}
+      onFocus={event => {
+        onFocus?.(event)
+        if (alignment === 'fluid' && event.target !== event.currentTarget) {
+          event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
+      }}
+    />
+  )
 }
 SegmentedControl.Item = Radix.Trigger
 SegmentedControl.Content = Radix.Content

@@ -14,7 +14,7 @@ export function Trades({ request, pending }: TradesProps) {
   return (
     <Panel className={styles.trades} title="거래 내역">
       <SegmentedControl defaultValue="ALL" className={styles.tabs}>
-        <SegmentedControl.List aria-label="거래 구분">
+        <SegmentedControl.List size="large" aria-label="거래 구분">
           {filters.map(({ value, label }) => (
             <SegmentedControl.Item key={value} value={value}>{label}</SegmentedControl.Item>
           ))}

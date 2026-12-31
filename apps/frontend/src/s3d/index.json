@@ -139,7 +139,9 @@
     "path": "s3d/SegmentedControl",
     "keywords": [
       "탭",
-      "전환"
+      "전환",
+      "세그먼트",
+      "단일 선택"
     ],
     "priority": "medium"
   },
