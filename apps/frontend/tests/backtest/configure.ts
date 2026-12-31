@@ -7,7 +7,6 @@ export function configure(page: Page, api: BacktestApi) {
   const cash = page.getByLabel('초기 투자금')
   const short = page.getByRole('spinbutton', { name: '단기 이동평균' })
   const run = page.getByRole('button', { name: '백테스트 실행' })
-  const criteria = page.getByRole('region', { name: '실행 조건' })
   const summary = page.getByRole('region', { name: '평가가치' })
   const start = page.getByLabel('시작일', { exact: true })
   const end = page.getByLabel('종료일', { exact: true })
@@ -28,7 +27,6 @@ export function configure(page: Page, api: BacktestApi) {
   }
 
   async function expectPanelsWithoutData() {
-    await expect(criteria).toContainText('10,000,000원')
     for (const name of ['차트', '거래 내역', '거래 요약', '평가가치']) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
@@ -63,17 +61,40 @@ export function configure(page: Page, api: BacktestApi) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 
+    async canSearchInstrumentAtWidth(width: number, query: string, selection: string) {
+      await page.setViewportSize({ width, height: defaultHeight })
+      const header = page.getByRole('region', { name: '종목 정보' })
+      await expect(header).not.toContainText('2025.01.01')
+      await expect(header).not.toContainText('이동평균선 교차')
+      await header.getByText('005930', { exact: true }).click()
+      await page.getByRole('combobox', { name: '기업명 또는 종목 코드 검색' }).fill(query)
+      await expect(page.getByRole('option')).toHaveCount(1)
+      await page.keyboard.press('Enter')
+
+      const selected = header.getByRole('button', { name: '종목 선택 ' + selection })
+      await expect(selected).toBeFocused()
+      await expect.poll(() => selected.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      await expect(header).toContainText('실행 전까지 삼성전자 결과를 표시해요.')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canRunTenYears({ symbol, name, from, to, finalEquity }: {
       symbol: string; name: string; from: string; to: string; finalEquity: string
     }) {
-      await page.getByRole('combobox', { name: '종목' }).click()
+      const header = page.getByRole('region', { name: '종목 정보' })
+      await header.getByRole('button', { name: '종목 선택 삼성전자 005930' }).click()
+      const search = page.getByRole('combobox', { name: '기업명 또는 종목 코드 검색' })
+      await search.fill(symbol.toLowerCase())
+      await expect(page.getByRole('option')).toHaveCount(1)
       await page.getByRole('option', { name }).click()
+      await expect(header.getByRole('button', { name: '종목 선택 ' + name })).toBeVisible()
+      await expect(header).toContainText('실행 전까지 삼성전자 결과를 표시해요.')
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await page.getByRole('button', { name: 'Max' }).click()
       await expect(start).toHaveValue(from)
       await expect(end).toHaveValue(to)
-      await expect(criteria).toContainText('10,000달러')
 
       const tradingDay = {
         candle: { date: from, open: '29.38', high: '29.5', low: '29.05', close: '29.19' },
@@ -91,7 +112,6 @@ export function configure(page: Page, api: BacktestApi) {
         symbol, strategy: 'BUY_AND_HOLD', start: from, end: to, initialCash: 10_000,
       }])
       await expect(page.getByRole('region', { name: '종목 정보' })).toContainText(name)
-      await expect(criteria).toContainText('10,000달러')
       await expect(cash).toHaveValue('10,000')
       await expect(summary).toContainText(Number(finalEquity).toLocaleString('ko-KR') + '달러')
       await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('29.38달러')
@@ -114,7 +134,6 @@ export function configure(page: Page, api: BacktestApi) {
 
     async canSwitchToBuyAndHold(initialCash: number) {
       await cash.fill(String(initialCash))
-      await expect(criteria).toContainText('10,000,000원')
       await page.getByLabel('투자 전략').click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await expect(short).toBeHidden()
@@ -122,8 +141,6 @@ export function configure(page: Page, api: BacktestApi) {
 
       await run.click()
       const amount = initialCash.toLocaleString('ko-KR')
-      await expect(criteria).toContainText('매수 후 보유')
-      await expect(criteria).toContainText(amount + '원')
       await expect(cash).toHaveValue(amount)
       await expect.poll(() => api.requests).toEqual([defaults, {
         symbol: '005930', strategy: 'BUY_AND_HOLD', initialCash,
@@ -135,15 +152,15 @@ export function configure(page: Page, api: BacktestApi) {
       await short.fill('10')
       await cash.fill(String(amount))
       await run.click()
-      await expect(criteria).toContainText(amount.toLocaleString('ko-KR') + '원')
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, shortPeriod: 10, initialCash: amount }])
+      await expect(summary).toContainText('+' + (Number(result.finalEquity) - amount).toLocaleString('ko-KR') + '원')
     },
 
     async canResetWithoutRerunning(lastCash: number) {
       await page.getByRole('button', { name: '설정 초기화' }).click()
       await expect(short).toHaveValue('5')
       await expect(cash).toHaveValue('10,000,000')
-      await expect(criteria).toContainText('10일 / 20일')
-      await expect(criteria).toContainText(lastCash.toLocaleString('ko-KR') + '원')
+      await expect(summary).toContainText('+' + (Number(result.finalEquity) - lastCash).toLocaleString('ko-KR') + '원')
       expect(api.requests).toHaveLength(2)
     },
 
@@ -156,7 +173,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(cash).toHaveValue(String(limit))
       await run.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, initialCash: expectedWon }])
-      await expect(criteria).toContainText('100,000달러')
+      await expect(cash).toHaveValue(limit.toLocaleString('ko-KR'))
       await expect(summary).toContainText('달러')
     },
 
@@ -187,7 +204,6 @@ export function configure(page: Page, api: BacktestApi) {
 
       await expect(summary).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
       await expect(summary).toContainText(profit)
-      await expect(criteria).toContainText(submitted.toLocaleString('ko-KR') + '원')
       await expect(cash).toHaveValue(String(draft))
       expect(api.requests).toEqual([defaults, { ...defaults, initialCash: submitted }])
     },
@@ -247,7 +263,6 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(error).toHaveCount(0)
       await expect(start).toHaveAttribute('aria-invalid', 'false')
       await run.click()
-      await expect(criteria).toContainText(from.replaceAll('-', '.') + ' ~ ' + to.replaceAll('-', '.'))
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, start: from, end: to }])
     },
 

@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test'
-import { expectFitsScreen } from './layout'
 import { defaultHeight, type Viewport, widths } from '../viewports'
+import type { BacktestApi } from './api'
+import { expectFitsScreen } from './layout'
 
 const datePopoverHeight = 760
 
-export function navigate(page: Page) {
+export function navigate(page: Page, api: BacktestApi) {
   const dialog = page.getByRole('dialog')
 
   return {
@@ -137,7 +138,7 @@ export function navigate(page: Page) {
       await expect(page.getByLabel('시작일', { exact: true })).toHaveValue('2023-01-01')
       await expectFitsScreen(page)
       await page.getByRole('button', { name: '백테스트 실행' }).click()
-      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2023.01.01')
+      await expect.poll(() => api.requests.at(-1)?.start).toBe('2023-01-01')
       await expectFitsScreen(page)
     },
   }

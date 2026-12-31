@@ -165,3 +165,9 @@ test('시작일을 숫자로 입력하면 종료일 달력에서 같은 날부�
 
   await investor.canPickSameDay('20251230', '2025-12-30')
 })
+
+test('좁은 화면에서 기업명으로 종목을 바꿔도 실행 전까지 기존 결과를 유지한다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canSearchInstrumentAtWidth(widths.narrowMobile, 'app', 'Apple AAPL')
+})

@@ -1,0 +1,13 @@
+.logo[src$='/005930.svg'] {
+  background: var(--s3d-comp-stock-logo-bg);
+  padding: 2px;
+}
+
+.identity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-s);
+}
+.identity small {
+  white-space: nowrap;
+}

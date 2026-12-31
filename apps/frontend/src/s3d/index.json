@@ -1,5 +1,17 @@
 [
   {
+    "name": "Avatar",
+    "layer": "Primitive",
+    "path": "s3d/Avatar",
+    "keywords": [
+      "아바타",
+      "로고",
+      "아이콘",
+      "이니셜"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Badge",
     "layer": "Primitive",
     "path": "s3d/Badge",
@@ -143,6 +155,16 @@
     "keywords": [
       "스크롤",
       "오버레이"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "SearchSelect",
+    "layer": "Composition",
+    "path": "s3d/SearchSelect",
+    "keywords": [
+      "검색",
+      "선택"
     ],
     "priority": "medium"
   },

@@ -176,6 +176,8 @@
   --s3d-comp-button-brand-ghost-bg-hover: var(--s3d-sem-bg-brand-weak);
   --s3d-comp-button-brand-ghost-bg-pressed: var(--s3d-sem-bg-brand-weak-pressed);
   --s3d-comp-button-brand-ghost-fg: var(--s3d-sem-fg-brand);
+  --s3d-comp-avatar-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-avatar-fg: var(--s3d-sem-fg-on-neutral-weak);
   --s3d-comp-badge-bg: var(--s3d-sem-bg-neutral-weak);
   --s3d-comp-badge-fg: var(--s3d-sem-fg-on-neutral-weak);
   --s3d-comp-divider-stroke: var(--s3d-sem-stroke-neutral-subtle);

@@ -1,0 +1,21 @@
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--s3d-comp-avatar-bg);
+  color: var(--s3d-comp-avatar-fg);
+  font-size: var(--font-s);
+  @supports (corner-shape: squircle) {
+    border-radius: 50%;
+    corner-shape: squircle;
+  }
+}
+.avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
