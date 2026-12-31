@@ -45,10 +45,11 @@ git config --local core.hooksPath .githooks
 
 앱 진입점인 `src/app/main.tsx`에서 React Query를 설정하고 `@/backtest`의 `BacktestPage`를 렌더링합니다. Vite는 `tsconfig.json`의 경로 설정을 읽습니다. `@/`는 `src/`, `~/`는 `src/s3d/`를 가리킵니다.
 
-- 컴포넌트와 전용 스타일, 훅, 메타데이터는 한 디렉터리에 두고 `index.ts`에서 컴포넌트를 내보냅니다. 여러 컴포넌트가 함께 쓰는 파일은 공통 상위 디렉터리에 둡니다.
-- 공통 UI는 `~/Button`, `~/Select`, `~/Field`, `~/TextField`, `~/SegmentedControl`에서 직접 가져옵니다. 스타일과 사용 기준은 각 컴포넌트 옆의 `*.module.css`와 `*.meta.ts`에 둡니다.
-- 백테스트는 기능별로 나눕니다(VSA). `configure`는 설정 폼마다 Zustand 저장소를 만들고 React Context로 입력 필드에 전달합니다. `useBacktest`는 제출한 조건으로만 결과를 조회합니다. `results`에서 조회 상태에 따라 재시도 또는 성과와 거래 내역을 표시합니다.
-- 기능 내부에서는 상대 경로를 사용합니다. 여러 파일로 나눈 기능은 `index.ts`에서 외부에 필요한 컴포넌트만 공개합니다. 예를 들어 `configure`는 `Settings`만 공개하고 실행 조건과 표시 문구는 `configure/RunBacktestButton`에서 관리합니다.
+[컴포넌트 레이어 선택 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)에 따라 S3D의 UI와 Steady의 서비스 컴포넌트를 구분합니다.
+
+- S3D의 Primitive와 Composition은 `~/Input`, `~/TextField`처럼 각 컴포넌트의 공개 진입점에서 가져옵니다.
+- Steady의 Service는 기능별로 묶습니다. 예를 들어 `backtest/run`의 `Settings`는 설정 폼마다 Zustand 저장소를 만들고 하위 필드에 제공합니다. `useBacktest`는 제출한 조건으로 결과를 조회합니다.
+- 기능 내부에서는 상대 경로를 사용합니다. 기능 밖에 공개할 컴포넌트와 훅은 `index.ts`에서 내보냅니다.
 
 기본 조건은 삼성전자 2025년 일봉, 초기 투자금 1,000만 원, 5일선과 20일선 교차입니다. 날짜 입력 범위와 이용 가이드는 [엔진에 포함된 CSV](../backend/engine/data/005930.csv)를 기준으로 작성했습니다. CSV 기간이 바뀌면 설정과 이용 가이드의 날짜도 갱신해야 합니다.
 
@@ -62,9 +63,9 @@ cd apps/frontend
 pnpm storybook
 ```
 
-[Storybook](http://localhost:6006) > [Components] > 컴포넌트 선택 > [Docs]
+[Storybook](http://localhost:6006) > [Components] > [Primitive] 또는 [Composition] > 컴포넌트 선택 > [Docs]
 
-[공통 컴포넌트와 API 설계 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)에 따라 `src/s3d`에 컴포넌트와 다음 파일을 함께 둡니다.
+`src/s3d/<이름>/`에 컴포넌트와 다음 파일을 함께 둡니다. 빌드 시 `component.layer`에 따라 [컴포넌트 목록](src/s3d/index.json)과 Storybook 메뉴를 생성합니다.
 
 - `*.meta.ts`에 `satisfies ComponentMeta<typeof 이름>`을 지정하고 속성별 설명을 적습니다. Docgen이 읽지 못하는 속성에만 `type`, `required`, `defaultValue`를 보충합니다. 자식 속성은 `Item.value`처럼 적습니다.
 - `*.stories.tsx`의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 사용 예시를 내보냅니다.

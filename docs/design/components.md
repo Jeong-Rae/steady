@@ -1,8 +1,8 @@
 # Steady 컴포넌트와 시스템 사양
 
-## 공통 UI
+## 컴포넌트 레이어
 
-[공통 컴포넌트와 API 설계 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md) · [S3D 컴포넌트 목록](../../apps/frontend/src/s3d/index.json) · [Storybook 사용 예시와 속성](../../apps/frontend/README.md#s3d-storybook)
+[S3D의 Primitive·Composition과 Steady의 Service 구분 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md) · [S3D 컴포넌트 목록](../../apps/frontend/src/s3d/index.json) · [Storybook 사용 예시와 속성](../../apps/frontend/README.md#s3d-storybook)
 
 ## 상태 전이
 

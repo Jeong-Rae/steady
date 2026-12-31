@@ -4,7 +4,7 @@ import type { Divider } from './Divider'
 export default {
   component: {
     name: 'Divider',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'display',
     description: '인접한 영역 사이에 가로선을 표시합니다.',
     path: 's3d/Divider',

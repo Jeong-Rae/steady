@@ -3,7 +3,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Input',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'input',
     description: '텍스트와 숫자를 입력하고 뒤에 단위나 버튼을 표시합니다.',
     path: 's3d/Input',

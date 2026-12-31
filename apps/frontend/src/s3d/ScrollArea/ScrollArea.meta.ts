@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'ScrollArea',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'interactive',
     description: '내용이 넘칠 때 스크롤바를 내용 위에 겹쳐 표시합니다.',
     path: 's3d/ScrollArea',

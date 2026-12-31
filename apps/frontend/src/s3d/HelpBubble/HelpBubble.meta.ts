@@ -4,7 +4,7 @@ import type { HelpBubble } from './HelpBubble'
 export default {
   component: {
     name: 'HelpBubble',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'display',
     description: '기준 요소 옆에 짧은 설명을 띄웁니다. 쉼표와 마침표 뒤의 공백에서 줄을 바꿉니다.',
     path: 's3d/HelpBubble',

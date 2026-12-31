@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Text',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'display',
     description: '글자 크기와 줄 높이, 굵기를 지정합니다.',
     path: 's3d/Text',

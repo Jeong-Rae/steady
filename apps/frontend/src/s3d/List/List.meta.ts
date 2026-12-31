@@ -4,7 +4,7 @@ import type { List } from './List'
 export default {
   component: {
     name: 'List',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'interactive',
     description: '그룹별 항목을 하나의 스크롤 영역에 표시합니다.',
     path: 's3d/List',

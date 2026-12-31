@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Numeral',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'display',
     description: '금액이나 수익률의 숫자를 강조합니다.',
     path: 's3d/Numeral',

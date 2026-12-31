@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Field',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'input',
     description: '라벨과 입력 요소를 한 행에 배치합니다.',
     path: 's3d/Field',

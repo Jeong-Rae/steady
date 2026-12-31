@@ -5,6 +5,6 @@ import type { Preview } from '@storybook/react-vite'
 export default {
   tags: ['autodocs'],
   parameters: {
-    options: { storySort: { order: ['Foundation', ['Typography', 'Colors'], 'Components'] } },
+    options: { storySort: { order: ['Foundation', ['Typography', 'Colors'], 'Components', ['Primitive', 'Composition']] } },
   },
 } satisfies Preview

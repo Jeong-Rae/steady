@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'DatePicker',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'input',
     description: '날짜를 입력하거나 연도와 월을 이동해 하루를 선택합니다.',
     path: 's3d/DatePicker',

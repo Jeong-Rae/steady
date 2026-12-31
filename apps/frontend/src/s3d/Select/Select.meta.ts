@@ -3,7 +3,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Select',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'input',
     description: '한 가지 값 선택',
     path: 's3d/Select',

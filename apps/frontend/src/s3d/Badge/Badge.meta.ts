@@ -4,7 +4,7 @@ import type { Badge } from './Badge'
 export default {
   component: {
     name: 'Badge',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'display',
     description: '짧은 문구를 배경색으로 강조합니다.',
     path: 's3d/Badge',

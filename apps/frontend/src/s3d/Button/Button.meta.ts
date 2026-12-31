@@ -3,7 +3,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Button',
-    category: 'atoms',
+    layer: 'Primitive',
     type: 'interactive',
     description: '사용자 작업 실행',
     path: 's3d/Button',

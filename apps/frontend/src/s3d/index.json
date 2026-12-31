@@ -1,7 +1,7 @@
 [
   {
     "name": "Badge",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/Badge",
     "keywords": [
       "배지",
@@ -11,7 +11,7 @@
   },
   {
     "name": "BottomSheet",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/BottomSheet",
     "keywords": [
       "바텀시트",
@@ -21,7 +21,7 @@
   },
   {
     "name": "Button",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/Button",
     "keywords": [
       "실행",
@@ -31,7 +31,7 @@
   },
   {
     "name": "DatePicker",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/DatePicker",
     "keywords": [
       "날짜",
@@ -41,7 +41,7 @@
   },
   {
     "name": "Divider",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/Divider",
     "keywords": [
       "구분선",
@@ -51,7 +51,7 @@
   },
   {
     "name": "Field",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/Field",
     "keywords": [
       "입력",
@@ -62,7 +62,7 @@
   },
   {
     "name": "HelpBubble",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/HelpBubble",
     "keywords": [
       "도움말",
@@ -72,7 +72,7 @@
   },
   {
     "name": "Input",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/Input",
     "keywords": [
       "숫자",
@@ -82,7 +82,7 @@
   },
   {
     "name": "LabeledDivider",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/LabeledDivider",
     "keywords": [
       "구분선",
@@ -93,7 +93,7 @@
   },
   {
     "name": "List",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/List",
     "keywords": [
       "목록",
@@ -104,7 +104,7 @@
   },
   {
     "name": "Numeral",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/Numeral",
     "keywords": [
       "숫자",
@@ -114,7 +114,7 @@
   },
   {
     "name": "ResultSection",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/ResultSection",
     "keywords": [
       "결과",
@@ -125,7 +125,7 @@
   },
   {
     "name": "ScrollArea",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/ScrollArea",
     "keywords": [
       "스크롤",
@@ -135,7 +135,7 @@
   },
   {
     "name": "SegmentedControl",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/SegmentedControl",
     "keywords": [
       "탭",
@@ -145,7 +145,7 @@
   },
   {
     "name": "Select",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/Select",
     "keywords": [
       "목록",
@@ -155,7 +155,7 @@
   },
   {
     "name": "Text",
-    "category": "atoms",
+    "layer": "Primitive",
     "path": "s3d/Text",
     "keywords": [
       "텍스트",
@@ -166,7 +166,7 @@
   },
   {
     "name": "TextField",
-    "category": "molecules",
+    "layer": "Composition",
     "path": "s3d/TextField",
     "keywords": [
       "입력",

@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'TextField',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'input',
     description: '라벨과 입력란, 단위, 도움말을 함께 표시합니다.',
     path: 's3d/TextField',
