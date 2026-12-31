@@ -1,4 +1,5 @@
 import { useStore } from 'zustand'
+import { Avatar } from '~/Avatar'
 import { SearchSelect } from '~/SearchSelect'
 import { Text } from '~/Text'
 import { Numeral } from '~/Numeral'
@@ -11,9 +12,11 @@ const logos = new Set(['005930', 'AAPL', 'QQQ', 'SPY'])
 function InstrumentName({ symbol, name }: Instrument) {
   return (
     <>
-      {logos.has(symbol)
-        ? <img className={styles.logo} src={'/instruments/' + symbol + '.svg'} alt="" />
-        : <span className={styles.logo} aria-hidden="true">{name[0]}</span>}
+      <Avatar>
+        {logos.has(symbol)
+          ? <img className={styles.logo} src={'/instruments/' + symbol + '.svg'} alt="" />
+          : name[0]}
+      </Avatar>
       <span>{name}</span>
       {name !== symbol && <Text as="small" size="xs" weight="medium"><Numeral>{symbol}</Numeral></Text>}
     </>

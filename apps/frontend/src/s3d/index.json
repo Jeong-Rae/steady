@@ -1,5 +1,17 @@
 [
   {
+    "name": "Avatar",
+    "layer": "Primitive",
+    "path": "s3d/Avatar",
+    "keywords": [
+      "아바타",
+      "로고",
+      "아이콘",
+      "이니셜"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "Badge",
     "layer": "Primitive",
     "path": "s3d/Badge",
