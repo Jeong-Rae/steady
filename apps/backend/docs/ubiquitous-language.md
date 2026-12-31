@@ -1,46 +1,43 @@
-# 백엔드에서 쓰는 투자 용어와 행위
+# 투자 결과를 계산할 때 쓰는 말
 
-[공통 언어](../../../docs/ubiquitous-language.md)의 투자 결과 계산을 앱 서버와 거래 엔진에서 모두 `CalculateInvestmentResultUsecase.calculate`로 표현합니다. 앱 서버는 조건을 받아 결과를 전달하고, 엔진은 과거 거래일을 따라 모의 거래와 자산 평가를 수행합니다.
+[Steady의 공통 언어](../../../docs/ubiquitous-language.md)를 계산에 적용할 때는 **어느 기간의 기록을 쓰는지**, **어떤 사건으로 자산이 바뀌는지**, **어느 날까지의 결과인지**에 따라 용어를 구분합니다. 앱 서버와 거래 엔진은 투자 조건 한 건을 같은 계산 단위로 다룹니다.
 
-## 종목과 가격 기록 준비
+## 투자 기간에서 계산에 필요한 기간을 구분하기
 
-| 행위 | 담당 코드 | 입력과 결과 |
+투자자가 고른 시작일과 종료일은 달력 날짜입니다. 주가 기록이 있는 날짜를 기준으로 계산할 수 있는 범위를 정하고, 전략을 판단하는 데 쓸 기록과 결과에 포함할 기록을 나눕니다.
+
+| 공통 개념 | 파생 용어 | 판단 기준과 쓰임 |
 | --- | --- | --- |
-| 일봉 갱신 | [PriceSync](../price-sync/src/main/java/dev/steady/prices/application/sync/PriceSync.java) · [DailyPriceHistory](../price-sync/src/main/java/dev/steady/prices/domain/history/DailyPriceHistory.java) | `refresh`는 최근 5년을 수집해 이전 기록과 병합. 중복 날짜와 기존 거래일 누락을 검사한 뒤 파일 교체. `snapshot`은 10년을 새로 수집해 양 끝 날짜를 검증 |
-| 주가 기록 읽기 | [CsvDailyPrices](../engine/src/main/java/dev/steady/engine/adapter/out/marketdata/CsvDailyPrices.java) | 엔진 시작 시 종목별 파일을 읽어 날짜순 일봉 묶음(`PriceHistory`) 생성 |
-| 계산할 수 있는 종목 조회 | [종목 목록](../engine/src/main/java/dev/steady/engine/adapter/out/marketdata/EnumInstrumentRepository.java) · [InvestmentResultCalculator.instruments](../engine/src/main/java/dev/steady/engine/application/simulation/InvestmentResultCalculator.java) | `GET /api/backtests/instruments`에서 엔진의 `GET /simulations/instruments`를 호출. 종목 코드와 이름, 통화, 첫 거래일, 마지막 거래일 반환 |
+| 종목의 주가 기록 | 선택 가능 기간 | 첫 거래일부터 마지막 거래일까지. 종목을 조회할 때 종목 통화와 함께 안내 |
+| 투자 기간 | 투자 기간의 거래일 | 시작일과 종료일 사이에 일봉이 있는 날. 하루 이상 있어야 하며 거래일마다 마감 자산을 기록 |
+| 투자 전략 | 시작일 전 기록 | 이동평균 계산에 필요한 과거 종가. 거래 내역과 투자 성과 집계에서 제외 |
+| 시작일 전 기록 | 가장 이른 시작일 | 장기 이동평균에 필요한 거래일 수를 채운 다음 날. 종료일 안에서 계산 가능한 경우에만 안내 |
 
-## 투자 결과 계산
+예를 들어 20일 이동평균을 쓰는데 시작일 전에 12거래일의 기록만 있으면 20일 평균을 구할 수 없습니다. 서버는 확보한 거래일 수와 가능한 시작일을 전달합니다. 화면에서는 단기 기간이 12일보다 짧을 때 장기 기간을 12일로 줄이는 방법도 안내할 수 있습니다. 매수 후 보유에는 시작일 전 기록이 필요하지 않습니다.
 
-[앱 서버](../app/backtest/src/main/java/dev/steady/app/backtest/adapter/in/web/controller/BacktestController.java)는 `POST /api/backtests`와 `POST /api/backtests/stream`으로 같은 투자 조건(`InvestmentConditions`)을 받습니다. 두 경로 모두 [거래 엔진](../engine/src/main/java/dev/steady/engine/adapter/in/web/controller/BacktestController.java)의 `POST /simulations`에 계산을 요청합니다.
+## 매매 결정과 자산 기록을 구분하기
 
-| 행위 | 담당 코드 | 판단과 결과 |
+시작 투자금은 종목 통화로 확정한 정수 금액입니다. 서버는 1부터 1억까지 받습니다. 투자자가 금액을 입력하고 읽을 때 적용하는 범위와 환율은 [화면의 통화 기준](../../frontend/docs/ubiquitous-language.md)을 따릅니다.
+
+| 시점 | 행위와 용어 | 기록이 생기는 조건 |
 | --- | --- | --- |
-| 조건 검증 | [InvestmentConditions](../engine/src/main/java/dev/steady/engine/domain/backtest/InvestmentConditions.java) · [StrategySelection](../engine/src/main/java/dev/steady/engine/domain/strategy/StrategySelection.java) | `symbol`, `start`, `end`, `initialCash`, `strategy` 확인. `SMA_CROSSOVER`에는 `shortPeriod`와 `longPeriod`가 필요하며 `BUY_AND_HOLD`에 두 기간을 지정하면 거절 |
-| 계산할 거래일 선택 | [PriceHistory.windowFor](../engine/src/main/java/dev/steady/engine/domain/marketdata/PriceHistory.java) · [TradingWindow.requireWarmup](../engine/src/main/java/dev/steady/engine/domain/marketdata/TradingWindow.java) | 기간 밖의 요청과 거래일이 없는 요청을 구분. 시작일 전 기록이 부족하면 사용 가능한 거래일 수와 가능한 경우 가장 이른 시작일 반환 |
-| 매매 신호 판단 | [BuyAndHold](../engine/src/main/java/dev/steady/engine/domain/strategy/BuyAndHold.java) · [SmaCrossover](../engine/src/main/java/dev/steady/engine/domain/strategy/SmaCrossover.java) | `signalAtOpen`이 거래일마다 `BUY`, `SELL`, `HOLD` 중 하나를 반환. 이동평균 교차는 [종가 기준 신호](../engine/src/main/java/dev/steady/engine/adapter/out/indicator/Ta4jCrossoverSignals.java)를 다음 거래일에 사용 |
-| 체결과 자산 기록 | [Portfolio.tradeDay](../engine/src/main/java/dev/steady/engine/domain/portfolio/Portfolio.java) | 시가에 체결한 내역(`Fill`)을 남기고 현금과 보유 수량을 갱신. 종가로 평가한 마감 자산과 일봉(`EquityPoint`)을 거래일마다 추가 |
-| 결과 확정 | [Portfolio.result](../engine/src/main/java/dev/steady/engine/domain/portfolio/Portfolio.java) | 마지막 마감 자산과 기간 수익률, 최대 하락률, 전체 자산 기록과 체결 내역을 `InvestmentResult`로 반환 |
+| 장 시작 전 | 전략에 따라 매매 신호 결정 | 매수 후 보유는 첫날 매수. 이동평균선 교차는 첫날 대기하고 이후 직전 거래일 종가까지 확인한 신호를 사용 |
+| 장 시작 | 매수·매도 체결 | 현금과 보유 수량이 바뀌면 시가와 수량을 기록. 매수 가능 수량은 분할 전후의 거래 단위를 반영 |
+| 장 마감 | 마감 자산 평가 | 모든 거래일에 현금과 보유 주식의 종가 기준 가치를 합산. 마지막 날까지 보유한 주식도 같은 방식으로 평가 |
 
-앱 서버와 엔진의 시작 투자금 허용 범위는 종목 통화 기준 1부터 1억까지의 정수입니다. [화면의 달러 입력 상한](../../frontend/docs/ubiquitous-language.md)은 10만 달러입니다. 환율과 표시 통화는 계산 요청에 포함되지 않습니다.
+매수 신호가 있어도 한 단위를 살 현금이 부족하면 체결은 0건입니다. 그날의 마감 자산은 기록합니다. 이 차이 때문에 **거래 내역**은 체결을 기준으로, **자산 변화**는 거래일을 기준으로 구성합니다.
 
-## 계산 결과 전달
+## 같은 자산 기록에서 비교 기준을 정하기
 
-전체 응답은 [BacktestResponse](../app/backtest/src/main/java/dev/steady/app/backtest/adapter/in/web/dto/BacktestResponse.java)로 한 번에 보냅니다. 구간 응답은 엔진이 전체 계산을 끝낸 뒤 [InvestmentResultReplay](../app/backtest/src/main/java/dev/steady/app/backtest/application/replay/InvestmentResultReplay.java)가 거래일 순으로 나눠 보냅니다. 구간은 계산 진행률을 뜻하지 않습니다.
+- **매일 손익**은 직전 거래일을 기준으로 합니다. 첫 거래일에는 직전 기록 대신 시작 투자금을 씁니다. 화면은 전달받은 마감 자산의 차이로 금액을 구합니다.
+- **기간 수익률**은 제출한 시작 투자금을 기준으로 합니다. 중간 결과도 투자 시작부터 해당 기준일까지의 수익률을 담습니다.
+- **최고점 대비 최대 하락률**은 각 거래일까지 도달한 최고 자산을 기준으로 합니다. 엔진은 시작 투자금을 첫 최고점으로 두고 매일 최고점과 최대 하락률을 갱신합니다.
+- **회복 기간**은 최대 하락 구간의 저점부터 셉니다. 화면은 자산 기록을 순서대로 읽어 이전 최고점 이상으로 처음 마감한 날을 찾습니다. 같은 최고점이 반복되면 저점과 가장 가까운 최고점을 사용합니다.
 
-| 필드 | 해석 |
-| --- | --- |
-| `start`, `complete` | 구간 응답의 첫 거래일 위치(0부터 시작)와 마지막 구간 여부. 요청의 `start`는 투자 시작일 |
-| `series`, `fills` | 해당 구간에 새로 포함된 일봉과 마감 자산, 체결 내역. 전체 응답에서는 전 기간 기록 |
-| `currency`, `finalEquity` | 종목 통화와 기준일 마감 자산. 중간 구간에서는 해당 구간 마지막 날의 자산 |
-| `cumulativeReturn`, `maxDrawdown` | 투자 시작부터 기준일까지의 기간 수익률과 최대 하락률. 10%는 0.1로 전송. 하락률은 0 이상이며 화면에서 하락 방향을 표시 |
+## 계산이 끝난 시점과 결과의 기준일 구분하기
 
-중간 요약은 제출한 시작 투자금과 지금까지의 최고 자산을 기준으로 계산합니다. 마지막 구간은 엔진의 최종 요약을 사용합니다. 모든 구간의 기록을 순서대로 합치면 전체 응답의 자산 기록과 체결 내역에 일치해야 합니다.
+거래 엔진은 투자 기간 전체를 계산합니다. 앱 서버는 이 결과를 한 번에 보내거나 거래일 순으로 나눠 보냅니다. 한 구간에는 새로 추가된 자산 기록과 체결만 담고, 요약에는 시작일부터 해당 구간 마지막 거래일까지의 성과를 담습니다.
 
-## 오류와 복구
+100만 원으로 시작해 첫 구간 마지막 날에 120만 원, 마지막 구간 끝에 108만 원이 됐다면 중간 수익률은 +20%, 최종 수익률은 +8%입니다. 두 구간의 경계를 넘어 120만 원을 최고점으로 유지하므로 최대 하락률은 10%입니다.
 
-[오류 응답](../app/backtest/src/main/java/dev/steady/app/backtest/adapter/in/web/handler/BacktestExceptionHandler.java)의 `code`는 원인, `action`은 가능한 조치입니다. [복구 안내](../app/backtest/src/main/java/dev/steady/app/backtest/adapter/in/web/handler/Recovery.java)의 `suggestion`과 `detail`은 화면에서 읽는 문구입니다. 사용자가 고칠 수 있는 조건을 명시하고, 재시도가 가능하면 “같은 조건으로 다시 시도해 주세요.”라고 안내합니다.
-
-- **400** 요청 형식이나 투자 조건 오류. 해당 입력을 확인하거나 지원 종목을 다시 조회합니다.
-- **422** 선택한 기간으로 계산 불가. `INSUFFICIENT_WARMUP`이면 `warmup.availableDays`와 가능한 경우 `earliestStart`를 보내 화면에서 조정할 조건을 안내합니다.
-- **502** 엔진 응답을 받지 못한 경우. `RETRY`로 같은 조건의 재시도를 안내하고 `requestId`로 호출을 추적합니다.
+마지막 구간에는 엔진이 확정한 전체 요약을 담습니다. 전송이 끊기면 지금까지 받은 값은 중간 결과입니다. 같은 조건으로 다시 시도하면 첫 구간부터 새 결과를 보냅니다.

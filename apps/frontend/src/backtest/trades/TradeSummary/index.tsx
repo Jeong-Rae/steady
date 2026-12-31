@@ -39,7 +39,7 @@ function TradeStats({ result, initialCash }: TradeStatsProps) {
     <div className={styles.experience}>
       <div>
         <h3>
-          하루 손익
+          매일 손익
           {stats && <small>{amount(stats.days)}거래일 중 변동 없음 {amount(stats.flat)}일</small>}
         </h3>
         {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} formatProfit={stats.money.dailyProfit} />}

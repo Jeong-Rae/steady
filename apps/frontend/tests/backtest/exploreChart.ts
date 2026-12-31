@@ -151,7 +151,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     async canInspectStrategyOnPriceChart(asset: string, profit: string) {
       const header = page.getByRole('region', { name: '종목 정보' })
       const assets = header.getByRole('meter', { name: '자산 범위' })
-      const profits = header.getByRole('meter', { name: '하루 손익 범위' })
+      const profits = header.getByRole('meter', { name: '매일 손익 범위' })
       await expect(assets).toHaveAttribute('aria-valuetext', asset)
       await page.getByRole('radio', { name: '주가' }).click()
       await expect(profits).toHaveAttribute('aria-valuetext', profit)
@@ -171,9 +171,9 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     },
 
     async hasSelectedSecondDay() {
-      await expect(page.getByText('하루 손익 0원')).toBeVisible()
+      await expect(page.getByText('매일 손익 0원')).toBeVisible()
       await equity.press('Home')
-      await expect(page.getByText('하루 손익 +500,000원')).toBeVisible()
+      await expect(page.getByText('매일 손익 +500,000원')).toBeVisible()
       await equity.press('ArrowRight')
       await expect(equity).toHaveAttribute('aria-valuenow', '1')
     },
@@ -181,7 +181,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     async canChangeModeWithoutLosingDay(mode: string, date: string, profit: string) {
       await selectMode(mode)
       await expect(page.getByText(date, { exact: true })).toBeVisible()
-      await expect(page.getByText('하루 손익 ' + profit)).toBeVisible()
+      await expect(page.getByText('매일 손익 ' + profit)).toBeVisible()
       if (mode === '캔들') await expect(opening).toBeVisible()
       else await expect(opening).toBeHidden()
       expect(requests).toEqual([defaults])
@@ -195,15 +195,15 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     async canSwitchToPriceInExpandedChart() {
       await expand.click()
       const dialog = page.getByRole('dialog')
-      await expect(dialog.getByText('하루 손익 +500,000원')).toBeVisible()
-      await expect(dialog.getByRole('meter', { name: '하루 손익 범위' })).toHaveAttribute('aria-valuetext', '+500,000원')
+      await expect(dialog.getByText('매일 손익 +500,000원')).toBeVisible()
+      await expect(dialog.getByRole('meter', { name: '매일 손익 범위' })).toHaveAttribute('aria-valuetext', '+500,000원')
       await dialog.getByRole('radio', { name: '주가' }).click()
       await page.keyboard.press('Escape')
       await expect(expand).toBeFocused()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
       await page.getByRole('radio', { name: '자산 변화' }).click()
       await expect(page.getByText('시작 10,000,000원')).toBeVisible()
-      await expect(page.getByText('하루 손익 +500,000원')).toBeVisible()
+      await expect(page.getByText('매일 손익 +500,000원')).toBeVisible()
       expect(requests).toEqual([defaults])
     },
 

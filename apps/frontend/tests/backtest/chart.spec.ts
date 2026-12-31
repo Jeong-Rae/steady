@@ -78,7 +78,7 @@ test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선
   await investor.hasResult()
 
   await investor.canCompareChartModes({
-    '하루 변화': '하루 손익',
+    '하루 변화': '매일 손익',
     캔들: '최고·최저',
     영역: '마감 자산',
     '투자금 기준': '시작 투자금',

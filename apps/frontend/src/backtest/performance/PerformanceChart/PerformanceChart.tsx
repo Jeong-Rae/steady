@@ -70,7 +70,7 @@ function Indicators({ result, initialCash, cursor }: IndicatorProps) {
   return (
     <>
       <ValueRange label="자산 범위" formatValue={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
-      <ValueRange label="하루 손익 범위" formatValue={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
+      <ValueRange label="매일 손익 범위" formatValue={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
 }

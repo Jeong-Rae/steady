@@ -39,7 +39,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         {stock && <span>{splitLabel}</span>}
         {!stock && (
           <span className={day.profit > 0 ? 'up' : day.profit < 0 ? 'down' : 'flat'}>
-            하루 손익 {profit}
+            매일 손익 {profit}
           </span>
         )}
         {!stock && <span className={styles['initial-line']}>시작 투자금</span>}
@@ -59,7 +59,7 @@ export default function Chart({ result, initialCash, mode, cursor, onCursorChang
         currency={currency}
         money={money}
         index={index}
-        valueText={day.time + ' ' + value.text + (stock ? ' ' + splitLabel : ' 하루 손익 ' + profit)}
+        valueText={day.time + ' ' + value.text + (stock ? ' ' + splitLabel : ' 매일 손익 ' + profit)}
         onCursorChange={onCursorChange}
       />
     </>

@@ -6,8 +6,8 @@ const sellDetails = ['1월 6일', '125주', '83,000원', '10,375,000원'] as con
 test('응답 전에 매도를 선택하면 요약 항목을 유지하고 매도 체결만 채운다', async ({ investor }) => {
   await investor.canSelectWhileLoading({
     side: '매도',
-    headings: ['하루 손익', '시작 투자금과 비교', '최대 하락과 회복', '주식 보유', '거래 가격 범위와 평균'],
-    dailyProfit: /하루 손익.*4거래일 중 변동 없음 1일/,
+    headings: ['매일 손익', '시작 투자금과 비교', '최대 하락과 회복', '주식 보유', '거래 가격 범위와 평균'],
+    dailyProfit: /매일 손익.*4거래일 중 변동 없음 1일/,
     details: sellDetails,
   })
 })
