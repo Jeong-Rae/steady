@@ -20,7 +20,6 @@ export function moneyFormatters(currency: Currency, wonPerDollar?: number) {
   const unit = moneyUnit(currency)
   const round = marketPriceDecimals(currency)
   return {
-    initialCash: value => formatMoney(value, { unit, wonPerDollar }),
     equity: value => formatMoney(value, { unit, wonPerDollar }),
     stockPrice: value => formatMoney(value, { unit, wonPerDollar }),
     tradeTotal: value => formatMoney(value, { unit, wonPerDollar }),

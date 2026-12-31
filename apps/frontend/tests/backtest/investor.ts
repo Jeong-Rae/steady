@@ -31,7 +31,7 @@ async function createInvestor(page: Page) {
     },
     ...configure(page, api),
     ...exploreChart(page, api.requests),
-    ...navigate(page),
+    ...navigate(page, api),
     ...reviewTrades(page, api),
   }
 }

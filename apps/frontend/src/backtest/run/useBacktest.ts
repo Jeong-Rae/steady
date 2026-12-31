@@ -41,14 +41,11 @@ export function useBacktest(initial: Conditions) {
   const [request, setRequest] = useState(initial)
   const options = backtestOptions(request)
   // 첫 거래일이 도착하면 스트림이 끝나기 전에도 각 패널이 결과를 읽을 수 있습니다.
-  const { data: resultCurrency, isFetching, refetch } = useQuery({
-    ...options,
-    select: result => result?.currency,
-  })
+  const { isFetching, refetch } = useQuery(options)
   const requestKey = hashKey(options.queryKey)
   function run(value: Conditions) {
     if (hashKey(backtestKey(value)) === requestKey) void refetch()
     else setRequest(value)
   }
-  return { request, requestKey, run, resultCurrency, isFetching, refetch }
+  return { request, requestKey, run, isFetching, refetch }
 }

@@ -58,7 +58,7 @@ function InstrumentNotice({ title, onRetry }: { title: string; onRetry: () => vo
 function Backtest({ instruments, initial }: { instruments: Instrument[]; initial: Conditions }) {
   const [store] = useState(() => createDraft(initial, instruments[0].currency))
   const editSettings = useRef<EditSettings>(null)
-  const { requestKey, run, request, resultCurrency, isFetching, refetch } = useBacktest(initial)
+  const { requestKey, run, request, isFetching, refetch } = useBacktest(initial)
   return (
     <main aria-label="백테스트" className={`wrap ${styles.backtest}`} aria-busy={isFetching}>
       <DraftContext value={store}>
@@ -67,7 +67,6 @@ function Backtest({ instruments, initial }: { instruments: Instrument[]; initial
           key={requestKey}
           request={request}
           instruments={instruments}
-          resultCurrency={resultCurrency}
           pending={isFetching}
           onRetry={refetch}
           onEdit={command => editSettings.current?.(command)}

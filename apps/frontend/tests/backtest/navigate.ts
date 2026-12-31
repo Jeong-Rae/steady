@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
+import type { BacktestApi } from './api'
 
-export function navigate(page: Page) {
+export function navigate(page: Page, api: BacktestApi) {
   const dialog = page.getByRole('dialog')
 
   async function fitsScreen() {
@@ -197,7 +198,7 @@ export function navigate(page: Page) {
       }
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
-      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2023.01.01')
+      await expect.poll(() => api.requests.at(-1)?.start).toBe('2023-01-01')
       await fitsScreen()
     },
   }

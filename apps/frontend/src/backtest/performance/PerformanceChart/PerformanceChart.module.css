@@ -16,11 +16,6 @@
     font-size: 17px;
     line-height: 24px;
   }
-  .criteria {
-    color: var(--s3d-comp-page-caption-fg);
-    margin-top: 2px;
-    word-break: keep-all;
-  }
   .value-ranges {
     width: min(100%, 360px);
     height: calc(2lh + 3px);
