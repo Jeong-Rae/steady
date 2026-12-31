@@ -50,12 +50,33 @@
     "priority": "medium"
   },
   {
+    "name": "Field",
+    "category": "molecules",
+    "path": "s3d/Field",
+    "keywords": [
+      "입력",
+      "라벨",
+      "배치"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "HelpBubble",
     "category": "atoms",
     "path": "s3d/HelpBubble",
     "keywords": [
       "도움말",
       "말풍선"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "Input",
+    "category": "atoms",
+    "path": "s3d/Input",
+    "keywords": [
+      "숫자",
+      "단위"
     ],
     "priority": "medium"
   },
@@ -144,12 +165,13 @@
     "priority": "medium"
   },
   {
-    "name": "UnitInput",
+    "name": "TextField",
     "category": "molecules",
-    "path": "s3d/UnitInput",
+    "path": "s3d/TextField",
     "keywords": [
-      "숫자",
-      "단위"
+      "입력",
+      "라벨",
+      "텍스트"
     ],
     "priority": "medium"
   }

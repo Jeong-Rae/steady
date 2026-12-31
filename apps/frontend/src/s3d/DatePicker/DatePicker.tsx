@@ -1,3 +1,4 @@
+import { Input } from '../Input'
 import * as Dialog from '@radix-ui/react-dialog'
 import { range } from 'es-toolkit'
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react-dom'
@@ -26,36 +27,37 @@ export function DatePicker(props: DatePickerProps) {
   const overlayId = useId()
   const expanded = !!useOverlayData()[overlayId]?.isOpen
   return (
-    <div className={styles.field}>
-      <input
-        id={id}
-        aria-label={label}
-        aria-invalid={props['aria-invalid']}
-        aria-describedby={props['aria-describedby']}
-        inputMode="numeric"
-        placeholder="YYYY-MM-DD"
-        required
-        value={value}
-        onChange={event => onChange(event.target.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'))}
-      />
-      <button
-        type="button"
-        aria-label={label + ' 달력 열기'}
-        aria-haspopup="dialog"
-        aria-expanded={expanded}
-        onClick={({ currentTarget }) => {
-          if (expanded) return overlay.unmount(overlayId)
-          overlay.open(controller => (
-            <Calendar {...props} trigger={currentTarget} controller={controller} />
-          ), { overlayId })
-        }}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="16" rx="3" />
-          <path d="M8 3v4m8-4v4M3 10h18M8 15h2" />
-        </svg>
-      </button>
-    </div>
+    <Input
+      id={id}
+      aria-label={label}
+      aria-invalid={props['aria-invalid']}
+      aria-describedby={props['aria-describedby']}
+      inputMode="numeric"
+      placeholder="YYYY-MM-DD"
+      required
+      value={value}
+      onChange={event => onChange(event.target.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'))}
+      right={
+        <button
+          className={styles.trigger}
+          type="button"
+          aria-label={label + ' 달력 열기'}
+          aria-haspopup="dialog"
+          aria-expanded={expanded}
+          onClick={({ currentTarget }) => {
+            if (expanded) return overlay.unmount(overlayId)
+            overlay.open(controller => (
+              <Calendar {...props} trigger={currentTarget} controller={controller} />
+            ), { overlayId })
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M8 3v4m8-4v4M3 10h18M8 15h2" />
+          </svg>
+        </button>
+      }
+    />
   )
 }
 

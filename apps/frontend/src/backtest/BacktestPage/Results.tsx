@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Select } from '~/Select'
-import { UnitInput } from '~/UnitInput'
+import { CurrencyFields } from './CurrencyFields'
 import { DisplayCurrency } from '../displayCurrency'
 import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
@@ -28,7 +27,7 @@ export function Results({ request, instrument, resultCurrency, pending, onRetry,
   const [selected, select] = useState<Currency>()
   const [rate, setRate] = useState('')
   const currency = selected ?? source
-  const converting = currency && currency !== source
+  const converting = currency !== source
   const wonPerDollar = Number(rate)
   const display = useMemo(() => {
     if (!converting || !currency || !Number.isFinite(wonPerDollar) || wonPerDollar <= 0) return null
@@ -39,20 +38,14 @@ export function Results({ request, instrument, resultCurrency, pending, onRetry,
     <DisplayCurrency value={display}>
       <PerformanceChart
         currencyControls={currency && (
-          <div className={styles.exchange}>
-            표시 통화
-            <Select label="표시 통화" options={{ KRW: '원', USD: '달러' }} value={currency} onChange={select} />
-            {converting && (
-              <label>
-                1달러 =
-                <UnitInput unit="원" aria-label="달러당 원화 환율" inputMode="decimal" value={rate}
-                  onChange={event => {
-                    if (/^\d{0,8}(\.\d{0,6})?$/.test(event.target.value)) setRate(event.target.value)
-                  }} />
-              </label>
-            )}
-            {converting && !display && <output>0보다 큰 환율을 입력하면 환산돼요.</output>}
-          </div>
+          <CurrencyFields
+            currency={currency}
+            onSelect={select}
+            converting={converting}
+            validRate={display !== null}
+            rate={rate}
+            onRateChange={setRate}
+          />
         )}
         request={request}
         instrument={instrument}

@@ -1,5 +1,6 @@
 .settings {
   --font-s: 13px;
+  --field-label-width: 76px;
   form {
     display: grid;
     gap: var(--space-s);

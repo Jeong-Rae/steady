@@ -1,16 +1,5 @@
-.field {
-  composes: field from '../control.module.css';
-  display: flex;
-  padding-right: 0;
-}
-.field:has(input[aria-invalid='true']):not(:focus-within) {
-  box-shadow: inset 0 0 0 1px var(--s3d-comp-form-stroke-error);
-}
-.field input {
-  flex: 1;
-  outline: none;
-}
-.field button {
+.trigger {
+  margin-right: calc(-1 * var(--space-m));
   display: grid;
   place-items: center;
   width: var(--height-s);

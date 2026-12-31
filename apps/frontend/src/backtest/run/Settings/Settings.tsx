@@ -1,5 +1,4 @@
-import fieldStyles from '../field.module.css'
-import { Select } from '~/Select'
+import { InstrumentField } from '../InstrumentField'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
@@ -9,7 +8,7 @@ import type { EditSettings } from '../../recovery/types'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
-import { createDraft, DraftContext, draftForInstrument, requestConditions } from '../draft'
+import { createDraft, DraftContext, requestConditions } from '../draft'
 import { useStore } from 'zustand'
 import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
@@ -26,15 +25,12 @@ type SettingsProps = {
   ref: Ref<EditSettings>
 }
 
-const strategySelector = '[role="combobox"][aria-label="투자 전략"]'
-
 export function Settings({ pending, instruments, initial, submitted, onRun, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
   const [store] = useState(() => createDraft(initial))
   const symbol = useStore(store, draft => draft.symbol)
   const instrument = instruments.find(item => item.symbol === symbol)
-  const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
   useImperativeHandle(ref, () => command => {
@@ -48,19 +44,11 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
       const change = { [command.field]: command.value }
       if (requestConditions({ ...draft, ...change }, instrument)) store.setState(change)
     })
-    const selector = command.field === 'strategy' ? strategySelector : `#${command.field}`
-    const target = form.current?.querySelector<HTMLElement>(selector)
-      ?? form.current?.querySelector<HTMLElement>(strategySelector)
+    const target = form.current?.querySelector<HTMLElement>(`#${command.field}`)
+      ?? form.current?.querySelector<HTMLElement>('#strategy')
     target?.focus()
     target?.scrollIntoView({ block: 'center' })
   }, [expand, store, submitted, instrument])
-
-  function changeSymbol(nextSymbol: string) {
-    const next = instruments.find(item => item.symbol === nextSymbol)
-    if (!next) return
-
-    store.setState(draft => draftForInstrument(draft, instrument, next))
-  }
 
   function submit() {
     if (pending) return
@@ -88,10 +76,7 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
         }
       >
         <form ref={form} id={formId} action={submit}>
-          <div className={fieldStyles.field}>
-            <span>종목</span>
-            <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
-          </div>
+          <InstrumentField instruments={instruments} instrument={instrument} symbol={symbol} />
           <StrategyFields />
           <PeriodField range={instrument} />
           {instrument && <InitialCashField currency={instrument.currency} />}

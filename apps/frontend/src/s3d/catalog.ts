@@ -30,7 +30,7 @@ writeFileSync(root + '/index.json', JSON.stringify(catalog, null, 2) + '\n')
 
 function validateColors(name: string, colors: ComponentMeta['tokens']['color']) {
   for (const [token, semantic] of Object.entries(colors)) {
-    const sharedForm = ['Select', 'UnitInput', 'DatePicker'].includes(name) && token.startsWith('form-')
+    const sharedForm = ['Select', 'Input', 'DatePicker'].includes(name) && token.startsWith('form-')
     if (
       (!sharedForm && !token.startsWith(name.toLowerCase() + '-')) ||
       !semantic.startsWith('--s3d-sem-') ||

@@ -6,16 +6,3 @@
     grid-column: 2 / -1;
   }
 }
-
-.exchange {
-  margin-top: var(--space-s);
-  font-size: var(--font-xs);
-  &, label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-  button { width: 84px; }
-  input { width: 88px; min-width: 0; }
-}

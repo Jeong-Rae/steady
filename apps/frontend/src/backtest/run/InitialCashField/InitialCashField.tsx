@@ -1,10 +1,9 @@
-import fieldStyles from '../field.module.css'
-import styles from './InitialCashField.module.css'
+import styles from '../field.module.css'
 import { useBooleanState } from 'react-simplikit'
 import { useStore } from 'zustand'
 import { maxInitialCash, useDraftStore } from '../draft'
 import { Numeral } from '~/Numeral'
-import { UnitInput } from '~/UnitInput'
+import { TextField } from '~/TextField'
 import { moneyFormatters } from '../../format'
 import type { Currency } from '../../result'
 
@@ -25,18 +24,17 @@ export function InitialCashField({ currency }: { currency: Currency }) {
   }
 
   return (
-    <label className={styles.cash}>
-      초기 투자금
-      <UnitInput
-        className={fieldStyles.number}
-        id="initialCash"
-        unit={unit}
-        required
-        onBlur={stopEditing}
-        value={cash ? displayCash : ''}
-        onChange={(event) => editCash(event.target.value)}
-      />
-      <small className={styles.hint}>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 {unit}</small>
-    </label>
+    <TextField
+      className={styles.section}
+      label="초기 투자금"
+      id="initialCash"
+      inputMode="numeric"
+      suffix={unit}
+      help={<>최대 <Numeral>{maxInitialCash / 1e8}</Numeral>억 {unit}</>}
+      required
+      onBlur={stopEditing}
+      value={cash ? displayCash : ''}
+      onChange={(event) => editCash(event.target.value)}
+    />
   )
 }

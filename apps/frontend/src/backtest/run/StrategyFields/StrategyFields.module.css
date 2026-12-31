@@ -1,12 +1,5 @@
-.period-input {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(2, var(--height-s));
-  gap: var(--space-xs);
-}
-.period-input button {
+.period button {
+  width: var(--height-s);
   padding: 0;
   font-size: 18px;
-}
-.period-input:has([aria-invalid='true']) {
-  --s3d-comp-form-stroke: var(--s3d-comp-form-stroke-error);
 }

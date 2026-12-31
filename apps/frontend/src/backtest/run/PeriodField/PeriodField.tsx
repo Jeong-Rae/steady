@@ -1,3 +1,4 @@
+import { Field } from '~/Field'
 import fieldStyles from '../field.module.css'
 import styles from './PeriodField.module.css'
 import { Numeral } from '~/Numeral'
@@ -65,20 +66,18 @@ export function PeriodField({ range }: { range: TradingDates | undefined }) {
   const error = dateRangeError(dates, range)
   return (
     <>
-      <div className={styles.period}>
-        <span id="investment-period">투자 기간</span>
+      <Field className={fieldStyles.section} label="투자 기간" labelId="investment-period">
         <fieldset className={styles.presets} aria-labelledby="investment-period">
           {presets.map(period => (
             <PeriodButton key={period} period={period} dates={dates} range={range} onChange={update} />
           ))}
         </fieldset>
-      </div>
+      </Field>
       {(['start', 'end'] as const).map(key => {
         const label = key === 'start' ? '시작일' : '종료일'
         const invalid = error?.[key] ?? false
         return (
-          <div key={key} className={fieldStyles.field}>
-            <label htmlFor={key}>{label}</label>
+          <Field key={key} label={label} htmlFor={key}>
             <DatePicker
               id={key}
               label={label}
@@ -89,7 +88,7 @@ export function PeriodField({ range }: { range: TradingDates | undefined }) {
               value={dates[key]}
               onChange={date => update({ [key]: date })}
             />
-          </div>
+          </Field>
         )
       })}
       {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}

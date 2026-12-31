@@ -1,0 +1,19 @@
+.field {
+  display: grid;
+  grid-template-columns: var(--field-label-width, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+  font-size: var(--font-s);
+  line-height: var(--leading-s);
+  color: var(--s3d-comp-field-label-fg);
+  font-weight: 600;
+}
+.help {
+  grid-column: 2;
+  font-size: var(--font-xs);
+  line-height: var(--leading-xs);
+  text-align: right;
+}
+.field:has([aria-invalid='true']) .help {
+  color: var(--s3d-comp-field-error-fg);
+}

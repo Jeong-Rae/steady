@@ -1,14 +1,3 @@
-.field {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-s);
-  font-size: var(--font-s);
-  line-height: var(--leading-s);
-  color: var(--s3d-comp-page-description-fg);
-  font-weight: 600;
-}
-
 .section {
   border-top: 1px solid var(--s3d-comp-panel-stroke);
   padding-top: var(--space-l);
@@ -23,9 +12,4 @@
   font-size: var(--font-xs);
   line-height: var(--leading-xs);
   text-align: right;
-}
-
-.number {
-  text-align: right;
-  margin-right: var(--space-xs);
 }
