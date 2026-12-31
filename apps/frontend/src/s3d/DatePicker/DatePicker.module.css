@@ -145,7 +145,7 @@
 .field button:hover {
   background: var(--s3d-comp-datepicker-bg-hover);
 }
-.days button[aria-pressed='true']:enabled:not([data-range='middle']) span {
+.days button[aria-pressed='true']:enabled span {
   background: var(--s3d-comp-datepicker-bg-selected);
   color: var(--s3d-comp-datepicker-fg-selected);
   font-weight: 700;
@@ -204,31 +204,4 @@
     font-size: 13px;
     border-radius: var(--radius-m);
   }
-}
-
-.days[data-period] {
-  container-type: inline-size;
-}
-.days button[data-range] {
-  position: relative;
-}
-.days button[data-range]::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: min(100%, var(--date-size), calc(100cqi / 7));
-  background: var(--s3d-comp-datepicker-bg-hover);
-}
-.days button[data-range='start']::before {
-  left: 50%;
-}
-.days button[data-range='end']::before {
-  right: 50%;
-}
-.days button[data-range] span {
-  position: relative;
-}
-.days button[data-range='middle']:enabled span {
-  color: var(--s3d-comp-form-fg);
-  font-weight: 500;
 }

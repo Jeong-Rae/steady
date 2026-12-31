@@ -40,17 +40,6 @@
     "priority": "medium"
   },
   {
-    "name": "DateRangePicker",
-    "category": "molecules",
-    "path": "s3d/DateRangePicker",
-    "keywords": [
-      "기간",
-      "날짜 범위",
-      "달력"
-    ],
-    "priority": "medium"
-  },
-  {
     "name": "Divider",
     "category": "atoms",
     "path": "s3d/Divider",

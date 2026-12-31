@@ -66,8 +66,8 @@ export default {
     keywords: ['날짜', '달력'],
     selectionCriteria: { '날짜 입력': 'DatePicker' },
     usage: {
-      useCases: ['단일 날짜 선택'],
-      commonPatterns: [{ name: '날짜 선택', composition: 'min과 max로 선택 가능한 날짜를 제한합니다.' }],
+      useCases: ['투자 시작일과 종료일 선택'],
+      commonPatterns: [{ name: '기간 선택', composition: '시작일과 종료일의 min, max를 서로 연결합니다.' }],
       antiPatterns: [],
     },
   },
