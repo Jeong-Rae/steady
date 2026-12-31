@@ -19,6 +19,8 @@
 
 ## Do Not 예시
 
+### 버튼이 보이는지만 확인하는 경우
+
 ```ts
 async function canSeeActions() {
   // 두 버튼이 다른 줄에 있어도 통과
@@ -31,7 +33,28 @@ async function canSeeActions() {
 }
 ```
 
+### 한 줄 배치를 확인한 뒤 선택 상태와 실행 결과까지 검증하는 경우
+
+```ts
+async function canSeePeriodsInOneRow() {
+  await expectOneRow([oneYear, threeYears, fiveYears, max])
+
+  // 버튼이 한 줄에 놓여도 기본 선택이나 활성화 조건이 바뀌면 실패
+  await expect(oneYear).toHaveAttribute('aria-pressed', 'true')
+  await expect(threeYears).toBeEnabled()
+  await expect(max).toBeEnabled()
+
+  // 기간 계산이나 실행 결과의 날짜 형식만 바뀌어도 배치 테스트가 실패
+  await threeYears.click()
+  await expect(startDate).toHaveValue('2023-01-01')
+  await run.click()
+  await expect(criteria).toContainText('2023.01.01')
+}
+```
+
 ## Do 예시
+
+### 작업 버튼의 위치를 비교하는 경우
 
 ```ts
 async function canSeeActionsInOneRow() {
@@ -45,6 +68,15 @@ async function canSeeActionsInOneRow() {
   expect(left.y + left.height / 2).toBeCloseTo(right.y + right.height / 2, 0)
   // 순서가 바뀌거나 두 버튼이 겹치면 실패
   expect(left.x + left.width).toBeLessThanOrEqual(right.x)
+}
+```
+
+### 투자 기간 버튼의 배치만 검증하는 경우
+
+```ts
+async function canSeePeriodsInOneRow() {
+  // 네 버튼의 가시성과 순서, 겹침, 세로 정렬만 검증
+  await expectOneRow([oneYear, threeYears, fiveYears, max])
 }
 ```
 
