@@ -2,6 +2,12 @@ import { test } from './investor'
 
 test.use({ viewport: { width: 320, height: 720 } })
 
+test('모바일에서 설정 아래에 평가가치와 차트가 거래 요약과 내역보다 먼저 보인다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canSeePanelsInOrder(['백테스트 설정', '평가가치', '차트', '거래 요약', '거래 내역'])
+})
+
 test('좁은 화면에서 가이드 끝까지 읽어도 닫기 버튼이 보이고 닫으면 초점이 돌아온다', async ({ investor }) => {
   await investor.hasResult()
 

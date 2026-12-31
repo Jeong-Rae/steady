@@ -10,6 +10,17 @@ export function navigate(page: Page) {
   }
 
   return {
+    async canSeePanelsInOrder(names: string[]) {
+      let bottom = 0
+      for (const name of names) {
+        const panel = page.getByLabel(name, { exact: true })
+        await expect(panel).toBeVisible()
+        const bounds = (await panel.boundingBox())!
+        expect(bounds.y, name).toBeGreaterThanOrEqual(bottom)
+        bottom = bounds.y + bounds.height
+      }
+    },
+
     async canSeeCenteredCurrencySymbols(width: number) {
       await page.setViewportSize({ width, height: 720 })
       if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
