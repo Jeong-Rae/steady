@@ -22,6 +22,7 @@ type ResultsProps = {
 export function Results({ request, instrument, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
   return (
     <>
+      <Valuation className={styles.valuation} request={request} pending={pending} />
       <PerformanceChart
         request={request}
         instrument={instrument}
@@ -29,9 +30,8 @@ export function Results({ request, instrument, resultCurrency, pending, onRetry,
         pending={pending}
         errorFallback={error => <BacktestError request={request} error={error} onRetry={onRetry} onEdit={onEdit} />}
       />
-      <Trades request={request} pending={pending} />
       <TradeSummary className={styles['trade-summary']} request={request} pending={pending} />
-      <Valuation className={styles.valuation} request={request} pending={pending} />
+      <Trades request={request} pending={pending} />
     </>
   )
 }
