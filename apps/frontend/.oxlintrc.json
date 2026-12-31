@@ -4,6 +4,19 @@
   "categories": { "correctness": "error" },
   "rules": {
     "no-unused-vars": ["error", { "ignoreRestSiblings": true }],
-    "jsx-a11y/label-has-associated-control": ["error", { "controlComponents": ["UnitInput"] }]
-  }
+    "jsx-a11y/label-has-associated-control": ["error", { "controlComponents": ["Input"] }]
+  },
+  "overrides": [
+    {
+      "files": ["src/s3d/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["@/app", "@/app/**", "@/backtest", "@/backtest/**", "**/../app", "**/../app/**", "**/../backtest", "**/../backtest/**"],
+            "message": "Steady의 데이터와 동작은 Service에서 S3D에 속성으로 전달하세요."
+          }]
+        }]
+      }
+    }
+  ]
 }

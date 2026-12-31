@@ -1,18 +1,19 @@
-import type { UnitInput } from './UnitInput'
+import type { Input } from './Input'
 import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
-    name: 'UnitInput',
-    category: 'molecules',
+    name: 'Input',
+    layer: 'Primitive',
     type: 'input',
-    description: '단위가 있는 숫자 입력',
-    path: 's3d/UnitInput',
+    description: '텍스트와 숫자를 입력하고 뒤에 단위나 버튼을 표시합니다.',
+    path: 's3d/Input',
   },
   props: {
-    unit: { description: '숫자 뒤에 표시할 단위' },
+    suffix: { description: '숫자 뒤에 표시할 단위' },
+    right: { description: '입력란 오른쪽에 표시할 버튼' },
     value: { type: 'string | number | readonly string[]', description: '외부에서 관리하는 입력값' },
     defaultValue: { type: 'string | number | readonly string[]', description: '초기 입력값' },
-    inputMode: { type: 'HTMLInputElement 입력 모드', defaultValue: 'numeric', description: '화면 키보드 종류' },
+    inputMode: { type: 'HTMLInputElement 입력 모드', defaultValue: 'text', description: '화면 키보드 종류' },
     onChange: { type: 'ChangeEventHandler<HTMLInputElement>', description: '입력 이벤트를 받는 함수' },
   },
   variants: { axes: {}, purpose: {} },
@@ -42,17 +43,18 @@ export default {
       'form-stroke': '--s3d-sem-stroke-neutral-weak',
       'form-stroke-hover': '--s3d-sem-stroke-neutral-weak-hover',
       'form-stroke-focus': '--s3d-sem-stroke-brand-focus',
-      'unitinput-unit-fg': '--s3d-sem-fg-neutral-muted',
+      'form-stroke-error': '--s3d-sem-fg-danger',
+      'input-suffix-fg': '--s3d-sem-fg-neutral-muted',
     },
   },
   aiHints: {
     priority: 'medium',
     keywords: ['숫자', '단위'],
-    selectionCriteria: { '단위가 있는 숫자 입력': 'UnitInput' },
+    selectionCriteria: { '단위가 있는 숫자 입력': 'Input' },
     usage: {
       useCases: ['단위가 있는 숫자 입력'],
-      commonPatterns: [{ name: '단위가 있는 숫자 입력', composition: 'UnitInput unit="원"' }],
+      commonPatterns: [{ name: '단위가 있는 숫자 입력', composition: 'Input suffix="원"' }],
       antiPatterns: [],
     },
   },
-} satisfies ComponentMeta<typeof UnitInput>
+} satisfies ComponentMeta<typeof Input>

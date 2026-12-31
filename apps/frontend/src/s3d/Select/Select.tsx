@@ -10,6 +10,7 @@ const hoverPointer = window.matchMedia('(hover: hover) and (pointer: fine)')
 
 export function Select<T extends string>({
   label,
+  id,
   disabled,
   value,
   options,
@@ -18,6 +19,7 @@ export function Select<T extends string>({
   onChange,
 }: {
   label: string
+  id?: string
   disabled?: boolean
   value: NoInfer<T>
   options: Record<T, string>
@@ -64,6 +66,7 @@ export function Select<T extends string>({
       }}
     >
       <R.Trigger
+        id={id}
         ref={trigger}
         aria-label={iconLabel ?? label}
         title={iconLabel}

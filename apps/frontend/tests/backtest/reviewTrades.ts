@@ -28,6 +28,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(valuation).toContainText('10,375달러')
       await expect(page.getByLabel('초기 투자금')).toHaveValue('10,000')
       await input.fill('0')
+      await expect(input).toHaveAccessibleDescription('0보다 큰 환율을 입력해 주세요.')
       await expect(page.getByRole('button', { name: '백테스트 실행' })).toBeDisabled()
 
 

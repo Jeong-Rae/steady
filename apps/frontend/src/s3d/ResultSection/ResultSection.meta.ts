@@ -4,7 +4,7 @@ import type { ResultSection } from './ResultSection'
 export default {
   component: {
     name: 'ResultSection',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'display',
     description: '작업 결과와 다음에 할 수 있는 일을 안내합니다.',
     path: 's3d/ResultSection',

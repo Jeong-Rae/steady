@@ -1,8 +1,8 @@
 import { expect, vi } from 'vitest'
 import { commands, page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { UnitInput } from '../../src/s3d/UnitInput'
-import meta from '../../src/s3d/UnitInput/UnitInput.meta'
+import { Input } from '../../src/s3d/Input'
+import meta from '../../src/s3d/Input/Input.meta'
 import { testTransitions } from './transitions'
 
 testTransitions(meta, () => {
@@ -12,7 +12,7 @@ testTransitions(meta, () => {
   let value: string | undefined
 
   async function mount() {
-    await render(<UnitInput aria-label="금액" unit="원" value={value} onChange={change} />)
+    await render(<Input aria-label="금액" suffix="원" value={value} onChange={change} />)
   }
 
   return {

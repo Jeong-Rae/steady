@@ -162,9 +162,13 @@ export function navigate(page: Page) {
         const label = (await page.getByText(name, { exact: true }).boundingBox())!
         const date = page.getByLabel(name, { exact: true })
         const input = (await date.boundingBox())!
-        expect(label.x + label.width).toBeLessThan(input.x)
-        expect(label.y).toBeGreaterThanOrEqual(input.y)
-        expect(label.y + label.height).toBeLessThanOrEqual(input.y + input.height)
+        if (width <= 640) {
+          expect(label.y + label.height).toBeLessThan(input.y)
+        } else {
+          expect(label.x + label.width).toBeLessThan(input.x)
+          expect(label.y).toBeGreaterThanOrEqual(input.y)
+          expect(label.y + label.height).toBeLessThanOrEqual(input.y + input.height)
+        }
         expect(await date.evaluate(input => input.scrollWidth <= input.clientWidth)).toBe(true)
       }
       await fitsScreen()

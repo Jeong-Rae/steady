@@ -16,7 +16,7 @@ interface Prop {
 export interface ComponentMeta<C extends ElementType = never> {
   component: {
     name: string
-    category: 'atoms' | 'molecules'
+    layer: 'Primitive' | 'Composition'
     type: 'interactive' | 'input' | 'display'
     description: string
     path: string

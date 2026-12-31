@@ -3,6 +3,7 @@ import type { ComponentMeta } from './meta.types'
 
 export function documentation({ component, props, behavior, relationships, variants, aiHints }: ComponentMeta) {
   const description = [
+    `**S3D / ${component.layer}**`,
     component.description,
     `\`import { ${component.name} } from '~/${component.name}'\``,
     ...Object.entries(variants.purpose).map(([key, purpose]) => `- **${key}** · ${purpose}`),

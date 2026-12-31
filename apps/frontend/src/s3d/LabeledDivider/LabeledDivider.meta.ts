@@ -4,7 +4,7 @@ import type { LabeledDivider } from './LabeledDivider'
 export default {
   component: {
     name: 'LabeledDivider',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'display',
     description: '양쪽 구분선 사이에 그룹 이름을 표시합니다.',
     path: 's3d/LabeledDivider',

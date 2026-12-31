@@ -4,7 +4,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'BottomSheet',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'interactive',
     description: '화면 하단에 제목과 스크롤 가능한 본문, 고정된 작업 영역을 표시합니다.',
     path: 's3d/BottomSheet',

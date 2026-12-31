@@ -1,7 +1,3 @@
-.period {
-  composes: field section from '../field.module.css';
-}
-
 .presets {
   display: grid;
   min-width: 0;

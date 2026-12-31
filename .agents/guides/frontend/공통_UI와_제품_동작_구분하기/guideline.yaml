@@ -6,5 +6,5 @@ when: [file_changed]
 match:
   any:
     - regex:
-        pattern: '<[a-zA-Z][\w.:-]*(?=\s|/?>)|~/|s3d|\.module\.css|\b(?:className|style|variants|tokens|component|color|background|display|outline|var|focus|hover|role|Button|Tabs|Select|UnitInput)\b|aria-|data-|(?m:^\s*[.#][a-zA-Z_-][\w-]*[^{}\n]*\{)'
+        pattern: '<[a-zA-Z][\w.:-]*(?=\s|/?>)|~/|s3d|\.module\.css|\b(?:className|style|variants|tokens|component|color|background|display|outline|var|focus|hover|role|Button|Tabs|Select|Input|Field|TextField|DatePicker|layer|Primitive|Composition|Service)\b|aria-|data-|(?m:^\s*[.#][a-zA-Z_-][\w-]*[^{}\n]*\{)'
 content: content.md

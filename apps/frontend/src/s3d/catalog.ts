@@ -9,7 +9,7 @@ const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
 for (const file of files.filter(file => file.endsWith('.meta.ts'))) {
   const meta: ComponentMeta = (await import('./' + file)).default
   const { component, variants, relationships, tokens, aiHints } = meta
-  const { name, category, path } = component
+  const { name, layer, path } = component
   if (!files.includes(name + '/' + name + '.stories.tsx'))
     throw Error(name + ' Storybook 예시 누락')
   for (const [axis, options] of Object.entries(variants.axes)) {
@@ -24,13 +24,13 @@ for (const file of files.filter(file => file.endsWith('.meta.ts'))) {
     throw Error(name + ' 접근성 설명 누락')
   if (aiHints.priority === 'high' && !aiHints.usage.antiPatterns.length)
     throw Error(name + ' 잘못된 사용 예시 누락')
-  catalog.push({ name, category, path, keywords: aiHints.keywords, priority: aiHints.priority })
+  catalog.push({ name, layer, path, keywords: aiHints.keywords, priority: aiHints.priority })
 }
 writeFileSync(root + '/index.json', JSON.stringify(catalog, null, 2) + '\n')
 
 function validateColors(name: string, colors: ComponentMeta['tokens']['color']) {
   for (const [token, semantic] of Object.entries(colors)) {
-    const sharedForm = ['Select', 'UnitInput', 'DatePicker'].includes(name) && token.startsWith('form-')
+    const sharedForm = ['Select', 'Input', 'DatePicker'].includes(name) && token.startsWith('form-')
     if (
       (!sharedForm && !token.startsWith(name.toLowerCase() + '-')) ||
       !semantic.startsWith('--s3d-sem-') ||

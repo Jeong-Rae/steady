@@ -3,12 +3,13 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'Select',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'input',
     description: '한 가지 값 선택',
     path: 's3d/Select',
   },
   props: {
+    id: { description: '라벨과 선택 버튼을 연결하는 ID' },
     label: { description: '선택 기준을 설명하는 이름' },
     value: { description: 'options에 있는 현재 선택 키' },
     options: { description: '키별 표시 문구' },

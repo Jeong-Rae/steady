@@ -1,5 +1,6 @@
 .settings {
   --font-s: 13px;
+  --field-label-width: 76px;
   display: flex;
   flex-direction: column;
   form {
@@ -28,6 +29,12 @@
   display: grid;
   gap: var(--space-m);
   padding-top: var(--space-l);
+}
+
+@media (max-width: 640px) {
+  .fields {
+    gap: var(--space-l);
+  }
 }
 
 @media (min-width: 961px) {

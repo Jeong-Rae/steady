@@ -1,7 +1,5 @@
-import fieldStyles from '../field.module.css'
-import styles from './StrategyFields.module.css'
-import { Button } from '~/Button'
-import { UnitInput } from '~/UnitInput'
+import { Field } from '~/Field'
+import { MovingAverageField } from './MovingAverageField'
 import { Select } from '~/Select'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -24,58 +22,26 @@ export function StrategyFields() {
   const error = movingAveragePeriodError(draft)
   return (
     <>
-      <div className={fieldStyles.field}>
-        <span>투자 전략</span>
+      <Field label="투자 전략" htmlFor="strategy">
         <Select
+          id="strategy"
           label="투자 전략"
           options={strategies}
           value={draft.strategy}
           onChange={(strategy) => update({ strategy })}
         />
-      </div>
+      </Field>
       {draft.strategy === 'SMA_CROSSOVER' ? (
         <>
-          {periods.map(([key, label]) => {
-            const days = draft[key]
-            const invalid = error?.[key] ?? false
-            const canDecreasePeriod = days !== undefined && days > 1
-            return (
-              <div className={fieldStyles.field} key={key}>
-                <label htmlFor={key}>{label}</label>
-                <div className={styles['period-input']}>
-                  <UnitInput
-                    className={fieldStyles.number}
-                    id={key}
-                    unit="일"
-                    type="number"
-                    required
-                    min={1}
-                    aria-invalid={invalid}
-                    aria-describedby={invalid ? 'moving-average-period-error' : undefined}
-                    value={days ?? ''}
-                    onChange={(e) => update({ [key]: e.target.valueAsNumber || undefined })}
-                  />
-                  <fieldset aria-label={label + ' 기간 조절'} className={styles.adjustments}>
-                    <Button
-                      variant="weak"
-                      aria-label={label + ' 하루 줄이기'}
-                      disabled={!canDecreasePeriod}
-                      onClick={() => update({ [key]: (days ?? 1) - 1 })}
-                    >
-                      −
-                    </Button>
-                    <Button
-                      variant="weak"
-                      aria-label={label + ' 하루 늘리기'}
-                      onClick={() => update({ [key]: (days ?? 0) + 1 })}
-                    >
-                      +
-                    </Button>
-                  </fieldset>
-                </div>
-              </div>
-            )
-          })}
+          {periods.map(([key, label]) => (
+            <MovingAverageField
+              key={key}
+              period={key}
+              label={label}
+              days={draft[key]}
+              invalid={error?.[key] ?? false}
+            />
+          ))}
           {error && <p id="moving-average-period-error" role="alert">{error.message}</p>}
         </>
       ) : (

@@ -3,7 +3,7 @@ import type { ComponentMeta } from '../meta.types'
 export default {
   component: {
     name: 'SegmentedControl',
-    category: 'molecules',
+    layer: 'Composition',
     type: 'interactive',
     description: '선택한 항목의 콘텐츠 표시',
     path: 's3d/SegmentedControl',

@@ -1,11 +1,11 @@
 import fieldStyles from '../field.module.css'
-import styles from './InitialCashField.module.css'
+import { Field } from '~/Field'
 import { useBooleanState } from 'react-simplikit'
 import { useStore } from 'zustand'
 import { cashIn, maxInitialCash, useDraftStore, validCash } from '../draft'
 import { CurrencyControl } from './CurrencyControl'
 import { ExchangeRateField } from './ExchangeRateField'
-import { UnitInput } from '~/UnitInput'
+import { Input } from '~/Input'
 import { amount, moneyUnit } from '../../format'
 import type { Currency } from '../../result'
 
@@ -19,6 +19,9 @@ export function InitialCashField({ currency: source }: { currency: Currency }) {
   const converting = currency !== source
   const invalidCash = !validCash(cash, currency) || !validCash(submittedCash, source)
 
+  const showCashError = validRate && invalidCash && (converting || cash > 0)
+  const limit = currency === 'USD' ? '최대 10만 달러' : '최대 1억 원'
+
   function editCash(input: string) {
     const digits = input.replaceAll(',', '')
     if (!/^\d*$/.test(digits)) return
@@ -29,28 +32,28 @@ export function InitialCashField({ currency: source }: { currency: Currency }) {
   }
 
   return (
-    <div className={styles.cash}>
-      <div className={styles.caption}>
-        <label htmlFor="initialCash">초기 투자금</label>
-        <small className={styles.hint}>최대 {currency === 'USD' ? '10만 달러' : '1억 원'}</small>
-      </div>
-      <CurrencyControl>
-        <UnitInput
-          className={fieldStyles.number}
-          id="initialCash"
-          unit={moneyUnit(currency)}
-          required
-          onBlur={stopEditing}
-          value={cash ? (editingCash ? cash : amount(cash)) : ''}
-          onChange={event => editCash(event.target.value)}
-        />
-      </CurrencyControl>
+    <>
+      <Field
+        className={fieldStyles.section}
+        label="초기 투자금"
+        htmlFor="initialCash"
+        help={showCashError ? <span role="alert">환산 후 1원~1억 원, 1달러~10만 달러 범위로 입력해 주세요.</span> : limit}
+      >
+        <CurrencyControl>
+          <Input
+            id="initialCash"
+            inputMode="numeric"
+            suffix={moneyUnit(currency)}
+            required
+            aria-invalid={showCashError}
+            aria-describedby="initialCash-help"
+            onBlur={stopEditing}
+            value={cash ? (editingCash ? cash : amount(cash)) : ''}
+            onChange={event => editCash(event.target.value)}
+          />
+        </CurrencyControl>
+      </Field>
       {converting && <ExchangeRateField />}
-      {validRate && invalidCash && (converting || cash > 0) && (
-        <small role="alert" className={styles.hint}>
-          환산 후 1원~1억 원, 1달러~10만 달러 범위로 입력해 주세요.
-        </small>
-      )}
-    </div>
+    </>
   )
 }
