@@ -1,4 +1,5 @@
 .trigger {
+  align-self: stretch;
   margin-right: calc(-1 * var(--space-m));
   display: grid;
   place-items: center;

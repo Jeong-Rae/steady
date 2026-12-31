@@ -19,7 +19,6 @@ export function MovingAverageField({ period, label, days, invalid }: MovingAvera
 
   return (
     <TextField
-      className={styles.period}
       label={label}
       id={period}
       suffix="일"
@@ -32,7 +31,7 @@ export function MovingAverageField({ period, label, days, invalid }: MovingAvera
       value={days ?? ''}
       onChange={event => changeDays(event.target.valueAsNumber)}
       actions={
-        <>
+        <fieldset aria-label={label + ' 기간 조절'} className={styles.adjustments}>
           <Button
             variant="weak"
             aria-label={label + ' 하루 줄이기'}
@@ -48,7 +47,7 @@ export function MovingAverageField({ period, label, days, invalid }: MovingAvera
           >
             +
           </Button>
-        </>
+        </fieldset>
       }
     />
   )

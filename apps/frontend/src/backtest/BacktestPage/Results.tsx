@@ -1,6 +1,3 @@
-import { useMemo, useState } from 'react'
-import { CurrencyFields } from './CurrencyFields'
-import { DisplayCurrency } from '../displayCurrency'
 import { FailureNotice } from '../FailureNotice'
 import styles from './Results.module.css'
 import { Button } from '~/Button'
@@ -23,30 +20,9 @@ type ResultsProps = {
 }
 
 export function Results({ request, instrument, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
-  const source = resultCurrency ?? instrument?.currency
-  const [selected, select] = useState<Currency>()
-  const [rate, setRate] = useState('')
-  const currency = selected ?? source
-  const converting = currency !== source
-  const wonPerDollar = Number(rate)
-  const display = useMemo(() => {
-    if (!converting || !currency || !Number.isFinite(wonPerDollar) || wonPerDollar <= 0) return null
-    return { currency, wonPerDollar }
-  }, [converting, currency, wonPerDollar])
-
   return (
-    <DisplayCurrency value={display}>
+    <>
       <PerformanceChart
-        currencyControls={currency && (
-          <CurrencyFields
-            currency={currency}
-            onSelect={select}
-            converting={converting}
-            validRate={display !== null}
-            rate={rate}
-            onRateChange={setRate}
-          />
-        )}
         request={request}
         instrument={instrument}
         resultCurrency={resultCurrency}
@@ -56,7 +32,7 @@ export function Results({ request, instrument, resultCurrency, pending, onRetry,
       <Trades request={request} pending={pending} />
       <TradeSummary className={styles['trade-summary']} request={request} pending={pending} />
       <Valuation className={styles.valuation} request={request} pending={pending} />
-    </DisplayCurrency>
+    </>
   )
 }
 

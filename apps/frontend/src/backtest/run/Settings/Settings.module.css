@@ -1,13 +1,18 @@
 .settings {
   --font-s: 13px;
   --field-label-width: 76px;
+  display: flex;
+  flex-direction: column;
   form {
-    display: grid;
-    gap: var(--space-s);
-    padding-top: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-m);
   }
   form > button[type='submit'] {
-    margin-top: var(--space-m);
+    flex: none;
+    margin-top: auto;
   }
   @media (max-width: 960px) {
     &.collapsed {
@@ -17,14 +22,17 @@
     &.collapsed form {
       display: none;
     }
-    form {
-      padding-bottom: var(--space-s);
-    }
   }
 }
 
+.fields {
+  display: grid;
+  gap: var(--space-m);
+  padding-top: var(--space-l);
+}
+
 @media (max-width: 640px) {
-  .settings form {
+  .fields {
     gap: var(--space-l);
   }
 }
@@ -32,16 +40,26 @@
 @media (min-width: 961px) {
   .settings {
     container-type: size;
-    padding-bottom: var(--space-s);
-    overflow: auto;
-    @container (height < 491px) {
-      form {
-        gap: var(--space-xs);
-        padding-top: var(--space-l);
-      }
-      form > button[type='submit'] {
-        margin-top: 0;
-      }
+  }
+  .fields {
+    overflow-y: auto;
+  }
+  @container (height < 510px) {
+    .settings form,
+    .fields {
+      gap: var(--space-s);
+    }
+    .fields {
+      padding-top: var(--space-s);
+    }
+  }
+  @container (height < 405px) {
+    .settings form,
+    .fields {
+      gap: var(--space-xs);
+    }
+    .fields {
+      padding-top: var(--space-xs);
     }
   }
 }

@@ -5,27 +5,31 @@
 ## Do Not 예시
 
 ```tsx
-// 투자금 한도 변경 시 모든 금액 입력에 영향
-function TextField({ value, onChange }) {
-  return <Input value={value} onChange={event => {
-    if (Number(event.target.value) <= maxInitialCash) onChange(event)
-  }} />
+// 환율 검증 규칙이 모든 숫자 입력에 적용됨
+function TextField({ value, ...input }) {
+  return <Input {...input} value={value} aria-invalid={!(Number(value) > 0)} />
 }
 ```
 
 ## Do 예시
 
 ```tsx
-// Service에서 투자금 한도와 통화 결정
-function InitialCashField() {
+// Service에서 환율의 유효 범위와 오류 문구 결정
+function ExchangeRateField() {
   // ... 생략
-  return <TextField id="initialCash" label="초기 투자금" suffix={unit} value={cash}
-    onChange={event => editCash(event.target.value)} />
+  const invalid = !(Number(rate) > 0)
+  return <TextField id="exchangeRate" label="1달러" suffix="원" value={rate}
+    onChange={event => editRate(event.target.value)} aria-invalid={invalid}
+    help={invalid && '0보다 큰 환율을 입력해 주세요.'} />
 }
 
 // Composition에서 라벨과 입력란 연결
-function TextField({ id, label, ...input }) {
-  return <Field label={label} htmlFor={id}><Input id={id} {...input} /></Field>
+function TextField({ id, label, help, ...input }) {
+  return (
+    <Field label={label} htmlFor={id} help={help}>
+      <Input id={id} aria-describedby={help ? id + '-help' : undefined} {...input} />
+    </Field>
+  )
 }
 ```
 

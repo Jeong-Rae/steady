@@ -12,8 +12,10 @@
   color: var(--s3d-comp-form-fg);
   font-size: var(--font-s);
   line-height: var(--leading-s);
-  font-weight: 620;
   outline: none;
+}
+.input[data-suffix] input:is([inputmode='numeric'], [inputmode='decimal']) {
+  text-align: right;
 }
 .input input[type='number'] {
   appearance: textfield;

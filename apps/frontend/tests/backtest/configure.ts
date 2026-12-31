@@ -46,12 +46,13 @@ export function configure(page: Page, api: BacktestApi) {
       await page.setViewportSize({ width, height: 720 })
       await page.getByRole('button', { name: '조건 변경' }).click()
       await short.fill('2')
-      const decrease = page.getByRole('button', { name: '단기 이동평균 하루 줄이기' })
+      const group = page.getByRole('group', { name: '단기 이동평균 기간 조절' })
+      const decrease = group.getByRole('button', { name: '단기 이동평균 하루 줄이기' })
       await decrease.click()
       await expect(short).toHaveValue('1')
       await expect(decrease).toBeDisabled()
       await short.fill('19')
-      await page.getByRole('button', { name: '단기 이동평균 하루 늘리기' }).click()
+      await group.getByRole('button', { name: '단기 이동평균 하루 늘리기' }).click()
       await expect(short).toHaveValue('20')
       await expect(error).toBeVisible()
       await expect(run).toBeDisabled()
@@ -71,7 +72,7 @@ export function configure(page: Page, api: BacktestApi) {
       await page.getByRole('button', { name: 'Max' }).click()
       await expect(start).toHaveValue(from)
       await expect(end).toHaveValue(to)
-      await expect(criteria).toContainText('10,000,000원')
+      await expect(criteria).toContainText('10,000달러')
 
       const tradingDay = {
         candle: { date: from, open: '29.38', high: '29.5', low: '29.05', close: '29.19' },
@@ -90,6 +91,7 @@ export function configure(page: Page, api: BacktestApi) {
       }])
       await expect(page.getByRole('region', { name: '종목 정보' })).toContainText(name)
       await expect(criteria).toContainText('10,000달러')
+      await expect(cash).toHaveValue('10,000')
       await expect(summary).toContainText(Number(finalEquity).toLocaleString('ko-KR') + '달러')
       await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('29.38달러')
       await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /달러/)
@@ -142,6 +144,19 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(criteria).toContainText('10일 / 20일')
       await expect(criteria).toContainText(lastCash.toLocaleString('ko-KR') + '원')
       expect(api.requests).toHaveLength(2)
+    },
+
+    async canRunInDollars(limit: number, expectedWon: number) {
+      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      await settings.getByRole('tab', { name: '달러' }).click()
+      await expect(settings).toContainText('최대 10만 달러')
+      await cash.fill(String(limit))
+      await cash.fill(String(limit + 1))
+      await expect(cash).toHaveValue(String(limit))
+      await run.click()
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, initialCash: expectedWon }])
+      await expect(criteria).toContainText('100,000달러')
+      await expect(summary).toContainText('달러')
     },
 
     async cannotExceedCashLimit(limit: number) {

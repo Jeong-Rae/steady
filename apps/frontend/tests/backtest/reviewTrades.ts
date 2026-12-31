@@ -19,14 +19,17 @@ export function reviewTrades(page: Page, api: BacktestApi) {
 
   return {
     async canDisplayDollars(rate: string, equity: string, price: string, total: string) {
-      const currency = page.getByRole('combobox', { name: '표시 통화' })
+      const currency = page.getByRole('tablist', { name: '표시 통화' })
       const input = page.getByLabel('달러당 원화 환율')
       const valuation = page.getByRole('region', { name: '평가가치' })
 
 
-      await currency.click()
-      await page.getByRole('option', { name: '달러' }).click()
+      await currency.getByRole('tab', { name: '달러' }).click()
+      await expect(valuation).toContainText('10,375달러')
+      await expect(page.getByLabel('초기 투자금')).toHaveValue('10,000')
       await input.fill('0')
+      await expect(input).toHaveAccessibleDescription('0보다 큰 환율을 입력해 주세요.')
+      await expect(page.getByRole('button', { name: '백테스트 실행' })).toBeDisabled()
 
 
       await expect(valuation).toContainText('10,375,000원')
@@ -35,14 +38,16 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await input.fill(rate)
 
 
+      await expect(page.getByLabel('초기 투자금')).toHaveValue('8,000')
+      await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('8,000달러')
+      await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /달러/)
       await expect(valuation).toContainText(equity)
       await expect(trades).toContainText(price)
       await expect(trades).toContainText(total)
       await expect(summary).toContainText('평균 매수가 ' + price)
 
 
-      await currency.click()
-      await page.getByRole('option', { name: '원', exact: true }).click()
+      await currency.getByRole('tab', { name: '원', exact: true }).click()
 
 
       await expect(valuation).toContainText('10,375,000원')

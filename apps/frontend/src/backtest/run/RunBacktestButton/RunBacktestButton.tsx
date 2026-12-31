@@ -1,9 +1,9 @@
 import { useStore } from 'zustand'
 import { requestConditions, useDraftStore } from '../draft'
 import { Button } from '~/Button'
-import type { TradingDates } from '../../instruments'
+import type { Instrument } from '../../instruments'
 
-export function RunBacktestButton({ pending, range }: { pending: boolean; range: TradingDates | undefined }) {
+export function RunBacktestButton({ pending, range }: { pending: boolean; range: Instrument | undefined }) {
   const invalid = useStore(useDraftStore(), draft => !requestConditions(draft, range))
   return (
     <Button variant="fill" type="submit" disabled={pending || invalid}>

@@ -16,7 +16,15 @@ test('좁은 화면에서 차트를 확대하고 닫아도 가로로 넘치지 �
   await investor.canExpandAndCloseChart()
 })
 
-for (const width of [320, 379, 380, 381, 390, 960, 961, 1440]) {
+for (const width of [320, 1280]) {
+  test(`${width}px에서 설정을 열면 원과 달러 기호가 각 버튼 중앙에 보인다`, async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.canSeeCenteredCurrencySymbols(width)
+  })
+}
+
+for (const width of [320, 379, 380, 381, 390, 640, 641, 960, 961, 1440]) {
   test(`${width}px에서 투자 기간을 변경하고 실행해도 가로로 넘치지 않는다`, async ({ investor }) => {
     await investor.hasResult()
 

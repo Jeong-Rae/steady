@@ -10,6 +10,28 @@ export function navigate(page: Page) {
   }
 
   return {
+    async canSeeCenteredCurrencySymbols(width: number) {
+      await page.setViewportSize({ width, height: 720 })
+      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+      const tabs = page.getByRole('tablist', { name: '표시 통화' }).getByRole('tab')
+      await expect(tabs).toHaveText(['₩', '$'])
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      for (const tab of await tabs.all()) {
+        const offset = await tab.evaluate(button => {
+          const range = document.createRange()
+          range.selectNodeContents(button)
+          const symbol = range.getBoundingClientRect()
+          const box = button.getBoundingClientRect()
+          return {
+            x: symbol.x + symbol.width / 2 - (box.x + box.width / 2),
+            y: symbol.y + symbol.height / 2 - (box.y + box.height / 2),
+          }
+        })
+        expect(Math.abs(offset.x)).toBeLessThan(1)
+        expect(Math.abs(offset.y)).toBeLessThan(1)
+      }
+    },
+
     async canResizeDesktop(width: number, height: number) {
       await page.setViewportSize({ width, height })
       const main = page.getByRole('main')
@@ -136,6 +158,19 @@ export function navigate(page: Page) {
       expect(new Set(rows).size).toBe(1)
       await periods.getByRole('button', { name: /^3\s*년$/ }).click()
       await expect(page.getByLabel('시작일', { exact: true })).toHaveValue('2023-01-01')
+      for (const name of ['시작일', '종료일']) {
+        const label = (await page.getByText(name, { exact: true }).boundingBox())!
+        const date = page.getByLabel(name, { exact: true })
+        const input = (await date.boundingBox())!
+        if (width <= 640) {
+          expect(label.y + label.height).toBeLessThan(input.y)
+        } else {
+          expect(label.x + label.width).toBeLessThan(input.x)
+          expect(label.y).toBeGreaterThanOrEqual(input.y)
+          expect(label.y + label.height).toBeLessThanOrEqual(input.y + input.height)
+        }
+        expect(await date.evaluate(input => input.scrollWidth <= input.clientWidth)).toBe(true)
+      }
       await fitsScreen()
       await page.getByRole('button', { name: '백테스트 실행' }).click()
       await expect(page.getByRole('region', { name: '실행 조건' })).toContainText('2023.01.01')

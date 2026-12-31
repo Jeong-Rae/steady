@@ -9,7 +9,7 @@ type InputProps = ComponentProps<'input'> & {
 
 export function Input({ suffix, right, ...props }: InputProps) {
   return (
-    <span className={styles.input}>
+    <span className={styles.input} data-suffix={suffix}>
       <input {...props} />
       {suffix && <Text size="xs" weight="medium">{suffix}</Text>}
       {right}
