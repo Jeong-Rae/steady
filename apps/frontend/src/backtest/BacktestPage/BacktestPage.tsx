@@ -66,7 +66,7 @@ function Backtest({ instruments, initial }: { instruments: Instrument[]; initial
         <Results
           key={requestKey}
           request={request}
-          instrument={instruments.find(item => item.symbol === request.symbol)}
+          instruments={instruments}
           resultCurrency={resultCurrency}
           pending={isFetching}
           onRetry={refetch}

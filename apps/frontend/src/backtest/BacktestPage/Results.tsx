@@ -12,20 +12,20 @@ import type { Instrument } from '../instruments'
 
 type ResultsProps = {
   request: Conditions
-  instrument: Instrument | undefined
+  instruments: Instrument[]
   pending: boolean
   onRetry: () => void
   onEdit: EditSettings
   resultCurrency: Currency | undefined
 }
 
-export function Results({ request, instrument, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
+export function Results({ request, instruments, resultCurrency, pending, onRetry, onEdit }: ResultsProps) {
   return (
     <>
       <Valuation className={styles.valuation} request={request} pending={pending} />
       <PerformanceChart
         request={request}
-        instrument={instrument}
+        instruments={instruments}
         resultCurrency={resultCurrency}
         pending={pending}
         errorFallback={error => <BacktestError request={request} error={error} onRetry={onRetry} onEdit={onEdit} />}

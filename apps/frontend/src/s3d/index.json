@@ -147,6 +147,16 @@
     "priority": "medium"
   },
   {
+    "name": "SearchSelect",
+    "layer": "Composition",
+    "path": "s3d/SearchSelect",
+    "keywords": [
+      "검색",
+      "선택"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "SegmentedControl",
     "layer": "Composition",
     "path": "s3d/SegmentedControl",

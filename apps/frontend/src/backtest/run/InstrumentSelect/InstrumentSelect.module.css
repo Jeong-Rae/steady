@@ -1,0 +1,14 @@
+.logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--s3d-comp-select-bg-highlighted);
+  font-size: var(--font-s);
+}
+.logo[src$='/005930.svg'] {
+  background: var(--s3d-comp-stock-logo-bg);
+  padding: 2px;
+}

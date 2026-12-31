@@ -62,11 +62,33 @@ export function configure(page: Page, api: BacktestApi) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     },
 
+    async canSearchInstrumentAtWidth(width: number, query: string, selection: string) {
+      await page.setViewportSize({ width, height: 720 })
+      const header = page.getByRole('region', { name: '종목 정보' })
+      await header.getByText('005930', { exact: true }).click()
+      await page.getByRole('combobox', { name: '기업명 또는 종목 코드 검색' }).fill(query)
+      await expect(page.getByRole('option')).toHaveCount(1)
+      await page.keyboard.press('Enter')
+
+      const selected = header.getByRole('button', { name: '종목 선택 ' + selection })
+      await expect(selected).toBeFocused()
+      await expect.poll(() => selected.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      await expect(header).toContainText('실행 전까지 삼성전자 결과를 표시해요.')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canRunTenYears({ symbol, name, from, to, finalEquity }: {
       symbol: string; name: string; from: string; to: string; finalEquity: string
     }) {
-      await page.getByRole('combobox', { name: '종목' }).click()
+      const header = page.getByRole('region', { name: '종목 정보' })
+      await header.getByRole('button', { name: '종목 선택 삼성전자 005930' }).click()
+      const search = page.getByRole('combobox', { name: '기업명 또는 종목 코드 검색' })
+      await search.fill(symbol.toLowerCase())
+      await expect(page.getByRole('option')).toHaveCount(1)
       await page.getByRole('option', { name }).click()
+      await expect(header.getByRole('button', { name: '종목 선택 ' + name })).toBeVisible()
+      await expect(header).toContainText('실행 전까지 삼성전자 결과를 표시해요.')
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await page.getByRole('button', { name: 'Max' }).click()
