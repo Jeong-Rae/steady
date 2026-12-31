@@ -138,7 +138,7 @@
     "layer": "Composition",
     "path": "s3d/SegmentedControl",
     "keywords": [
-      "탭",
+      "라디오 그룹",
       "전환",
       "세그먼트",
       "단일 선택"

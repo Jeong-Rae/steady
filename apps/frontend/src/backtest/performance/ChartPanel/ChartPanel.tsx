@@ -1,7 +1,7 @@
 import { FailureNotice } from '../../FailureNotice'
 import { restoreFocus } from '../../dialog'
 import dialogStyles from '../../dialog.module.css'
-import styles from './ChartTabs.module.css'
+import styles from './ChartPanel.module.css'
 import { Panel } from '../../Panel'
 import { portalContainer } from '~/portalContainer'
 import { mapValues } from 'es-toolkit'
@@ -68,7 +68,7 @@ const icons = mapValues(shapes, shape => (
   </svg>
 ))
 
-type ChartTabsProps = {
+type ChartPanelProps = {
   request: Conditions
   cursor: number | undefined
   onCursorChange: (index: number) => void
@@ -78,7 +78,7 @@ type ChartTabsProps = {
   errorFallback: (error: BacktestFailure) => ReactNode
 }
 
-export function ChartTabs({ indicators, instrumentName, pending, errorFallback, ...chart }: ChartTabsProps) {
+export function ChartPanel({ indicators, instrumentName, pending, errorFallback, ...chart }: ChartPanelProps) {
   const [mode, setMode] = useState<keyof typeof modes>('area')
   const [metric, setMetric] = useState('equity')
   const [chartTarget, setChartTarget] = useState<HTMLDivElement | null>(null)
@@ -97,13 +97,13 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
     ))
   }
 
-  const tabs = (
-    <SegmentedControl className={styles['chart-area']} value={metric} onChange={setMetric}>
+  const chartArea = (
+    <div className={styles['chart-area']}>
       <div className={`row ${styles['chart-head']}`}>
-        <SegmentedControl.List aria-label="차트 선택">
+        <SegmentedControl aria-label="차트 선택" value={metric} onChange={setMetric}>
           <SegmentedControl.Item value="equity">자산 추이</SegmentedControl.Item>
           <SegmentedControl.Item value="price">주가</SegmentedControl.Item>
-        </SegmentedControl.List>
+        </SegmentedControl>
         {metric === 'equity' && (
           <Select
             label="차트 모양"
@@ -115,7 +115,7 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
           />
         )}
       </div>
-      <SegmentedControl.Content value={metric} data-mode={metric === 'price' ? 'price' : mode}>
+      <div className={styles.plot} data-mode={metric === 'price' ? 'price' : mode}>
         <BacktestResult
           request={chart.request}
           pending={pending}
@@ -136,13 +136,13 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
             </ErrorBoundary>
           )}
         </BacktestResult>
-      </SegmentedControl.Content>
+      </div>
       <small className={styles.attribution}>
         TradingView Lightweight Charts™ Copyright (с) 2025{' '}
         <a href="https://www.tradingview.com/">TradingView, Inc.</a>{' '}
         <a href="/lightweight-charts-LICENSE.txt">Apache 2.0</a>
       </small>
-    </SegmentedControl>
+    </div>
   )
 
   return (
@@ -152,7 +152,7 @@ export function ChartTabs({ indicators, instrumentName, pending, errorFallback, 
       actions={<Button aria-haspopup="dialog" onClick={expandChart}>차트 확대</Button>}
     >
       {rangeTarget && createPortal(indicators, rangeTarget)}
-      {chartTarget ? createPortal(tabs, chartTarget) : tabs}
+      {chartTarget ? createPortal(chartArea, chartTarget) : chartArea}
     </Panel>
   )
 }

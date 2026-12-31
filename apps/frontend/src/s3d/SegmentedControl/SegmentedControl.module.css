@@ -31,7 +31,7 @@
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
-.list > [role='tab'] {
+.list > [role='radio'] {
   position: relative;
   display: grid;
   place-items: center;
@@ -44,21 +44,21 @@
   font-weight: 600;
   color: var(--s3d-comp-segmentedcontrol-fg);
 }
-.list > [role='tab']:focus-visible {
+.list > [role='radio']:focus-visible {
   color: var(--s3d-comp-segmentedcontrol-fg-focus);
   text-decoration: none;
 }
-.list > [role='tab']:enabled:not([data-state='active']):hover {
+.list > [role='radio']:enabled:not([aria-checked='true']):hover {
   background: var(--s3d-comp-segmentedcontrol-bg-hover);
 }
-.list > [data-state='active'] {
+.list > [aria-checked='true'] {
   color: var(--s3d-comp-segmentedcontrol-fg-selected);
   background: var(--s3d-comp-segmentedcontrol-bg-selected);
   box-shadow: var(--selection-shadow);
 }
 
-/* 같은 너비의 두세 항목은 첫 열을 기준으로 선택 표시를 옮깁니다. */
-.fixed:has(> :is(:nth-child(2), :nth-child(3)):last-child) {
+/* 폼에서 라디오 사이에 추가되는 숨은 input을 제외하고 버튼만 셉니다. */
+.fixed:has(> button:is(:nth-of-type(2), :nth-of-type(3)):last-of-type) {
   &::before {
     content: '';
     position: absolute;
@@ -68,19 +68,19 @@
     background: var(--s3d-comp-segmentedcontrol-bg-selected);
     box-shadow: var(--selection-shadow);
   }
-  &:has(> :nth-child(2)[data-state='active'])::before {
+  &:has(> button:nth-of-type(2)[aria-checked='true'])::before {
     transform: translateX(100%);
   }
-  &:has(> :nth-child(3)[data-state='active'])::before {
+  &:has(> button:nth-of-type(3)[aria-checked='true'])::before {
     transform: translateX(200%);
   }
-  & > [data-state='active'] {
+  & > [aria-checked='true'] {
     background: transparent;
     box-shadow: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .list > [role='tab'] {
+  .list > [role='radio'] {
     transition: color 200ms;
   }
   .fixed::before {

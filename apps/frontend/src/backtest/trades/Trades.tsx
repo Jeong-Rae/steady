@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Conditions } from '../conditions'
 import { BacktestResult } from '../run'
 import { ResultSection } from '~/ResultSection'
@@ -11,26 +12,25 @@ import styles from './Trades.module.css'
 type TradesProps = { request: Conditions; pending: boolean }
 
 export function Trades({ request, pending }: TradesProps) {
+  const [side, setSide] = useState('ALL')
+  const filter = filters.find(item => item.value === side) ?? filters[0]
+
   return (
     <Panel className={styles.trades} title="거래 내역">
-      <SegmentedControl defaultValue="ALL" className={styles.tabs}>
-        <SegmentedControl.List size="large" aria-label="거래 구분">
-          {filters.map(({ value, label }) => (
-            <SegmentedControl.Item key={value} value={value}>{label}</SegmentedControl.Item>
-          ))}
-        </SegmentedControl.List>
-        {filters.map(filter => (
-          <SegmentedControl.Content key={filter.value} value={filter.value}>
-            <BacktestResult
-              request={request}
-              pending={pending}
-              errorFallback={() => <EmptyTrades title="백테스트가 완료되면 거래 내역이 표시돼요." />}
-            >
-              {result => <FilteredTrades result={result} pending={pending} filter={filter} />}
-            </BacktestResult>
-          </SegmentedControl.Content>
+      <SegmentedControl size="large" aria-label="거래 구분" value={side} onChange={setSide}>
+        {filters.map(({ value, label }) => (
+          <SegmentedControl.Item key={value} value={value}>{label}</SegmentedControl.Item>
         ))}
       </SegmentedControl>
+      <div className={styles.results}>
+        <BacktestResult
+          request={request}
+          pending={pending}
+          errorFallback={() => <EmptyTrades title="백테스트가 완료되면 거래 내역이 표시돼요." />}
+        >
+          {result => <FilteredTrades key={side} result={result} pending={pending} filter={filter} />}
+        </BacktestResult>
+      </div>
     </Panel>
   )
 }

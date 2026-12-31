@@ -4,20 +4,13 @@
   flex-direction: column;
   min-width: 0;
   padding-bottom: 0;
-  .tabs {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-    margin-top: var(--space-s);
-    flex: 1;
-  }
-  [role='tabpanel'] {
+  gap: var(--space-s);
+  .results {
     flex: 1 0 0;
     min-height: calc(6 * var(--height-m));
     overflow: hidden;
     margin-inline: calc(1px - var(--space-m));
     border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-    outline-offset: -3px;
   }
 }
 

@@ -48,7 +48,7 @@ test('좁은 화면에서 가로 스크롤 없이 마지막 거래와 금액을 
   await investor.canScrollTradesAtWidth(320, '1월 24일', '10,000,000원')
 })
 
-test('매수만 체결된 경우 매도 탭에 안내를 표시한다', async ({ investor }) => {
+test('매수만 체결된 경우 매도를 선택하면 안내를 표시한다', async ({ investor }) => {
   await investor.hasBuyTrades(1)
 
   await investor.canSeeEmptyTrades('매도', '이 기간에 매도 거래가 없어요.')
@@ -69,13 +69,13 @@ test('처음부터 보이는 연속 손익 구간을 접고 다시 펼칠 수 �
   await investor.canToggleStreaks('손실 2025.01.03 ~ 2025.01.03', '수익 2025.01.02 ~ 2025.01.02')
 })
 
-test('스크롤이 필요한 매수 탭과 한 건인 매도 탭을 오가도 열 위치가 유지된다', async ({ investor }) => {
+test('스크롤이 필요한 매수 목록과 한 건인 매도 목록을 오가도 열 위치가 유지된다', async ({ investor }) => {
   await investor.hasBuyTrades(20, true)
 
   await investor.canKeepTradeLayout('매수', '매도')
 })
 
-test('거래 요약만 표시하지 못하면 선택한 거래 탭을 유지하고 재요청 없이 요약을 복구한다', async ({ investor }) => {
+test('거래 요약만 표시하지 못하면 선택한 거래 구분을 유지하고 재요청 없이 요약을 복구한다', async ({ investor }) => {
   await investor.hasTradeSummaryError()
 
   await investor.canRestoreSummaryWithoutRerun('매도', '4거래일 중 보합 1일')

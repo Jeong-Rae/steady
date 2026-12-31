@@ -150,7 +150,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       const assets = header.getByRole('meter', { name: '자산 범위' })
       const profits = header.getByRole('meter', { name: '일일 손익 범위' })
       await expect(assets).toHaveAttribute('aria-valuetext', asset)
-      await page.getByRole('tab', { name: '주가' }).click()
+      await page.getByRole('radio', { name: '주가' }).click()
       await expect(profits).toHaveAttribute('aria-valuetext', profit)
       await expect(assets).toHaveAttribute('aria-valuetext', asset)
       await expect(profits).toHaveAttribute('max', '500000')
@@ -158,7 +158,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
     },
 
     async canInspectSplitPrices(before: string, after: string) {
-      await page.getByRole('tab', { name: '주가' }).click()
+      await page.getByRole('radio', { name: '주가' }).click()
       const price = page.getByRole('slider', { name: '종가 추이' })
       await price.press('Home')
       await expect(price).toHaveAttribute('aria-valuetext', before)
@@ -194,11 +194,11 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       const dialog = page.getByRole('dialog')
       await expect(dialog.getByText('일일 손익 +500,000원')).toBeVisible()
       await expect(dialog.getByRole('meter', { name: '일일 손익 범위' })).toHaveAttribute('aria-valuetext', '+500,000원')
-      await dialog.getByRole('tab', { name: '주가' }).click()
+      await dialog.getByRole('radio', { name: '주가' }).click()
       await page.keyboard.press('Escape')
       await expect(expand).toBeFocused()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
-      await page.getByRole('tab', { name: '자산 추이' }).click()
+      await page.getByRole('radio', { name: '자산 추이' }).click()
       await expect(page.getByText('시작 10,000,000원')).toBeVisible()
       await expect(page.getByText('일일 손익 +500,000원')).toBeVisible()
       expect(requests).toEqual([defaults])

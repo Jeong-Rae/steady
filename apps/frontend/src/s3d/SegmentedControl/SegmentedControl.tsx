@@ -1,31 +1,27 @@
-import * as Radix from '@radix-ui/react-tabs'
+import * as Radix from '@radix-ui/react-radio-group'
 import type { ComponentProps } from 'react'
 import styles from './SegmentedControl.module.css'
 
-type Props = Omit<ComponentProps<typeof Radix.Root>, 'value' | 'defaultValue' | 'onValueChange' | 'onChange'> & (
+type Props = Omit<ComponentProps<typeof Radix.Root>, 'value' | 'defaultValue' | 'onValueChange' | 'onChange'> & {
+  size?: 'small' | 'large'
+  alignment?: 'fixed' | 'fluid'
+} & (
   | { value: string; defaultValue?: never; onChange: (value: string) => void }
   | { value?: never; defaultValue: string; onChange?: (value: string) => void }
 )
 
-export function SegmentedControl({ onChange, ...props }: Props) {
-  return <Radix.Root {...props} onValueChange={onChange} />
-}
-
-type ListProps = ComponentProps<typeof Radix.List> & {
-  size?: 'small' | 'large'
-  alignment?: 'fixed' | 'fluid'
-}
-
-SegmentedControl.List = function List({
+export function SegmentedControl({
+  onChange,
   size = 'small',
   alignment = 'fixed',
   className = '',
   onFocus,
   ...props
-}: ListProps) {
+}: Props) {
   return (
-    <Radix.List
+    <Radix.Root
       {...props}
+      onValueChange={onChange}
       className={`${styles.list} ${styles[size]} ${styles[alignment]} ${className}`}
       onFocus={event => {
         onFocus?.(event)
@@ -36,5 +32,5 @@ SegmentedControl.List = function List({
     />
   )
 }
-SegmentedControl.Item = Radix.Trigger
-SegmentedControl.Content = Radix.Content
+
+SegmentedControl.Item = Radix.Item

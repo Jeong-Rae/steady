@@ -41,15 +41,15 @@
   }
   &,
   .chart-area,
-  [role='tabpanel']:not([hidden]) {
+  .plot {
     display: flex;
     flex-direction: column;
   }
   .chart-area,
-  [role='tabpanel']:not([hidden]) {
+  .plot {
     flex: 1;
   }
-  [role='tabpanel']:not([hidden]) {
+  .plot {
     margin-inline: -4px;
     padding: 0 var(--space-s);
     border-radius: var(--radius-m);
@@ -61,7 +61,7 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  [role='tabpanel'] {
+  .plot {
     --daily-height: calc(20px + var(--ohlc-height, 0px));
     &[data-mode='candle'] {
       --ohlc-height: 52px;

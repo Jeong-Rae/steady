@@ -43,7 +43,7 @@ src/
     performance/
       index.ts
       Chart/
-      ChartTabs/
+      ChartPanel/
       PerformanceChart/
       Valuation/
       equity.ts
@@ -114,7 +114,7 @@ import { useDraftStore } from '../run/draft'
 - 모듈 내부에서는 자기 `index.ts`를 거치지 않고 상대 경로로 직접 참조
 - 단일 내부 파일에 일괄적으로 `index.ts`를 추가하거나 `export *`로 내부 구현을 전부 공개하는 방식은 지양
 
-파일을 옮겨도 차트의 지연 로딩 경계는 유지합니다. 현재 [ChartTabs](../apps/frontend/src/backtest/performance/ChartTabs/ChartTabs.tsx)는 `import('../Chart')`로 차트를 읽습니다. 페이지가 쓰는 진입점에서 차트 구현까지 정적으로 다시 내보내면 초기 번들에 포함될 수 있습니다.
+파일을 옮겨도 차트의 지연 로딩 경계는 유지합니다. 현재 [ChartPanel](../apps/frontend/src/backtest/performance/ChartPanel/ChartPanel.tsx)는 `import('../Chart')`로 차트를 읽습니다. 페이지가 쓰는 진입점에서 차트 구현까지 정적으로 다시 내보내면 초기 번들에 포함될 수 있습니다.
 
 ## 4. 구조를 바꿀 때 확인할 동작
 
