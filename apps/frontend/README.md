@@ -45,9 +45,8 @@ git config --local core.hooksPath .githooks
 
 앱 진입점인 `src/app/main.tsx`에서 React Query를 설정하고 `@/backtest`의 `BacktestPage`를 렌더링합니다. Vite는 `tsconfig.json`의 경로 설정을 읽습니다. `@/`는 `src/`, `~/`는 `src/s3d/`를 가리킵니다.
 
-[컴포넌트 레이어 선택 기준](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)에 따라 S3D의 UI와 Steady의 서비스 컴포넌트를 구분합니다.
+[S3D 디자인 시스템과 Steady 컴포넌트 레이어](../../docs/design/s3d.md) · [입력 필드 분리 예시](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)
 
-- S3D의 Primitive와 Composition은 `~/Input`, `~/TextField`처럼 각 컴포넌트의 공개 진입점에서 가져옵니다.
 - Steady의 Service는 기능별로 묶습니다. 예를 들어 `backtest/run`의 `Settings`는 설정 폼마다 Zustand 저장소를 만들고 하위 필드에 제공합니다. `useBacktest`는 제출한 조건으로 결과를 조회합니다.
 - 기능 내부에서는 상대 경로를 사용합니다. 기능 밖에 공개할 컴포넌트와 훅은 `index.ts`에서 내보냅니다.
 

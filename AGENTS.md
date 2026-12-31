@@ -24,6 +24,7 @@
 
 ## Guidebook 지침과 제안서
 
+- 프런트엔드 컴포넌트를 작성하거나 수정하기 전에 반드시 [S3D 디자인 시스템과 Steady 컴포넌트 레이어](docs/design/s3d.md)를 읽고 용어, 책임, 코드 위치와 의존 방향을 따릅니다.
 - 프런트엔드 작업을 시작할 때 [프런트엔드 작업 가이드](.agents/guides/frontend/README.md)에서 해당 작업의 지침을 읽습니다.
 - 사용자가 코드 개선 방식을 직접 지시하거나, 작업 또는 조사 중에 재사용할 만한 프런트엔드 코드 규칙이나 Steady에서 반드시 지켜야 할 규칙을 만들거나 발견하면 Markdown 제안서를 작성합니다.
 - 모든 제안서는 루트 프로젝트의 `.agents/guides/suggestion/`에만 저장합니다. 루트 프로젝트는 `git worktree list --porcelain`의 첫 번째 `worktree` 경로입니다. 개별 worktree에는 제안서를 저장하지 않습니다.
