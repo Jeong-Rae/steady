@@ -40,3 +40,26 @@ test('거래일 이동은 차트 범위를 벗어나지 않고 다른 키는 처
   expect(tradingDayForKey('ArrowRight', 3, 3)).toBe(3)
   expect(tradingDayForKey('Tab', 1, 3)).toBeUndefined()
 })
+
+test('종가 매수분은 장중 손익에서 제외하고 납입금은 레인지바 시작 금액에 더한다', () => {
+  const recurring = {
+    ...result,
+    series: [
+      { ...result.series[0], equity: '100000', totalContributed: '100000' },
+      { ...result.series[1], equity: '198000', totalContributed: '200000' },
+    ],
+    fills: [
+      { ...result.fills[0], price: '84000', quantity: 1 },
+      { ...result.fills[0], date: '2025-01-03', price: '82000', quantity: 1 },
+    ],
+  }
+
+
+  const candles = chartData(recurring, 0, 'candle', true)
+  const bars = chartData(recurring, 0, 'range', true)
+
+
+  expect(candles[0]).toMatchObject({ open: 100000, high: 100000, low: 100000, profit: 0 })
+  expect(candles[1]).toMatchObject({ open: 197000, high: 201000, low: 196000, profit: -2000 })
+  expect(bars[1]).toMatchObject({ open: 200000, close: 198000, profit: -2000 })
+})

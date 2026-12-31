@@ -32,7 +32,15 @@
 
 @media (min-width: 961px) {
   .summary {
+    container-type: size;
     overflow: auto;
+    @container (height < 270px) {
+      dl.recurring {
+        --font-xl: var(--font-m);
+        --leading-xl: var(--leading-s);
+        gap: 2px;
+      }
+    }
     padding-bottom: var(--space-s);
     dl {
       margin-top: var(--space-s);

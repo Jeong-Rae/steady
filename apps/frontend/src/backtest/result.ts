@@ -1,5 +1,10 @@
 export type Fill = { date: string; side: 'BUY' | 'SELL'; price: string; quantity: number }
-export type Point = { candle: { date: string; open: string; high: string; low: string; close: string; sharesPerOldShare?: number }; equity: string }
+export type Point = {
+  cash?: string
+  totalContributed?: string
+  candle: { date: string; open: string; high: string; low: string; close: string; sharesPerOldShare?: number }
+  equity: string
+}
 export type Currency = 'KRW' | 'USD'
 
 export type Result = {

@@ -2,12 +2,18 @@ import { useBooleanState } from 'react-simplikit'
 import { Input } from '@/s3d/Input'
 import { amount, moneyUnit } from '@/backtest/format'
 import type { Currency } from '@/backtest/result'
-import { maxInitialCash, useDraftStore } from '@/backtest/run/draft'
+import { maxInitialCash } from '@/backtest/run/draft'
 
-type InitialCashInputProps = { cash: number; currency: Currency; invalid: boolean }
+type CashInputProps = {
+  id: string
+  cash: number
+  currency: Currency
+  invalid: boolean
+  required?: boolean
+  onEdit: (value: number) => void
+}
 
-export function InitialCashInput({ cash, currency, invalid }: InitialCashInputProps) {
-  const store = useDraftStore()
+export function CashInput({ id, cash, currency, invalid, required = true, onEdit }: CashInputProps) {
   const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
 
   function editCash(input: string) {
@@ -16,17 +22,18 @@ export function InitialCashInput({ cash, currency, invalid }: InitialCashInputPr
     const value = Number(digits)
     if (value > maxInitialCash[currency]) return
     startEditing()
-    store.setState({ initialCash: value, cashCurrency: currency })
+    onEdit(value)
   }
 
   return (
     <Input
-      id="initialCash"
+      id={id}
       inputMode="numeric"
       suffix={moneyUnit(currency)}
-      required
+      required={required}
+      placeholder={required ? undefined : '0'}
       aria-invalid={invalid}
-      aria-describedby="initialCash-help"
+      aria-describedby={id + '-help'}
       onBlur={stopEditing}
       value={cash ? (editingCash ? cash : amount(cash)) : ''}
       onChange={event => editCash(event.target.value)}

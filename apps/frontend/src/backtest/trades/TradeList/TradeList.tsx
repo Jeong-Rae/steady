@@ -20,7 +20,7 @@ export function TradeList({ fills, currency }: { fills: Fill[]; currency: Curren
         const [year, monthNumber] = month.split('-')
         return (
           <List.Group key={month} label={`${year}년 ${Number(monthNumber)}월`}>
-            {trades.map(fill => <TradeItem key={fill.date + fill.side} fill={fill} money={money} />)}
+            {trades.map((fill, index) => <TradeItem key={fill.date + fill.side + index} fill={fill} money={money} />)}
           </List.Group>
         )
       })}

@@ -37,7 +37,7 @@ export function ChartPanel({ indicators, instrumentName, pending, errorFallback,
         <ChartMetricControl value={metric} onChange={setMetric} />
         {metric === 'equity' && <ChartModeSelect value={mode} onChange={setMode} />}
       </div>
-      <div className={styles.plot} data-mode={displayMode}>
+      <div className={styles.plot} data-mode={displayMode} data-recurring={!!chart.request.recurringContribution}>
         <BacktestResult
           request={chart.request}
           pending={pending}
@@ -50,6 +50,7 @@ export function ChartPanel({ indicators, instrumentName, pending, errorFallback,
                 <Chart
                   result={result}
                   initialCash={chart.request.initialCash}
+                  buyOnContribution={!!chart.request.recurringContribution && chart.request.strategy === 'BUY_AND_HOLD'}
                   mode={displayMode}
                   cursor={chart.cursor}
                   onCursorChange={chart.onCursorChange}

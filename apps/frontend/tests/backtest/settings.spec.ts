@@ -176,3 +176,17 @@ test('좁은 화면에서 기업명으로 종목을 바꿔도 실행 전까지 �
 
   await investor.canSearchInstrumentAtWidth(widths.narrowMobile, 'app', 'Apple AAPL')
 })
+
+test('초기 투자금 없이 매주 납입하면 누적 원금과 손익을 구분한다', async ({ investor }) => {
+  await investor.hasResult()
+
+
+  await investor.canRunWeekly(100_000, '+5,000원')
+})
+
+test('매수 후 보유에서 정기 납입을 해제하면 초기 투자금만 전송한다', async ({ investor }) => {
+  await investor.hasResult()
+
+
+  await investor.canStopContributions()
+})

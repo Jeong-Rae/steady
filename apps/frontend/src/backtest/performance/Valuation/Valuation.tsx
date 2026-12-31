@@ -19,22 +19,24 @@ export function Valuation({ className = '', request, pending }: ValuationProps) 
       <BacktestResult
         request={request}
         pending={pending}
-        placeholder={<ValuationItems initialCash={request.initialCash} pending={pending} />}
+        placeholder={<ValuationItems request={request} pending={pending} />}
       >
-        {result => <ValuationItems result={result} initialCash={request.initialCash} pending={pending} />}
+        {result => <ValuationItems result={result} request={request} pending={pending} />}
       </BacktestResult>
     </Panel>
   )
 }
 
-type ValuationItemsProps = { result?: Result; initialCash: number; pending: boolean }
+type ValuationItemsProps = { result?: Result; request: Conditions; pending: boolean }
 
-function ValuationItems({ result, pending, initialCash }: ValuationItemsProps) {
-  const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
+function ValuationItems({ result, pending, request }: ValuationItemsProps) {
+  const last = result?.series.at(-1)
+  const principal = Number(last?.totalContributed ?? request.initialCash)
+  const profit = result && new Decimal(result.finalEquity).minus(principal).toNumber()
   const money = useMoneyFormats(result?.currency ?? 'KRW')
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
-    <dl aria-live="polite" aria-atomic="true">
+    <dl className={request.recurringContribution && styles.recurring} aria-live="polite" aria-atomic="true">
       <ValuationItem label="투자 손익" direction={direction}>
         <Money value={money.profit(profit)} unitClassName={styles.unit} />
       </ValuationItem>
@@ -43,6 +45,16 @@ function ValuationItems({ result, pending, initialCash }: ValuationItemsProps) {
         <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
       </ValuationItem>
       <MaxDrawdown depth={result?.maxDrawdown} />
+      {request.recurringContribution && (
+        <>
+          <ValuationItem label="누적 원금">
+            <Money value={money.equity(last && principal)} unitClassName={styles.unit} />
+          </ValuationItem>
+          <ValuationItem label="보유 현금">
+            <Money value={money.equity(last && Number(last.cash))} unitClassName={styles.unit} />
+          </ValuationItem>
+        </>
+      )}
     </dl>
   )
 }

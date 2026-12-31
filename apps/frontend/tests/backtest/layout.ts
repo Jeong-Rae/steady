@@ -23,6 +23,30 @@ async function expectOneRow(items: Locator[]) {
 
 export function layout(page: Page) {
   return {
+    async canScrollToContribution() {
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const panel = page.getByRole('complementary', { name: '백테스트 설정' })
+      const run = panel.getByRole('button', { name: '백테스트 실행' })
+      const monthly = panel.getByRole('radio', { name: '매월' })
+      await monthly.scrollIntoViewIfNeeded()
+      const height = await panel.evaluate(element => element.clientHeight)
+      const buttonOffset = () => run.evaluate(element =>
+        element.getBoundingClientRect().top - element.closest('aside')!.getBoundingClientRect().top,
+      )
+      const offset = await buttonOffset()
+      await monthly.click()
+      const amount = panel.getByLabel('회당 납입액')
+
+
+      await expect(amount).toBeInViewport({ ratio: 0.99 })
+      await expect(run).toBeInViewport({ ratio: 0.99 })
+      expect(await panel.evaluate(element => element.clientHeight)).toBe(height)
+      expect(await buttonOffset()).toBe(offset)
+      const fields = panel.getByRole('region', { name: '투자 조건' })
+      expect(await fields.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+      await expectFitsScreen(page)
+    },
+
     async canSeeSettingsLayout(width: number) {
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       const settings = page.getByRole('complementary', { name: '백테스트 설정' })

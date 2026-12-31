@@ -11,6 +11,10 @@
     gap: var(--space-m);
   }
   @media (max-width: 960px) {
+    form {
+      max-height: 80dvh;
+      flex: none;
+    }
     &.collapsed {
       --panel-heading-border: 0;
       padding-bottom: 0;
@@ -23,7 +27,8 @@
 
 .fields {
   display: grid;
-  margin-bottom: auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   gap: var(--space-m);
   padding-top: var(--space-l);
 }
@@ -38,9 +43,7 @@
   .settings {
     container-type: size;
   }
-  .fields {
-    overflow-y: auto;
-  }
+
   @container (height < 510px) {
     .settings form,
     .fields {

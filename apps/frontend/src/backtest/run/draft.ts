@@ -26,7 +26,11 @@ export function initialConditions(instrument: Instrument): Conditions {
 export const defaultRate = '1000'
 
 export function createDraft(initial: Conditions, currency: Currency) {
-  return createStore<Draft>(() => ({ ...initial, currency, cashCurrency: currency, rate: defaultRate }))
+  const { recurringContribution } = initial
+  return createStore<Draft>(() => ({
+    ...initial, currency, cashCurrency: currency, rate: defaultRate,
+    recurringContribution: recurringContribution && { ...recurringContribution, currency },
+  }))
 }
 
 export const DraftContext = createContext<ReturnType<typeof createDraft> | null>(null)
@@ -40,9 +44,18 @@ export function useDraftStore() {
 export const maxInitialCash = { KRW: 100_000_000, USD: 100_000 }
 
 export function cashIn({ initialCash, cashCurrency, rate }: Draft, currency: Currency) {
-  if (currency === cashCurrency) return initialCash
+  return convertCash(initialCash, cashCurrency, currency, rate)
+}
+
+export function contributionIn({ recurringContribution, rate }: Draft, currency: Currency) {
+  if (!recurringContribution) return 0
+  return convertCash(recurringContribution.amount, recurringContribution.currency, currency, rate)
+}
+
+function convertCash(value: number, cashCurrency: Currency, currency: Currency, rate: string) {
+  if (currency === cashCurrency) return value
   if (!(Number(rate) > 0)) return NaN
-  const cash = new Decimal(initialCash)
+  const cash = new Decimal(value)
   return (currency === 'USD' ? cash.div(rate) : cash.times(rate)).round().toNumber()
 }
 
@@ -59,7 +72,10 @@ export function draftForInstrument(draft: Draft, current: Instrument | undefined
       currency: next.currency,
       cashCurrency: next.currency,
       rate: Number(draft.rate) > 0 ? draft.rate : defaultRate,
-      initialCash: defaultInitialCash(next.currency),
+      initialCash: draft.recurringContribution && !draft.initialCash ? 0 : defaultInitialCash(next.currency),
+      recurringContribution: draft.recurringContribution && {
+        ...draft.recurringContribution, currency: next.currency, amount: 0,
+      },
     }),
   }
 }
@@ -127,9 +143,15 @@ export function requestConditions(draft: Draft, range: Instrument | undefined): 
   const { strategy, shortPeriod, longPeriod, symbol, start, end, currency } = draft
   const displayed = cashIn(draft, currency)
   const initialCash = cashIn(draft, range.currency)
-  if (!validCash(displayed, currency)) return
-  if (!validCash(initialCash, range.currency)) return
-  const common = { symbol, start, end, initialCash }
+  const plan = draft.recurringContribution
+  const skipInitial = plan && draft.initialCash === 0
+  if (!skipInitial && (!validCash(displayed, currency) || !validCash(initialCash, range.currency))) return
+  const amount = contributionIn(draft, range.currency)
+  if (plan && (!validCash(contributionIn(draft, currency), currency) || !validCash(amount, range.currency))) return
+  const common = {
+    symbol, start, end, initialCash,
+    ...(plan && { recurringContribution: { frequency: plan.frequency, amount } }),
+  }
   if (strategy === 'BUY_AND_HOLD') return { ...common, strategy }
   if (shortPeriod == null || longPeriod == null || movingAveragePeriodError(draft)) return
   return { ...common, strategy, shortPeriod, longPeriod }

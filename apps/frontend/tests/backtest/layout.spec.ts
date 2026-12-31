@@ -41,3 +41,13 @@ test('낮은 창에서 거래 요약까지 스크롤해도 상단 메뉴가 보�
 
   await investor.canScrollToSummary(shortDesktop)
 })
+
+for (const viewport of [desktop, narrowMobile]) {
+  test(`${viewport.width}px에서 정기 납입을 펼쳐도 패널 안에서 입력란만 스크롤된다`, async ({ investor }) => {
+    await investor.hasResult()
+    await investor.hasOpenSettings(viewport)
+
+
+    await investor.canScrollToContribution()
+  })
+}
