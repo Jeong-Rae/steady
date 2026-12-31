@@ -1,5 +1,5 @@
-import type { Select } from './Select'
-import type { ComponentMeta } from '../meta.types'
+import type { Select } from '@/s3d/Select/Select'
+import type { ComponentMeta } from '@/s3d/meta.types'
 export default {
   component: {
     name: 'Select',

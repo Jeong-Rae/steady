@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { chartData, chartRanges, tradingDayForKey } from '../../src/backtest/performance/equity'
-import { initial, result } from '../backtestFixture'
+import { chartData, chartRanges, tradingDayForKey } from '@/backtest/performance/equity'
+import { initial, result } from '@tests/backtestFixture'
 
 test('레인지바는 초기 투자금과 직전 마감액을 기준으로 상승·하락·보합을 표시한다', () => {
   const bars = chartData(result, initial, 'range')

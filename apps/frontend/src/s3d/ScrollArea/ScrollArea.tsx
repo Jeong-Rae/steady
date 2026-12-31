@@ -1,6 +1,6 @@
 import * as Radix from '@radix-ui/react-scroll-area'
 import type { ReactNode } from 'react'
-import styles from './ScrollArea.module.css'
+import styles from '@/s3d/ScrollArea/ScrollArea.module.css'
 
 type ScrollAreaProps = {
   label: string

@@ -73,6 +73,8 @@ src/
 
 ## 3. 의존 방향과 공개 범위
 
+프런트엔드 import는 `@/`로 `apps/frontend/src/`를, `@tests/`로 `apps/frontend/tests/`를 참조합니다. 별칭은 `apps/frontend/tsconfig.json`에서 관리합니다.
+
 [Bulletproof React의 단방향 의존 규칙](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md)을 적용합니다. 서로 다른 기능을 연결하는 코드는 두 기능을 사용하는 상위 컴포넌트에 둡니다.
 
 | 가져오는 곳 | 가져올 수 있는 코드 | 피할 의존 |
@@ -85,9 +87,9 @@ src/
 ### Do Not
 
 ```tsx
-// backtest/trades/Trades.tsx
-import { useBacktest } from '../run/useBacktest'
-import { useDraftStore } from '../run/draft'
+// apps/frontend/src/backtest/trades/Trades.tsx
+import { useBacktest } from '@/backtest/run/useBacktest'
+import { useDraftStore } from '@/backtest/run/draft'
 ```
 
 거래 표에서 실행 훅을 다시 호출하면 제출 조건을 관리하는 상태가 별도로 생깁니다. 초안까지 읽으면 실행 후 편집한 값이 직전 결과에 섞일 수 있습니다.
@@ -110,11 +112,11 @@ import { useDraftStore } from '../run/draft'
 [Feature-Sliced Design의 공개 API 지침](https://feature-sliced.design/docs/reference/public-api)을 참고해 외부에서 사용할 이름만 명시적으로 내보냅니다. Steady에서는 다음 기준으로 공개 범위를 정합니다.
 
 - 앱에서 사용하는 `@/backtest`에는 `BacktestPage`와 헤더에 배치할 `Guide`만 공개
-- 페이지에서 사용하는 `../run`에는 `Settings`와 `useBacktest`, `RetryButton`만 공개
-- 모듈 내부에서는 자기 `index.ts`를 거치지 않고 상대 경로로 직접 참조
+- 페이지에서 사용하는 `@/backtest/run`에는 `Settings`와 `useBacktest`, `RetryButton`만 공개
+- 모듈 내부에서는 자기 `index.ts`를 거치지 않고 `@/`에서 시작하는 경로로 구현 파일을 직접 참조
 - 단일 내부 파일에 일괄적으로 `index.ts`를 추가하거나 `export *`로 내부 구현을 전부 공개하는 방식은 지양
 
-파일을 옮겨도 차트의 지연 로딩 경계는 유지합니다. 현재 [ChartPanel](../apps/frontend/src/backtest/performance/ChartPanel/ChartPanel.tsx)는 `import('../Chart')`로 차트를 읽습니다. 페이지가 쓰는 진입점에서 차트 구현까지 정적으로 다시 내보내면 초기 번들에 포함될 수 있습니다.
+파일을 옮겨도 차트의 지연 로딩 경계는 유지합니다. 현재 [ChartPanel](/apps/frontend/src/backtest/performance/ChartPanel/ChartPanel.tsx)는 `import('@/backtest/performance/Chart')`로 차트를 읽습니다. 페이지가 쓰는 진입점에서 차트 구현까지 정적으로 다시 내보내면 초기 번들에 포함될 수 있습니다.
 
 ## 4. 구조를 바꿀 때 확인할 동작
 
@@ -122,16 +124,16 @@ import { useDraftStore } from '../run/draft'
 
 | 변경 범위 | 확인할 동작 |
 | --- | --- |
-| [앱 진입점](../apps/frontend/src/app/main.tsx) | 헤더가 한 번만 보이고 가이드를 닫으면 초점이 돌아옵니다. |
-| [응답 처리](../apps/frontend/src/backtest/run/stream.ts) | 응답 순서가 어긋나면 오류를 알리고 요청 취소 신호를 전송 함수에 전달합니다. |
-| [설정](../apps/frontend/src/backtest/run/Settings/Settings.tsx)과 [실행 훅](../apps/frontend/src/backtest/run/useBacktest.ts) | 입력을 고쳐도 직전 결과와 요청 수가 유지됩니다. |
-| [결과 조합](../apps/frontend/src/backtest/BacktestPage/Results.tsx) | 일부 결과를 받은 뒤에도 차트와 거래 표를 계속 사용할 수 있습니다. |
-| [거래 필터](../apps/frontend/src/backtest/trades/filters.ts)와 [차트 계산](../apps/frontend/src/backtest/performance/equity.ts) | 거래 필터를 바꿔도 차트 값과 요청 수가 유지됩니다. |
+| [앱 진입점](/apps/frontend/src/app/main.tsx) | 헤더가 한 번만 보이고 가이드를 닫으면 초점이 돌아옵니다. |
+| [응답 처리](/apps/frontend/src/backtest/run/stream.ts) | 응답 순서가 어긋나면 오류를 알리고 요청 취소 신호를 전송 함수에 전달합니다. |
+| [설정](/apps/frontend/src/backtest/run/Settings/Settings.tsx)과 [실행 훅](/apps/frontend/src/backtest/run/useBacktest.ts) | 입력을 고쳐도 직전 결과와 요청 수가 유지됩니다. |
+| [결과 조합](/apps/frontend/src/backtest/BacktestPage/Results.tsx) | 일부 결과를 받은 뒤에도 차트와 거래 표를 계속 사용할 수 있습니다. |
+| [거래 필터](/apps/frontend/src/backtest/trades/filters.ts)와 [차트 계산](/apps/frontend/src/backtest/performance/equity.ts) | 거래 필터를 바꿔도 차트 값과 요청 수가 유지됩니다. |
 
 ## 5. 새 기능을 추가할 때 검토할 기준
 
 예를 들어 현재 받은 체결 목록을 CSV로 내려받는다면 `trades` 안에서 시작합니다. 나중에 서버에서 대용량 파일을 만들고 별도로 진행 상황을 조회하거나 실패한 작업을 재시도해야 한다면 독립된 내보내기 기능으로 분리합니다. 두 기능이 같은 필터를 사용하게 되면 선택값을 두 기능의 가장 가까운 공통 부모로 올립니다. 이 부모가 제출 조건과 필터를 내보내기 기능에 전달합니다.
 
-[Outside-In Frontend Development의 React 사례](https://outsidein.dev/react/vertical-slice/)처럼 사용자 행동으로 경계를 검증합니다. [투자자 Actor](../apps/frontend/tests/backtest/investor.ts)는 변경 전후에 같은 행동을 수행할 수 있어야 합니다. 순수 계산은 직접 호출하고 공통 UI의 키보드 동작은 [S3D 테스트](../apps/frontend/tests/s3d)에서 검증합니다.
+[Outside-In Frontend Development의 React 사례](https://outsidein.dev/react/vertical-slice/)처럼 사용자 행동으로 경계를 검증합니다. [투자자 Actor](/apps/frontend/tests/backtest/investor.ts)는 변경 전후에 같은 행동을 수행할 수 있어야 합니다. 순수 계산은 직접 호출하고 공통 UI의 키보드 동작은 [S3D 테스트](/apps/frontend/tests/s3d)에서 검증합니다.
 
 리뷰에서는 해당 기능을 제거할 때 남는 참조를 확인합니다. 거래 표를 제거한다면 페이지 조합과 거래 테스트 외에 실행이나 차트 구현까지 수정해야 하는지 살펴봅니다. 변경이 다른 기능으로 퍼지면 공유 계약이 실제로 바뀌었는지, 내부 구현을 직접 참조했는지 구분합니다.

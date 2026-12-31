@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { experimental_streamedQuery as streamedQuery, hashKey, queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import type { Conditions } from '../conditions'
-import { BacktestFailure } from '../failure'
-import type { Result } from '../result'
-import { simulate, type Step } from './stream'
+import type { Conditions } from '@/backtest/conditions'
+import { BacktestFailure } from '@/backtest/failure'
+import type { Result } from '@/backtest/result'
+import { simulate, type Step } from '@/backtest/run/stream'
 
 const backtestKey = (conditions: Conditions) => ['backtest', conditions] as const
 

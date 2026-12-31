@@ -1,5 +1,5 @@
-import type { Text } from './Text'
-import type { ComponentMeta } from '../meta.types'
+import type { Text } from '@/s3d/Text/Text'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

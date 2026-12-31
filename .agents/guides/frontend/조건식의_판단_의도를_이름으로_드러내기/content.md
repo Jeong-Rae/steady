@@ -22,4 +22,4 @@ const canBuy = isQuantityValid && hasBuyingPower
 return <Button disabled={!canBuy}>매수</Button>
 ```
 
-버튼과 제출 함수에서 같은 판단을 사용하면 [검증 규칙을 한곳에서 관리합니다](../입력_검증과_제출_규칙을_함께_관리하기/content.md). [Java의 조건식 이름 기준](../../java/조건식의_판단_의도를_이름으로_드러내기/content.md)도 참고합니다.
+버튼과 제출 함수에서 같은 판단을 사용하면 [검증 규칙을 한곳에서 관리합니다](/.agents/guides/frontend/입력_검증과_제출_규칙을_함께_관리하기/content.md). [Java의 조건식 이름 기준](/.agents/guides/java/조건식의_판단_의도를_이름으로_드러내기/content.md)도 참고합니다.

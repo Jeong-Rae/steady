@@ -1,5 +1,5 @@
-import type { BottomActions } from './BottomActions'
-import type { ComponentMeta } from '../meta.types'
+import type { BottomActions } from '@/s3d/BottomActions/BottomActions'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

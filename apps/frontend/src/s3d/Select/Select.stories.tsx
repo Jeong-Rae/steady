@@ -1,9 +1,9 @@
 import { OverlayProvider } from 'overlay-kit'
 import { useArgs } from 'storybook/preview-api'
 import type { StoryObj } from '@storybook/react-vite'
-import { Select } from './Select'
-import { documentation } from '../documentation'
-import meta from './Select.meta'
+import { Select } from '@/s3d/Select/Select'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/Select/Select.meta'
 
 const docs = documentation(meta)
 export default {

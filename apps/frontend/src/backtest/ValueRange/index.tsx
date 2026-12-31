@@ -1,5 +1,5 @@
-import type { MoneyFormatter } from '../format'
-import styles from './ValueRange.module.css'
+import type { MoneyFormatter } from '@/backtest/format'
+import styles from '@/backtest/ValueRange/ValueRange.module.css'
 
 type Range = { min: number; max: number; value: number }
 

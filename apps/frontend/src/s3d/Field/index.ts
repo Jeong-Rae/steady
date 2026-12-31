@@ -1,1 +1,1 @@
-export { Field } from './Field'
+export { Field } from '@/s3d/Field/Field'

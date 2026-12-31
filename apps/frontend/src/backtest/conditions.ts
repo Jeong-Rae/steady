@@ -1,4 +1,4 @@
-import type { Currency } from './result'
+import type { Currency } from '@/backtest/result'
 
 export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
 

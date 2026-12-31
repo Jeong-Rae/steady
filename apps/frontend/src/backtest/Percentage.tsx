@@ -1,5 +1,5 @@
-import { Numeral } from '~/Numeral'
-import { percentageNumeral, type PercentageOptions } from './format'
+import { Numeral } from '@/s3d/Numeral'
+import { percentageNumeral, type PercentageOptions } from '@/backtest/format'
 
 type PercentageProps = PercentageOptions & { ratio: number | null | undefined }
 

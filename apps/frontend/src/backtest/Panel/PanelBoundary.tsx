@@ -1,7 +1,7 @@
 import { ErrorBoundary } from '@suspensive/react'
 import type { ReactNode } from 'react'
-import { Button } from '~/Button'
-import { FailureNotice } from '../FailureNotice'
+import { Button } from '@/s3d/Button'
+import { FailureNotice } from '@/backtest/FailureNotice'
 
 export function PanelBoundary({ children }: { children: ReactNode }) {
   return (

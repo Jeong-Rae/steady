@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { result } from '../backtestFixture'
-import { summarizeTrades } from '../../src/backtest/trades/summarizeTrades'
+import { result } from '@tests/backtestFixture'
+import { summarizeTrades } from '@/backtest/trades/summarizeTrades'
 
 function series(...values: number[]) {
   return values.map((equity, i) => ({ equity: String(equity), candle: { ...result.series[0].candle, date: String(i) } }))

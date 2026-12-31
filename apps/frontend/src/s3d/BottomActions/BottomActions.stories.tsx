@@ -1,7 +1,7 @@
-import { Button } from '../Button'
-import { documentation } from '../documentation'
-import { BottomActions, FixedBottomActions } from './BottomActions'
-import meta from './BottomActions.meta'
+import { Button } from '@/s3d/Button'
+import { documentation } from '@/s3d/documentation'
+import { BottomActions, FixedBottomActions } from '@/s3d/BottomActions/BottomActions'
+import meta from '@/s3d/BottomActions/BottomActions.meta'
 
 export default { component: BottomActions, ...documentation(meta) }
 

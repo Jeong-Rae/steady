@@ -1,12 +1,12 @@
-import type { Instrument } from '../../src/backtest/instruments'
+import type { Instrument } from '@/backtest/instruments'
 import { expect, test as base, type Page } from '@playwright/test'
-import { result } from '../backtestFixture'
-import { mockBacktests } from './api'
-import { configure } from './configure'
-import { exploreChart } from './exploreChart'
-import { layout } from './layout'
-import { navigate } from './navigate'
-import { reviewTrades } from './reviewTrades'
+import { result } from '@tests/backtestFixture'
+import { mockBacktests } from '@tests/backtest/api'
+import { configure } from '@tests/backtest/configure'
+import { exploreChart } from '@tests/backtest/exploreChart'
+import { layout } from '@tests/backtest/layout'
+import { navigate } from '@tests/backtest/navigate'
+import { reviewTrades } from '@tests/backtest/reviewTrades'
 
 async function createInvestor(page: Page) {
   const api = await mockBacktests(page)

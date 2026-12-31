@@ -1,1 +1,1 @@
-export { LabeledDivider } from './LabeledDivider'
+export { LabeledDivider } from '@/s3d/LabeledDivider/LabeledDivider'

@@ -1,6 +1,6 @@
 # 토스증권 공개 화면의 컴포넌트와 상태별 반응
 
-2026년 12월 27일 비로그인 상태에서 [토스증권 홈](https://www.tossinvest.com/)과 [삼성전자 주문 화면](https://www.tossinvest.com/stocks/A005930/order)을 열어 확인했습니다. 주문을 제출하지 않았습니다. [SOXL 화면 실측](toss-invest-soxl.md)과 별개로 기록한 값입니다.
+2026년 12월 27일 비로그인 상태에서 [토스증권 홈](https://www.tossinvest.com/)과 [삼성전자 주문 화면](https://www.tossinvest.com/stocks/A005930/order)을 열어 확인했습니다. 주문을 제출하지 않았습니다. [SOXL 화면 실측](/docs/reports/toss-investing/toss-invest-soxl.md)과 별개로 기록한 값입니다.
 
 크기는 화면에서 차지하는 너비와 높이입니다. 길이 단위는 CSS px입니다. 글자는 색상, 크기/굵기/줄 높이 순입니다. 반투명 색은 배경과 합성하기 전의 값입니다. 안쪽 그림자로 그린 선도 테두리에 포함합니다.
 

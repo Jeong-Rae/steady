@@ -1,8 +1,8 @@
 import { expect } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { ResultSection } from '../../src/s3d/ResultSection'
-import meta from '../../src/s3d/ResultSection/ResultSection.meta'
-import { testTransitions } from './transitions'
+import { ResultSection } from '@/s3d/ResultSection'
+import meta from '@/s3d/ResultSection/ResultSection.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   let view: Awaited<ReturnType<typeof render>>

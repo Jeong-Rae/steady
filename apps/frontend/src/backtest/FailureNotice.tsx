@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ResultSection } from '~/ResultSection'
+import { ResultSection } from '@/s3d/ResultSection'
 
 type FailureNoticeProps = {
   title: string

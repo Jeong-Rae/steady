@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import type { ComponentMeta } from './meta.types.ts'
+import type { ComponentMeta } from '@/s3d/meta.types.ts'
 
 const root = import.meta.dirname
 const theme = readFileSync(root + '/theme.css', 'utf8')

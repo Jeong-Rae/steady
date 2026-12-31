@@ -32,7 +32,7 @@
 
 ## Semantic 참조표
 
-표는 색상 역할의 설계 기준입니다. 현재 화면에서 사용하는 값과 화면에서 추가한 역할은 CSS에서 확인할 수 있습니다. [theme.css](../../apps/frontend/src/s3d/theme.css)
+표는 색상 역할의 설계 기준입니다. 현재 화면에서 사용하는 값과 화면에서 추가한 역할은 CSS에서 확인할 수 있습니다. [theme.css](/apps/frontend/src/s3d/theme.css)
 
 | Semantic token | Standard | Investing |
 |---|---|---|

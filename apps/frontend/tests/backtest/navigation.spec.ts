@@ -1,6 +1,6 @@
-import { narrowMobile, shortMobile, widths } from '../viewports'
-import { test } from './investor'
-import { settingsViewports } from './settingsViewports'
+import { narrowMobile, shortMobile, widths } from '@tests/viewports'
+import { test } from '@tests/backtest/investor'
+import { settingsViewports } from '@tests/backtest/settingsViewports'
 
 const currencyWidths = [widths.narrowMobile, widths.desktop] as const
 const datePopoverWidths = [widths.tablet, widths.desktop] as const

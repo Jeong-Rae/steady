@@ -1,9 +1,9 @@
-import { HelpBubble } from '../HelpBubble'
-import { portalContainer } from '../portalContainer'
+import { HelpBubble } from '@/s3d/HelpBubble'
+import { portalContainer } from '@/s3d/portalContainer'
 import { overlay } from 'overlay-kit'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBooleanState } from 'react-simplikit'
-import styles from './Select.module.css'
+import styles from '@/s3d/Select/Select.module.css'
 import * as R from '@radix-ui/react-select'
 
 const hoverPointer = window.matchMedia('(hover: hover) and (pointer: fine)')

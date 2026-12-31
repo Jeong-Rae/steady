@@ -1,1 +1,1 @@
-export { StrategyFields } from './StrategyFields'
+export { StrategyFields } from '@/backtest/run/StrategyFields/StrategyFields'

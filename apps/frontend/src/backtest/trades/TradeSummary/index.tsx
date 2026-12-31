@@ -1,13 +1,13 @@
-import { useMoneyFormats } from '../../displayCurrency'
-import { BacktestResult } from '../../run'
-import type { Conditions } from '../../conditions'
-import { List } from '~/List'
-import { Panel } from '../../Panel'
-import { amount, dateText, format, percentageText, type MoneyFormatter } from '../../format'
-import type { Result } from '../../result'
-import { ValueRange } from '../../ValueRange'
-import { summarizeTrades } from '../summarizeTrades'
-import styles from './TradeSummary.module.css'
+import { useMoneyFormats } from '@/backtest/displayCurrency'
+import { BacktestResult } from '@/backtest/run'
+import type { Conditions } from '@/backtest/conditions'
+import { List } from '@/s3d/List'
+import { Panel } from '@/backtest/Panel'
+import { amount, dateText, format, percentageText, type MoneyFormatter } from '@/backtest/format'
+import type { Result } from '@/backtest/result'
+import { ValueRange } from '@/backtest/ValueRange'
+import { summarizeTrades } from '@/backtest/trades/summarizeTrades'
+import styles from '@/backtest/trades/TradeSummary/TradeSummary.module.css'
 
 type Stats = ReturnType<typeof summarizeTrades>
 type TradeSummaryProps = { className?: string; request: Conditions; pending: boolean }

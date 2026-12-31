@@ -1,7 +1,7 @@
 import * as Popper from '@radix-ui/react-popper'
 import { createPortal } from 'react-dom'
-import { portalContainer } from '../portalContainer'
-import styles from './HelpBubble.module.css'
+import { portalContainer } from '@/s3d/portalContainer'
+import styles from '@/s3d/HelpBubble/HelpBubble.module.css'
 
 export function HelpBubble({ anchor, description, side = 'right' }: {
   anchor: HTMLElement

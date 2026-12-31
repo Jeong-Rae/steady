@@ -1,9 +1,9 @@
 import { attempt, isBoolean, isPlainObject, isString } from 'es-toolkit'
 import { isFinite as isFiniteNumber } from 'es-toolkit/compat'
-import { isCalendarDate } from '~/DatePicker/date'
-import type { Conditions } from '../conditions'
-import { BacktestFailure, actions, type Action, type Warmup } from '../failure'
-import type { Fill, Point, Result } from '../result'
+import { isCalendarDate } from '@/s3d/DatePicker/date'
+import type { Conditions } from '@/backtest/conditions'
+import { BacktestFailure, actions, type Action, type Warmup } from '@/backtest/failure'
+import type { Fill, Point, Result } from '@/backtest/result'
 
 export type Step = Result & { start: number; complete: boolean }
 

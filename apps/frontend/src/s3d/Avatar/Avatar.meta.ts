@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { Avatar } from './Avatar'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { Avatar } from '@/s3d/Avatar/Avatar'
 
 export default {
   component: {

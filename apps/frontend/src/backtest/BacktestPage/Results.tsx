@@ -1,13 +1,13 @@
-import { FailureNotice } from '../FailureNotice'
-import styles from './Results.module.css'
-import { Button } from '~/Button'
-import type { BacktestFailure } from '../failure'
-import { recoveryNotice } from '../recovery/registry'
-import type { Choice, EditSettings } from '../recovery/types'
-import { PerformanceChart, Valuation } from '../performance'
-import { Trades, TradeSummary } from '../trades'
-import type { Conditions } from '../conditions'
-import type { Instrument } from '../instruments'
+import { FailureNotice } from '@/backtest/FailureNotice'
+import styles from '@/backtest/BacktestPage/Results.module.css'
+import { Button } from '@/s3d/Button'
+import type { BacktestFailure } from '@/backtest/failure'
+import { recoveryNotice } from '@/backtest/recovery/registry'
+import type { Choice, EditSettings } from '@/backtest/recovery/types'
+import { PerformanceChart, Valuation } from '@/backtest/performance'
+import { Trades, TradeSummary } from '@/backtest/trades'
+import type { Conditions } from '@/backtest/conditions'
+import type { Instrument } from '@/backtest/instruments'
 
 type ResultsProps = {
   request: Conditions

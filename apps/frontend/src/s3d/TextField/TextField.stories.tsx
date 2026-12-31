@@ -1,6 +1,6 @@
-import { TextField } from './TextField'
-import { documentation } from '../documentation'
-import meta from './TextField.meta'
+import { TextField } from '@/s3d/TextField/TextField'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/TextField/TextField.meta'
 
 export default { component: TextField, ...documentation(meta) }
 

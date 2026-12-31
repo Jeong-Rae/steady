@@ -1,7 +1,7 @@
-import { Button } from '../Button'
-import { documentation } from '../documentation'
-import { ResultSection } from './ResultSection'
-import meta from './ResultSection.meta'
+import { Button } from '@/s3d/Button'
+import { documentation } from '@/s3d/documentation'
+import { ResultSection } from '@/s3d/ResultSection/ResultSection'
+import meta from '@/s3d/ResultSection/ResultSection.meta'
 
 export default { component: ResultSection, ...documentation(meta) }
 

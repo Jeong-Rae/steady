@@ -1,9 +1,9 @@
 import { expect } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { ScrollArea } from '../../src/s3d/ScrollArea'
-import meta from '../../src/s3d/ScrollArea/ScrollArea.meta'
-import { testTransitions } from './transitions'
+import { ScrollArea } from '@/s3d/ScrollArea'
+import meta from '@/s3d/ScrollArea/ScrollArea.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   let height = 400

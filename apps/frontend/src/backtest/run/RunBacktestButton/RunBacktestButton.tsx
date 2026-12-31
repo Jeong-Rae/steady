@@ -1,7 +1,7 @@
 import { useStore } from 'zustand'
-import { requestConditions, useDraftStore } from '../draft'
-import { Button } from '~/Button'
-import type { Instrument } from '../../instruments'
+import { requestConditions, useDraftStore } from '@/backtest/run/draft'
+import { Button } from '@/s3d/Button'
+import type { Instrument } from '@/backtest/instruments'
 
 export function RunBacktestButton({ pending, range }: { pending: boolean; range: Instrument | undefined }) {
   const invalid = useStore(useDraftStore(), draft => !requestConditions(draft, range))

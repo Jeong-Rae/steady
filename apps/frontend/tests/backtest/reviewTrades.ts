@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import { defaults, result } from '../backtestFixture'
-import { defaultHeight } from '../viewports'
-import type { BacktestApi } from './api'
+import { defaults, result } from '@tests/backtestFixture'
+import { defaultHeight } from '@tests/viewports'
+import type { BacktestApi } from '@tests/backtest/api'
 
 export function reviewTrades(page: Page, api: BacktestApi) {
   const summary = page.getByRole('region', { name: '거래 요약' })

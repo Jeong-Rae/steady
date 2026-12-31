@@ -1,1 +1,1 @@
-export { Guide } from './Guide'
+export { Guide } from '@/backtest/guide/Guide'

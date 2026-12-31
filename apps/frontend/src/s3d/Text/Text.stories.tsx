@@ -1,7 +1,7 @@
-import { Numeral } from '../Numeral'
-import { documentation } from '../documentation'
-import { Text } from './Text'
-import meta from './Text.meta'
+import { Numeral } from '@/s3d/Numeral'
+import { documentation } from '@/s3d/documentation'
+import { Text } from '@/s3d/Text/Text'
+import meta from '@/s3d/Text/Text.meta'
 
 export default { component: Text, ...documentation(meta) }
 

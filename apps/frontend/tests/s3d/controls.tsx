@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useBooleanState } from 'react-simplikit'
-import { Button } from '../../src/s3d/Button'
-import { Select } from '../../src/s3d/Select'
+import { Button } from '@/s3d/Button'
+import { Select } from '@/s3d/Select'
 
 export function Toggle({ onClick }: { onClick: () => void }) {
   const [selected, { setTrue }] = useBooleanState()

@@ -1,5 +1,5 @@
-import type { TextField } from './TextField'
-import type { ComponentMeta } from '../meta.types'
+import type { TextField } from '@/s3d/TextField/TextField'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

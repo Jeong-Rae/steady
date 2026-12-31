@@ -1,1 +1,1 @@
-export { Badge } from './Badge'
+export { Badge } from '@/s3d/Badge/Badge'

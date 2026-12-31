@@ -1,6 +1,6 @@
-import { documentation } from '../documentation'
-import { Badge } from './Badge'
-import meta from './Badge.meta'
+import { documentation } from '@/s3d/documentation'
+import { Badge } from '@/s3d/Badge/Badge'
+import meta from '@/s3d/Badge/Badge.meta'
 
 export default { component: Badge, ...documentation(meta) }
 

@@ -1,11 +1,11 @@
-import { Field } from '~/Field'
-import { MovingAverageField } from './MovingAverageField'
-import { Select } from '~/Select'
+import { Field } from '@/s3d/Field'
+import { MovingAverageField } from '@/backtest/run/StrategyFields/MovingAverageField'
+import { Select } from '@/s3d/Select'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { pick } from 'es-toolkit'
-import { strategies } from '../../conditions'
-import { movingAveragePeriodError, useDraftStore } from '../draft'
+import { strategies } from '@/backtest/conditions'
+import { movingAveragePeriodError, useDraftStore } from '@/backtest/run/draft'
 
 const periods = [
   ['shortPeriod', '단기 이동평균'],
