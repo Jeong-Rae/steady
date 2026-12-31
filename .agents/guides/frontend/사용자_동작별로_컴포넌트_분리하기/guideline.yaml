@@ -6,5 +6,5 @@ when: [file_changed]
 match:
   any:
     - regex:
-        pattern: '\b(?:aria-(?:label|labelledby|describedby|expanded|pressed|selected|invalid|controls)|on(?:Click|Change|Submit|KeyDown|PointerDown|PointerUp|ValueChange|Select|Confirm))\s*=|<[A-Z]\w*(?:Button|Field|Select|Control|Slider)\b'
+        pattern: '<[\w$]|[\w$:-]+\s*=\s*[{"'']'
 content: content.md
