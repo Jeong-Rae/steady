@@ -50,7 +50,7 @@ export default {
   } as const,
   relationships: {
     role: 'tablist',
-    keyboardSupport: 'Arrow keys, Home, End',
+    keyboardSupport: '방향키와 Home, End로 이동합니다. 키보드 초점은 항목 안쪽 테두리로 표시합니다.',
     screenReader: 'List의 aria-label로 탭 그룹 안내',
     triggers: ['onChange'],
   },
@@ -58,6 +58,7 @@ export default {
     color: {
       'segmentedcontrol-bg': '--s3d-sem-bg-neutral-weak',
       'segmentedcontrol-stroke': '--s3d-sem-stroke-neutral-subtle',
+      'segmentedcontrol-stroke-focus': '--s3d-sem-stroke-brand-focus',
       'segmentedcontrol-fg': '--s3d-sem-fg-neutral-subtle',
       'segmentedcontrol-bg-hover': '--s3d-sem-bg-neutral-weak-hover',
       'segmentedcontrol-bg-selected': '--s3d-sem-bg-surface-raised',
