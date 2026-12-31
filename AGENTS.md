@@ -30,8 +30,8 @@
 - 모든 제안서는 루트 프로젝트의 `.agents/guides/suggestion/`에만 저장합니다. 루트 프로젝트는 `git worktree list --porcelain`의 첫 번째 `worktree` 경로입니다. 개별 worktree에는 제안서를 저장하지 않습니다.
 - 제안서에는 적용 상황, 핵심 규칙, 근거가 된 사용자 지시나 코드 사례를 기록합니다. 여러 화면에 적용할 코드 작성 방법과 특정 도메인의 데이터나 동작에 의존하는 개선안을 구분합니다.
 - 제안서를 작성하기 전에 `git rev-parse --git-path info/exclude`가 가리키는 파일에 `/.agents/guides/suggestion/`이 없다면 추가합니다. 제안서는 로컬에 보관합니다.
-- Guidebook을 작성하거나 수정할 때는 [가이드 작성 지침](.agents/guides/authoring/예시_주석으로_판단_근거_설명하기/content.md)을 읽습니다. 제목 바로 아래에 가이드의 목적과 적용 상황을 간결하게 설명합니다. Do Not과 Do 예시에는 판단 근거를 개조식 주석으로 답니다. 작성법과 흐름이 잘 드러나면 실행할 수 없는 의사 코드나 여러 파일의 선언을 모은 예시도 허용합니다.
-- Guidebook에 등록할 때는 공통 작성 방법과 도메인별 개선안을 각각 필요한 코드에서 찾을 수 있도록 지침과 검색 조건을 나눕니다. `guideline.yaml`의 `scope.repositories`를 `["Jeong-Rae/steady"]`로 설정합니다.
+- Guidebook을 작성하거나 수정할 때는 [가이드 본문과 예시 작성 지침](.agents/guides/authoring/예시_주석으로_판단_근거_설명하기/content.md)을 읽습니다. 제목 바로 아래에 가이드의 목적과 적용 상황을 간결하게 설명합니다. Do Not과 Do 예시에는 판단 근거를 개조식 주석으로 답니다. 작성법과 흐름이 잘 드러나면 실행할 수 없는 의사 코드나 여러 파일의 선언을 모은 예시도 허용합니다.
+- Guidebook 검색 조건은 [검색 누락을 줄이는 기준](.agents/guides/authoring/검색_누락을_줄이는_조건_작성하기/content.md)에 따라 넓게 잡고, 적용 여부는 에이전트가 코드 맥락을 보고 판단합니다. 공통 작성 방법과 도메인별 개선안을 각각 필요한 코드에서 찾을 수 있도록 지침과 검색 조건을 나눕니다. `guideline.yaml`의 `scope.repositories`를 `["Jeong-Rae/steady"]`로 설정합니다.
 
 ## 프런트엔드 라이브러리
 
@@ -49,6 +49,7 @@
 
 ## 프런트엔드 구현과 상태 관리
 
+- 접근성 속성, 옵션과 이벤트 처리의 조합으로 역할이 정해지는 JSX는 [사용자 동작별로 컴포넌트를 분리합니다](.agents/guides/frontend/사용자_동작별로_컴포넌트_분리하기/content.md). 기본적으로 같은 파일에서 부모 함수 밖에 선언하고, 반복되거나 독립적인 도메인·서비스 규칙을 맡으면 별도 파일에 둡니다.
 - 설치된 React 19 버전에서 지원하는 안정 API를 우선 사용합니다. Context는 `<Context value={...}>`로 제공하고 `use(Context)`로 읽습니다. 폼 제출에는 `action`을 우선 검토합니다.
 - [토스 Frontend Fundamentals](https://frontend-fundamentals.com/code-quality/code/)의 가독성, 예측 가능성, 응집도, 결합도 기준으로 코드를 검토합니다. 함께 바뀌는 입력·검증·제출 규칙은 같은 기능에 두고 복잡한 조건에는 의미를 드러내는 이름을 붙입니다.
 - 여러 컴포넌트가 함께 편집하는 상태는 Zustand로 관리합니다. 기능별로 저장소를 만들고 React Context로 필요한 범위에 제공합니다. 각 컴포넌트는 사용하는 값만 구독합니다.

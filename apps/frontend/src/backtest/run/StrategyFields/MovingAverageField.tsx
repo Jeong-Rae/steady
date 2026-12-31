@@ -1,3 +1,4 @@
+import { buildContext } from 'react-simplikit'
 import { Button } from '@/s3d/Button'
 import { TextField } from '@/s3d/TextField'
 import styles from '@/backtest/run/StrategyFields/StrategyFields.module.css'
@@ -31,24 +32,48 @@ export function MovingAverageField({ period, label, days, invalid }: MovingAvera
       value={days ?? ''}
       onChange={event => changeDays(event.target.valueAsNumber)}
       actions={
-        <fieldset aria-label={label + ' 기간 조절'} className={styles.adjustments}>
-          <Button
-            variant="weak"
-            aria-label={label + ' 하루 줄이기'}
-            disabled={days === undefined || days <= 1}
-            onClick={() => changeDays((days ?? 1) - 1)}
-          >
-            −
-          </Button>
-          <Button
-            variant="weak"
-            aria-label={label + ' 하루 늘리기'}
-            onClick={() => changeDays((days ?? 0) + 1)}
-          >
-            +
-          </Button>
-        </fieldset>
+        <DayAdjustment label={label} days={days} onChange={changeDays}>
+          <fieldset aria-label={label + ' 기간 조절'} className={styles.adjustments}>
+            <DecreaseDaysButton />
+            <IncreaseDaysButton />
+          </fieldset>
+        </DayAdjustment>
       }
     />
+  )
+}
+
+type AdjustmentProps = Pick<MovingAverageFieldProps, 'label' | 'days'> & {
+  onChange: (days: number) => void
+}
+
+const [DayAdjustment, useDayAdjustment] = buildContext<AdjustmentProps>('DayAdjustment')
+
+function DecreaseDaysButton() {
+  const { label, days, onChange } = useDayAdjustment()
+
+  return (
+    <Button
+      variant="weak"
+      aria-label={label + ' 하루 줄이기'}
+      disabled={days === undefined || days <= 1}
+      onClick={() => onChange((days ?? 1) - 1)}
+    >
+      −
+    </Button>
+  )
+}
+
+function IncreaseDaysButton() {
+  const { label, days, onChange } = useDayAdjustment()
+
+  return (
+    <Button
+      variant="weak"
+      aria-label={label + ' 하루 늘리기'}
+      onClick={() => onChange((days ?? 0) + 1)}
+    >
+      +
+    </Button>
   )
 }

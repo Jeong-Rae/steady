@@ -208,14 +208,32 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toEqual([defaults, { ...defaults, initialCash: submitted }])
     },
 
-    async cannotRunForDates(from: string, to: string, message: string) {
+    async cannotRunForDates(from: string, to: string, message: string, invalidFields: readonly ('start' | 'end')[]) {
       await setDates(from, to)
       await expect(error).toContainText(message)
       await expect(run).toBeDisabled()
-      const invalidDate = page.locator('input[aria-invalid=true]').first()
-      await expect(invalidDate).toHaveAccessibleDescription(new RegExp(message))
+      for (const key of ['start', 'end'] as const) {
+        const input = key === 'start' ? start : end
+        const invalid = invalidFields.includes(key)
+        await expect(input).toHaveAttribute('aria-invalid', String(invalid))
+        if (invalid) await expect(input).toHaveAccessibleDescription(new RegExp(message))
+        else await expect(input).not.toHaveAttribute('aria-describedby', 'period-error')
+      }
       if (!to) await expect(page.getByRole('button', { name: /^3\s*년$/ })).toBeDisabled()
       expect(api.requests).toEqual([defaults])
+    },
+
+    async canPickStartOnEndDate(digits: string, date: string) {
+      await end.fill(digits)
+      await page.getByRole('button', { name: '시작일 달력 열기' }).click()
+      const calendar = page.getByRole('dialog', { name: '시작일 선택' })
+      await expect(calendar.getByRole('button', { name: /1월 3일/ })).toBeDisabled()
+      await calendar.getByRole('button', { name: /1월 2일/ }).click()
+
+      await expect(start).toHaveValue(defaults.start)
+      await calendar.getByRole('button', { name: '확인' }).click()
+      await expect(start).toHaveValue(date)
+      await expect(end).toHaveValue(date)
     },
 
     async canPickSameDay(digits: string, date: string) {

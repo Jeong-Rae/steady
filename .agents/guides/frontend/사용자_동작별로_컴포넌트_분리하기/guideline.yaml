@@ -1,0 +1,10 @@
+id: steady-action-components-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '(?:^|\s)(?:on[A-Z]\w*|aria-[\w-]+|role|disabled|action|invalid|min|max)\s*=\s*[{"'']'
+content: content.md

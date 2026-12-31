@@ -1,9 +1,16 @@
+import { useDraftStore } from '@/backtest/run/draft'
 import styles from '@/backtest/run/SettingsActions/SettingsActions.module.css'
 import { Button } from '@/s3d/Button'
 
-function ResetSettingsButton({ expanded, onReset }: { expanded: boolean; onReset: () => void }) {
+function ResetSettingsButton({ expanded }: { expanded: boolean }) {
+  const store = useDraftStore()
+
+  function resetSettings() {
+    store.setState(store.getInitialState(), true)
+  }
+
   return (
-    <Button className={expanded ? styles.reset : styles.reset + ' ' + styles.collapsed} aria-label="설정 초기화" onClick={onReset}>
+    <Button className={expanded ? styles.reset : styles.reset + ' ' + styles.collapsed} aria-label="설정 초기화" onClick={resetSettings}>
       초기화
     </Button>
   )
@@ -25,10 +32,10 @@ function ToggleSettingsButton({ formId, expanded, onToggle }: ToggleProps) {
   )
 }
 
-export function SettingsActions({ onReset, ...toggle }: ToggleProps & { onReset: () => void }) {
+export function SettingsActions(toggle: ToggleProps) {
   return (
     <>
-      <ResetSettingsButton expanded={toggle.expanded} onReset={onReset} />
+      <ResetSettingsButton expanded={toggle.expanded} />
       <ToggleSettingsButton {...toggle} />
     </>
   )

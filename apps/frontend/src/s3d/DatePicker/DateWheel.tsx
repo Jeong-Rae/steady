@@ -55,15 +55,22 @@ export function DateWheel({ label, values, value, onChange, onConfirm }: DateWhe
       }}
     >
       {values.map(item => (
-        <div
-          key={item}
-          aria-hidden="true"
-          data-selected={item === value}
-          onClick={() => item === value ? onConfirm() : onChange(item)}
-        >
-          {item}{unit}
-        </div>
+        <WheelItem key={item} item={item} unit={unit} {...{ value, onChange, onConfirm }} />
       ))}
+    </div>
+  )
+}
+
+type WheelItemProps = Pick<DateWheelProps, 'value' | 'onChange' | 'onConfirm'> & { item: number; unit: string }
+
+function WheelItem({ item, unit, value, onChange, onConfirm }: WheelItemProps) {
+  return (
+    <div
+      aria-hidden="true"
+      data-selected={item === value}
+      onClick={() => item === value ? onConfirm() : onChange(item)}
+    >
+      {item}{unit}
     </div>
   )
 }

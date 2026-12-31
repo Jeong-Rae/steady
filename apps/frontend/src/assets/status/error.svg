@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <path id="face" d="M42 19C50 5 68 5 76 19L111 82C119 97 110 111 94 111H24C8 111-1 97 7 82Z"/>
+    <path id="mark" d="M50 44a9 9 0 0 1 18 0l-2 21a7 7 0 0 1-14 0Z M67 88a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/>
+    <clipPath id="surface"><use href="#face"/></clipPath>
+    <linearGradient id="edge" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffb1a1"/>
+      <stop offset=".32" stop-color="#fa6065"/>
+      <stop offset=".72" stop-color="#dd2e48"/>
+      <stop offset=".92" stop-color="#b92546"/>
+      <stop offset="1" stop-color="#df465f"/>
+    </linearGradient>
+    <radialGradient id="coral" cx=".25" cy=".09" r=".94">
+      <stop stop-color="#ffa68a"/>
+      <stop offset=".44" stop-color="#ff7370"/>
+      <stop offset=".8" stop-color="#f74957"/>
+      <stop offset="1" stop-color="#ec344e"/>
+    </radialGradient>
+    <linearGradient id="light" x1=".15" y1=".15" x2=".7" y2=".95">
+      <stop stop-color="#fff2dc"/>
+      <stop offset=".46" stop-color="#ff9889" stop-opacity="0"/>
+      <stop offset="1" stop-color="#bd173b" stop-opacity=".56"/>
+    </linearGradient>
+    <linearGradient id="porcelain" x1="0" x2=".65" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".68" stop-color="#fffafa"/>
+      <stop offset="1" stop-color="#ffe7e7"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-150%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="shade" x="-100%" y="-50%" width="300%" height="200%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+  <ellipse cx="61" cy="118" rx="37" ry="3" fill="#581c37" opacity=".14" filter="url(#soft)"/>
+  <g transform="translate(0 -2) rotate(-7 64 64)">
+    <path fill="url(#edge)" d="M54 9Q77 6 85 22L121 85C129 100 119 115 103 115H34Q22 115 14 108L42 25Z"/>
+    <use href="#face" fill="url(#coral)"/>
+    <g clip-path="url(#surface)" fill="none" stroke-linecap="round">
+      <use href="#face" stroke="url(#light)" stroke-width="16" filter="url(#soft)"/>
+      <path d="M30 47L45 21Q51 10 62 12" stroke="#fff5df" opacity=".45" stroke-width="3" filter="url(#shade)"/>
+      <path d="M15 104Q18 108 28 108H94Q108 108 110 97" stroke="#ff938b" stroke-width="2" opacity=".4" filter="url(#shade)"/>
+    </g>
+    <use href="#mark" x="3" y="5" fill="#ae1936" opacity=".55" filter="url(#soft)"/>
+    <use href="#mark" x="1.25" y="2" fill="#ffc2bf"/>
+    <use href="#mark" fill="url(#porcelain)"/>
+  </g>
+</svg>

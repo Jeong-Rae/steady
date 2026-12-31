@@ -9,11 +9,15 @@ export function PanelBoundary({ children }: { children: ReactNode }) {
       fallback={({ reset }) => (
         <FailureNotice
           title="이 영역을 표시할 수 없어요."
-          action={<Button variant="weak" onClick={reset}>다시 표시</Button>}
+          action={<RedisplayPanelButton reset={reset} />}
         />
       )}
     >
       {children}
     </ErrorBoundary>
   )
+}
+
+function RedisplayPanelButton({ reset }: { reset: () => void }) {
+  return <Button variant="weak" onClick={reset}>다시 표시</Button>
 }
