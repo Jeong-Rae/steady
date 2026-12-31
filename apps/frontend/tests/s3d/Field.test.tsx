@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-react'
 import { Field } from '../../src/s3d/Field'
 import meta from '../../src/s3d/Field/Field.meta'
 import { Input } from '../../src/s3d/Input'
+import { defaultHeight, widths } from '../viewports'
 import { testTransitions } from './transitions'
 
 testTransitions(meta, () => {
@@ -20,7 +21,7 @@ testTransitions(meta, () => {
   }
 
   async function editAtWidth(width: number) {
-    await page.viewport(width, 720)
+    await page.viewport(width, defaultHeight)
     await mount()
     await input.fill('홍길동')
   }
@@ -36,8 +37,8 @@ testTransitions(meta, () => {
   return {
     prepare: {
       '라벨 표시': mount,
-      '상단 라벨': () => editAtWidth(640),
-      '왼쪽 라벨': () => editAtWidth(641),
+      '상단 라벨': () => editAtWidth(widths.mobileMax),
+      '왼쪽 라벨': () => editAtWidth(widths.tabletMin),
     },
     states: {
       async '라벨 표시'() {
@@ -60,8 +61,8 @@ testTransitions(meta, () => {
     },
     events: {
       '라벨 클릭': () => label.click(),
-      '641px로 확대': () => page.viewport(641, 720),
-      '640px로 축소': () => page.viewport(640, 720),
+      '641px로 확대': () => page.viewport(widths.tabletMin, defaultHeight),
+      '640px로 축소': () => page.viewport(widths.mobileMax, defaultHeight),
     },
     conditions: {},
     effects: {

@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { defaults, result } from '../backtestFixture'
+import { defaultHeight, mobile, narrowMobile } from '../viewports'
 import type { BacktestApi } from './api'
 
 export function configure(page: Page, api: BacktestApi) {
@@ -43,7 +44,7 @@ export function configure(page: Page, api: BacktestApi) {
 
   return {
     async canAdjustPeriodsAtWidth(width: number) {
-      await page.setViewportSize({ width, height: 720 })
+      await page.setViewportSize({ width, height: defaultHeight })
       await page.getByRole('button', { name: '조건 변경' }).click()
       await short.fill('2')
       const group = page.getByRole('group', { name: '단기 이동평균 기간 조절' })
@@ -217,7 +218,7 @@ export function configure(page: Page, api: BacktestApi) {
     },
 
     async canPickStartAtWidth(width: number, year: number, month: number, day: number, expected: string) {
-      await page.setViewportSize({ width, height: 720 })
+      await page.setViewportSize({ width, height: defaultHeight })
       await page.getByRole('button', { name: '조건 변경' }).click()
       await page.getByRole('button', { name: '시작일 달력 열기' }).click()
       const calendar = page.getByRole('dialog', { name: '시작일 선택' })
@@ -251,7 +252,7 @@ export function configure(page: Page, api: BacktestApi) {
     },
 
     async hasFailure(status: number, action: string, code: string, suggestion: string) {
-      await page.setViewportSize({ width: 390, height: 720 })
+      await page.setViewportSize(mobile)
       const respond = api.holdNext()
       respond({
         status,
@@ -263,7 +264,7 @@ export function configure(page: Page, api: BacktestApi) {
     },
 
     async hasWarmupFailure({ from, to, earliestStart, dateLabel }: { from: string; to: string; earliestStart: string; dateLabel: string }) {
-      await page.setViewportSize({ width: 390, height: 720 })
+      await page.setViewportSize(mobile)
       await page.getByRole('button', { name: '조건 변경' }).click()
       await page.getByRole('button', { name: 'Max', exact: true }).click()
       replyWarmup(0, earliestStart)
@@ -276,7 +277,7 @@ export function configure(page: Page, api: BacktestApi) {
     },
 
     async hasWarmupChoices(availableDays: number, earliestStart: string, dateLabel: string) {
-      await page.setViewportSize({ width: 320, height: 720 })
+      await page.setViewportSize(narrowMobile)
       replyWarmup(availableDays, earliestStart)
       await page.goto('/')
       await expect(error.locator('p')).toHaveText([
@@ -286,7 +287,7 @@ export function configure(page: Page, api: BacktestApi) {
       ])
       await expect(error.getByRole('strong')).toHaveText([dateLabel, availableDays + '일 이하'])
       await expect(error.getByRole('button')).toHaveText(['시작일 수정', '장기 이동평균 수정'])
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(narrowMobile.width)
     },
 
     async canKeepEditedPeriod(days: number) {

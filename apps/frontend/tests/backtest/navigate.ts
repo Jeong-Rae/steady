@@ -1,4 +1,7 @@
 import { expect, type Page } from '@playwright/test'
+import { defaultHeight, type Viewport, widths } from '../viewports'
+
+const datePopoverHeight = 760
 
 export function navigate(page: Page) {
   const dialog = page.getByRole('dialog')
@@ -22,8 +25,8 @@ export function navigate(page: Page) {
     },
 
     async canSeeCenteredCurrencySymbols(width: number) {
-      await page.setViewportSize({ width, height: 720 })
-      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.setViewportSize({ width, height: defaultHeight })
+      if (width <= widths.tabletMax) await page.getByRole('button', { name: '조건 변경' }).click()
       const options = page.getByRole('radiogroup', { name: '표시 통화' }).getByRole('radio')
       await expect(options).toHaveText(['₩', '$'])
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
@@ -43,7 +46,7 @@ export function navigate(page: Page) {
       }
     },
 
-    async canResizeDesktop(width: number, height: number) {
+    async canResizeDesktop({ width, height }: Viewport) {
       await page.setViewportSize({ width, height })
       const main = page.getByRole('main')
       const chart = page.getByRole('region', { name: '차트', exact: true })
@@ -70,7 +73,7 @@ export function navigate(page: Page) {
       await expect.poll(() => chart.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
     },
 
-    async canScrollToSummary(width: number, height: number) {
+    async canScrollToSummary({ width, height }: Viewport) {
       await page.setViewportSize({ width, height })
       const summary = page.getByRole('region', { name: '거래 요약' })
       await summary.scrollIntoViewIfNeeded()
@@ -116,14 +119,14 @@ export function navigate(page: Page) {
     },
 
     async canOpenDateSheet(width: number) {
-      await page.setViewportSize({ width, height: 720 })
+      await page.setViewportSize({ width, height: defaultHeight })
       await page.getByRole('button', { name: '조건 변경' }).click()
       await page.getByRole('button', { name: '시작일 달력 열기' }).click()
 
       await expect(dialog).toBeInViewport({ ratio: 0.99 })
       const sheet = await dialog.boundingBox()
       expect(sheet?.width).toBe(width)
-      expect(sheet!.y + sheet!.height).toBe(720)
+      expect(sheet!.y + sheet!.height).toBe(defaultHeight)
       await page.keyboard.press('Escape')
       await expect(page.getByRole('button', { name: '시작일 달력 열기' })).toBeFocused()
     },
@@ -148,8 +151,8 @@ export function navigate(page: Page) {
     },
 
     async canOpenDatePopover(width: number) {
-      await page.setViewportSize({ width, height: 760 })
-      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.setViewportSize({ width, height: datePopoverHeight })
+      if (width <= widths.tabletMax) await page.getByRole('button', { name: '조건 변경' }).click()
       const start = page.getByRole('button', { name: '시작일 달력 열기' })
       await start.click()
 
@@ -172,9 +175,9 @@ export function navigate(page: Page) {
       await expect(end).toBeFocused()
     },
 
-    async canChangeConditionsAtWidth(width: number) {
-      await page.setViewportSize({ width, height: 720 })
-      if (width <= 960) await page.getByRole('button', { name: '조건 변경' }).click()
+    async canChangeConditions({ width, height }: Viewport) {
+      await page.setViewportSize({ width, height })
+      if (width <= widths.tabletMax) await page.getByRole('button', { name: '조건 변경' }).click()
       const periods = page.getByRole('group', { name: '투자 기간' })
       const buttons = periods.getByRole('button')
       await expect(buttons).toHaveText([/^1\s*년$/, /^3\s*년$/, /^5\s*년$/, 'Max'])
@@ -186,7 +189,7 @@ export function navigate(page: Page) {
         const label = (await page.getByText(name, { exact: true }).boundingBox())!
         const date = page.getByLabel(name, { exact: true })
         const input = (await date.boundingBox())!
-        if (width <= 640) {
+        if (width <= widths.mobileMax) {
           expect(label.y + label.height).toBeLessThan(input.y)
         } else {
           expect(label.x + label.width).toBeLessThan(input.x)

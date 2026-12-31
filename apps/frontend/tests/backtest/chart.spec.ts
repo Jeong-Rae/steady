@@ -1,11 +1,21 @@
+import { narrowMobile, representativeViewports, widths } from '../viewports'
 import { test } from './investor'
+
+const chartModes = ['레인지바', '캔들', '영역', '베이스라인'] as const
+const streamHeight = 850
+const streamViewports = [
+  ...representativeViewports,
+  { width: widths.mobile, height: streamHeight },
+  { width: widths.desktopMin, height: streamHeight },
+  { width: widths.laptop, height: streamHeight },
+] as const
 
 test('평가 방식을 바꿔도 재요청 없이 선택한 거래일과 손익을 유지한다', async ({ investor }) => {
   await investor.hasResult()
   await investor.hasSelectedSecondDay()
 
 
-  for (const mode of ['레인지바', '캔들', '영역', '베이스라인']) {
+  for (const mode of chartModes) {
     await investor.canChangeModeWithoutLosingDay(mode, '2025.01.03', '-250,000원')
   }
 })
@@ -25,9 +35,9 @@ test('같은 조건으로 한 번만 재실행하고 캔들에서 새 결과를 
   await investor.canRerunWithoutLosingCandle('10,375,000원')
 })
 
-for (const width of [390, 768, 961, 1440]) {
-  test(`${width}px에서 첫 거래일부터 계산 완료까지 패널 위치와 높이를 유지한다`, async ({ investor }) => {
-    await investor.hasPendingBacktest(width)
+for (const viewport of streamViewports) {
+  test(`${viewport.width}×${viewport.height}에서 첫 거래일부터 계산 완료까지 패널 위치와 높이를 유지한다`, async ({ investor }) => {
+    await investor.hasPendingBacktest(viewport)
     await investor.canSeeFirstTradingDay()
     await investor.canSeeCompletedStream()
   })
@@ -36,7 +46,7 @@ for (const width of [390, 768, 961, 1440]) {
 for (const feature of ['ReadableStream.asyncIterator', 'TextDecoderStream'] as const) {
   test(`${feature} 없이도 중간 결과부터 마지막 거래일까지 표시한다`, async ({ investor }) => {
     await investor.hasBrowserWithout(feature)
-    await investor.hasPendingBacktest(1280)
+    await investor.hasPendingBacktest({ width: widths.desktop, height: streamHeight })
     await investor.canSeeFirstTradingDay()
     await investor.canSeeCompletedStream()
   })
@@ -48,7 +58,7 @@ test('완료 표시 없이 응답이 끝나면 오류를 안내한다', async ({
 
 test('확대 화면에서 키보드로 영역을 베이스라인으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
   await investor.hasResult()
-  await investor.canChooseBaselineInExpandedChart(['레인지바', '캔들', '영역', '베이스라인'])
+  await investor.canChooseBaselineInExpandedChart(chartModes)
 })
 
 test('주가로 전환해도 선택한 둘째 날의 전략 자산과 손익을 범위에 표시한다', async ({ investor }) => {
@@ -76,7 +86,7 @@ test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선
 })
 
 test.describe('터치 화면', () => {
-  test.use({ hasTouch: true, viewport: { width: 320, height: 720 } })
+  test.use({ hasTouch: true, viewport: narrowMobile })
 
   test('물음표를 눌러 차트 모양을 바꾸지 않고 설명을 확인한다', async ({ investor }) => {
     await investor.hasResult()

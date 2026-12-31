@@ -1,6 +1,7 @@
 import { defaults, result } from '../backtestFixture'
 import { expect, type Page } from '@playwright/test'
 import type { Conditions } from '../../src/backtest/conditions'
+import type { Viewport } from '../viewports'
 
 export function exploreChart(page: Page, requests: Conditions[]) {
   const equity = page.getByRole('slider', { name: '자산 추이' })
@@ -80,8 +81,8 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       }, feature)
     },
 
-    async hasPendingBacktest(width: number) {
-      await page.setViewportSize({ width, height: 850 })
+    async hasPendingBacktest(viewport: Viewport) {
+      await page.setViewportSize(viewport)
       await page.addInitScript(streamTradingDays, result)
       await page.goto('/')
       await expect(page.getByText('백테스트 결과를 계산하고 있어요.')).toBeVisible()
@@ -116,7 +117,7 @@ export function exploreChart(page: Page, requests: Conditions[]) {
       await expect(page.getByRole('alert')).toContainText('결과를 끝까지 받지 못했어요.')
     },
 
-    async canChooseBaselineInExpandedChart(names: string[]) {
+    async canChooseBaselineInExpandedChart(names: readonly string[]) {
       await expand.click()
       await expect(page.getByRole('button', { name: '차트 축소' })).toBeFocused()
       const expandedShape = page.getByRole('dialog').getByRole('combobox', { name: '차트 모양' })

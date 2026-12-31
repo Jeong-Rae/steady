@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { defaults, result } from '../backtestFixture'
+import { defaultHeight } from '../viewports'
 import type { BacktestApi } from './api'
 
 export function reviewTrades(page: Page, api: BacktestApi) {
@@ -8,7 +9,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const viewport = trades.getByRole('region', { name: '거래 목록' })
   const items = trades.getByRole('listitem')
 
-  async function expectTrade(side: string, details: string[]) {
+  async function expectTrade(side: string, details: readonly string[]) {
     await expect(items).toHaveCount(1)
     await expect(items.getByTitle(side)).toHaveText(details[1])
     for (const text of details) await expect(items.getByText(text, { exact: true })).toBeVisible()
@@ -85,7 +86,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     },
 
     async canSelectWhileLoading({ side, headings, dailyProfit, details }: {
-      side: string; headings: string[]; dailyProfit: RegExp; details: string[]
+      side: string; headings: string[]; dailyProfit: RegExp; details: readonly string[]
     }) {
       const respond = api.holdNext()
       await page.goto('/')
@@ -128,7 +129,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       for (const text of expected) await expect(summary).toContainText(text)
     },
 
-    async canFilterTrades(side: string, details: string[]) {
+    async canFilterTrades(side: string, details: readonly string[]) {
       await select(side)
       await expectTrade(side, details)
     },
@@ -195,7 +196,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     },
 
     async canScrollTradesAtWidth(width: number, lastDate: string, total: string) {
-      await page.setViewportSize({ width, height: 720 })
+      await page.setViewportSize({ width, height: defaultHeight })
       await viewport.scrollIntoViewIfNeeded()
       await viewport.evaluate(el => el.scrollTo(0, el.scrollHeight))
       await expect(items.last().getByText(total, { exact: true })).toBeInViewport()

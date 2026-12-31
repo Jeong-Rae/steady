@@ -3,6 +3,7 @@ import { commands, page, userEvent, type Locator } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { SegmentedControl } from '../../src/s3d/SegmentedControl'
 import meta from '../../src/s3d/SegmentedControl/SegmentedControl.meta'
+import { defaultHeight, widths } from '../viewports'
 import { testTransitions } from './transitions'
 
 const first = page.getByRole('radio', { name: '첫째' })
@@ -23,7 +24,7 @@ testTransitions(meta, () => {
   }
 
   async function mountSizes(width: number) {
-    await page.viewport(width, 720)
+    await page.viewport(width, defaultHeight)
     await render(
       <SegmentedControl aria-label="크기" size={size} defaultValue="first">
         <SegmentedControl.Item value="first">첫째</SegmentedControl.Item>
@@ -71,8 +72,8 @@ testTransitions(meta, () => {
     },
 
     prepare: {
-      'PC 크기': () => mountSizes(961),
-      '터치 크기': () => mountSizes(960),
+      'PC 크기': () => mountSizes(widths.desktopMin),
+      '터치 크기': () => mountSizes(widths.tabletMax),
 
       '긴 목록 시작': mountLongList,
 
@@ -134,8 +135,8 @@ testTransitions(meta, () => {
     },
 
     events: {
-      '960px로 축소': () => page.viewport(960, 720),
-      '961px로 확대': () => page.viewport(961, 720),
+      '960px로 축소': () => page.viewport(widths.tabletMax, defaultHeight),
+      '961px로 확대': () => page.viewport(widths.desktopMin, defaultHeight),
       End: () => userEvent.keyboard('{End}'),
       ArrowRight: () => userEvent.keyboard('{ArrowRight}'),
       ArrowLeft: () => userEvent.keyboard('{ArrowLeft}'),
