@@ -42,7 +42,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 - `BUY_AND_HOLD`는 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
 
-[액면분할 처리 기준](stock-splits.md)에 따라 공유 일봉은 데이터 마지막 날의 주식 단위를 사용합니다. 각 거래일 이후 적용된 분할 배율의 곱을 `sharesPerOldShare`로 기록합니다. 시가·고가·저가·종가는 이 값으로 나누고 거래량은 곱합니다. 가격 모멘텀과 거래량 변화율은 환산값으로 비교합니다. 당시 거래 주식 수 기준의 제한에는 `volume / sharesPerOldShare`를 사용합니다.
+[액면분할 처리 기준](/docs/stock-splits.md)에 따라 공유 일봉은 데이터 마지막 날의 주식 단위를 사용합니다. 각 거래일 이후 적용된 분할 배율의 곱을 `sharesPerOldShare`로 기록합니다. 시가·고가·저가·종가는 이 값으로 나누고 거래량은 곱합니다. 가격 모멘텀과 거래량 변화율은 환산값으로 비교합니다. 당시 거래 주식 수 기준의 제한에는 `volume / sharesPerOldShare`를 사용합니다.
 
 매수 수량은 현금으로 살 수 있는 최대 수량을 `sharesPerOldShare`의 배수로 내립니다. 삼성전자는 2018년 4월 27일까지 환산 50주, 5월 4일부터 1주 단위입니다. 분할일에 보유 수량을 다시 늘리지 않습니다. 매도 시 전량을 팔고 마지막 날 보유분은 종가로 평가합니다. 공매도, 차입, 분할 체결은 없습니다. 배당, 수수료, 세금, 슬리피지는 반영하지 않습니다.
 
@@ -93,7 +93,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 ## 데이터 갱신과 검증
 
-독립 Java 앱 `:price-sync`가 삼성전자(005930) 일봉을 동기화합니다. 앱을 실행할 작업 공간 루트의 [.env.example](../.env.example)을 참고해 `.env`에 한 줄씩 `이름=값` 형식으로 입력합니다. 따옴표와 `export`는 생략합니다. [application.properties](../apps/backend/price-sync/src/main/resources/application.properties)가 이 파일을 읽습니다. 같은 이름의 환경 변수가 있으면 환경 변수를 우선합니다.
+독립 Java 앱 `:price-sync`가 삼성전자(005930) 일봉을 동기화합니다. 앱을 실행할 작업 공간 루트의 [.env.example](/.env.example)을 참고해 `.env`에 한 줄씩 `이름=값` 형식으로 입력합니다. 따옴표와 `export`는 생략합니다. [application.properties](/apps/backend/price-sync/src/main/resources/application.properties)가 이 파일을 읽습니다. 같은 이름의 환경 변수가 있으면 환경 변수를 우선합니다.
 
 | PRICE_PROVIDER | 필요한 키 | 조회 방식 |
 | --- | --- | --- |
@@ -108,9 +108,9 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 정기 갱신은 별도 터미널에서 `./mise run prices:schedule`로 실행합니다. 프로세스가 실행 중이면 서울 시간 월요일부터 금요일까지 오후 6시에 갱신합니다. 실행 시각은 `.env`의 `PRICE_SYNC_CRON`에 초부터 시작하는 Spring cron 식으로 지정합니다. 설정을 바꾸면 동기화 앱을 다시 시작합니다.
 
-서울 기준 오늘까지 최근 5년을 조회합니다. 그보다 오래된 일봉은 보존합니다. 종목, 날짜, 가격, 거래량을 검증하고 기존 거래일이 빠지지 않았는지 확인한 뒤 [CSV](../apps/backend/engine/data/005930.csv)를 한 번에 교체합니다. 실패하면 기존 파일을 유지합니다. 공급처를 자동으로 전환하지 않습니다. 공급처에 따라 가격 보정 방식과 최신 거래일이 다를 수 있습니다.
+서울 기준 오늘까지 최근 5년을 조회합니다. 그보다 오래된 일봉은 보존합니다. 종목, 날짜, 가격, 거래량을 검증하고 기존 거래일이 빠지지 않았는지 확인한 뒤 [CSV](/apps/backend/engine/data/005930.csv)를 한 번에 교체합니다. 실패하면 기존 파일을 유지합니다. 공급처를 자동으로 전환하지 않습니다. 공급처에 따라 가격 보정 방식과 최신 거래일이 다를 수 있습니다.
 
-실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. [Max]를 선택하면 마지막 거래일 기준 최대 10년을 설정합니다. 종목을 추가하려면 엔진의 [Instrument](../apps/backend/engine/src/main/java/dev/steady/engine/domain/shared/Instrument.java)에 코드, 표시 이름과 통화를 등록하고 해당 코드의 CSV를 준비한 뒤 엔진을 다시 시작합니다.
+실행 중인 백테스트는 처음 읽은 일봉을 사용합니다. [Max]를 선택하면 마지막 거래일 기준 최대 10년을 설정합니다. 종목을 추가하려면 엔진의 [Instrument](/apps/backend/engine/src/main/java/dev/steady/engine/domain/shared/Instrument.java)에 코드, 표시 이름과 통화를 등록하고 해당 코드의 CSV를 준비한 뒤 엔진을 다시 시작합니다.
 
 Java 25에서 `./mise run backend:build`를 실행하면 두 서버와 동기화 앱을 빌드합니다. JVM 테스트는 `./mise run backend:test`로 실행합니다. 로컬에서는 `./mise run backend:dev`로 서비스(8080)와 엔진(8081)을 함께 실행합니다.
 

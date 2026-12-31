@@ -1,1 +1,1 @@
-export { List } from './List'
+export { List } from '@/s3d/List/List'

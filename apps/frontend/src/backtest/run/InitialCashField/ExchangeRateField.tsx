@@ -1,6 +1,6 @@
 import { useStore } from 'zustand'
-import { TextField } from '~/TextField'
-import { useDraftStore } from '../draft'
+import { TextField } from '@/s3d/TextField'
+import { useDraftStore } from '@/backtest/run/draft'
 
 export function ExchangeRateField() {
   const store = useDraftStore()

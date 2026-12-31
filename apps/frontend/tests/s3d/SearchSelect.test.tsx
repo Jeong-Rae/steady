@@ -2,9 +2,9 @@ import { OverlayProvider } from 'overlay-kit'
 import { expect, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { SearchSelect } from '~/SearchSelect'
-import meta from '../../src/s3d/SearchSelect/SearchSelect.meta'
-import { testTransitions } from './transitions'
+import { SearchSelect } from '@/s3d/SearchSelect'
+import meta from '@/s3d/SearchSelect/SearchSelect.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const trigger = page.getByRole('button', { name: '도시 선택 서울' })

@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { Asset } from './Asset'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { Asset } from '@/s3d/Asset/Asset'
 
 export default {
   component: {

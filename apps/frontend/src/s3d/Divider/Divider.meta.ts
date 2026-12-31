@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { Divider } from './Divider'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { Divider } from '@/s3d/Divider/Divider'
 
 export default {
   component: {

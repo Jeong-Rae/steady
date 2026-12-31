@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
-import { Field } from '../Field'
-import { Input } from '../Input'
-import styles from './TextField.module.css'
+import { Field } from '@/s3d/Field'
+import { Input } from '@/s3d/Input'
+import styles from '@/s3d/TextField/TextField.module.css'
 
 type TextFieldProps = ComponentProps<typeof Input> & {
   label: string

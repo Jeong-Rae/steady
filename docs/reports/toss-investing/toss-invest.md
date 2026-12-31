@@ -4,7 +4,7 @@
 
 2026년 12월 23일 Chrome의 밝은 테마에서 로그아웃한 상태로 [엔비디아](https://www.tossinvest.com/stocks/US19990122001/order)와 [SOXS](https://www.tossinvest.com/stocks/US20100311003/order)를 열었습니다. 길이 단위는 CSS px입니다. 요소의 위치와 크기는 `getBoundingClientRect()`로, 색과 글꼴 속성은 `getComputedStyle()`로 측정했습니다. 이 값은 해당 화면의 관찰 기록입니다.
 
-[SOXL 주문 화면 실측](toss-invest-soxl.md)에서 로그인한 세 열 배치, 패널별 배경과 반경, 입력 상태, 차트 확대와 어두운 테마를 비교할 수 있습니다.
+[SOXL 주문 화면 실측](/docs/reports/toss-investing/toss-invest-soxl.md)에서 로그인한 세 열 배치, 패널별 배경과 반경, 입력 상태, 차트 확대와 어두운 테마를 비교할 수 있습니다.
 
 ## 데스크톱에서 동시에 볼 수 있는 정보
 
@@ -43,7 +43,7 @@
 
 ## 상태가 바뀔 때의 반응
 
-[토스증권의 색상 계층](toss-invest-colors.md)에서 각 요소가 참조하는 시맨틱 토큰과 팔레트 단계를 확인할 수 있습니다.
+[토스증권의 색상 계층](/docs/reports/toss-investing/toss-invest-colors.md)에서 각 요소가 참조하는 시맨틱 토큰과 팔레트 단계를 확인할 수 있습니다.
 
 색의 용도를 구분합니다. SOXS의 상승분은 `#DE2B39`, 엔비디아 실시간 표의 하락률은 `#2272EB`였습니다. 등락률에는 부호도 붙습니다. 구매 버튼은 기본 배경과 마우스를 올린 배경에 서로 다른 빨강을 씁니다.
 

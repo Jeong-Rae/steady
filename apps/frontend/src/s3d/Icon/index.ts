@@ -1,1 +1,1 @@
-export { Icon } from './Icon'
+export { Icon } from '@/s3d/Icon/Icon'

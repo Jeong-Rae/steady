@@ -1,5 +1,5 @@
-import type { BottomSheet } from './BottomSheet'
-import type { ComponentMeta } from '../meta.types'
+import type { BottomSheet } from '@/s3d/BottomSheet/BottomSheet'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

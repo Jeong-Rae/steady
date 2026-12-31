@@ -2,11 +2,11 @@ import errorAsset from '@/assets/status/error.svg'
 import emptyDocuments from '@/assets/status/empty-documents.svg'
 import { assert, describe, expect } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { Asset } from '~/Asset'
-import { Icon } from '~/Icon'
-import asset from '../../src/s3d/Asset/Asset.meta'
-import icon from '../../src/s3d/Icon/Icon.meta'
-import { testTransitions } from './transitions'
+import { Asset } from '@/s3d/Asset'
+import { Icon } from '@/s3d/Icon'
+import asset from '@/s3d/Asset/Asset.meta'
+import icon from '@/s3d/Icon/Icon.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 describe.each([
   [asset, () => <Asset src={errorAsset} size={36} color="original" />, 36, 'original'],

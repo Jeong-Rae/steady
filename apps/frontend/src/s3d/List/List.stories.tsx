@@ -1,6 +1,6 @@
-import { List } from './List'
-import { documentation } from '../documentation'
-import meta from './List.meta'
+import { List } from '@/s3d/List/List'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/List/List.meta'
 
 export default { component: List, ...documentation(meta) }
 

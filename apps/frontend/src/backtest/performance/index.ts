@@ -1,2 +1,2 @@
-export { PerformanceChart } from './PerformanceChart'
-export { Valuation } from './Valuation'
+export { PerformanceChart } from '@/backtest/performance/PerformanceChart'
+export { Valuation } from '@/backtest/performance/Valuation'

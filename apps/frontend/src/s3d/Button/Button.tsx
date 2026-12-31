@@ -1,4 +1,4 @@
-import styles from './Button.module.css'
+import styles from '@/s3d/Button/Button.module.css'
 import { Primitive } from '@radix-ui/react-primitive'
 import type { ComponentProps } from 'react'
 

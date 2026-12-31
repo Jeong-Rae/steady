@@ -1,6 +1,6 @@
-import { documentation } from '../documentation'
-import { IconButton } from './IconButton'
-import meta from './IconButton.meta'
+import { documentation } from '@/s3d/documentation'
+import { IconButton } from '@/s3d/IconButton/IconButton'
+import meta from '@/s3d/IconButton/IconButton.meta'
 
 export default { component: IconButton, ...documentation(meta) }
 

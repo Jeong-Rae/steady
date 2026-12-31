@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useKeyboardHeight, useScrollDirection } from 'react-simplikit'
-import styles from './BottomActions.module.css'
+import styles from '@/s3d/BottomActions/BottomActions.module.css'
 
 type Layout = {
   fixed?: boolean

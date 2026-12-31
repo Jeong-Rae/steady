@@ -1,6 +1,6 @@
 # S3D 상태 전이로 테스트 작성하기
 
-S3D 컴포넌트의 키보드 조작, 선택 표시, 초점이나 콜백을 검증할 때 [선언적 UI 상태 머신](../../../../apps/frontend/src/s3d/README.md)에 전이를 정의합니다. 제품 화면의 업무 흐름은 [Actor 테스트](../화면_테스트를_사용자_행동으로_작성하기/content.md)로 검증합니다.
+S3D 컴포넌트의 키보드 조작, 선택 표시, 초점이나 콜백을 검증할 때 [선언적 UI 상태 머신](/apps/frontend/src/s3d/README.md)에 전이를 정의합니다. 제품 화면의 업무 흐름은 [Actor 테스트](/.agents/guides/frontend/화면_테스트를_사용자_행동으로_작성하기/content.md)로 검증합니다.
 
 ## 작성 지침
 
@@ -66,4 +66,4 @@ testTransitions(meta, () => {
 })
 ```
 
-전체 구현은 [Select 테스트](../../../../apps/frontend/tests/s3d/Select.test.tsx)와 [공통 실행기](../../../../apps/frontend/tests/s3d/transitions.ts)에서 확인합니다.
+전체 구현은 [Select 테스트](/apps/frontend/tests/s3d/Select.test.tsx)와 [공통 실행기](/apps/frontend/tests/s3d/transitions.ts)에서 확인합니다.

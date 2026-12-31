@@ -1,5 +1,5 @@
-import { SegmentedControl } from '~/SegmentedControl'
-import { filters } from './filters'
+import { SegmentedControl } from '@/s3d/SegmentedControl'
+import { filters } from '@/backtest/trades/filters'
 
 type TradeFilterControlProps = { value: string; onChange: (side: string) => void }
 

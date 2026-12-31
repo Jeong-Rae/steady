@@ -1,11 +1,11 @@
-import { StartPeriodDateField, EndPeriodDateField } from './PeriodDateField'
-import { PeriodPresets } from './PeriodPresets'
-import fieldStyles from '../field.module.css'
+import { StartPeriodDateField, EndPeriodDateField } from '@/backtest/run/PeriodField/PeriodDateField'
+import { PeriodPresets } from '@/backtest/run/PeriodField/PeriodPresets'
+import fieldStyles from '@/backtest/run/field.module.css'
 import { pick } from 'es-toolkit'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
-import { dateRangeError, useDraftStore } from '../draft'
-import type { TradingDates } from '../../instruments'
+import { dateRangeError, useDraftStore } from '@/backtest/run/draft'
+import type { TradingDates } from '@/backtest/instruments'
 
 export function PeriodField({ range }: { range: TradingDates | undefined }) {
   const store = useDraftStore()

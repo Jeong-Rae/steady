@@ -1,10 +1,10 @@
-import { BacktestError } from './BacktestError'
-import styles from './Results.module.css'
-import type { EditSettings } from '../recovery/types'
-import { PerformanceChart, Valuation } from '../performance'
-import { Trades, TradeSummary } from '../trades'
-import type { Conditions } from '../conditions'
-import type { Instrument } from '../instruments'
+import { BacktestError } from '@/backtest/BacktestPage/BacktestError'
+import styles from '@/backtest/BacktestPage/Results.module.css'
+import type { EditSettings } from '@/backtest/recovery/types'
+import { PerformanceChart, Valuation } from '@/backtest/performance'
+import { Trades, TradeSummary } from '@/backtest/trades'
+import type { Conditions } from '@/backtest/conditions'
+import type { Instrument } from '@/backtest/instruments'
 
 type ResultsProps = {
   request: Conditions

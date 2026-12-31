@@ -1,6 +1,6 @@
 import { clamp } from 'es-toolkit'
 import { useLayoutEffect, useRef } from 'react'
-import styles from './DatePicker.module.css'
+import styles from '@/s3d/DatePicker/DatePicker.module.css'
 
 type DateWheelProps = {
   label: '연도' | '월'

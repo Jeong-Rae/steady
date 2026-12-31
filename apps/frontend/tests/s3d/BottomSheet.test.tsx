@@ -2,9 +2,9 @@ import { overlay, OverlayProvider } from 'overlay-kit'
 import { expect } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { BottomSheet } from '../../src/s3d/BottomSheet'
-import meta from '../../src/s3d/BottomSheet/BottomSheet.meta'
-import { testTransitions } from './transitions'
+import { BottomSheet } from '@/s3d/BottomSheet'
+import meta from '@/s3d/BottomSheet/BottomSheet.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const trigger = page.getByRole('button', { name: '열기' })

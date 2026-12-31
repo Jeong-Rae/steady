@@ -1,9 +1,9 @@
-import { StrategySelect } from './StrategySelect'
-import { MovingAverageField } from './MovingAverageField'
+import { StrategySelect } from '@/backtest/run/StrategyFields/StrategySelect'
+import { MovingAverageField } from '@/backtest/run/StrategyFields/MovingAverageField'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { pick } from 'es-toolkit'
-import { movingAveragePeriodError, useDraftStore } from '../draft'
+import { movingAveragePeriodError, useDraftStore } from '@/backtest/run/draft'
 
 const periods = [
   ['shortPeriod', '단기 이동평균'],

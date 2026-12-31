@@ -1,9 +1,9 @@
-import { InstrumentName } from './InstrumentName'
+import { InstrumentName } from '@/backtest/run/InstrumentSelect/InstrumentName'
 import { useStore } from 'zustand'
-import { SearchSelect } from '~/SearchSelect'
-import { Text } from '~/Text'
-import type { Instrument } from '../../instruments'
-import { draftForInstrument, useDraftStore } from '../draft'
+import { SearchSelect } from '@/s3d/SearchSelect'
+import { Text } from '@/s3d/Text'
+import type { Instrument } from '@/backtest/instruments'
+import { draftForInstrument, useDraftStore } from '@/backtest/run/draft'
 
 type InstrumentSelectProps = {
   instruments: Instrument[]

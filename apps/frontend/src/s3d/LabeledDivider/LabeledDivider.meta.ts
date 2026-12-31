@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { LabeledDivider } from './LabeledDivider'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { LabeledDivider } from '@/s3d/LabeledDivider/LabeledDivider'
 
 export default {
   component: {

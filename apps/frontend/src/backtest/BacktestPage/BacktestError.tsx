@@ -1,9 +1,9 @@
-import { Button } from '~/Button'
-import { FailureNotice } from '../FailureNotice'
-import type { Conditions } from '../conditions'
-import type { BacktestFailure } from '../failure'
-import { recoveryNotice } from '../recovery/registry'
-import type { Choice, EditSettings } from '../recovery/types'
+import { Button } from '@/s3d/Button'
+import { FailureNotice } from '@/backtest/FailureNotice'
+import type { Conditions } from '@/backtest/conditions'
+import type { BacktestFailure } from '@/backtest/failure'
+import { recoveryNotice } from '@/backtest/recovery/registry'
+import type { Choice, EditSettings } from '@/backtest/recovery/types'
 
 type RecoveryActions = { onRetry: () => void; onEdit: EditSettings }
 type BacktestErrorProps = RecoveryActions & { request: Conditions; error: BacktestFailure }

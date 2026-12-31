@@ -1,10 +1,10 @@
 import { afterEach, expect, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { Button } from '../../src/s3d/Button'
-import meta from '../../src/s3d/Button/Button.meta'
-import { Toggle } from './controls'
-import { testTransitions } from './transitions'
+import { Button } from '@/s3d/Button'
+import meta from '@/s3d/Button/Button.meta'
+import { Toggle } from '@tests/s3d/controls'
+import { testTransitions } from '@tests/s3d/transitions'
 
 afterEach(async () => {
   await userEvent.pointer('[/MouseLeft]')

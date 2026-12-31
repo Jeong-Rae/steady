@@ -1,8 +1,8 @@
 import errorAsset from '@/assets/status/error.svg'
 import emptyDocuments from '@/assets/status/empty-documents.svg'
-import { documentation } from '../documentation'
-import { Asset } from './Asset'
-import meta from './Asset.meta'
+import { documentation } from '@/s3d/documentation'
+import { Asset } from '@/s3d/Asset/Asset'
+import meta from '@/s3d/Asset/Asset.meta'
 
 export default { component: Asset, ...documentation(meta) }
 

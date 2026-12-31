@@ -1,7 +1,7 @@
-import { Icon } from '../Icon'
-import { documentation } from '../documentation'
-import { Avatar } from './Avatar'
-import meta from './Avatar.meta'
+import { Icon } from '@/s3d/Icon'
+import { documentation } from '@/s3d/documentation'
+import { Avatar } from '@/s3d/Avatar/Avatar'
+import meta from '@/s3d/Avatar/Avatar.meta'
 
 export default { component: Avatar, ...documentation(meta) }
 

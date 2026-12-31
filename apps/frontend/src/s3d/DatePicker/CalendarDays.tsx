@@ -1,8 +1,8 @@
-import { useMonthNavigation } from './monthNavigation'
+import { useMonthNavigation } from '@/s3d/DatePicker/monthNavigation'
 import { range } from 'es-toolkit'
 import type { RefObject } from 'react'
-import { dateAt } from './date'
-import styles from './DatePicker.module.css'
+import { dateAt } from '@/s3d/DatePicker/date'
+import styles from '@/s3d/DatePicker/DatePicker.module.css'
 
 const weekdays = '일월화수목금토'
 const arrows: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }

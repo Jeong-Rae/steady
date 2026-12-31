@@ -1,7 +1,7 @@
-import type { Conditions } from '../conditions'
-import { actions, type BacktestFailure } from '../failure'
-import { movingAverageWarmup } from './movingAverage'
-import type { Notice } from './types'
+import type { Conditions } from '@/backtest/conditions'
+import { actions, type BacktestFailure } from '@/backtest/failure'
+import { movingAverageWarmup } from '@/backtest/recovery/movingAverage'
+import type { Notice } from '@/backtest/recovery/types'
 
 type Strategy = Conditions['strategy']
 type Policies = {

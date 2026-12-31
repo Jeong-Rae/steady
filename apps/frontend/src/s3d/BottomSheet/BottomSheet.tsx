@@ -2,9 +2,9 @@ import * as Dialog from '@radix-ui/react-dialog'
 import type { OverlayControllerComponent } from 'overlay-kit'
 import { useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
 import { useVisualViewport } from 'react-simplikit'
-import { IconButton } from '../IconButton'
-import { portalContainer } from '../portalContainer'
-import styles from './BottomSheet.module.css'
+import { IconButton } from '@/s3d/IconButton'
+import { portalContainer } from '@/s3d/portalContainer'
+import styles from '@/s3d/BottomSheet/BottomSheet.module.css'
 
 export function useBottomSheetLayout() {
   const { viewport } = useVisualViewport()

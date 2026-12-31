@@ -1,6 +1,6 @@
-import { documentation } from '../documentation'
-import { LabeledDivider } from './LabeledDivider'
-import meta from './LabeledDivider.meta'
+import { documentation } from '@/s3d/documentation'
+import { LabeledDivider } from '@/s3d/LabeledDivider/LabeledDivider'
+import meta from '@/s3d/LabeledDivider/LabeledDivider.meta'
 
 export default { component: LabeledDivider, ...documentation(meta) }
 

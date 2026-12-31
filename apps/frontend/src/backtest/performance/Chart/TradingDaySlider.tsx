@@ -1,11 +1,11 @@
-import type { useMoneyFormats } from '../../displayCurrency'
-import viewport from '../chart-viewport.module.css'
+import type { useMoneyFormats } from '@/backtest/displayCurrency'
+import viewport from '@/backtest/performance/chart-viewport.module.css'
 import { useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
 import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
-import { amount, marketPriceDecimals } from '../../format'
-import type { Currency } from '../../result'
-import { type chartData, tradingDayForKey, type Mode } from '../equity'
+import { amount, marketPriceDecimals } from '@/backtest/format'
+import type { Currency } from '@/backtest/result'
+import { type chartData, tradingDayForKey, type Mode } from '@/backtest/performance/equity'
 
 // Lightweight Charts가 직접 읽지 못하는 디자인 토큰(OKLCH, color-mix)을 변환합니다.
 function parseColor(color: string): [number, number, number, number] {

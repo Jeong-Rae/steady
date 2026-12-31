@@ -1,10 +1,10 @@
 import { expect, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { BottomActions, FixedBottomActions } from '../../src/s3d/BottomActions'
-import meta from '../../src/s3d/BottomActions/BottomActions.meta'
-import { Button } from '../../src/s3d/Button'
-import { testTransitions } from './transitions'
+import { BottomActions, FixedBottomActions } from '@/s3d/BottomActions'
+import meta from '@/s3d/BottomActions/BottomActions.meta'
+import { Button } from '@/s3d/Button'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const confirm = vi.fn()

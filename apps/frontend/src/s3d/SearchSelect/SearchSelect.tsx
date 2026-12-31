@@ -3,8 +3,8 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { overlay, useOverlayData } from 'overlay-kit'
 import { useId, useState, type ReactNode, type ChangeEventHandler } from 'react'
 import { buildContext, useInputState } from 'react-simplikit'
-import { Input } from '../Input'
-import styles from './SearchSelect.module.css'
+import { Input } from '@/s3d/Input'
+import styles from '@/s3d/SearchSelect/SearchSelect.module.css'
 
 type SearchSelectProps = {
   label: string

@@ -1,1 +1,1 @@
-export { PeriodField } from './PeriodField'
+export { PeriodField } from '@/backtest/run/PeriodField/PeriodField'

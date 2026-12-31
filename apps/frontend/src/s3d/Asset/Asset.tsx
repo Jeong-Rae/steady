@@ -1,4 +1,4 @@
-import styles from './Asset.module.css'
+import styles from '@/s3d/Asset/Asset.module.css'
 
 type AssetProps = {
   src: string

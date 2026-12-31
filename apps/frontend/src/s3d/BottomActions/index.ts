@@ -1,1 +1,1 @@
-export { BottomActions, FixedBottomActions } from './BottomActions'
+export { BottomActions, FixedBottomActions } from '@/s3d/BottomActions/BottomActions'

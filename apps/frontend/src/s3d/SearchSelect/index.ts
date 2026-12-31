@@ -1,1 +1,1 @@
-export { SearchSelect } from './SearchSelect'
+export { SearchSelect } from '@/s3d/SearchSelect/SearchSelect'

@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { Badge } from './Badge'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { Badge } from '@/s3d/Badge/Badge'
 
 export default {
   component: {

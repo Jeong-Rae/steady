@@ -1,6 +1,6 @@
-import { Select } from '~/Select'
-import { modes } from '../equity'
-import { chartIcons } from './chartIcons'
+import { Select } from '@/s3d/Select'
+import { modes } from '@/backtest/performance/equity'
+import { chartIcons } from '@/backtest/performance/ChartPanel/chartIcons'
 
 export type ChartMode = keyof typeof modes
 

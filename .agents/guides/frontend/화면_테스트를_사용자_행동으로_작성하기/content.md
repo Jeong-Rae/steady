@@ -55,6 +55,6 @@ async function cannotRunForDates(from: string, to: string, message: string) {
 }
 ```
 
-탭의 초점 표시처럼 제품과 무관한 동작은 [S3D 상태 전이 테스트](../S3D_상태_전이로_테스트_작성하기/content.md)에서 검증합니다. 차트 데이터처럼 입력값으로 결과를 구하는 계산은 함수를 직접 호출해 검증합니다.
+탭의 초점 표시처럼 제품과 무관한 동작은 [S3D 상태 전이 테스트](/.agents/guides/frontend/S3D_상태_전이로_테스트_작성하기/content.md)에서 검증합니다. 차트 데이터처럼 입력값으로 결과를 구하는 계산은 함수를 직접 호출해 검증합니다.
 
 참고 자료는 [카카오의 컴포넌트 테스트](https://tech.kakao.com/posts/374)와 [Serenity/JS의 Screenplay Pattern](https://serenity-js.org/handbook/design/screenplay-pattern/), [Google의 행동 단위 테스트](https://testing.googleblog.com/2014/04/testing-on-toilet-test-behaviors-not.html), [구름의 테스트 범위와 피드백](https://tech.goorm.io/commit_14th_sketch/)입니다.

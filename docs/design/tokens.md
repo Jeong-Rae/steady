@@ -2,7 +2,7 @@
 
 ## 색상
 
-앱의 주요 버튼 색상을 결정하는 참조 관계입니다. [색상 시스템](colors.md)
+앱의 주요 버튼 색상을 결정하는 참조 관계입니다. [색상 시스템](/docs/design/colors.md)
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ Semantic은 Base에서 색상 단계를 선택합니다. 화면과 차트는 Com
 | `html`과 하위 화면·포털 | `data-s3d-brand` | 브랜드 팔레트 |
 | `html`과 하위 화면·포털 | `data-s3d-theme` | Semantic 역할의 색상 단계 |
 
-[앱 진입점](../../apps/frontend/index.html)
+[앱 진입점](/apps/frontend/index.html)
 
 ### 색상 추가 절차
 
@@ -58,7 +58,7 @@ Semantic은 Base에서 색상 단계를 선택합니다. 화면과 차트는 Com
 
 ## 크기
 
-공통 크기는 아래 다섯 단계에서 선택합니다. 단계에 없는 개별 치수는 해당 컴포넌트 CSS에 둡니다. [sizes.css](../../apps/frontend/src/s3d/sizes.css)
+공통 크기는 아래 다섯 단계에서 선택합니다. 단계에 없는 개별 치수는 해당 컴포넌트 CSS에 둡니다. [sizes.css](/apps/frontend/src/s3d/sizes.css)
 
 | 기준 (px) | xs | s | m | l | xl |
 | --- | ---: | ---: | ---: | ---: | ---: |

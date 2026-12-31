@@ -1,8 +1,8 @@
-import { Field } from '~/Field'
-import { Select } from '~/Select'
+import { Field } from '@/s3d/Field'
+import { Select } from '@/s3d/Select'
 import { useStore } from 'zustand'
-import { strategies } from '../../conditions'
-import { useDraftStore } from '../draft'
+import { strategies } from '@/backtest/conditions'
+import { useDraftStore } from '@/backtest/run/draft'
 
 export function StrategySelect() {
   const store = useDraftStore()

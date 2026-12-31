@@ -1,9 +1,9 @@
 import { expect, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { IconButton } from '~/IconButton'
-import meta from '../../src/s3d/IconButton/IconButton.meta'
-import { testTransitions } from './transitions'
+import { IconButton } from '@/s3d/IconButton'
+import meta from '@/s3d/IconButton/IconButton.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const close = vi.fn()

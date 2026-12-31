@@ -1,6 +1,6 @@
-import { useDraftStore } from '../draft'
-import styles from './SettingsActions.module.css'
-import { Button } from '~/Button'
+import { useDraftStore } from '@/backtest/run/draft'
+import styles from '@/backtest/run/SettingsActions/SettingsActions.module.css'
+import { Button } from '@/s3d/Button'
 
 function ResetSettingsButton({ expanded }: { expanded: boolean }) {
   const store = useDraftStore()

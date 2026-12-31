@@ -1,5 +1,5 @@
 import steadyLogo from '@/assets/logos/brand/steady.svg'
-import styles from './Header.module.css'
+import styles from '@/app/Header/Header.module.css'
 import type { ReactNode } from 'react'
 
 export function Header({ children }: { children: ReactNode }) {

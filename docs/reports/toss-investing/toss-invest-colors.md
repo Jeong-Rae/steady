@@ -4,7 +4,7 @@ SOXS 상승률과 구매 버튼에 마우스를 올렸을 때의 배경은 모�
 
 ## 같은 파랑에 두 가지 단계 번호가 붙는 이유
 
-TDS의 Blue 500은 `#3182F6`입니다. [TDS Mobile Colors](https://tossmini-docs.toss.im/tds-mobile/foundation/colors/) [종목 화면](toss-invest.md)에는 두 종류의 CSS 변수가 함께 있습니다. `--wts-adaptive-blue500`과 `--tw-adaptive-color-blue600`이 이 색을 가리킵니다. 700부터는 한 단계씩 옮겨도 색이 일치하지 않습니다.
+TDS의 Blue 500은 `#3182F6`입니다. [TDS Mobile Colors](https://tossmini-docs.toss.im/tds-mobile/foundation/colors/) [종목 화면](/docs/reports/toss-investing/toss-invest.md)에는 두 종류의 CSS 변수가 함께 있습니다. `--wts-adaptive-blue500`과 `--tw-adaptive-color-blue600`이 이 색을 가리킵니다. 700부터는 한 단계씩 옮겨도 색이 일치하지 않습니다.
 
 | 단계 | TDS Blue · WTS Blue | TW Blue | TW Red |
 | --- | --- | --- | --- |
@@ -37,13 +37,13 @@ WTS와 TW는 화면에서 확인한 CSS 변수의 접두사입니다.
 | 수량 입력란 기본 테두리 | `border-neutral` | greyOpacity300 | rgba(2,32,59,.17) |
 | 수량 입력란 초점 | 팔레트를 직접 참조 | greyOpacity800 | rgba(26,31,41,.89) |
 
-¹ 구매 버튼의 세 역할은 모두 `fill-danger-`로 시작합니다. 로그인 전 ‘로그인하고 구매하기’에서 확인했습니다. 로그인 후 구매·판매 탭의 색과 선택 표시 이동은 [SOXL 실측 기록](toss-invest-soxl.md)을 참고합니다. 판매 실행 버튼의 역할은 확인하지 못했습니다.
+¹ 구매 버튼의 세 역할은 모두 `fill-danger-`로 시작합니다. 로그인 전 ‘로그인하고 구매하기’에서 확인했습니다. 로그인 후 구매·판매 탭의 색과 선택 표시 이동은 [SOXL 실측 기록](/docs/reports/toss-investing/toss-invest-soxl.md)을 참고합니다. 판매 실행 버튼의 역할은 확인하지 못했습니다.
 
 모바일의 ‘앱 열기’는 `--wts-button-background-color`를 거쳐 `--wts-adaptive-blue500`을 사용합니다. 마우스를 올렸을 때의 CSS 선언은 `--wts-adaptive-blue600`입니다. 모바일 티커는 `--wts-adaptive-grey600`입니다. 같은 화면에서도 컴포넌트마다 참조하는 팔레트가 다릅니다.
 
 ## 로그인 후 계좌 화면에서 확인한 색상
 
-[계좌 화면 실측](toss-invest.md#로그인-후-계좌-화면)에서 배당 차트의 SVG 속성과 목록의 계산된 배경색을 확인했습니다. SVG의 변수명은 요소에서 직접 읽었습니다. 목록과 글자의 단계는 계산된 값이 같은 팔레트를 표시합니다.
+[계좌 화면 실측](/docs/reports/toss-investing/toss-invest.md#로그인-후-계좌-화면)에서 배당 차트의 SVG 속성과 목록의 계산된 배경색을 확인했습니다. SVG의 변수명은 요소에서 직접 읽었습니다. 목록과 글자의 단계는 계산된 값이 같은 팔레트를 표시합니다.
 
 | 요소 | 토스증권에서 확인한 값 |
 | --- | --- |
@@ -56,7 +56,7 @@ WTS와 TW는 화면에서 확인한 CSS 변수의 접두사입니다.
 
 ## CSS에 정의된 상태 규칙
 
-아래 표는 브라우저에 로드된 선언을 정리한 것입니다. 각 행의 기본 이름 뒤에 `Hover` 또는 `Pressed`를 붙입니다. 실제로 조작한 범위는 위 표와 [상호작용 기록](toss-invest.md)을 참고합니다.
+아래 표는 브라우저에 로드된 선언을 정리한 것입니다. 각 행의 기본 이름 뒤에 `Hover` 또는 `Pressed`를 붙입니다. 실제로 조작한 범위는 위 표와 [상호작용 기록](/docs/reports/toss-investing/toss-invest.md)을 참고합니다.
 
 | 기본 역할 | 기본 | Hover | Pressed |
 | --- | --- | --- | --- |

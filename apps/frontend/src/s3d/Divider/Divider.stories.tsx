@@ -1,7 +1,7 @@
-import { documentation } from '../documentation'
-import { Text } from '../Text'
-import { Divider } from './Divider'
-import meta from './Divider.meta'
+import { documentation } from '@/s3d/documentation'
+import { Text } from '@/s3d/Text'
+import { Divider } from '@/s3d/Divider/Divider'
+import meta from '@/s3d/Divider/Divider.meta'
 
 export default { component: Divider, ...documentation(meta) }
 

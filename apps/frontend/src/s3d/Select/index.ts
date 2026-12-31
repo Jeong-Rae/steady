@@ -1,1 +1,1 @@
-export { Select } from './Select'
+export { Select } from '@/s3d/Select/Select'

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './ResultSection.module.css'
+import styles from '@/s3d/ResultSection/ResultSection.module.css'
 
 type ResultSectionProps = {
   figure?: ReactNode

@@ -1,5 +1,5 @@
-import sizes from '../sizes.css?raw'
-import styles from './foundation.module.css'
+import sizes from '@/s3d/sizes.css?raw'
+import styles from '@/s3d/foundation/foundation.module.css'
 
 export default { title: 'Foundation/Typography', tags: ['!autodocs'] }
 

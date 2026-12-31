@@ -1,11 +1,11 @@
-import { InitialCashInput } from './InitialCashInput'
-import fieldStyles from '../field.module.css'
-import { Field } from '~/Field'
+import { InitialCashInput } from '@/backtest/run/InitialCashField/InitialCashInput'
+import fieldStyles from '@/backtest/run/field.module.css'
+import { Field } from '@/s3d/Field'
 import { useStore } from 'zustand'
-import { cashIn, useDraftStore, validCash } from '../draft'
-import { CurrencyControl } from './CurrencyControl'
-import { ExchangeRateField } from './ExchangeRateField'
-import type { Currency } from '../../result'
+import { cashIn, useDraftStore, validCash } from '@/backtest/run/draft'
+import { CurrencyControl } from '@/backtest/run/InitialCashField/CurrencyControl'
+import { ExchangeRateField } from '@/backtest/run/InitialCashField/ExchangeRateField'
+import type { Currency } from '@/backtest/result'
 
 export function InitialCashField({ currency: source }: { currency: Currency }) {
   const store = useDraftStore()

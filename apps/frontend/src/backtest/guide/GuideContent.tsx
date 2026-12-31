@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { ScrollArea } from '~/ScrollArea'
-import styles from './Guide.module.css'
+import { ScrollArea } from '@/s3d/ScrollArea'
+import styles from '@/backtest/guide/Guide.module.css'
 
 export function GuideContent() {
   return (

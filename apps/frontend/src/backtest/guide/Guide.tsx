@@ -1,14 +1,14 @@
-import { restoreFocus } from '../dialog'
-import dialogStyles from '../dialog.module.css'
-import { portalContainer } from '~/portalContainer'
-import styles from './Guide.module.css'
+import { restoreFocus } from '@/backtest/dialog'
+import dialogStyles from '@/backtest/dialog.module.css'
+import { portalContainer } from '@/s3d/portalContainer'
+import styles from '@/backtest/guide/Guide.module.css'
 import * as Dialog from '@radix-ui/react-dialog'
-import { BottomSheet, useBottomSheetLayout } from '~/BottomSheet'
+import { BottomSheet, useBottomSheetLayout } from '@/s3d/BottomSheet'
 import { overlay, type OverlayControllerComponent } from 'overlay-kit'
 import type { ComponentProps } from 'react'
-import { BottomActions } from '~/BottomActions'
-import { Button } from '~/Button'
-import { GuideContent } from './GuideContent'
+import { BottomActions } from '@/s3d/BottomActions'
+import { Button } from '@/s3d/Button'
+import { GuideContent } from '@/backtest/guide/GuideContent'
 
 export function Guide() {
   return (

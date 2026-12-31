@@ -1,8 +1,8 @@
 import Decimal from 'decimal.js'
-import { closingShares, dailyProfit } from '../daily'
+import { closingShares, dailyProfit } from '@/backtest/daily'
 import { countBy, mean, partition, sumBy } from 'es-toolkit'
 import { max, min } from 'es-toolkit/compat'
-import type { Fill, Point, Result } from '../result'
+import type { Fill, Point, Result } from '@/backtest/result'
 
 function outcomes(profits: Decimal[], direction: 1 | -1) {
   const matches = (value: Decimal) => value.comparedTo(0) === direction

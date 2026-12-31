@@ -1,18 +1,18 @@
-import { ChartModeSelect, type ChartMode } from './ChartModeSelect'
-import { ExpandChartButton } from './ExpandChartButton'
-import { FailureNotice } from '../../FailureNotice'
-import styles from './ChartPanel.module.css'
-import { Panel } from '../../Panel'
+import { ChartModeSelect, type ChartMode } from '@/backtest/performance/ChartPanel/ChartModeSelect'
+import { ExpandChartButton } from '@/backtest/performance/ChartPanel/ExpandChartButton'
+import { FailureNotice } from '@/backtest/FailureNotice'
+import styles from '@/backtest/performance/ChartPanel/ChartPanel.module.css'
+import { Panel } from '@/backtest/Panel'
 import { lazy, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Delay, ErrorBoundary, Suspense } from '@suspensive/react'
-import { SegmentedControl } from '~/SegmentedControl'
-import { Button } from '~/Button'
-import type { Conditions } from '../../conditions'
-import type { BacktestFailure } from '../../failure'
-import { BacktestResult } from '../../run'
+import { SegmentedControl } from '@/s3d/SegmentedControl'
+import { Button } from '@/s3d/Button'
+import type { Conditions } from '@/backtest/conditions'
+import type { BacktestFailure } from '@/backtest/failure'
+import { BacktestResult } from '@/backtest/run'
 
-const Chart = lazy(() => import('../Chart'))
+const Chart = lazy(() => import('@/backtest/performance/Chart'))
 
 type ChartPanelProps = {
   request: Conditions

@@ -1,5 +1,5 @@
-import { widths } from '../viewports'
-import { test } from './investor'
+import { widths } from '@tests/viewports'
+import { test } from '@tests/backtest/investor'
 
 test('이동평균 기간이 잘못돼도 매수 후 보유로 바꾸면 해당 전략의 조건만 보낸다', async ({ investor }) => {
   await investor.hasResult()

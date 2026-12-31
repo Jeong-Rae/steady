@@ -1,5 +1,5 @@
-import type { ScrollArea } from './ScrollArea'
-import type { ComponentMeta } from '../meta.types'
+import type { ScrollArea } from '@/s3d/ScrollArea/ScrollArea'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

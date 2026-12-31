@@ -1,11 +1,11 @@
-import { Button } from '~/Button'
-import { Field } from '~/Field'
-import { Numeral } from '~/Numeral'
-import type { Conditions } from '../../conditions'
-import type { TradingDates } from '../../instruments'
-import { inDateRange, useDraftStore } from '../draft'
-import fieldStyles from '../field.module.css'
-import styles from './PeriodField.module.css'
+import { Button } from '@/s3d/Button'
+import { Field } from '@/s3d/Field'
+import { Numeral } from '@/s3d/Numeral'
+import type { Conditions } from '@/backtest/conditions'
+import type { TradingDates } from '@/backtest/instruments'
+import { inDateRange, useDraftStore } from '@/backtest/run/draft'
+import fieldStyles from '@/backtest/run/field.module.css'
+import styles from '@/backtest/run/PeriodField/PeriodField.module.css'
 
 function periodStart(end: string, months: number, includeEnd = true) {
   const d = new Date(end)

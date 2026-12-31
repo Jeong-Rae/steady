@@ -2,11 +2,11 @@ import samsungLogo from '@/assets/logos/instruments/005930.svg'
 import appleLogo from '@/assets/logos/instruments/AAPL.svg'
 import qqqLogo from '@/assets/logos/instruments/QQQ.svg'
 import spyLogo from '@/assets/logos/instruments/SPY.svg'
-import { Avatar } from '~/Avatar'
-import { Text } from '~/Text'
-import { Numeral } from '~/Numeral'
-import type { Instrument } from '../../instruments'
-import styles from './InstrumentSelect.module.css'
+import { Avatar } from '@/s3d/Avatar'
+import { Text } from '@/s3d/Text'
+import { Numeral } from '@/s3d/Numeral'
+import type { Instrument } from '@/backtest/instruments'
+import styles from '@/backtest/run/InstrumentSelect/InstrumentSelect.module.css'
 
 const logos = new Map([
   ['005930', { src: samsungLogo, className: styles.samsung }],

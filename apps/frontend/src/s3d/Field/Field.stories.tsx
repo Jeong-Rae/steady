@@ -1,7 +1,7 @@
-import { Field } from './Field'
-import { Input } from '../Input'
-import { documentation } from '../documentation'
-import meta from './Field.meta'
+import { Field } from '@/s3d/Field/Field'
+import { Input } from '@/s3d/Input'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/Field/Field.meta'
 
 export default { component: Field, ...documentation(meta) }
 

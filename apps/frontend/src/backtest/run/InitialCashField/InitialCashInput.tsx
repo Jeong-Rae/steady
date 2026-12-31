@@ -1,8 +1,8 @@
 import { useBooleanState } from 'react-simplikit'
-import { Input } from '~/Input'
-import { amount, moneyUnit } from '../../format'
-import type { Currency } from '../../result'
-import { maxInitialCash, useDraftStore } from '../draft'
+import { Input } from '@/s3d/Input'
+import { amount, moneyUnit } from '@/backtest/format'
+import type { Currency } from '@/backtest/result'
+import { maxInitialCash, useDraftStore } from '@/backtest/run/draft'
 
 type InitialCashInputProps = { cash: number; currency: Currency; invalid: boolean }
 

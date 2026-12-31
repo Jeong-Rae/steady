@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import { defaults, result } from '../backtestFixture'
-import { defaultHeight, mobile, narrowMobile } from '../viewports'
-import type { BacktestApi } from './api'
+import { defaults, result } from '@tests/backtestFixture'
+import { defaultHeight, mobile, narrowMobile } from '@tests/viewports'
+import type { BacktestApi } from '@tests/backtest/api'
 
 export function configure(page: Page, api: BacktestApi) {
   const cash = page.getByLabel('초기 투자금')

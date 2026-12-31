@@ -1,13 +1,13 @@
-import { useMoneyFormats } from '../../displayCurrency'
+import { useMoneyFormats } from '@/backtest/displayCurrency'
 import Decimal from 'decimal.js'
 import { groupBy } from 'es-toolkit'
-import { List } from '~/List'
-import { Numeral } from '~/Numeral'
-import { Text } from '~/Text'
-import { amount } from '../../format'
-import { Money } from '../../Money'
-import type { Currency, Fill } from '../../result'
-import styles from './TradeList.module.css'
+import { List } from '@/s3d/List'
+import { Numeral } from '@/s3d/Numeral'
+import { Text } from '@/s3d/Text'
+import { amount } from '@/backtest/format'
+import { Money } from '@/backtest/Money'
+import type { Currency, Fill } from '@/backtest/result'
+import styles from '@/backtest/trades/TradeList/TradeList.module.css'
 
 export function TradeList({ fills, currency }: { fills: Fill[]; currency: Currency }) {
   const byMonth = groupBy(fills, fill => fill.date.slice(0, 7))

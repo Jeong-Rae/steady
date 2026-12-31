@@ -1,5 +1,5 @@
-import theme from '../theme.css?raw'
-import styles from './foundation.module.css'
+import theme from '@/s3d/theme.css?raw'
+import styles from '@/s3d/foundation/foundation.module.css'
 
 export default { title: 'Foundation/Colors', tags: ['!autodocs'] }
 

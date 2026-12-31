@@ -1,11 +1,11 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlay } from 'overlay-kit'
 import type { MouseEvent, Ref } from 'react'
-import { Button } from '~/Button'
-import { portalContainer } from '~/portalContainer'
-import { restoreFocus } from '../../dialog'
-import dialogStyles from '../../dialog.module.css'
-import styles from './ChartPanel.module.css'
+import { Button } from '@/s3d/Button'
+import { portalContainer } from '@/s3d/portalContainer'
+import { restoreFocus } from '@/backtest/dialog'
+import dialogStyles from '@/backtest/dialog.module.css'
+import styles from '@/backtest/performance/ChartPanel/ChartPanel.module.css'
 
 type ExpandChartButtonProps = {
   instrumentName: string

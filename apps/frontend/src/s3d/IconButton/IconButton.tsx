@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
-import { Button } from '../Button'
-import { Icon } from '../Icon'
+import { Button } from '@/s3d/Button'
+import { Icon } from '@/s3d/Icon'
 
 type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   'aria-label': string

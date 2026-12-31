@@ -1,5 +1,5 @@
-import type { DatePicker } from './DatePicker'
-import type { ComponentMeta } from '../meta.types'
+import type { DatePicker } from '@/s3d/DatePicker/DatePicker'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

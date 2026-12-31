@@ -1,6 +1,6 @@
 import * as Radix from '@radix-ui/react-radio-group'
 import type { ComponentProps } from 'react'
-import styles from './SegmentedControl.module.css'
+import styles from '@/s3d/SegmentedControl/SegmentedControl.module.css'
 
 type Props = Omit<ComponentProps<typeof Radix.Root>, 'value' | 'defaultValue' | 'onValueChange' | 'onChange'> & {
   size?: 'small' | 'large'

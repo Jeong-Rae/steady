@@ -23,4 +23,4 @@ const fetchOrder: OrderLoader = id => api.getOrder(id)
 const readCachedOrder: OrderLoader = id => cache.readOrder(id)
 ```
 
-구현에 의존하지 않는 소비자는 `loadOrder: OrderLoader`처럼 역할만 받습니다. 클래스에도 [Java의 구현체 이름 기준](../../java/구현체_이름에_역할과_방식_드러내기/content.md)을 적용합니다.
+구현에 의존하지 않는 소비자는 `loadOrder: OrderLoader`처럼 역할만 받습니다. 클래스에도 [Java의 구현체 이름 기준](/.agents/guides/java/구현체_이름에_역할과_방식_드러내기/content.md)을 적용합니다.

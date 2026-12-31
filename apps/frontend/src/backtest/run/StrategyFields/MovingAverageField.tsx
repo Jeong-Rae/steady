@@ -1,8 +1,8 @@
 import { buildContext } from 'react-simplikit'
-import { Button } from '~/Button'
-import { TextField } from '~/TextField'
-import styles from './StrategyFields.module.css'
-import { useDraftStore } from '../draft'
+import { Button } from '@/s3d/Button'
+import { TextField } from '@/s3d/TextField'
+import styles from '@/backtest/run/StrategyFields/StrategyFields.module.css'
+import { useDraftStore } from '@/backtest/run/draft'
 
 type MovingAverageFieldProps = {
   period: 'shortPeriod' | 'longPeriod'

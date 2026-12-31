@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { IconButton } from './IconButton'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { IconButton } from '@/s3d/IconButton/IconButton'
 
 export default {
   component: {

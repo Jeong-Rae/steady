@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
-import { SegmentedControl } from '~/SegmentedControl'
-import { defaultRate, useDraftStore } from '../draft'
-import styles from './CurrencyControl.module.css'
+import { SegmentedControl } from '@/s3d/SegmentedControl'
+import { defaultRate, useDraftStore } from '@/backtest/run/draft'
+import styles from '@/backtest/run/InitialCashField/CurrencyControl.module.css'
 
 export function CurrencyControl({ children }: { children: ReactNode }) {
   const store = useDraftStore()

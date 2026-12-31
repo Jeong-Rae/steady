@@ -2,9 +2,9 @@ import { OverlayProvider } from 'overlay-kit'
 import { expect, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { DatePicker } from '../../src/s3d/DatePicker'
-import meta from '../../src/s3d/DatePicker/DatePicker.meta'
-import { testTransitions } from './transitions'
+import { DatePicker } from '@/s3d/DatePicker'
+import meta from '@/s3d/DatePicker/DatePicker.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const trigger = page.getByRole('button', { name: '시작일 달력 열기' })

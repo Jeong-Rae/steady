@@ -1,8 +1,8 @@
 import { describe, expect } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { LabeledDivider } from '../../src/s3d/LabeledDivider'
-import meta from '../../src/s3d/LabeledDivider/LabeledDivider.meta'
-import { testTransitions } from './transitions'
+import { LabeledDivider } from '@/s3d/LabeledDivider'
+import meta from '@/s3d/LabeledDivider/LabeledDivider.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 describe.each([
   { width: 360, label: '2026년 12월', wraps: false },

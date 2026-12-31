@@ -1,1 +1,1 @@
-export { TextField } from './TextField'
+export { TextField } from '@/s3d/TextField/TextField'

@@ -1,7 +1,7 @@
 import errorAsset from '@/assets/status/error.svg'
-import { Asset } from '~/Asset'
+import { Asset } from '@/s3d/Asset'
 import type { ReactNode } from 'react'
-import { ResultSection } from '~/ResultSection'
+import { ResultSection } from '@/s3d/ResultSection'
 
 type FailureNoticeProps = {
   title: string

@@ -1,10 +1,10 @@
 /// <reference lib="es2024.promise" />
 
 import type { Page } from '@playwright/test'
-import type { Instrument } from '../../src/backtest/instruments'
-import type { Conditions } from '../../src/backtest/conditions'
-import type { Result } from '../../src/backtest/result'
-import { result, stream } from '../backtestFixture'
+import type { Instrument } from '@/backtest/instruments'
+import type { Conditions } from '@/backtest/conditions'
+import type { Result } from '@/backtest/result'
+import { result, stream } from '@tests/backtestFixture'
 
 type Reply = { json: Result } | { status: number; body?: string; contentType?: string }
 

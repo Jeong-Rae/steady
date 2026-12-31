@@ -1,6 +1,6 @@
-import { strategies, type Conditions } from '../conditions'
-import { actions, type BacktestFailure } from '../failure'
-import type { Choice, Notice } from './types'
+import { strategies, type Conditions } from '@/backtest/conditions'
+import { actions, type BacktestFailure } from '@/backtest/failure'
+import type { Choice, Notice } from '@/backtest/recovery/types'
 
 const startDateFormat = new Intl.DateTimeFormat('ko-KR', {
   year: '2-digit', month: 'long', day: 'numeric', timeZone: 'UTC',

@@ -1,12 +1,12 @@
-import { useMoneyFormats } from '../../displayCurrency'
-import { TradingDaySlider } from './TradingDaySlider'
-import styles from './Chart.module.css'
+import { useMoneyFormats } from '@/backtest/displayCurrency'
+import { TradingDaySlider } from '@/backtest/performance/Chart/TradingDaySlider'
+import styles from '@/backtest/performance/Chart/Chart.module.css'
 import { useMemo } from 'react'
-import { Money } from '../../Money'
-import { Text } from '~/Text'
-import { dateText } from '../../format'
-import type { Result } from '../../result'
-import { chartData, type Mode } from '../equity'
+import { Money } from '@/backtest/Money'
+import { Text } from '@/s3d/Text'
+import { dateText } from '@/backtest/format'
+import type { Result } from '@/backtest/result'
+import { chartData, type Mode } from '@/backtest/performance/equity'
 
 type Props = {
   result: Result

@@ -1,9 +1,9 @@
-import { BottomActions } from '../BottomActions'
+import { BottomActions } from '@/s3d/BottomActions'
 import { overlay, OverlayProvider } from 'overlay-kit'
-import { Button } from '../Button'
-import { documentation } from '../documentation'
-import { BottomSheet } from './BottomSheet'
-import meta from './BottomSheet.meta'
+import { Button } from '@/s3d/Button'
+import { documentation } from '@/s3d/documentation'
+import { BottomSheet } from '@/s3d/BottomSheet/BottomSheet'
+import meta from '@/s3d/BottomSheet/BottomSheet.meta'
 
 export default { component: BottomSheet, ...documentation(meta) }
 
