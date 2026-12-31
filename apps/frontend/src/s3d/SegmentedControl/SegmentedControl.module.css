@@ -41,7 +41,7 @@
   border-radius: var(--radius-xs);
   font-size: inherit;
   line-height: 1;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--s3d-comp-segmentedcontrol-fg);
 }
 .list > [role='radio']:focus-visible {
