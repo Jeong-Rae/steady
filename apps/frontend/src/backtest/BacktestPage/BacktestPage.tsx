@@ -1,7 +1,7 @@
 import { FailureNotice } from '../FailureNotice'
 import styles from './BacktestPage.module.css'
 import { useRef, useState } from 'react'
-import type { EditSettings } from '../failure'
+import type { EditSettings } from '../recovery/types'
 import type { Conditions } from '../conditions'
 import { InstrumentLoadError, useInstruments, type Instrument } from '../instruments'
 import { createDraft, DraftContext, initialConditions } from '../run/draft'
@@ -70,7 +70,7 @@ function Backtest({ instruments, initial }: { instruments: Instrument[]; initial
           resultCurrency={resultCurrency}
           pending={isFetching}
           onRetry={refetch}
-          onEdit={(action, warmup) => editSettings.current?.(action, warmup)}
+          onEdit={command => editSettings.current?.(command)}
         />
       </DraftContext>
     </main>

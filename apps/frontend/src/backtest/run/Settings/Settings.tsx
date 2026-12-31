@@ -4,9 +4,10 @@ import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
 import { useImperativeHandle, useRef, type SubmitEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
-import type { EditAction, EditSettings, Warmup } from '../../failure'
+import { isEqual, omit } from 'es-toolkit'
+import type { EditSettings } from '../../recovery/types'
 import { useBooleanState } from 'react-simplikit'
-import type { Conditions, Draft } from '../../conditions'
+import type { Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
 import { useDraftStore, draftForInstrument, requestConditions } from '../draft'
 import { useStore } from 'zustand'
@@ -25,14 +26,6 @@ type SettingsProps = {
 }
 
 const strategySelector = '[role="combobox"][aria-label="투자 전략"]'
-const targets: Record<EditAction, string> = {
-  EDIT_CASH: '#initialCash',
-  EDIT_PERIODS: '#shortPeriod',
-  EDIT_STRATEGY: strategySelector,
-  EDIT_DATES: '#start',
-  DELAY_START: '#start',
-  CHECK_SETTINGS: strategySelector,
-}
 
 export function Settings({ pending, instruments, submitted, onRun, ref }: SettingsProps) {
   const formId = 'config'
@@ -43,19 +36,23 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
   const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
   const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
 
-  useImperativeHandle(ref, () => (action, warmup) => {
-    const shouldFocusLongPeriod = action === 'EDIT_PERIODS' && warmup?.canShorten
+  useImperativeHandle(ref, () => command => {
     flushSync(() => {
       expand()
-      if (!warmup) return
-      const adjustment = warmupAdjustment(action, store.getState(), submitted, warmup)
-      if (adjustment) store.setState(adjustment)
+      if (command.kind !== 'suggest') return
+
+      // 오류가 난 뒤 계산 조건을 편집했다면 추천값으로 덮어쓰지 않습니다.
+      const draft = store.getState()
+      if (!isEqual(omit(draft, ['initialCash', 'currency', 'cashCurrency', 'rate']), omit(submitted, ['initialCash']))) return
+      const change = { [command.field]: command.value }
+      if (requestConditions({ ...draft, ...change }, instrument)) store.setState(change)
     })
-    const target = form.current?.querySelector<HTMLElement>(shouldFocusLongPeriod ? '#longPeriod' : targets[action])
+    const selector = command.field === 'strategy' ? strategySelector : `#${command.field}`
+    const target = form.current?.querySelector<HTMLElement>(selector)
       ?? form.current?.querySelector<HTMLElement>(strategySelector)
     target?.focus()
     target?.scrollIntoView({ block: 'center' })
-  }, [expand, store, submitted])
+  }, [expand, store, submitted, instrument])
 
   function changeSymbol(nextSymbol: string) {
     const next = instruments.find(item => item.symbol === nextSymbol)
@@ -103,28 +100,4 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
       </form>
     </Panel>
   )
-}
-
-function warmupAdjustment(action: EditAction, draft: Draft, submitted: Conditions, warmup: Warmup) {
-  if (!matchesSubmittedWarmup(draft, submitted)) return
-
-  switch (action) {
-    case 'DELAY_START': {
-      const start = warmup.earliestStart
-      if (start && start <= draft.end) return { start }
-      return
-    }
-    case 'EDIT_PERIODS': {
-      const { shortPeriod } = draft
-      const { canShorten, availableDays } = warmup
-      const keepsPeriodsOrdered = shortPeriod !== undefined && shortPeriod < availableDays
-      if (canShorten && keepsPeriodsOrdered) return { longPeriod: availableDays }
-    }
-  }
-}
-
-function matchesSubmittedWarmup(draft: Draft, submitted: Conditions) {
-  const matchesInstrumentAndStart = draft.symbol === submitted.symbol && draft.start === submitted.start
-  const usesSubmittedWarmupPeriod = draft.strategy === 'SMA_CROSSOVER' && draft.longPeriod === submitted.longPeriod
-  return matchesInstrumentAndStart && usesSubmittedWarmupPeriod
 }

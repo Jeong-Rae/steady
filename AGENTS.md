@@ -6,6 +6,7 @@
 - 백엔드 테스트를 작성하거나 수정할 때 [`$test-for-be`](.agents/skills/test-for-be/SKILL.md)를 참고합니다.
 - 요구사항을 충족하는 데 필요한 최소 범위로 구현하고 [`$minimalism`](.agents/skills/minimalism/SKILL.md)을 따릅니다.
 - 커밋과 PR을 포함한 작업 절차에는 [`$workflow`](.agents/skills/workflow/SKILL.md)를 따릅니다.
+- FE 코드를 작성하거나 수정할 때는 [`$vercel-react-best-practices`](.agents/skills/vercel-react-best-practices/SKILL.md)와 [`$vercel-composition-patterns`](.agents/skills/vercel-composition-patterns/SKILL.md)를 반드시 확인하고 적용합니다. 문서나 설정만 변경하는 작업에는 적용하지 않습니다.
 
 ## 문서와 답변은 간결하게 씁니다
 
