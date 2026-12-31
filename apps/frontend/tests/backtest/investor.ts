@@ -4,6 +4,7 @@ import { result } from '../backtestFixture'
 import { mockBacktests } from './api'
 import { configure } from './configure'
 import { exploreChart } from './exploreChart'
+import { layout } from './layout'
 import { navigate } from './navigate'
 import { reviewTrades } from './reviewTrades'
 
@@ -31,6 +32,7 @@ async function createInvestor(page: Page) {
     },
     ...configure(page, api),
     ...exploreChart(page, api.requests),
+    ...layout(page),
     ...navigate(page, api),
     ...reviewTrades(page, api),
   }

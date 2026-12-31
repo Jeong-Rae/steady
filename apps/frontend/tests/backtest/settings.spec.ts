@@ -1,3 +1,4 @@
+import { widths } from '../viewports'
 import { test } from './investor'
 
 test('이동평균 기간이 잘못돼도 매수 후 보유로 바꾸면 해당 전략의 조건만 보낸다', async ({ investor }) => {
@@ -97,7 +98,7 @@ for (const [from, to] of [['2025-01-01', '2025-01-01'], ['2016-12-29', '2026-12-
 
 test('좁은 화면에서 이동평균 기간을 하루씩 조절하고 투자 기간을 선택한다', async ({ investor }) => {
   await investor.hasResult()
-  await investor.canAdjustPeriodsAtWidth(320)
+  await investor.canAdjustPeriodsAtWidth(widths.narrowMobile)
 })
 
 test('Max에서 일봉이 부족하면 시작일 수정으로 가장 이른 날짜를 적용한다', async ({ investor }) => {
@@ -156,7 +157,7 @@ test('서버가 제공한 새 종목의 이름과 통화, 거래일 범위로 �
 test('좁은 화면에서 연도와 월을 골라 장기 투자 시작일을 변경한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canPickStartAtWidth(320, 2020, 2, 29, '2020-02-29')
+  await investor.canPickStartAtWidth(widths.narrowMobile, 2020, 2, 29, '2020-02-29')
 })
 
 test('시작일을 숫자로 입력하면 종료일 달력에서 같은 날부터 선택할 수 있다', async ({ investor }) => {
@@ -168,5 +169,5 @@ test('시작일을 숫자로 입력하면 종료일 달력에서 같은 날부�
 test('좁은 화면에서 기업명으로 종목을 바꿔도 실행 전까지 기존 결과를 유지한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canSearchInstrumentAtWidth(320, 'app', 'Apple AAPL')
+  await investor.canSearchInstrumentAtWidth(widths.narrowMobile, 'app', 'Apple AAPL')
 })
