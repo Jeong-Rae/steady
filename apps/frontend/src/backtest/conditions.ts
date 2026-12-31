@@ -1,3 +1,5 @@
+import type { Currency } from './result'
+
 export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
 
 type CommonConditions = {
@@ -8,6 +10,9 @@ type CommonConditions = {
 }
 
 export type Draft = CommonConditions & {
+  currency: Currency
+  cashCurrency: Currency
+  rate: string
   strategy: keyof typeof strategies
   shortPeriod?: number
   longPeriod?: number

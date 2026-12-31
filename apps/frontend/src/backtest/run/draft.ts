@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js'
 import { isCalendarDate } from '~/DatePicker'
 import { createContext, use } from 'react'
 import { createStore } from 'zustand'
@@ -22,19 +23,28 @@ export function initialConditions(instrument: Instrument): Conditions {
   return { symbol, initialCash, start, end, strategy: 'SMA_CROSSOVER', shortPeriod: 5, longPeriod: 20 }
 }
 
-export function createDraft(initial: Conditions) {
-  return createStore<Draft>(() => initial)
+export const defaultRate = '1000'
+
+export function createDraft(initial: Conditions, currency: Currency) {
+  return createStore<Draft>(() => ({ ...initial, currency, cashCurrency: currency, rate: defaultRate }))
 }
 
 export const DraftContext = createContext<ReturnType<typeof createDraft> | null>(null)
 
 export function useDraftStore() {
   const store = use(DraftContext)
-  if (!store) throw new Error('설정 폼 안에서만 입력 조건을 사용할 수 있습니다.')
+  if (!store) throw new Error('백테스트 화면 안에서만 입력 조건을 사용할 수 있습니다.')
   return store
 }
 
-export const maxInitialCash = 100_000_000
+export const maxInitialCash = { KRW: 100_000_000, USD: 100_000 }
+
+export function cashIn({ initialCash, cashCurrency, rate }: Draft, currency: Currency) {
+  if (currency === cashCurrency) return initialCash
+  if (!(Number(rate) > 0)) return NaN
+  const cash = new Decimal(initialCash)
+  return (currency === 'USD' ? cash.div(rate) : cash.times(rate)).round().toNumber()
+}
 
 export function inDateRange(date: string, { firstDate, lastDate }: TradingDates) {
   return isCalendarDate(date) && date >= firstDate && date <= lastDate
@@ -45,12 +55,13 @@ export function draftForInstrument(draft: Draft, current: Instrument | undefined
     symbol: next.symbol,
     start: inDateRange(draft.start, next) ? draft.start : next.firstDate,
     end: inDateRange(draft.end, next) ? draft.end : next.lastDate,
-    initialCash: initialCashAfterInstrumentChange(draft.initialCash, current?.currency, next.currency),
+    ...(current?.currency !== next.currency && {
+      currency: next.currency,
+      cashCurrency: next.currency,
+      rate: Number(draft.rate) > 0 ? draft.rate : defaultRate,
+      initialCash: defaultInitialCash(next.currency),
+    }),
   }
-}
-
-function initialCashAfterInstrumentChange(cash: number, current: Currency | undefined, next: Currency) {
-  return current === next ? cash : defaultInitialCash(next)
 }
 
 export function dateRangeError({ start, end }: Pick<Draft, 'start' | 'end'>, range: TradingDates) {
@@ -107,11 +118,18 @@ export function movingAveragePeriodError({ strategy, shortPeriod, longPeriod }: 
   }
 }
 
-export function requestConditions(draft: Draft, range: TradingDates | undefined): Conditions | undefined {
-  const { strategy, shortPeriod, longPeriod, ...common } = draft
-  const { initialCash } = common
-  if (!Number.isSafeInteger(initialCash) || initialCash < 1 || initialCash > maxInitialCash) return
+export function validCash(value: number, currency: Currency) {
+  return value >= 1 && value <= maxInitialCash[currency]
+}
+
+export function requestConditions(draft: Draft, range: Instrument | undefined): Conditions | undefined {
   if (!range || dateRangeError(draft, range)) return
+  const { strategy, shortPeriod, longPeriod, symbol, start, end, currency } = draft
+  const displayed = cashIn(draft, currency)
+  const initialCash = cashIn(draft, range.currency)
+  if (!validCash(displayed, currency)) return
+  if (!validCash(initialCash, range.currency)) return
+  const common = { symbol, start, end, initialCash }
   if (strategy === 'BUY_AND_HOLD') return { ...common, strategy }
   if (shortPeriod == null || longPeriod == null || movingAveragePeriodError(draft)) return
   return { ...common, strategy, shortPeriod, longPeriod }

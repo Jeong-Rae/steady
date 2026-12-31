@@ -2,14 +2,14 @@ import fieldStyles from '../field.module.css'
 import { Select } from '~/Select'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
-import { useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { useImperativeHandle, useRef, type SubmitEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { isEqual, omit } from 'es-toolkit'
 import type { EditSettings } from '../../recovery/types'
 import { useBooleanState } from 'react-simplikit'
 import type { Conditions } from '../../conditions'
 import type { Instrument } from '../../instruments'
-import { createDraft, DraftContext, draftForInstrument, requestConditions } from '../draft'
+import { useDraftStore, draftForInstrument, requestConditions } from '../draft'
 import { useStore } from 'zustand'
 import { SettingsActions } from '../SettingsActions'
 import { StrategyFields } from '../StrategyFields'
@@ -20,7 +20,6 @@ import { RunBacktestButton } from '../RunBacktestButton'
 type SettingsProps = {
   pending: boolean
   instruments: Instrument[]
-  initial: Conditions
   submitted: Conditions
   onRun: (value: Conditions) => void
   ref: Ref<EditSettings>
@@ -28,10 +27,10 @@ type SettingsProps = {
 
 const strategySelector = '[role="combobox"][aria-label="투자 전략"]'
 
-export function Settings({ pending, instruments, initial, submitted, onRun, ref }: SettingsProps) {
+export function Settings({ pending, instruments, submitted, onRun, ref }: SettingsProps) {
   const formId = 'config'
   const form = useRef<HTMLFormElement>(null)
-  const [store] = useState(() => createDraft(initial))
+  const store = useDraftStore()
   const symbol = useStore(store, draft => draft.symbol)
   const instrument = instruments.find(item => item.symbol === symbol)
   const options = Object.fromEntries(instruments.map(item => [item.symbol, item.name]))
@@ -44,7 +43,7 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
 
       // 오류가 난 뒤 계산 조건을 편집했다면 추천값으로 덮어쓰지 않습니다.
       const draft = store.getState()
-      if (!isEqual(omit(draft, ['initialCash']), omit(submitted, ['initialCash']))) return
+      if (!isEqual(omit(draft, ['initialCash', 'currency', 'cashCurrency', 'rate']), omit(submitted, ['initialCash']))) return
       const change = { [command.field]: command.value }
       if (requestConditions({ ...draft, ...change }, instrument)) store.setState(change)
     })
@@ -62,7 +61,8 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
     store.setState(draft => draftForInstrument(draft, instrument, next))
   }
 
-  function submit() {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
     if (pending) return
     const draft = store.getState()
     const request = requestConditions(draft, instrument)
@@ -73,21 +73,21 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
   }
 
   return (
-    <DraftContext value={store}>
-      <Panel
-        as="aside"
-        className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
-        title="백테스트 설정"
-        actions={
-          <SettingsActions
-            formId={formId}
-            onReset={() => store.setState(store.getInitialState(), true)}
-            expanded={expanded}
-            onToggle={toggle}
-          />
-        }
-      >
-        <form ref={form} id={formId} action={submit}>
+    <Panel
+      as="aside"
+      className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
+      title="백테스트 설정"
+      actions={
+        <SettingsActions
+          formId={formId}
+          onReset={() => store.setState(store.getInitialState(), true)}
+          expanded={expanded}
+          onToggle={toggle}
+        />
+      }
+    >
+      <form ref={form} id={formId} onSubmit={submit}>
+        <div className={styles.fields}>
           <div className={fieldStyles.field}>
             <span>종목</span>
             <Select label="종목" options={options} value={symbol} onChange={changeSymbol} />
@@ -95,9 +95,9 @@ export function Settings({ pending, instruments, initial, submitted, onRun, ref 
           <StrategyFields />
           <PeriodField range={instrument} />
           {instrument && <InitialCashField currency={instrument.currency} />}
-          <RunBacktestButton pending={pending} range={instrument} />
-        </form>
-      </Panel>
-    </DraftContext>
+        </div>
+        <RunBacktestButton pending={pending} range={instrument} />
+      </form>
+    </Panel>
   )
 }
