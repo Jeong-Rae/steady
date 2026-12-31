@@ -23,6 +23,12 @@
   }
 }
 
+@media (max-width: 640px) {
+  .settings form {
+    gap: var(--space-l);
+  }
+}
+
 @media (min-width: 961px) {
   .settings {
     container-type: size;

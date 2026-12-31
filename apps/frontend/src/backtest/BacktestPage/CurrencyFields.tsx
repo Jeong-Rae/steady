@@ -1,3 +1,4 @@
+import { Field } from '~/Field'
 import { Select } from '~/Select'
 import { TextField } from '~/TextField'
 import type { Currency } from '../result'
@@ -19,8 +20,9 @@ export function CurrencyFields({ currency, onSelect, converting, validRate, rate
 
   return (
     <div className={styles.exchange}>
-      <label htmlFor="currency">표시 통화</label>
-      <Select id="currency" label="표시 통화" options={{ KRW: '원', USD: '달러' }} value={currency} onChange={onSelect} />
+      <Field label="표시 통화" htmlFor="currency">
+        <Select id="currency" label="표시 통화" options={{ KRW: '원', USD: '달러' }} value={currency} onChange={onSelect} />
+      </Field>
       {converting && (
         <TextField
           label="1달러 ="

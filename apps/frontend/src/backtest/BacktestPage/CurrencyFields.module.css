@@ -1,10 +1,9 @@
 .exchange {
   margin-top: var(--space-s);
-  font-size: var(--font-xs);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
+  align-items: flex-start;
+  gap: var(--space-s);
 }
 .exchange button {
   width: 84px;
