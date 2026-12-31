@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
-  <circle cx="18" cy="18" r="18" opacity=".1" />
-  <path d="M18 10v10" stroke="black" stroke-width="3" stroke-linecap="round" />
-  <circle cx="18" cy="26" r="1.8" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <path id="warning" d="M21.5 7Q26 -1 30.5 7L45 33Q49 41 40 41H12Q3 41 7 33Z" />
+  </defs>
+  <use href="#warning" opacity=".1" transform="translate(-5 1) rotate(-9 26 24)" />
+  <use href="#warning" opacity=".15" />
+  <path d="M26 16v10" stroke="black" stroke-width="4" stroke-linecap="round" opacity=".5" />
+  <circle cx="26" cy="33" r="2.25" opacity=".5" />
 </svg>
