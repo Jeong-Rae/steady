@@ -5,8 +5,34 @@
 .fill {
   background: var(--s3d-comp-button-brand-solid-bg);
   color: var(--s3d-comp-button-brand-solid-fg);
+}
+.small {
+  min-height: var(--height-xs);
+}
+.medium {
   min-height: var(--height-m);
   border-radius: 9px;
+}
+.large, .xlarge {
+  min-height: var(--height-xl);
+  border-radius: var(--radius-l);
+  font-size: var(--font-m);
+  line-height: var(--leading-m);
+}
+.xlarge {
+  min-height: 50px;
+}
+.button[aria-busy='true']::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(1turn); }
 }
 .fill:enabled:hover {
   background: var(--s3d-comp-button-brand-solid-bg-hover);
@@ -58,6 +84,9 @@
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  .button[aria-busy='true']::before {
+    animation: none;
+  }
   .button {
     transition: none;
   }

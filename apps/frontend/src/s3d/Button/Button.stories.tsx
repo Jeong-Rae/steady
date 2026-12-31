@@ -15,6 +15,14 @@ export default {
 }
 
 export const Primary = { args: { variant: 'fill', children: '실행', disabled: false } }
+export const Loading = { args: { variant: 'fill', loading: true, children: '계산 중…' } }
+export function Sizes() {
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      {meta.variants.axes.size.map(size => <Button key={size} variant="fill" size={size}>{size}</Button>)}
+    </div>
+  )
+}
 export const Secondary = { args: { variant: 'weak', children: '다시 시도' } }
 export const Selected = { args: { variant: 'weak', pressed: true, children: '3개월' } }
 export const Toolbar = { args: { variant: 'ghost', children: '초기화' } }

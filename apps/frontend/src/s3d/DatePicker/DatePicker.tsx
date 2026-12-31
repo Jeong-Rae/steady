@@ -1,3 +1,4 @@
+import { BottomActions } from '../BottomActions'
 import { Input } from '../Input'
 import * as Dialog from '@radix-ui/react-dialog'
 import { range } from 'es-toolkit'
@@ -179,17 +180,24 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
       )}
     </div>
   )
+  const size = mobile ? 'xlarge' : 'medium'
   const action = showWheels ? (
-    <Button variant="fill" onClick={returnToDays}>선택</Button>
+    <Button variant="fill" size={size} onClick={returnToDays}>선택</Button>
   ) : (
     <Dialog.Close asChild>
-      <Button variant="fill" disabled={!selected} onClick={() => onChange(selected)}>확인</Button>
+      <Button variant="fill" size={size} disabled={!selected} onClick={() => onChange(selected)}>확인</Button>
     </Dialog.Close>
   )
 
   if (mobile) {
     return (
-      <BottomSheet controller={controller} trigger={trigger} title={title} initialFocus={active} footer={action}>
+      <BottomSheet
+        controller={controller}
+        trigger={trigger}
+        title={title}
+        initialFocus={active}
+        footer={<BottomActions.Single>{action}</BottomActions.Single>}
+      >
         {calendar}
       </BottomSheet>
     )
@@ -218,8 +226,10 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
           <Dialog.Title asChild><span hidden>{title}</span></Dialog.Title>
           {calendar}
           <div className={styles.actions}>
-            <Dialog.Close asChild><Button variant="weak">닫기</Button></Dialog.Close>
-            {action}
+            <BottomActions.Double
+              leftButton={<Dialog.Close asChild><Button variant="weak" size="medium">닫기</Button></Dialog.Close>}
+              rightButton={action}
+            />
           </div>
         </Dialog.Content>
       </Dialog.Portal>

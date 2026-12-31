@@ -228,6 +228,7 @@
   --s3d-comp-panel-bg: var(--s3d-sem-bg-surface);
   --s3d-comp-panel-stroke: var(--s3d-sem-stroke-neutral-subtle);
   --s3d-comp-panel-title-bg: var(--s3d-sem-bg-neutral-weak);
+  --s3d-comp-bottomactions-bg: var(--s3d-sem-bg-surface);
   --s3d-comp-dialog-bg: var(--s3d-sem-bg-surface-raised);
   --s3d-comp-dialog-overlay-bg: var(--s3d-sem-bg-scrim);
   --s3d-comp-stock-bg: var(--s3d-sem-bg-neutral-weak);

@@ -53,15 +53,7 @@
   overscroll-behavior: contain;
 }
 .footer {
-  display: flex;
-  gap: var(--space-s);
   padding-top: var(--space-l);
-}
-.footer > button {
-  flex: 1;
-  min-height: 50px;
-  border-radius: var(--radius-l);
-  font-size: var(--font-m);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet {

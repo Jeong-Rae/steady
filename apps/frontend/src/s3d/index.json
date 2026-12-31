@@ -10,6 +10,19 @@
     "priority": "medium"
   },
   {
+    "name": "BottomActions",
+    "layer": "Composition",
+    "path": "s3d/BottomActions",
+    "keywords": [
+      "하단",
+      "확인",
+      "취소",
+      "CTA",
+      "FixedBottomActions"
+    ],
+    "priority": "high"
+  },
+  {
     "name": "BottomSheet",
     "layer": "Composition",
     "path": "s3d/BottomSheet",

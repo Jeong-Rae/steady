@@ -1,0 +1,30 @@
+.area {
+  display: grid;
+  gap: var(--space-m);
+}
+.buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+  overflow-wrap: anywhere;
+}
+.fixed {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 1;
+}
+.fixed .area {
+  padding: var(--space-l) var(--space-xl) max(var(--space-xl), env(safe-area-inset-bottom));
+}
+.fixed .area:not([data-background='none']) {
+  background: var(--s3d-comp-bottomactions-bg);
+}
+.fixed[data-hidden='true']:not(:focus-within) {
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fixed {
+    transition: transform 180ms ease-out;
+  }
+}
