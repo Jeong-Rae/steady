@@ -3,6 +3,6 @@
     grid-area: -2 / 1;
   }
   .trade-summary {
-    grid-column: 2 / -1;
+    grid-area: -2 / 2 / -1 / -1;
   }
 }
