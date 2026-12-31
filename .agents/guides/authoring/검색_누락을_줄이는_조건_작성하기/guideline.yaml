@@ -1,0 +1,10 @@
+id: steady-guide-search-conditions
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [yaml]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '(?m)^\s*(?:-\s*)?(?:scope|repositories|languages|when|match|regex|pattern|content)\s*:'
+content: content.md

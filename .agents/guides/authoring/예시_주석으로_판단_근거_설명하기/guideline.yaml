@@ -1,10 +1,10 @@
 id: steady-guide-example-comments
 scope:
   repositories: ["Jeong-Rae/steady"]
-  languages: [md, yaml]
+  languages: [md]
 when: [file_changed]
 match:
   any:
     - regex:
-        pattern: '(?m)^#{2,4}\s+(?:작성 지침|Do(?: Not)? 예시|검색 조건|검색 누락)|^\s*(?:scope|when|match|pattern|content):'
+        pattern: '(?m)^#{1,6}\s+|^\s*(?:```|~~~)'
 content: content.md
