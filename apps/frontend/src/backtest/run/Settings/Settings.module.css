@@ -10,10 +10,6 @@
     min-height: 0;
     gap: var(--space-m);
   }
-  form > button[type='submit'] {
-    flex: none;
-    margin-top: auto;
-  }
   @media (max-width: 960px) {
     &.collapsed {
       --panel-heading-border: 0;
@@ -27,6 +23,7 @@
 
 .fields {
   display: grid;
+  margin-bottom: auto;
   gap: var(--space-m);
   padding-top: var(--space-l);
 }

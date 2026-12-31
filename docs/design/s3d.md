@@ -60,6 +60,24 @@ flowchart LR
 
 오류가 발생하는 조건과 문구는 Steady가 정합니다. S3D는 전달받은 오류 상태를 화면에 표시하고 보조 기술이 읽을 수 있도록 입력란과 설명을 연결합니다.
 
+## 하단 작업에 적용하기
+
+토스의 [BottomCTA](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/check-first/)에서 CTA(Call to Action)는 사용자의 행동을 유도하는 버튼을 뜻합니다. S3D는 [닫기]와 [취소]까지 함께 배치하는 영역을 `BottomActions`라고 부릅니다. [TextField](../../apps/frontend/src/s3d/TextField/TextField.tsx)의 `actions`와 같은 의미입니다.
+
+한 단계에서 동시에 실행할 수 있는 작업 수로 배치를 고릅니다. [Button](../../apps/frontend/src/s3d/Button/Button.meta.ts)은 크기와 강조 수준, 처리 중 표시를 담당합니다. [BottomActions](../../apps/frontend/src/s3d/BottomActions/BottomActions.meta.ts)는 전달받은 버튼을 배치합니다.
+
+| 상황 | 구성 | Steady 예시 |
+| --- | --- | --- |
+| 한 가지 작업 | `BottomActions.Single` 안에 `fill` 버튼 | 모바일 달력에서 연월을 고를 때 [선택], 날짜를 확정할 때 [확인] |
+| 두 가지 작업 | `BottomActions.Double`의 왼쪽에 `weak`, 오른쪽에 `fill` 버튼 | 달력 팝오버의 [닫기]와 [확인] |
+| 페이지를 스크롤해도 작업 유지 | `FixedBottomActions` 또는 `FixedBottomActions.Double` | 페이지 끝에 배치하고 하단 안전 영역 확보 |
+
+바텀시트에서는 `footer`가 작업 영역을 유지하므로 `BottomActions`를 사용합니다. [DatePicker](../../apps/frontend/src/s3d/DatePicker/DatePicker.tsx)는 [확인]을 누를 때 선택한 날짜를 전달합니다. [PeriodField](../../apps/frontend/src/backtest/run/PeriodField/PeriodField.tsx)는 거래 가능 기간에 맞춰 날짜 범위를 정합니다.
+
+[RunBacktestButton](../../apps/frontend/src/backtest/run/RunBacktestButton/RunBacktestButton.tsx)은 입력 오류를 `disabled`로, 계산 대기를 `loading`으로 전달합니다. 두 상태 모두 실행을 막고 처리 중에만 진행 표시를 보여 줍니다.
+
+토스의 [Button](https://tossmini-docs.toss.im/tds-mobile/components/button/)과 [Single](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/Single/), [Double](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/Double/), [FixedBottomCTA](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/fixed-bottom-cta/)를 참고했습니다. S3D에서는 대화상자의 닫기와 초점 복원 동작을 유지하도록 Single에도 버튼 요소를 전달합니다.
+
 ## 등록과 검증
 
 - S3D의 `*.meta.ts`에서 `component.layer`는 `Primitive` 또는 `Composition`으로 지정합니다. `component.type`은 UI의 용도에 따라 `input`, `display`, `interactive` 중 하나를 선택합니다. 레이어는 [컴포넌트 목록](../../apps/frontend/src/s3d/index.json)과 [Storybook 메뉴](../../apps/frontend/README.md#s3d-storybook)에 반영됩니다.

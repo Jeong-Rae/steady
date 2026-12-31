@@ -78,6 +78,19 @@ export function navigate(page: Page) {
       await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 })
     },
 
+    async canConfirmGuide() {
+      const guide = page.getByRole('button', { name: '이용 가이드' })
+      await guide.click()
+      await dialog.getByRole('region', { name: '가이드 본문' }).press('End')
+
+      const confirm = dialog.getByRole('button', { name: '확인' })
+      await expect(confirm).toBeInViewport({ ratio: 1 })
+      await confirm.click()
+
+      await expect(dialog).toHaveCount(0)
+      await expect(guide).toBeFocused()
+    },
+
     async canReadGuide() {
       const guide = page.getByRole('button', { name: '이용 가이드' })
       await guide.click()

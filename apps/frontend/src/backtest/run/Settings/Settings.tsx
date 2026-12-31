@@ -1,3 +1,4 @@
+import { BottomActions } from '~/BottomActions'
 import { InstrumentField } from '../InstrumentField'
 import { Panel } from '../../Panel'
 import styles from './Settings.module.css'
@@ -81,7 +82,9 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
           <PeriodField range={instrument} />
           {instrument && <InitialCashField currency={instrument.currency} />}
         </div>
-        <RunBacktestButton pending={pending} range={instrument} />
+        <BottomActions.Single>
+          <RunBacktestButton pending={pending} range={instrument} />
+        </BottomActions.Single>
       </form>
     </Panel>
   )

@@ -6,6 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { BottomSheet, useBottomSheetLayout } from '~/BottomSheet'
 import { overlay, type OverlayControllerComponent } from 'overlay-kit'
 import type { ComponentProps } from 'react'
+import { BottomActions } from '~/BottomActions'
 import { Button } from '~/Button'
 import { ScrollArea } from '~/ScrollArea'
 
@@ -69,7 +70,16 @@ function GuideDialog({ controller, trigger }: GuideDialogProps) {
 
   if (useBottomSheetLayout()) {
     return (
-      <BottomSheet controller={controller} trigger={trigger} title={title}>
+      <BottomSheet
+        controller={controller}
+        trigger={trigger}
+        title={title}
+        footer={
+          <BottomActions.Single>
+            <Button variant="fill" size="xlarge" onClick={controller.close}>확인</Button>
+          </BottomActions.Single>
+        }
+      >
         {guide}
       </BottomSheet>
     )

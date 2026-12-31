@@ -9,6 +9,8 @@ export default {
     path: 's3d/Button',
   },
   props: {
+    size: { description: 'fill은 medium, 나머지는 small이 기본 크기입니다.' },
+    loading: { type: 'boolean', defaultValue: 'false', description: '처리 중 표시와 중복 실행 차단' },
     variant: { description: '작업의 강조 수준' },
     children: { type: 'ReactNode', description: '작업 이름 또는 아이콘' },
     pressed: { type: 'boolean', description: 'weak 버튼의 선택 상태. 생략하면 일반 버튼으로 표시합니다.' },
@@ -18,8 +20,12 @@ export default {
     onClick: { type: 'MouseEventHandler<HTMLButtonElement>', description: '클릭할 때 실행할 함수' },
   },
   variants: {
-    axes: { variant: ['fill', 'weak', 'ghost'] },
+    axes: { size: ['small', 'medium', 'large', 'xlarge'] as const, variant: ['fill', 'weak', 'ghost'] },
     purpose: {
+      'size.small': '도구 모음과 짧은 선택 항목',
+      'size.medium': '폼 제출',
+      'size.large': '터치로 실행하는 작업',
+      'size.xlarge': '모바일 하단 작업',
       'variant.fill': '주요 작업',
       'variant.weak': '보조 작업',
       'variant.ghost': '도구 모음',
@@ -36,6 +42,7 @@ export default {
       '미선택 누름': '버튼을 누르는 동안 선택값은 그대로입니다.',
       '선택 호버': '상위에서 pressed를 true로 설정했고 포인터가 버튼 위에 있습니다.',
       '선택': '포인터가 떠난 뒤에도 선택 표시를 유지합니다.',
+      '처리 중': '작업 이름을 유지하고 진행 표시와 함께 중복 실행을 차단합니다.',
       '비활성': 'disabled가 설정되어 클릭을 차단합니다.',
     },
     transitions: [
@@ -46,6 +53,7 @@ export default {
       { from: '미선택 누름', event: '마우스 놓기', to: '선택 호버', condition: 'weak', effect: '클릭 전달' },
       { from: '선택 호버', event: 'Space', to: '선택 호버', condition: 'weak', effect: '클릭 전달' },
       { from: '선택 호버', event: '포인터 이탈', to: '선택', condition: 'weak' },
+      { from: '처리 중', event: '클릭 시도', to: '처리 중', condition: 'loading', effect: '클릭 차단' },
       { from: '비활성', event: '클릭 시도', to: '비활성', condition: 'disabled', effect: '클릭 차단' },
     ],
   } as const,

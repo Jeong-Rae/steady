@@ -14,12 +14,13 @@ testTransitions(meta, () => {
   const button = page.getByRole('button')
   const click = vi.fn()
   let weak = false
+  let loading = false
   let disabled = false
 
   async function mount() {
     await render(weak
       ? <Toggle onClick={click} />
-      : <Button variant="fill" disabled={disabled} onClick={click}>확인</Button>)
+      : <Button variant="fill" loading={loading} disabled={disabled} onClick={click}>확인</Button>)
   }
 
   const press = () => userEvent.pointer({ target: button, keys: '[MouseLeft>]' })
@@ -30,6 +31,10 @@ testTransitions(meta, () => {
         weak = true
       },
 
+      loading() {
+        loading = true
+      },
+
       disabled() {
         disabled = true
       },
@@ -38,6 +43,7 @@ testTransitions(meta, () => {
     prepare: {
       기본: mount,
       미선택: mount,
+      '처리 중': mount,
       비활성: mount,
 
       async 호버() {
@@ -107,6 +113,12 @@ testTransitions(meta, () => {
         await expect.element(button).toHaveAttribute('aria-pressed', 'true')
 
         await expect.element(button).toHaveStyle('background-color: color(srgb 0.529412 0.623529 1 / 0.15)')
+      },
+
+      async '처리 중'() {
+        await expect.element(button).toHaveAccessibleName('확인')
+        await expect.element(button).toHaveAttribute('aria-busy', 'true')
+        await expect.element(button).toBeDisabled()
       },
 
       async 비활성() {
