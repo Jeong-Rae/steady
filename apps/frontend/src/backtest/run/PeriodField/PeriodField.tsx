@@ -1,4 +1,4 @@
-import { PeriodDateField } from './PeriodDateField'
+import { StartPeriodDateField, EndPeriodDateField } from './PeriodDateField'
 import { PeriodPresets } from './PeriodPresets'
 import fieldStyles from '../field.module.css'
 import { pick } from 'es-toolkit'
@@ -13,11 +13,13 @@ export function PeriodField({ range }: { range: TradingDates | undefined }) {
   if (!range) return null
 
   const error = dateRangeError(dates, range)
+  const period = { dates, range, error }
+
   return (
     <>
       <PeriodPresets dates={dates} range={range} />
-      <PeriodDateField name="start" dates={dates} range={range} invalid={error?.start ?? false} />
-      <PeriodDateField name="end" dates={dates} range={range} invalid={error?.end ?? false} />
+      <StartPeriodDateField {...period} />
+      <EndPeriodDateField {...period} />
       {error && <p className={fieldStyles.hint} id="period-error" role="alert">{error.message}</p>}
     </>
   )
