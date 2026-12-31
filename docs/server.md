@@ -1,6 +1,8 @@
 # 로컬 일봉 백테스트 서버
 
-저장소 루트의 `.prices/adjusted/`에 분할을 반영한 `005930.csv`, `AAPL.csv`, `SPY.csv`, `QQQ.csv`를 준비합니다. 다른 위치를 사용하면 `PRICES_ADJUSTED_DIRECTORY`에 절대 경로를 지정합니다. 엔진이 시작할 때 모든 파일을 읽으므로 로컬 파일만으로 실행할 수 있습니다.
+저장소 루트의 `.prices/adjusted/`에 분할을 반영한 `005930.csv`, `AAPL.csv`, `SPY.csv`, `QQQ.csv`를 준비합니다. 엔진은 시작할 때 모든 파일을 읽습니다.
+
+`./mise run dev`와 `./mise run backend:serve`에서는 `PRICES_ADJUSTED_DIRECTORY`에 지정한 절대 경로를 우선합니다. 지정하지 않으면 현재 worktree의 `.prices/adjusted/`를 사용합니다. 이 디렉터리가 없을 때만 기본 worktree의 같은 경로를 사용합니다. 일부 파일만 누락되면 다른 디렉터리와 섞지 않고 시작을 중단합니다.
 
 ```sh
 ./mise trust
