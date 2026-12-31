@@ -1,7 +1,10 @@
+import { availableParallelism } from 'node:os'
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'tests',
+  fullyParallel: true,
+  workers: Math.min(availableParallelism(), 4),
   testMatch: '**/*.spec.ts',
   outputDir: 'node_modules/.cache/playwright-results',
   webServer: {
