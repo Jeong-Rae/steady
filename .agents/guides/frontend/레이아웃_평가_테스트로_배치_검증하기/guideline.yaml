@@ -1,0 +1,10 @@
+id: steady-layout-test-frontend
+scope:
+  repositories: ["Jeong-Rae/steady"]
+  languages: [ts, tsx]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: 'vitest/browser|vitest-browser-react|\btestTransitions\s*\(|\btest\.use\s*\(\s*\{\s*viewport\b|\b(?:getByRole|getByLabel|getByText|getByTestId|toBeVisible|toBeInViewport|toHaveScreenshot|boundingBox|setViewportSize|expectOneRow|toBeInTheDocument)\s*\(|\bpage\.(?:viewport|locator|screenshot|viewportSize)\s*\(|\b(?:investor|actor)\.(?:has|can|cannot)[A-Z]\w*\s*\(|\b(?:representativeViewports|settingsViewports)\b'
+content: content.md
