@@ -1,2 +1,2 @@
-export { BacktestPage } from './BacktestPage'
-export { Guide } from './guide'
+export { BacktestPage } from '@/backtest/BacktestPage'
+export { Guide } from '@/backtest/guide'

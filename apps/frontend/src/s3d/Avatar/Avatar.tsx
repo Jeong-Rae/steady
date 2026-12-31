@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './Avatar.module.css'
+import styles from '@/s3d/Avatar/Avatar.module.css'
 
 export function Avatar({ children, label }: { children: ReactNode; label?: string }) {
   return (

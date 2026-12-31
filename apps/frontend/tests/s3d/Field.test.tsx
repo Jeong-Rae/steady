@@ -1,11 +1,11 @@
 import { expect } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { Field } from '../../src/s3d/Field'
-import meta from '../../src/s3d/Field/Field.meta'
-import { Input } from '../../src/s3d/Input'
-import { defaultHeight, widths } from '../viewports'
-import { testTransitions } from './transitions'
+import { Field } from '@/s3d/Field'
+import meta from '@/s3d/Field/Field.meta'
+import { Input } from '@/s3d/Input'
+import { defaultHeight, widths } from '@tests/viewports'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const input = page.getByRole('textbox', { name: '이름' })

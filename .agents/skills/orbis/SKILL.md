@@ -67,19 +67,19 @@ Worker 경계와 커밋 경계는 다릅니다. 하나의 논리적 커밋은 �
 
 위임과 수용을 판단할 때 다음 문서를 읽습니다.
 
-- [위임 정책](references/delegation-policy.md)
-- [수용 정책](references/acceptance-policy.md)
+- [위임 정책](/.agents/skills/orbis/references/delegation-policy.md)
+- [수용 정책](/.agents/skills/orbis/references/acceptance-policy.md)
 
 Worker 메시지의 의미와 형식은 다음 문서를 따릅니다.
 
-- [Worker 요청](references/worker-request.md)
-- [Worker 요청 스키마](references/worker-request.schema.md)
-- [Worker 질의](references/worker-question.md)
-- [Worker 질의 스키마](references/worker-question.schema.md)
-- [Worker 보고](references/worker-report.md)
-- [Worker 보고 스키마](references/worker-report.schema.md)
+- [Worker 요청](/.agents/skills/orbis/references/worker-request.md)
+- [Worker 요청 스키마](/.agents/skills/orbis/references/worker-request.schema.md)
+- [Worker 질의](/.agents/skills/orbis/references/worker-question.md)
+- [Worker 질의 스키마](/.agents/skills/orbis/references/worker-question.schema.md)
+- [Worker 보고](/.agents/skills/orbis/references/worker-report.md)
+- [Worker 보고 스키마](/.agents/skills/orbis/references/worker-report.schema.md)
 
-영문 참고본은 [English version](en/skill.md)에 보관합니다.
+영문 참고본은 [English version](/.agents/skills/orbis/en/skill.md)에 보관합니다.
 
 ## 작업 흐름
 

@@ -1,10 +1,10 @@
 import { expect, vi } from 'vitest'
 import { commands, page, userEvent, type Locator } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { SegmentedControl } from '../../src/s3d/SegmentedControl'
-import meta from '../../src/s3d/SegmentedControl/SegmentedControl.meta'
-import { defaultHeight, widths } from '../viewports'
-import { testTransitions } from './transitions'
+import { SegmentedControl } from '@/s3d/SegmentedControl'
+import meta from '@/s3d/SegmentedControl/SegmentedControl.meta'
+import { defaultHeight, widths } from '@tests/viewports'
+import { testTransitions } from '@tests/s3d/transitions'
 
 const first = page.getByRole('radio', { name: '첫째' })
 const second = page.getByRole('radio', { name: '둘째' })

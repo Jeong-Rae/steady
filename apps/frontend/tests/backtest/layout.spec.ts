@@ -1,6 +1,6 @@
-import { desktop, narrowMobile, portrait, shortDesktop, ultrawide, widescreen, widths } from '../viewports'
-import { test } from './investor'
-import { settingsViewports } from './settingsViewports'
+import { desktop, narrowMobile, portrait, shortDesktop, ultrawide, widescreen, widths } from '@tests/viewports'
+import { test } from '@tests/backtest/investor'
+import { settingsViewports } from '@tests/backtest/settingsViewports'
 
 const desktopResizeSequence = [
   ultrawide,

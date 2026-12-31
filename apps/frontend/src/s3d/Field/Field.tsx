@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './Field.module.css'
+import styles from '@/s3d/Field/Field.module.css'
 
 type FieldProps = {
   label: string

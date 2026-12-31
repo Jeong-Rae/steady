@@ -1,11 +1,11 @@
 import { useStore } from 'zustand'
-import { Avatar } from '~/Avatar'
-import { SearchSelect } from '~/SearchSelect'
-import { Text } from '~/Text'
-import { Numeral } from '~/Numeral'
-import type { Instrument } from '../../instruments'
-import { draftForInstrument, useDraftStore } from '../draft'
-import styles from './InstrumentSelect.module.css'
+import { Avatar } from '@/s3d/Avatar'
+import { SearchSelect } from '@/s3d/SearchSelect'
+import { Text } from '@/s3d/Text'
+import { Numeral } from '@/s3d/Numeral'
+import type { Instrument } from '@/backtest/instruments'
+import { draftForInstrument, useDraftStore } from '@/backtest/run/draft'
+import styles from '@/backtest/run/InstrumentSelect/InstrumentSelect.module.css'
 
 const logos = new Set(['005930', 'AAPL', 'QQQ', 'SPY'])
 

@@ -45,7 +45,7 @@ main
 갱신하여 이미 통합된 코드가 후속 Change에 다시 포함되지 않도록 합니다.
 후속 Change의 고유 변경과 의존성을 보존하고, 충돌이 있으면 해결하기 전까지
 다음 병합을 진행하지 않습니다. PR의 대상 변경은
-[GitHub 연동](github.md)을 따릅니다.
+[GitHub 연동](/.agents/skills/workflow/references/integrations/github.md)을 따릅니다.
 
 원격 PR의 Squash Merge 커밋을 병합 대상 브랜치의 기준으로 사용합니다.
 병합 후 로컬 대상 브랜치를 원격과 fast-forward로 동기화하고, 프로젝트가 정한

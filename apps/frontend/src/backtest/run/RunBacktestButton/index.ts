@@ -1,1 +1,1 @@
-export { RunBacktestButton } from './RunBacktestButton'
+export { RunBacktestButton } from '@/backtest/run/RunBacktestButton/RunBacktestButton'

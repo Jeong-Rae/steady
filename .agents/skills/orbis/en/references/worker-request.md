@@ -2,7 +2,7 @@
 
 Compose one self-contained request for a worker that does not inherit the orchestrator conversation.
 
-Read [Worker Request Schema](worker-request.schema.md) for the exact message shape.
+Read [Worker Request Schema](/.agents/skills/orbis/en/references/worker-request.schema.md) for the exact message shape.
 
 The orchestrator manages the mapping between internal task names and Worker IDs. Do not include task-management information in the worker request.
 

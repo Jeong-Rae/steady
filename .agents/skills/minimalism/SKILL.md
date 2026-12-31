@@ -50,11 +50,11 @@ license: MIT
 1. **현상/증거 확인:** 기대 결과와 재현 입력, 테스트/쿼리 로그/메모리/락 등 필요한 실행 증거를 확보하고, 관찰 사실과 가설을 구분합니다. (`NEC-01`, `COR-03`~`COR-04`, `LOC-01`)
 2. **양방향 위치 추적:** 증상에서 호출자/피호출자/데이터 및 부작용 경로를 조사하고, 계약/불변식에서 책임 객체와 최소 필수 제어 경계를 역추적합니다. (`LOC-01`, `SIM-01`, `COR-02`, `COR-05`)
 3. **클로저 구성:** 확인된 책임과 쓰기/캐시/트랜잭션/동시성 영향 범위에서 독립적으로 검증 가능한 수정 또는 조사 클로저를 구성합니다. 도메인/JPA 재설계가 필요한 성능 문제는 기존 범위와 분리해 제시합니다. (`LOC-02`, `COR-05`, `COM-01`)
-4. **사실 기반 제안:** 각 클로저에 **「제안」과 「제안의 근거」** 두 항목만 작성합니다. 첫 항목에는 수정/조사할 책임과 범위를, 둘째 항목에는 확인한 코드/호출 관계/재현 사실을 적습니다. 제안 단계에서는 사실만 전달하고 사용자에게 범위 선택을 맡깁니다. 비교 평가는 사용자가 별도로 요청할 때 수행합니다. ([원인/클로저 지침](references/location.md), `LOC-02`)
+4. **사실 기반 제안:** 각 클로저에 **「제안」과 「제안의 근거」** 두 항목만 작성합니다. 첫 항목에는 수정/조사할 책임과 범위를, 둘째 항목에는 확인한 코드/호출 관계/재현 사실을 적습니다. 제안 단계에서는 사실만 전달하고 사용자에게 범위 선택을 맡깁니다. 비교 평가는 사용자가 별도로 요청할 때 수행합니다. ([원인/클로저 지침](/.agents/skills/minimalism/references/location.md), `LOC-02`)
 5. **사용자 선택:** 사용자가 클로저를 선택할 때까지 Fixing의 코드를 변경하지 않습니다. 이미 명시적으로 범위를 선택했다면 동일한 선택을 다시 요청하지 않습니다. 선택한 범위 안에서 Editing의 A 알고리즘을 적용합니다. (`LOC-02`, `REU-01`~`REU-04`)
 6. **검증/경계 확인:** 선택된 클로저의 계약과 호출 경로를 검증합니다. 다른 책임 범위의 변경이 필요하다는 사실이 확인되면 해당 범위를 새 클로저로 제시하고 선택을 받은 뒤 수정합니다. (`COR-04`, `COM-01`, `COM-02`)
 
-제안 예시는 [원인/클로저](references/location.md)에 있습니다. 실제 작업에서는 저장소의 코드와 관찰 결과로 확인한 내용만 근거로 사용합니다.
+제안 예시는 [원인/클로저](/.agents/skills/minimalism/references/location.md)에 있습니다. 실제 작업에서는 저장소의 코드와 관찰 결과로 확인한 내용만 근거로 사용합니다.
 
 ## 실행 제어의 경계
 
@@ -69,7 +69,7 @@ license: MIT
 - **적용 조건:** 실제 작업/코드에서 조건을 확인할 때 활성화합니다. `공통`은 두 알고리즘에 적용하며, `Editing`은 Fixing의 클로저 선택 후 A를 실행하는 경우에도 적용합니다. 여러 조건이 적힌 규칙은 해당 조건 중 하나에 해당하면 활성화합니다.
 - **수행 행동과 판단 증거:** 현재 단계에 필요한 행동을 수행하고, 코드/계약/테스트 등 확인 가능한 결과에 근거해 판단합니다. 증거가 부족하면 해당 조사/검증으로 돌아갑니다.
 - **다음 전이:** 조건을 충족하면 다음 판단으로 진행하고, 미충족 조건이 있으면 관련 단계로 복귀합니다. 사용자 선택 게이트는 `LOC-02`에 따릅니다. 이 네 요소는 **에이전트의 내부 실행 계약**이며 사용자에게 매번 출력하는 체크리스트가 아닙니다.
-- 해당 판단에 구체적인 지침이 필요할 때 관련 참조 파일만 읽습니다. **Fixing 클로저 구성/제안 전에는 반드시 [원인/클로저](references/location.md)의 `LOC-01`/`LOC-02`를 읽습니다.** 미확인 조건을 추측하여 적용하거나 무관한 참조를 일괄 로드하지 않습니다.
+- 해당 판단에 구체적인 지침이 필요할 때 관련 참조 파일만 읽습니다. **Fixing 클로저 구성/제안 전에는 반드시 [원인/클로저](/.agents/skills/minimalism/references/location.md)의 `LOC-01`/`LOC-02`를 읽습니다.** 미확인 조건을 추측하여 적용하거나 무관한 참조를 일괄 로드하지 않습니다.
 - 프로젝트 지침과 명시적 사용자 요구, 도메인 불변식, 호출자 계약, 보안/데이터 보존을 유지합니다. 성능 목표가 없다는 이유로 필수 정합성 제어를 생략하지 않습니다. 선택된 클로저의 경계를 넘어야 한다면 수정 전에 새로운 클로저를 제안합니다. 사용자가 제안만 요청한 경우에는 조사 결과와 확인된 근거를 전달하고 코드를 수정하지 않습니다.
 
 ## 완료 조건
@@ -82,25 +82,25 @@ license: MIT
 
 | 코드 | 적용 시점 | 에이전트의 행동 | 상세 지침 |
 | --- | --- | --- | --- |
-| NEC-01 | 공통 / 요구 확인 | 관찰 가능한 요구와 수용 조건을 확정합니다. | [필요성](references/necessity.md) |
-| NEC-02 | Editing / 미충족 조건 발견 | 확인된 미충족 조건에 필요한 범위만 확장합니다. | [필요성](references/necessity.md) |
-| NEC-03 | 단축 구현/범위 밖의 확인된 성능 문제 | 제한, 관찰 증거, 보류 경계와 재검토 조건을 기록합니다. | [필요성](references/necessity.md) |
-| LOC-01 | Fixing / 원인 조사 | 증상과 계약에서 원인/책임 위치를 추적하고 사실을 확인합니다. | [원인/클로저](references/location.md) |
-| LOC-02 | Fixing / 원인 후보 확인 후 | 사실 근거가 있는 클로저를 두 항목으로 제안하고 사용자 선택을 받습니다. | [원인/클로저](references/location.md) |
-| REU-01 | Editing / 후보 탐색 | 기존 코드의 공개 행위를 먼저 직접 재사용합니다. | [재사용](references/reuse.md) |
-| REU-02 | Editing / 기존 계약 차이 또는 조회 방어 필요 | 기존 행위 수정, 최소 적응, 조회 전용 기술적 수단을 검토합니다. | [재사용](references/reuse.md) |
-| REU-03 | Editing / 후보 탐색 | 표준/플랫폼 기능과 설치된 의존성을 활용합니다. | [재사용](references/reuse.md) |
-| REU-04 | 신규 의존성 검토 | 새 라이브러리의 실제 필요성과 도입 비용을 확인합니다. | [재사용](references/reuse.md) |
-| SIM-01 | 책임/구조 결정 | 확인된 도메인 개념에 상태와 행위를 두고 임의 분리를 피합니다. | [단순성](references/simplicity.md) |
-| SIM-02 | 공통 / 후보 판단 | 근거 없는 패턴/아키텍처/예외 계층/추상화를 만들지 않습니다. | [단순성](references/simplicity.md) |
-| SIM-03 | 분기/상태/응답 계약 변경 | 필수 상태 전이와 호출자가 처리하는 응답 분기만 추가합니다. | [단순성](references/simplicity.md) |
-| SIM-04 | 코드 작성/수정 | 읽기 쉬운 이름/배치와 필요한 이유 설명을 남깁니다. | [단순성](references/simplicity.md) |
-| COR-01 | 입력/오류 계약 | 호출자의 실제 복구 방식에 필요한 오류와 응답만 구분합니다. | [정확성](references/correctness.md) |
-| COR-02 | 불변식/데이터 쓰기/동시성 계약 | 최초 구현부터 필요한 원자성/격리/충돌 방지를 보장합니다. | [정확성](references/correctness.md) |
-| COR-03 | 운영 규모/성능/자원 영향 | N+1, 메모리, 캐시, 트랜잭션 비용의 확인된 조건을 조사합니다. | [정확성](references/correctness.md) |
-| COR-04 | Fixing 조사/수정 후 / Editing 비자명 변경 | 재현 증거와 변경 후 유의미한 검증 결과를 확인합니다. | [정확성](references/correctness.md) |
-| COR-05 | 실행 순서/부작용/제어 방식 변경 | 현재 계약을 충족하는 최소 실행 영향 범위로 구현합니다. | [정확성](references/correctness.md) |
-| COM-01 | 공통 / 변경 범위 | 호출자/설정/테스트까지 필요한 영향을 완결합니다. | [완결성](references/completeness.md) |
-| COM-02 | 공통 / 결과 보고 | 검증 결과와 미확인 사항을 정확하게 전달합니다. | [완결성](references/completeness.md) |
+| NEC-01 | 공통 / 요구 확인 | 관찰 가능한 요구와 수용 조건을 확정합니다. | [필요성](/.agents/skills/minimalism/references/necessity.md) |
+| NEC-02 | Editing / 미충족 조건 발견 | 확인된 미충족 조건에 필요한 범위만 확장합니다. | [필요성](/.agents/skills/minimalism/references/necessity.md) |
+| NEC-03 | 단축 구현/범위 밖의 확인된 성능 문제 | 제한, 관찰 증거, 보류 경계와 재검토 조건을 기록합니다. | [필요성](/.agents/skills/minimalism/references/necessity.md) |
+| LOC-01 | Fixing / 원인 조사 | 증상과 계약에서 원인/책임 위치를 추적하고 사실을 확인합니다. | [원인/클로저](/.agents/skills/minimalism/references/location.md) |
+| LOC-02 | Fixing / 원인 후보 확인 후 | 사실 근거가 있는 클로저를 두 항목으로 제안하고 사용자 선택을 받습니다. | [원인/클로저](/.agents/skills/minimalism/references/location.md) |
+| REU-01 | Editing / 후보 탐색 | 기존 코드의 공개 행위를 먼저 직접 재사용합니다. | [재사용](/.agents/skills/minimalism/references/reuse.md) |
+| REU-02 | Editing / 기존 계약 차이 또는 조회 방어 필요 | 기존 행위 수정, 최소 적응, 조회 전용 기술적 수단을 검토합니다. | [재사용](/.agents/skills/minimalism/references/reuse.md) |
+| REU-03 | Editing / 후보 탐색 | 표준/플랫폼 기능과 설치된 의존성을 활용합니다. | [재사용](/.agents/skills/minimalism/references/reuse.md) |
+| REU-04 | 신규 의존성 검토 | 새 라이브러리의 실제 필요성과 도입 비용을 확인합니다. | [재사용](/.agents/skills/minimalism/references/reuse.md) |
+| SIM-01 | 책임/구조 결정 | 확인된 도메인 개념에 상태와 행위를 두고 임의 분리를 피합니다. | [단순성](/.agents/skills/minimalism/references/simplicity.md) |
+| SIM-02 | 공통 / 후보 판단 | 근거 없는 패턴/아키텍처/예외 계층/추상화를 만들지 않습니다. | [단순성](/.agents/skills/minimalism/references/simplicity.md) |
+| SIM-03 | 분기/상태/응답 계약 변경 | 필수 상태 전이와 호출자가 처리하는 응답 분기만 추가합니다. | [단순성](/.agents/skills/minimalism/references/simplicity.md) |
+| SIM-04 | 코드 작성/수정 | 읽기 쉬운 이름/배치와 필요한 이유 설명을 남깁니다. | [단순성](/.agents/skills/minimalism/references/simplicity.md) |
+| COR-01 | 입력/오류 계약 | 호출자의 실제 복구 방식에 필요한 오류와 응답만 구분합니다. | [정확성](/.agents/skills/minimalism/references/correctness.md) |
+| COR-02 | 불변식/데이터 쓰기/동시성 계약 | 최초 구현부터 필요한 원자성/격리/충돌 방지를 보장합니다. | [정확성](/.agents/skills/minimalism/references/correctness.md) |
+| COR-03 | 운영 규모/성능/자원 영향 | N+1, 메모리, 캐시, 트랜잭션 비용의 확인된 조건을 조사합니다. | [정확성](/.agents/skills/minimalism/references/correctness.md) |
+| COR-04 | Fixing 조사/수정 후 / Editing 비자명 변경 | 재현 증거와 변경 후 유의미한 검증 결과를 확인합니다. | [정확성](/.agents/skills/minimalism/references/correctness.md) |
+| COR-05 | 실행 순서/부작용/제어 방식 변경 | 현재 계약을 충족하는 최소 실행 영향 범위로 구현합니다. | [정확성](/.agents/skills/minimalism/references/correctness.md) |
+| COM-01 | 공통 / 변경 범위 | 호출자/설정/테스트까지 필요한 영향을 완결합니다. | [완결성](/.agents/skills/minimalism/references/completeness.md) |
+| COM-02 | 공통 / 결과 보고 | 검증 결과와 미확인 사항을 정확하게 전달합니다. | [완결성](/.agents/skills/minimalism/references/completeness.md) |
 
-[참고 자료](references/sources.md)
+[참고 자료](/.agents/skills/minimalism/references/sources.md)

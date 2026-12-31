@@ -15,11 +15,11 @@ description: >-
 
 | 무엇이 깨졌을 때 실패해야 하는가 | 실행 경계 | 읽을 문서 |
 | --- | --- | --- |
-| 업무 행위의 허용/거부, 상태 변경/보존, 값 객체의 불변식 | 실제 도메인 모델/값 객체의 공개 메서드 | [도메인 단위 테스트](references/domain-unit.md) |
-| HTTP 요청 처리, 응답 상태/본문, 인증/인가, 입력 포트로 전달하는 값 | 실제 웹 어댑터와 입력 포트의 테스트 대역 | [HTTP 계약 테스트](references/http-contract.md) |
-| 유스케이스 반환값/오류, DB에 남는 업무 효과, 트랜잭션 원자성 | 공개 서비스 진입점과 실제 도메인/저장소/테스트 DB | [서비스/DB 인수 테스트](references/service-db-acceptance.md) |
-| 업무 주체, 데이터 준비, 행위와 검증을 코드로 표현하는 방법 | 선택한 테스트 경계 내의 시나리오 구성 | [Actor와 Fixture](references/actor-fixture.md) |
-| Given/When/Then 본문 구성, 경계값, 검증부의 범위 | 선택한 테스트 경계에서 확인할 사례와 결과 | [시나리오와 검증부](references/scenario-design.md) |
+| 업무 행위의 허용/거부, 상태 변경/보존, 값 객체의 불변식 | 실제 도메인 모델/값 객체의 공개 메서드 | [도메인 단위 테스트](/.agents/skills/test-for-be/references/domain-unit.md) |
+| HTTP 요청 처리, 응답 상태/본문, 인증/인가, 입력 포트로 전달하는 값 | 실제 웹 어댑터와 입력 포트의 테스트 대역 | [HTTP 계약 테스트](/.agents/skills/test-for-be/references/http-contract.md) |
+| 유스케이스 반환값/오류, DB에 남는 업무 효과, 트랜잭션 원자성 | 공개 서비스 진입점과 실제 도메인/저장소/테스트 DB | [서비스/DB 인수 테스트](/.agents/skills/test-for-be/references/service-db-acceptance.md) |
+| 업무 주체, 데이터 준비, 행위와 검증을 코드로 표현하는 방법 | 선택한 테스트 경계 내의 시나리오 구성 | [Actor와 Fixture](/.agents/skills/test-for-be/references/actor-fixture.md) |
+| Given/When/Then 본문 구성, 경계값, 검증부의 범위 | 선택한 테스트 경계에서 확인할 사례와 결과 | [시나리오와 검증부](/.agents/skills/test-for-be/references/scenario-design.md) |
 
 ## 작업 순서
 

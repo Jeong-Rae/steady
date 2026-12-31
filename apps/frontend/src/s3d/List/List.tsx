@@ -1,9 +1,9 @@
 import { createContext, use, type ComponentProps, type ReactNode } from 'react'
 import { Separated } from 'react-simplikit'
-import { Divider } from '../Divider'
-import { LabeledDivider } from '../LabeledDivider'
-import { ScrollArea } from '../ScrollArea'
-import styles from './List.module.css'
+import { Divider } from '@/s3d/Divider'
+import { LabeledDivider } from '@/s3d/LabeledDivider'
+import { ScrollArea } from '@/s3d/ScrollArea'
+import styles from '@/s3d/List/List.module.css'
 
 const ShowDivider = createContext(false)
 

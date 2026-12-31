@@ -1,5 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import type { Currency } from './result'
+import type { Currency } from '@/backtest/result'
 
 export type TradingDates = { firstDate: string; lastDate: string }
 export type Instrument = TradingDates & { symbol: string; name: string; currency: Currency }

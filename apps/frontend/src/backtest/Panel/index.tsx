@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { PanelBoundary } from './PanelBoundary'
-import { Text } from '~/Text'
-import styles from './Panel.module.css'
+import { PanelBoundary } from '@/backtest/Panel/PanelBoundary'
+import { Text } from '@/s3d/Text'
+import styles from '@/backtest/Panel/Panel.module.css'
 
 type PanelProps = ComponentPropsWithoutRef<'section'> & {
   as?: 'section' | 'aside'

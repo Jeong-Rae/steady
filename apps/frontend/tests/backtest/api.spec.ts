@@ -1,6 +1,6 @@
-import { defaults } from '../backtestFixture'
+import { defaults } from '@tests/backtestFixture'
 import { expect, test } from '@playwright/test'
-import { mockBacktests } from './api'
+import { mockBacktests } from '@tests/backtest/api'
 
 test('대기 중인 요청과 새 요청은 각각 예약한 응답만 받는다', async ({ page }) => {
   const api = await mockBacktests(page)

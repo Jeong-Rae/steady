@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { SearchSelect } from './SearchSelect'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { SearchSelect } from '@/s3d/SearchSelect/SearchSelect'
 
 export default {
   component: {

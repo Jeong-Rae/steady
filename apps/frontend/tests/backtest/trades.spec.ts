@@ -1,5 +1,5 @@
-import { widths } from '../viewports'
-import { test } from './investor'
+import { widths } from '@tests/viewports'
+import { test } from '@tests/backtest/investor'
 
 const sellDetails = ['1월 6일', '125주', '83,000원', '10,375,000원'] as const
 

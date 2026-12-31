@@ -11,7 +11,7 @@ PR은 Agent의 수행 일지가 아니라 리뷰어가 변경을 승인하거나
 
 PR 제목·본문의 작성, 평가, 재작성을 담당합니다. 브랜치, 검증 실행, 커밋, 게시와 병합은 `$workflow`의 범위입니다. 본문 작성이나 평가 요청을 원격 PR 변경 권한으로 해석하지 않습니다.
 
-최신 Diff와 관련 요구사항, 코드·문서·설정의 계약, 실제 검증 기록을 대조합니다. 기존 PR은 리뷰 반영 후의 최종 상태를 기준으로 합니다. 저장소의 PR 템플릿, 글쓰기 지침, 언어·제목·푸터 규칙을 우선합니다. 템플릿이 없다면 아래 핵심 내용으로 작성하거나 필요에 따라 [기본 템플릿](assets/pr-template.md)을 사용합니다.
+최신 Diff와 관련 요구사항, 코드·문서·설정의 계약, 실제 검증 기록을 대조합니다. 기존 PR은 리뷰 반영 후의 최종 상태를 기준으로 합니다. 저장소의 PR 템플릿, 글쓰기 지침, 언어·제목·푸터 규칙을 우선합니다. 템플릿이 없다면 아래 핵심 내용으로 작성하거나 필요에 따라 [기본 템플릿](/.agents/skills/guidelines-for-pr/assets/pr-template.md)을 사용합니다.
 
 ## 핵심 작성 원칙
 
@@ -76,12 +76,12 @@ PR 제목·본문의 작성, 평가, 재작성을 담당합니다. 브랜치, �
 
 | 작업 | 읽을 자료 |
 | --- | --- |
-| 특정 위반과 예외를 판정하거나 수정 | [Problem Catalog](references/problem-catalog.md) |
-| 점수 비교·정식 품질 평가 | [Rubric](references/rubric.md) |
-| 복합 사례·경계 조건·반례 | [cases.md](references/cases.md) |
-| 관계도·표·대표값을 구체화 | [시각 구조](references/visual-structure.md) |
-| 적합한 자료 선택 | [참조 안내](references/index.md) |
+| 특정 위반과 예외를 판정하거나 수정 | [Problem Catalog](/.agents/skills/guidelines-for-pr/references/problem-catalog.md) |
+| 점수 비교·정식 품질 평가 | [Rubric](/.agents/skills/guidelines-for-pr/references/rubric.md) |
+| 복합 사례·경계 조건·반례 | [cases.md](/.agents/skills/guidelines-for-pr/references/cases.md) |
+| 관계도·표·대표값을 구체화 | [시각 구조](/.agents/skills/guidelines-for-pr/references/visual-structure.md) |
+| 적합한 자료 선택 | [참조 안내](/.agents/skills/guidelines-for-pr/references/index.md) |
 
-필요하면 [구조 검사기](scripts/check_pr.py)를 사용합니다. 정규식이나 문단 길이 경고는 `NEEDS_REVIEW` 후보일 뿐 의미·계약·위험의 위반 판정은 아닙니다.
+필요하면 [구조 검사기](/.agents/skills/guidelines-for-pr/scripts/check_pr.py)를 사용합니다. 정규식이나 문단 길이 경고는 `NEEDS_REVIEW` 후보일 뿐 의미·계약·위험의 위반 판정은 아닙니다.
 
-[MIT License](LICENSE)
+[MIT License](/.agents/skills/guidelines-for-pr/LICENSE)

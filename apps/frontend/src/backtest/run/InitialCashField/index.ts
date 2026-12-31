@@ -1,1 +1,1 @@
-export { InitialCashField } from './InitialCashField'
+export { InitialCashField } from '@/backtest/run/InitialCashField/InitialCashField'

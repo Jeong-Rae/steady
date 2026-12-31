@@ -1,7 +1,7 @@
-import { defaults, result } from '../backtestFixture'
+import { defaults, result } from '@tests/backtestFixture'
 import { expect, type Page } from '@playwright/test'
-import type { Conditions } from '../../src/backtest/conditions'
-import type { Viewport } from '../viewports'
+import type { Conditions } from '@/backtest/conditions'
+import type { Viewport } from '@tests/viewports'
 
 export function exploreChart(page: Page, requests: Conditions[]) {
   const equity = page.getByRole('slider', { name: '자산 추이' })

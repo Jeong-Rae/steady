@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { expect } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { TextField } from '../../src/s3d/TextField'
-import meta from '../../src/s3d/TextField/TextField.meta'
-import { testTransitions } from './transitions'
+import { TextField } from '@/s3d/TextField'
+import meta from '@/s3d/TextField/TextField.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 function Amount({ initial }: { initial: string }) {
   const [value, setValue] = useState(initial)

@@ -25,11 +25,11 @@ Vite는 /api 요청을 로컬 8080 포트로 전달합니다. 프런트엔드만
 
 | 검증 대상 | 파일 | 실행 환경 | 명령 |
 | --- | --- | --- | --- |
-| 순수 계산과 상태 변경 | `tests/unit/**/*.test.ts` | Vitest와 Node.js | `pnpm test:unit` |
-| S3D 스타일과 키보드 동작 | `tests/s3d/**/*.test.tsx` | Vitest Browser Mode와 Chromium | `pnpm test:s3d` |
-| 제품 화면의 사용자 시나리오 | `tests/**/*.spec.ts` | Playwright Test와 Chromium | `pnpm test:scenario` |
+| 순수 계산과 상태 변경 | `apps/frontend/tests/unit/**/*.test.ts` | Vitest와 Node.js | `pnpm test:unit` |
+| S3D 스타일과 키보드 동작 | `apps/frontend/tests/s3d/**/*.test.tsx` | Vitest Browser Mode와 Chromium | `pnpm test:s3d` |
+| 제품 화면의 사용자 시나리오 | `apps/frontend/tests/**/*.spec.ts` | Playwright Test와 Chromium | `pnpm test:scenario` |
 
-S3D 테스트는 [선언적 UI 상태 머신](src/s3d/README.md)에 따라 실제 컴포넌트의 이벤트 전후 상태를 검증합니다. Playwright는 테스트를 실행할 때마다 `127.0.0.1`의 빈 포트에 미리보기 서버를 띄웁니다. 백테스트 시나리오는 API 대역으로 응답과 요청 기록을 관리합니다.
+S3D 테스트는 [선언적 UI 상태 머신](/apps/frontend/src/s3d/README.md)에 따라 실제 컴포넌트의 이벤트 전후 상태를 검증합니다. Playwright는 테스트를 실행할 때마다 `127.0.0.1`의 빈 포트에 미리보기 서버를 띄웁니다. 백테스트 시나리오는 API 대역으로 응답과 요청 기록을 관리합니다.
 
 ## 푸시 전 검사
 
@@ -39,18 +39,18 @@ S3D 테스트는 [선언적 UI 상태 머신](src/s3d/README.md)에 따라 실�
 git config --local core.hooksPath .githooks
 ```
 
-푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise run frontend:lint`를 실행합니다.
+푸시할 때마다 Oxlint가 현재 작업 공간의 `apps/frontend/src`와 `apps/frontend/vite.config.ts`를 검사합니다. 커밋하지 않은 파일도 검사하며 경고나 오류가 있으면 푸시를 중단합니다. 같은 검사를 직접 실행하려면 저장소 루트에서 `./mise run frontend:lint`를 실행합니다.
 
 ## 화면 구성
 
-앱 진입점인 `src/app/main.tsx`에서 React Query를 설정하고 `@/backtest`의 `BacktestPage`를 렌더링합니다. Vite는 `tsconfig.json`의 경로 설정을 읽습니다. `@/`는 `src/`, `~/`는 `src/s3d/`를 가리킵니다.
+앱 진입점인 `apps/frontend/src/app/main.tsx`에서 React Query를 설정하고 `@/backtest`의 `BacktestPage`를 렌더링합니다. Vite는 `tsconfig.json`의 경로 설정을 읽습니다. `@/`는 `apps/frontend/src/`, `@tests/`는 `apps/frontend/tests/`를 가리킵니다.
 
-[S3D 디자인 시스템과 Steady 컴포넌트 레이어](../../docs/design/s3d.md) · [입력 필드 분리 예시](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)
+[S3D 디자인 시스템과 Steady 컴포넌트 레이어](/docs/design/s3d.md) · [입력 필드 분리 예시](/.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)
 
 - Steady의 Service는 기능별로 묶습니다. 예를 들어 `BacktestPage`에서 Zustand 저장소를 만들고 설정과 결과 화면이 표시 통화와 환율을 공유합니다. `useBacktest`는 제출한 조건으로 결과를 조회합니다.
-- 기능 내부에서는 상대 경로를 사용합니다. 기능 밖에 공개할 컴포넌트와 훅은 `index.ts`에서 내보냅니다.
+- 앱과 테스트 내부 모듈은 `@/backtest/conditions`이나 `@tests/backtest/investor`처럼 가져옵니다. Vite가 경로 설정을 읽기 전에 실행하는 설정과 Node.js 카탈로그는 각 실행 환경의 경로 규칙을 따릅니다. 기능 밖에 공개할 컴포넌트와 훅은 `index.ts`에서 내보냅니다.
 
-기본 조건은 삼성전자 2025년 일봉, 초기 투자금 1,000만 원, 5일선과 20일선 교차입니다. 날짜 입력 범위와 이용 가이드는 [엔진에 포함된 CSV](../backend/engine/data/005930.csv)를 기준으로 작성했습니다. CSV 기간이 바뀌면 설정과 이용 가이드의 날짜도 갱신해야 합니다.
+기본 조건은 삼성전자 2025년 일봉, 초기 투자금 1,000만 원, 5일선과 20일선 교차입니다. 날짜 입력 범위와 이용 가이드는 [엔진에 포함된 CSV](/apps/backend/engine/data/005930.csv)를 기준으로 작성했습니다. CSV 기간이 바뀌면 설정과 이용 가이드의 날짜도 갱신해야 합니다.
 
 ## S3D Storybook
 
@@ -64,7 +64,7 @@ pnpm storybook
 
 [Storybook](http://localhost:6006) > [Components] > [Primitive] 또는 [Composition] > 컴포넌트 선택 > [Docs]
 
-`src/s3d/<이름>/`에 컴포넌트와 다음 파일을 함께 둡니다. 빌드 시 `component.layer`에 따라 [컴포넌트 목록](src/s3d/index.json)과 Storybook 메뉴를 생성합니다.
+`apps/frontend/src/s3d/<이름>/`에 컴포넌트와 다음 파일을 함께 둡니다. 빌드 시 `component.layer`에 따라 [컴포넌트 목록](/apps/frontend/src/s3d/index.json)과 Storybook 메뉴를 생성합니다.
 
 - `*.meta.ts`에 `satisfies ComponentMeta<typeof 이름>`을 지정하고 속성별 설명을 적습니다. Docgen이 읽지 못하는 속성에만 `type`, `required`, `defaultValue`를 보충합니다. 자식 속성은 `Item.value`처럼 적습니다.
 - `*.stories.tsx`의 기본 내보내기에 `component`와 `...documentation(meta)`를 지정하고 사용 예시를 내보냅니다.
@@ -72,4 +72,4 @@ pnpm storybook
 | 빌드 대상 | 실행 위치 | 명령어 |
 | --- | --- | --- |
 | Storybook과 앱 | 저장소 루트 | `./mise run frontend:build` |
-| Storybook만 (`build/storybook`) | `apps/frontend` | `pnpm build-storybook` |
+| Storybook만 (`apps/frontend/build/storybook`) | `apps/frontend` | `pnpm build-storybook` |

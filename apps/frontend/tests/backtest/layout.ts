@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { type Viewport, widths } from '../viewports'
+import { type Viewport, widths } from '@tests/viewports'
 
 export async function expectFitsScreen(page: Page) {
   await expect.poll(() => page.evaluate(() =>

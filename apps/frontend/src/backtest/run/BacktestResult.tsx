@@ -1,9 +1,9 @@
 import { ErrorBoundary, Suspense } from '@suspensive/react'
 import type { ReactNode } from 'react'
-import type { Conditions } from '../conditions'
-import { BacktestFailure } from '../failure'
-import type { Result } from '../result'
-import { useBacktestResult } from './useBacktest'
+import type { Conditions } from '@/backtest/conditions'
+import { BacktestFailure } from '@/backtest/failure'
+import type { Result } from '@/backtest/result'
+import { useBacktestResult } from '@/backtest/run/useBacktest'
 
 type ResultProps = {
   request: Conditions

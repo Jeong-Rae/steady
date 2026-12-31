@@ -1,5 +1,5 @@
-import type { Input } from './Input'
-import type { ComponentMeta } from '../meta.types'
+import type { Input } from '@/s3d/Input/Input'
+import type { ComponentMeta } from '@/s3d/meta.types'
 export default {
   component: {
     name: 'Input',

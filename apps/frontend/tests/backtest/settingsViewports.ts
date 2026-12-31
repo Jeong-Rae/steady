@@ -1,4 +1,4 @@
-import { defaultHeight, narrowMobile, representativeViewports, widths } from '../viewports'
+import { defaultHeight, narrowMobile, representativeViewports, widths } from '@tests/viewports'
 
 const settingsActionsMax = 380
 const settingsWidths = [

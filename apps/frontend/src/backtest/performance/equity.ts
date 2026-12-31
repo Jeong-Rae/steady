@@ -1,7 +1,7 @@
 import Decimal from 'decimal.js'
 import { clamp } from 'es-toolkit'
-import { closingShares, dailyProfit } from '../daily'
-import type { Point, Result } from '../result'
+import { closingShares, dailyProfit } from '@/backtest/daily'
+import type { Point, Result } from '@/backtest/result'
 
 export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
 export type Mode = keyof typeof modes | 'price'

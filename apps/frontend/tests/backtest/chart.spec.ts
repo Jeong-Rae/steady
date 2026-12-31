@@ -1,5 +1,5 @@
-import { narrowMobile, representativeViewports, widths } from '../viewports'
-import { test } from './investor'
+import { narrowMobile, representativeViewports, widths } from '@tests/viewports'
+import { test } from '@tests/backtest/investor'
 
 const chartModes = ['레인지바', '캔들', '영역', '베이스라인'] as const
 const streamHeight = 850

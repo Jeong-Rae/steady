@@ -1,5 +1,5 @@
-import { defaults } from '../backtestFixture'
-import type { Conditions } from '../../src/backtest/conditions'
+import { defaults } from '@tests/backtestFixture'
+import type { Conditions } from '@/backtest/conditions'
 
 export const invalidRequests = {
   // @ts-expect-error 이동평균선 교차에는 두 기간이 모두 필요하다

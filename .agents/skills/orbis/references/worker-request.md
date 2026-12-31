@@ -2,7 +2,7 @@
 
 오케스트레이터의 대화 기록을 상속하지 않는 Worker가 요청만으로 이해할 수 있도록 내용을 완결된 형태로 작성합니다.
 
-정확한 메시지 형식은 [Worker 요청 스키마](worker-request.schema.md)를 따릅니다.
+정확한 메시지 형식은 [Worker 요청 스키마](/.agents/skills/orbis/references/worker-request.schema.md)를 따릅니다.
 
 `task_name`과 Worker ID의 대응 관계는 오케스트레이터가 관리합니다. Worker 요청에는 작업 관리 정보를 넣지 않습니다.
 

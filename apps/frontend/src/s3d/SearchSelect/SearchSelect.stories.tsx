@@ -1,9 +1,9 @@
 import { OverlayProvider } from 'overlay-kit'
 import { useArgs } from 'storybook/preview-api'
 import type { StoryObj } from '@storybook/react-vite'
-import { documentation } from '../documentation'
-import { SearchSelect } from './SearchSelect'
-import meta from './SearchSelect.meta'
+import { documentation } from '@/s3d/documentation'
+import { SearchSelect } from '@/s3d/SearchSelect/SearchSelect'
+import meta from '@/s3d/SearchSelect/SearchSelect.meta'
 
 export default { component: SearchSelect, ...documentation(meta) }
 

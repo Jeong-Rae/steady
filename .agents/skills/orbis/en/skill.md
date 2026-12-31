@@ -68,17 +68,17 @@ A worker boundary is different from a commit boundary. One logical commit may co
 
 For delegation and acceptance decisions, read:
 
-- [Delegation Policy](references/delegation-policy.md)
-- [Acceptance Policy](references/acceptance-policy.md)
+- [Delegation Policy](/.agents/skills/orbis/en/references/delegation-policy.md)
+- [Acceptance Policy](/.agents/skills/orbis/en/references/acceptance-policy.md)
 
 For worker interaction semantics and exact message shapes, read:
 
-- [Worker Request](references/worker-request.md)
-- [Worker Request Schema](references/worker-request.schema.md)
-- [Worker Question](references/worker-question.md)
-- [Worker Question Schema](references/worker-question.schema.md)
-- [Worker Report](references/worker-report.md)
-- [Worker Report Schema](references/worker-report.schema.md)
+- [Worker Request](/.agents/skills/orbis/en/references/worker-request.md)
+- [Worker Request Schema](/.agents/skills/orbis/en/references/worker-request.schema.md)
+- [Worker Question](/.agents/skills/orbis/en/references/worker-question.md)
+- [Worker Question Schema](/.agents/skills/orbis/en/references/worker-question.schema.md)
+- [Worker Report](/.agents/skills/orbis/en/references/worker-report.md)
+- [Worker Report Schema](/.agents/skills/orbis/en/references/worker-report.schema.md)
 
 ## Workflow
 

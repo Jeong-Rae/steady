@@ -1,8 +1,8 @@
-import '../../src/s3d/theme.css'
+import '@/s3d/theme.css'
 import { groupBy } from 'es-toolkit'
 import { beforeEach, describe, test } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
-import type { ComponentMeta } from '../../src/s3d/meta.types'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 type Behavior = ComponentMeta['behavior']
 type Step = () => void | Promise<void>

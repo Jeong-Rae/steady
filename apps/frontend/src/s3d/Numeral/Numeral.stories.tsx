@@ -1,6 +1,6 @@
-import { Numeral } from './Numeral'
-import { documentation } from '../documentation'
-import meta from './Numeral.meta'
+import { Numeral } from '@/s3d/Numeral/Numeral'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/Numeral/Numeral.meta'
 
 export default { component: Numeral, ...documentation(meta) }
 

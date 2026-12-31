@@ -1,1 +1,1 @@
-export { ResultSection } from './ResultSection'
+export { ResultSection } from '@/s3d/ResultSection/ResultSection'

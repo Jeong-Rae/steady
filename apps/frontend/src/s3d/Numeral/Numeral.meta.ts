@@ -1,5 +1,5 @@
-import type { Numeral } from './Numeral'
-import type { ComponentMeta } from '../meta.types'
+import type { Numeral } from '@/s3d/Numeral/Numeral'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

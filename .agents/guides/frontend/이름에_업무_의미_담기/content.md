@@ -26,4 +26,4 @@ function refundUnallocatedDeposit() {
 <Button onClick={refundUnallocatedDeposit}>증거금 환불</Button>
 ```
 
-[공통 UI와 제품 동작](../공통_UI와_제품_동작_구분하기/content.md) · [Java의 업무 이름 기준](../../java/이름에_업무_의미_담기/content.md)
+[공통 UI와 제품 동작](/.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md) · [Java의 업무 이름 기준](/.agents/guides/java/이름에_업무_의미_담기/content.md)

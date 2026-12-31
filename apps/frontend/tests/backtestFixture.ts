@@ -1,5 +1,5 @@
-import type { Conditions } from '../src/backtest/conditions'
-import type { Result } from '../src/backtest/result'
+import type { Conditions } from '@/backtest/conditions'
+import type { Result } from '@/backtest/result'
 
 export const initial = 10_000_000
 export const defaults: Conditions = {

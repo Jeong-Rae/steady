@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { actions, Action } from '../failure'
+import type { actions, Action } from '@/backtest/failure'
 
 type Suggestion =
   | { kind: 'suggest'; field: 'start'; value: string }

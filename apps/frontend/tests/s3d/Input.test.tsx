@@ -1,9 +1,9 @@
 import { expect, vi } from 'vitest'
 import { commands, page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { Input } from '../../src/s3d/Input'
-import meta from '../../src/s3d/Input/Input.meta'
-import { testTransitions } from './transitions'
+import { Input } from '@/s3d/Input'
+import meta from '@/s3d/Input/Input.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const input = page.getByLabelText('금액')

@@ -1,7 +1,7 @@
-import { Badge } from '../Badge'
-import { Divider } from '../Divider'
-import { Text } from '../Text'
-import styles from './LabeledDivider.module.css'
+import { Badge } from '@/s3d/Badge'
+import { Divider } from '@/s3d/Divider'
+import { Text } from '@/s3d/Text'
+import styles from '@/s3d/LabeledDivider/LabeledDivider.module.css'
 
 type LabeledDividerProps = {
   label: string

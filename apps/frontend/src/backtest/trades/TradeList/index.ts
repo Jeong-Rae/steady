@@ -1,1 +1,1 @@
-export { TradeList } from './TradeList'
+export { TradeList } from '@/backtest/trades/TradeList/TradeList'

@@ -2,9 +2,9 @@ import { OverlayProvider } from 'overlay-kit'
 import { expect, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import meta from '../../src/s3d/Select/Select.meta'
-import { Sort } from './controls'
-import { testTransitions } from './transitions'
+import meta from '@/s3d/Select/Select.meta'
+import { Sort } from '@tests/s3d/controls'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   const select = page.getByRole('combobox')

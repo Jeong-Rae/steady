@@ -19,7 +19,7 @@ Goal을 달성하기 위해 독립적으로 검토하고 병합할 수 있는 Ch
   읽고 윤문 기준을 적용합니다. 문서, 커밋, PR, 댓글, 답글, 사용자 응답에 적용합니다.
 - 사용자가 부여한 식별자와 작업 범위를 유지합니다. Goal 및 Change의 관계를 확인하고,
   병렬로 수행할 수 있는 작업에 선행 의존성을 부여하지 않습니다.
-- 작업 공간 생성, PR 게시 및 병합에는 [CLI](references/cli.md)의 명령 계약을
+- 작업 공간 생성, PR 게시 및 병합에는 [CLI](/.agents/skills/workflow/references/cli.md)의 명령 계약을
   구현한 Workflow 도구를 사용합니다.
 
 ## 수행 절차
@@ -28,7 +28,7 @@ Goal을 달성하기 위해 독립적으로 검토하고 병합할 수 있는 Ch
    새 Change의 ID를 지정받지 않았다면 에이전트마다 `workflow change id`로 ID를 발급받습니다.
 2. 해당 Change의 작업 공간을 확보합니다. 구현 범위를 독립적으로 검증할 수 있는
    단계로 나누고, 각 단계를 검증한 뒤 다음 단계로 진행합니다.
-3. [커밋 및 PR 규칙](references/commit-pr.md)에 따라 변경을 커밋하고 초안 PR을
+3. [커밋 및 PR 규칙](/.agents/skills/workflow/references/commit-pr.md)에 따라 변경을 커밋하고 초안 PR을
    게시합니다. PR 제목과 본문을 작성·갱신할 때 해당 규칙이 참조하는 PR 작성 스킬을
    적용합니다.
 4. PR의 상태, Diff, CI 결과 및 리뷰 의견을 조회하고 사용자에게 결과를 보고합니다.
@@ -47,11 +47,11 @@ Goal을 달성하기 위해 독립적으로 검토하고 병합할 수 있는 Ch
 
 | 작업 | 읽을 문서 |
 | --- | --- |
-| Goal, Change, Space, Review, Stack의 의미와 작업 분해 | [도메인](references/domain.md) |
-| 명령 실행 및 설정·상태 관리 | [CLI](references/cli.md) |
-| 커밋, PR 및 리뷰 대화 작성 | [커밋 및 PR 규칙](references/commit-pr.md) |
-| 브랜치, Worktree, 커밋의 관계 | [Git 연동](references/integrations/git.md) |
-| PR, 리뷰 의견, Stacked PR 및 병합 | [GitHub 연동](references/integrations/github.md) |
+| Goal, Change, Space, Review, Stack의 의미와 작업 분해 | [도메인](/.agents/skills/workflow/references/domain.md) |
+| 명령 실행 및 설정·상태 관리 | [CLI](/.agents/skills/workflow/references/cli.md) |
+| 커밋, PR 및 리뷰 대화 작성 | [커밋 및 PR 규칙](/.agents/skills/workflow/references/commit-pr.md) |
+| 브랜치, Worktree, 커밋의 관계 | [Git 연동](/.agents/skills/workflow/references/integrations/git.md) |
+| PR, 리뷰 의견, Stacked PR 및 병합 | [GitHub 연동](/.agents/skills/workflow/references/integrations/github.md) |
 
 새 외부 시스템을 도입할 때는 `references/integrations/`에 해당 시스템의 연동
 문서를 추가하고 참조 표를 갱신합니다. 연동 문서는 도메인 매핑, 식별자 관계,

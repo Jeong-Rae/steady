@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { simulate } from '../../src/backtest/run/stream'
-import { defaults, result } from '../backtestFixture'
+import { simulate } from '@/backtest/run/stream'
+import { defaults, result } from '@tests/backtestFixture'
 
 afterEach(() => {
   vi.unstubAllGlobals()

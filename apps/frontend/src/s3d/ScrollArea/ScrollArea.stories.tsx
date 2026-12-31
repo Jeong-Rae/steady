@@ -1,6 +1,6 @@
-import { ScrollArea } from './ScrollArea'
-import { documentation } from '../documentation'
-import meta from './ScrollArea.meta'
+import { ScrollArea } from '@/s3d/ScrollArea/ScrollArea'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/ScrollArea/ScrollArea.meta'
 
 export default { component: ScrollArea, ...documentation(meta) }
 

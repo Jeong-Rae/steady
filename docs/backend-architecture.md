@@ -137,14 +137,14 @@ apps/backend/
 | --- | --- |
 | 요청 | `symbol`은 선행 0을 보존하는 문자열, `start`와 `end`는 양 끝을 포함하는 `YYYY-MM-DD`, `initialCash`는 종목 통화 기준 1 이상 1억 이하 정수 |
 | 전략 | `BUY_AND_HOLD`는 `shortPeriod`, `longPeriod` 생략 또는 `null`. `SMA_CROSSOVER`는 거래일 기준 양의 정수 `0 < shortPeriod < longPeriod` |
-| 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 종목 통화 기준 [십진 문자열](server.md), 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
+| 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 종목 통화 기준 [십진 문자열](/docs/server.md), 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
 | 오류 | 400 입력 오류, 422 거래 기간 오류, 500 실행 오류. `application/problem+json`에 `status`, `code`, `detail`을 기록. 500의 `requestId`는 `X-Request-Id`와 연계 |
 
 앱의 `/api/backtests`와 `/api/backtests/stream`은 별도 사용자 계약입니다. 모르는 422 코드는 앱에서 `UNAVAILABLE_PERIOD`로, 엔진의 500과 통신 장애는 `ENGINE_UNAVAILABLE`(502)로 처리합니다. 양쪽에서 실제 직렬화한 요청과 200·400·422·500 응답을 동일한 스키마 및 예제로 검증합니다. 날짜 순서와 전략별 기간 등 업무 조건은 유스케이스 경로에서 검증합니다. v1에서 선택 응답 필드를 추가할 때는 기존 소비자가 읽을 수 있는지 확인합니다. 필수 필드, 의미, 단위가 바뀌면 새 버전을 병행 제공하고 소비자를 먼저 전환합니다.
 
 ### 동기화 앱에서 엔진에 일봉 제공
 
-현재 입력은 [로컬 일봉](server.md)입니다. 열은 `date,open,high,low,close,volume,sharesPerOldShare` 순서입니다. 이전 6열 파일은 분할 배율을 1로 읽습니다. [액면분할 처리 기준](stock-splits.md)에 따라 시가와 종가, 수량을 계산합니다.
+현재 입력은 [로컬 일봉](/docs/server.md)입니다. 열은 `date,open,high,low,close,volume,sharesPerOldShare` 순서입니다. 이전 6열 파일은 분할 배율을 1로 읽습니다. [액면분할 처리 기준](/docs/stock-splits.md)에 따라 시가와 종가, 수량을 계산합니다.
 
 후속 작업에서 `contracts/market-data/v1/daily-prices.schema.yaml`에 파일 형식을 기록합니다. 경로를 전환할 때는 생산자와 소비자가 같은 정상 예제와 손상·중복·역순 예제를 사용해 호환성을 검증합니다.
 
@@ -165,4 +165,4 @@ A·B·C의 패키지 분리와 동작 검증을 적용했습니다. D와 E는 �
 
 각 변경에서 `./mise run backend:test`와 `./mise run backend:build`를 실행합니다. 같은 초기 스냅샷으로 두 전략의 거래일별 평가액, 체결과 집계 결과를 비교하고 선행 데이터 부족 시 응답을 확인합니다. 추적 중인 초기 CSV는 2021년 12월 20일부터 2026년 12월 17일까지 1,222행입니다. 로컬에서 갱신한 CSV를 옮길 때는 해당 파일의 행 수와 날짜를 기준으로 비교합니다.
 
-현재 명령과 HTTP 응답은 [서버 실행 문서](server.md)에서 확인할 수 있습니다.
+현재 명령과 HTTP 응답은 [서버 실행 문서](/docs/server.md)에서 확인할 수 있습니다.

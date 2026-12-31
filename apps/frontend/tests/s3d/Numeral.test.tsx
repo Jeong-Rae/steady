@@ -1,8 +1,8 @@
 import { expect } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { Numeral } from '../../src/s3d/Numeral'
-import meta from '../../src/s3d/Numeral/Numeral.meta'
-import { testTransitions } from './transitions'
+import { Numeral } from '@/s3d/Numeral'
+import meta from '@/s3d/Numeral/Numeral.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   let view: Awaited<ReturnType<typeof render>>

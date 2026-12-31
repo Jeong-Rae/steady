@@ -1,8 +1,8 @@
 import { useArgs } from 'storybook/preview-api'
 import type { StoryObj } from '@storybook/react-vite'
-import { SegmentedControl } from './SegmentedControl'
-import { documentation } from '../documentation'
-import meta from './SegmentedControl.meta'
+import { SegmentedControl } from '@/s3d/SegmentedControl/SegmentedControl'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/SegmentedControl/SegmentedControl.meta'
 
 const docs = documentation(meta)
 export default {

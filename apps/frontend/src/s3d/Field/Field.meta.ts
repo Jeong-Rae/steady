@@ -1,5 +1,5 @@
-import type { Field } from './Field'
-import type { ComponentMeta } from '../meta.types'
+import type { Field } from '@/s3d/Field/Field'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export default {
   component: {

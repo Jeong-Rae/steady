@@ -1,9 +1,9 @@
 import { OverlayProvider } from 'overlay-kit'
 import { useArgs } from 'storybook/preview-api'
 import type { StoryObj } from '@storybook/react-vite'
-import { DatePicker } from './DatePicker'
-import { documentation } from '../documentation'
-import meta from './DatePicker.meta'
+import { DatePicker } from '@/s3d/DatePicker/DatePicker'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/DatePicker/DatePicker.meta'
 
 export default { component: DatePicker, ...documentation(meta) }
 

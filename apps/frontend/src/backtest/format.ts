@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js'
-import type { Currency } from './result'
+import type { Currency } from '@/backtest/result'
 
 export const dateText = (date: string) => date.replaceAll('-', '.')
 export const amount = (n: number) => n.toLocaleString('ko-KR')

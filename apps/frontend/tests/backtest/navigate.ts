@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import { defaultHeight, type Viewport, widths } from '../viewports'
-import type { BacktestApi } from './api'
-import { expectFitsScreen } from './layout'
+import { defaultHeight, type Viewport, widths } from '@tests/viewports'
+import type { BacktestApi } from '@tests/backtest/api'
+import { expectFitsScreen } from '@tests/backtest/layout'
 
 const datePopoverHeight = 760
 

@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { Text } from '../Text'
-import styles from './Input.module.css'
+import { Text } from '@/s3d/Text'
+import styles from '@/s3d/Input/Input.module.css'
 
 type InputProps = ComponentProps<'input'> & {
   suffix?: string

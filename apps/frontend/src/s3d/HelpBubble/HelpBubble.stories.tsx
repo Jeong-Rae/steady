@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { documentation } from '../documentation'
-import { HelpBubble } from './HelpBubble'
-import meta from './HelpBubble.meta'
+import { documentation } from '@/s3d/documentation'
+import { HelpBubble } from '@/s3d/HelpBubble/HelpBubble'
+import meta from '@/s3d/HelpBubble/HelpBubble.meta'
 
 export default {
   component: HelpBubble,

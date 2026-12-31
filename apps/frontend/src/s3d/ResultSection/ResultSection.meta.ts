@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { ResultSection } from './ResultSection'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { ResultSection } from '@/s3d/ResultSection/ResultSection'
 
 export default {
   component: {

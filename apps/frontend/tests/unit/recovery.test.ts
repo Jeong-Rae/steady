@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { BacktestFailure } from '../../src/backtest/failure'
-import { recoveryNotice } from '../../src/backtest/recovery/registry'
-import { defaults } from '../backtestFixture'
+import { BacktestFailure } from '@/backtest/failure'
+import { recoveryNotice } from '@/backtest/recovery/registry'
+import { defaults } from '@tests/backtestFixture'
 
 function warmup(availableDays: number, earliestStart?: string) {
   return new BacktestFailure('일봉 부족', 'DELAY_START', '시작일을 조정해 주세요.', 'INSUFFICIENT_WARMUP', {

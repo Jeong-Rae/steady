@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { HelpBubble } from './HelpBubble'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { HelpBubble } from '@/s3d/HelpBubble/HelpBubble'
 
 export default {
   component: {

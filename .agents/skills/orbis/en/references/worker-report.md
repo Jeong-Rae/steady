@@ -2,7 +2,7 @@
 
 End every worker responsibility with one terminal report.
 
-Read [Worker Report Schema](worker-report.schema.md) for the exact response shape.
+Read [Worker Report Schema](/.agents/skills/orbis/en/references/worker-report.schema.md) for the exact response shape.
 
 `WORKER_FINAL_REPORT` marks the response as terminal. It does not imply success.
 

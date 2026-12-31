@@ -1,11 +1,11 @@
 import { mapValues } from 'es-toolkit'
-import type { ComponentMeta } from './meta.types'
+import type { ComponentMeta } from '@/s3d/meta.types'
 
 export function documentation({ component, props, behavior, relationships, variants, aiHints }: ComponentMeta) {
   const description = [
     `**S3D / ${component.layer}**`,
     component.description,
-    `\`import { ${component.name} } from '~/${component.name}'\``,
+    `\`import { ${component.name} } from '@/s3d/${component.name}'\``,
     ...Object.entries(variants.purpose).map(([key, purpose]) => `- **${key}** · ${purpose}`),
     ...aiHints.usage.antiPatterns.map(({ scenario, reason, alternative }) =>
       `**피할 상황** · ${scenario} (${reason})\n\n**대안** · ${alternative}`),

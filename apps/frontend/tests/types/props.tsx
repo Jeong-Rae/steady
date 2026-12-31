@@ -1,9 +1,9 @@
 import { Money } from '@/backtest/Money'
 import { Percentage } from '@/backtest/Percentage'
 import { format, moneyFormatters } from '@/backtest/format'
-import { Button } from '~/Button'
-import { Select } from '~/Select'
-import { SegmentedControl } from '~/SegmentedControl'
+import { Button } from '@/s3d/Button'
+import { Select } from '@/s3d/Select'
+import { SegmentedControl } from '@/s3d/SegmentedControl'
 
 const options = { recent: '최신순', oldest: '오래된순' }
 const onChange = (value: string) => value

@@ -24,4 +24,4 @@ await expect.poll(() => api.requests).toEqual([initial, { query }])
 
 추가 요청이 없어야 할 때는 기존 횟수에 도달하기만 기다리면 행동 직후에도 통과할 수 있습니다. 먼저 초기 요청을 확인하고, 행동 결과가 화면에 나타난 뒤 요청 기록이 그대로인지 비교합니다. 이 검증은 관찰한 시점까지의 요청만 확인합니다.
 
-[날짜 범위 변경 시나리오의 Actor](../../../../apps/frontend/tests/backtest/configure.ts)는 제출한 날짜와 [API 대역](../../../../apps/frontend/tests/backtest/api.ts)에 기록된 요청을 각각 확인합니다. 응답 전 조작을 검증할 때는 [요청과 응답 시점을 테스트마다 제어하기](../요청과_응답_시점을_테스트마다_제어하기/content.md)도 참고합니다.
+[날짜 범위 변경 시나리오의 Actor](/apps/frontend/tests/backtest/configure.ts)는 제출한 날짜와 [API 대역](/apps/frontend/tests/backtest/api.ts)에 기록된 요청을 각각 확인합니다. 응답 전 조작을 검증할 때는 [요청과 응답 시점을 테스트마다 제어하기](/.agents/guides/frontend/요청과_응답_시점을_테스트마다_제어하기/content.md)도 참고합니다.

@@ -2,7 +2,7 @@
 
 ## 컴포넌트 레이어
 
-[S3D와 Steady의 레이어 기준](s3d.md) · [S3D 컴포넌트 목록](../../apps/frontend/src/s3d/index.json) · [Storybook 사용 예시와 속성](../../apps/frontend/README.md#s3d-storybook)
+[S3D와 Steady의 레이어 기준](/docs/design/s3d.md) · [S3D 컴포넌트 목록](/apps/frontend/src/s3d/index.json) · [Storybook 사용 예시와 속성](/apps/frontend/README.md#s3d-storybook)
 
 ## 상태 전이
 
@@ -63,9 +63,9 @@
 | 세그먼트 small | `--height-xs` + 상하 여백 4px | 32px | 44px |
 | 세그먼트 large | `--height-m` + 상하 여백 4px | 40px | 48px |
 
-[SegmentedControl](../../apps/frontend/src/s3d/SegmentedControl/SegmentedControl.meta.ts)은 [토스 Segmented Control](https://tossmini-docs.toss.im/tds-mobile/components/segmented-control/)처럼 라디오 그룹에서 한 값을 선택합니다. 방향키로 선택을 바꾸고 Home과 End로 처음과 끝에 초점을 옮깁니다. 초점을 옮긴 뒤 Space로 선택합니다. 통화와 차트 지표, 거래 구분에 따라 표시할 내용은 각 기능에서 결정합니다.
+[SegmentedControl](/apps/frontend/src/s3d/SegmentedControl/SegmentedControl.meta.ts)은 [토스 Segmented Control](https://tossmini-docs.toss.im/tds-mobile/components/segmented-control/)처럼 라디오 그룹에서 한 값을 선택합니다. 방향키로 선택을 바꾸고 Home과 End로 처음과 끝에 초점을 옮깁니다. 초점을 옮긴 뒤 Space로 선택합니다. 통화와 차트 지표, 거래 구분에 따라 표시할 내용은 각 기능에서 결정합니다.
 
-[크기 토큰](tokens.md#크기) · [색상 역할과 토큰](colors.md)
+[크기 토큰](/docs/design/tokens.md#크기) · [색상 역할과 토큰](/docs/design/colors.md)
 
 ## 자산 추이의 차트 모양
 

@@ -1,1 +1,1 @@
-export { default } from './Chart'
+export { default } from '@/backtest/performance/Chart/Chart'

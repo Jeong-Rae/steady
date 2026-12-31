@@ -55,7 +55,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 | `change drop [change-id]` | Change 폐기 결정 |
 | `change finish [change-id]` | Change 스쿼시 병합, 검증 및 작업 공간 정리. 이미 병합된 경우 후속 절차 재개 |
 
-실행 권한과 사용자 의사결정은 [Workflow 지침](../SKILL.md)에 따릅니다.
+실행 권한과 사용자 의사결정은 [Workflow 지침](/.agents/skills/workflow/SKILL.md)에 따릅니다.
 
 ## 설정 및 상태
 
@@ -81,7 +81,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 ## LyghtKit 실행 계약
 
-[Java 25 CLI 설치 안내](../../../../tools/workflow/README.md)를 따릅니다.
+Workflow CLI 실행에는 Java 25가 필요합니다.
 기본 Worktree 루트의 `.workflow.toml`에서 `target = "develop"`을 읽습니다.
 설정 파일이 없으면 현재 Worktree의 파일을 확인합니다. 두 곳 모두 파일이 없으면
 저장소 로컬 Git 설정 `workflow.target`을 사용하며 기본값은 `main`입니다.

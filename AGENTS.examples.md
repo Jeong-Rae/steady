@@ -24,4 +24,4 @@ pnpm storybook
 | --- | --- | --- |
 | 결과 보고 | 요청하신 내용을 반영하기 위해 관련 문서를 검토한 뒤 중복된 API 비교표를 삭제했습니다. | 중복된 API 비교표를 삭제했습니다. |
 | 코드 설명 | `<Button disabled>실행</Button>`에서 `disabled`는 버튼을 비활성화합니다. | `<Button disabled>실행</Button>` |
-| 다른 문서에서 실행법 안내 | 저장소 루트에서 의존성을 설치한 뒤 프런트엔드 폴더에서 Storybook을 실행합니다. | [Storybook 실행 방법](apps/frontend/README.md#s3d-storybook) |
+| 다른 문서에서 실행법 안내 | 저장소 루트에서 의존성을 설치한 뒤 프런트엔드 폴더에서 Storybook을 실행합니다. | [Storybook 실행 방법](/apps/frontend/README.md#s3d-storybook) |

@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js'
-import type { Point, Result } from './result'
+import type { Point, Result } from '@/backtest/result'
 
 export function dailyProfit(series: Point[], index: number, initial: number) {
   return new Decimal(series[index].equity).minus(series[index - 1]?.equity ?? initial)

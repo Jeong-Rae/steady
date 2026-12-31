@@ -1,5 +1,5 @@
-import type { ComponentMeta } from '../meta.types'
-import type { List } from './List'
+import type { ComponentMeta } from '@/s3d/meta.types'
+import type { List } from '@/s3d/List/List'
 
 export default {
   component: {

@@ -1,1 +1,1 @@
-export { Input } from './Input'
+export { Input } from '@/s3d/Input/Input'

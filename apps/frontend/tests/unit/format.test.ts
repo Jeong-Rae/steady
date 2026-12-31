@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { format, moneyFormatters, percentageText } from '../../src/backtest/format'
+import { format, moneyFormatters, percentageText } from '@/backtest/format'
 
 test('금액이 없으면 단위를 생략하고 손익이 0이면 부호 없이 표시한다', () => {
   const { profit } = moneyFormatters('KRW')

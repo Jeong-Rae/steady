@@ -1,6 +1,6 @@
-import { Button } from './Button'
-import { documentation } from '../documentation'
-import meta from './Button.meta'
+import { Button } from '@/s3d/Button/Button'
+import { documentation } from '@/s3d/documentation'
+import meta from '@/s3d/Button/Button.meta'
 
 const docs = documentation(meta)
 export default {

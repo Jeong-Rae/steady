@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import type { Conditions } from '../conditions'
-import { BacktestResult } from '../run'
-import { ResultSection } from '~/ResultSection'
-import { Panel } from '../Panel'
-import { SegmentedControl } from '~/SegmentedControl'
-import type { Result } from '../result'
-import { filters, type TradeFilter } from './filters'
-import { TradeList } from './TradeList'
-import styles from './Trades.module.css'
+import type { Conditions } from '@/backtest/conditions'
+import { BacktestResult } from '@/backtest/run'
+import { ResultSection } from '@/s3d/ResultSection'
+import { Panel } from '@/backtest/Panel'
+import { SegmentedControl } from '@/s3d/SegmentedControl'
+import type { Result } from '@/backtest/result'
+import { filters, type TradeFilter } from '@/backtest/trades/filters'
+import { TradeList } from '@/backtest/trades/TradeList'
+import styles from '@/backtest/trades/Trades.module.css'
 
 type TradesProps = { request: Conditions; pending: boolean }
 

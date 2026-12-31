@@ -1,5 +1,5 @@
-import styles from './SettingsActions.module.css'
-import { Button } from '~/Button'
+import styles from '@/backtest/run/SettingsActions/SettingsActions.module.css'
+import { Button } from '@/s3d/Button'
 
 function ResetSettingsButton({ expanded, onReset }: { expanded: boolean; onReset: () => void }) {
   return (

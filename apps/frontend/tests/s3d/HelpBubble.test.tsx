@@ -1,9 +1,9 @@
 import { expect } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { HelpBubble } from '../../src/s3d/HelpBubble'
-import meta from '../../src/s3d/HelpBubble/HelpBubble.meta'
-import { testTransitions } from './transitions'
+import { HelpBubble } from '@/s3d/HelpBubble'
+import meta from '@/s3d/HelpBubble/HelpBubble.meta'
+import { testTransitions } from '@tests/s3d/transitions'
 
 testTransitions(meta, () => {
   return {

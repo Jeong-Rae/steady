@@ -47,4 +47,4 @@ Rich Domain Model의 기존 책임과 시스템 동작을 유지하면서 구조
 - **조회 최적화:** N+1을 방어하기 위한 `OrderSummaryView`는 읽기 전용 데이터 표현으로 사용할 수 있습니다. 이를 새 Entity나 Aggregate로 취급하지 않습니다.
 - **응답:** 호출자가 기존 오류 계약으로 충분히 복구할 수 있다면 별도 예외 계층과 세분화한 응답 상태를 만들지 않습니다.
 
-Fixing의 책임 위치와 사용자 제안은 [원인/클로저](location.md)의 `LOC-01`/`LOC-02`에 따릅니다.
+Fixing의 책임 위치와 사용자 제안은 [원인/클로저](/.agents/skills/minimalism/references/location.md)의 `LOC-01`/`LOC-02`에 따릅니다.
