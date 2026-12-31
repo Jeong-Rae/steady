@@ -10,7 +10,9 @@ import { flushSync } from 'react-dom'
 import { BottomSheet, useBottomSheetLayout } from '../BottomSheet'
 import { Button } from '../Button'
 import { portalContainer } from '../portalContainer'
-import { buildContext, useBooleanState } from 'react-simplikit'
+import { MonthNavigation, useMonthNavigation } from './monthNavigation'
+import { useBooleanState } from 'react-simplikit'
+import { CalendarDays } from './CalendarDays'
 import { DateWheel } from './DateWheel'
 import { dateAt, isCalendarDate } from './date'
 import styles from './DatePicker.module.css'
@@ -26,8 +28,6 @@ type DatePickerProps = {
 
 export function DatePicker(props: DatePickerProps) {
   const { id, value, label, onChange } = props
-  const overlayId = useId()
-  const expanded = !!useOverlayData()[overlayId]?.isOpen
   return (
     <Input
       id={id}
@@ -39,27 +39,31 @@ export function DatePicker(props: DatePickerProps) {
       required
       value={value}
       onChange={event => onChange(event.target.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'))}
-      right={
-        <IconButton
-          icon="calendar"
-          className={styles.trigger}
-          aria-label={label + ' 달력 열기'}
-          aria-haspopup="dialog"
-          aria-expanded={expanded}
-          onClick={({ currentTarget }) => {
-            if (expanded) return overlay.unmount(overlayId)
-            overlay.open(controller => (
-              <Calendar {...props} trigger={currentTarget} controller={controller} />
-            ), { overlayId })
-          }}
-        />
-      }
+      right={<OpenCalendarButton {...props} />}
     />
   )
 }
 
-const weekdays = '일월화수목금토'
-const arrows: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+function OpenCalendarButton(props: DatePickerProps) {
+  const overlayId = useId()
+  const expanded = !!useOverlayData()[overlayId]?.isOpen
+
+  return (
+    <IconButton
+      icon="calendar"
+      className={styles.trigger}
+      aria-label={props.label + ' 달력 열기'}
+      aria-haspopup="dialog"
+      aria-expanded={expanded}
+      onClick={({ currentTarget }) => {
+        if (expanded) return overlay.unmount(overlayId)
+        overlay.open(controller => (
+          <Calendar {...props} trigger={currentTarget} controller={controller} />
+        ), { overlayId })
+      }}
+    />
+  )
+}
 
 function daysInMonth(year: number, month: number) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate()
@@ -98,11 +102,6 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
   const [showWheels, { toggle, setFalse: hideWheels }] = useBooleanState()
   const active = useRef<HTMLButtonElement>(null)
   const [year, month, day] = cursor.split('-').map(Number)
-  const [firstYear, firstMonth] = min.split('-').map(Number)
-  const [lastYear, lastMonth] = max.split('-').map(Number)
-  const years = range(firstYear, lastYear + 1)
-  const months = range(year === firstYear ? firstMonth : 1, year === lastYear ? lastMonth + 1 : 13)
-  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay()
   const lastDay = daysInMonth(year, month)
 
   function returnToDays() {
@@ -121,67 +120,42 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
     active.current?.focus()
   }
 
+  function selectDate(date: string) {
+    setCursor(date)
+    setSelected(date)
+  }
+
+  function moveFocus(date: string) {
+    flushSync(() => setCursor(withinBounds(date)))
+    active.current?.focus()
+  }
+
   const calendar = (
     <div className={styles.calendar}>
       <MonthNavigation {...{ year, month, lastDay, min, max, showMonth }}>
         <div className={styles.navigation}>
-          <button className={styles.month} type="button" aria-expanded={showWheels} onClick={toggle}>
-            {year}년 {month}월
-          </button>
+          <ToggleMonthPickerButton expanded={showWheels} onToggle={toggle} />
           <LastMonthButton />
           <NextMonthButton />
         </div>
+        {showWheels ? (
+          <YearMonthWheels onConfirm={returnToDays} />
+        ) : (
+          <CalendarDays
+            cursor={cursor}
+            selected={selected}
+            active={active}
+            onSelect={selectDate}
+            onMove={moveFocus}
+          />
+        )}
       </MonthNavigation>
-      {showWheels ? (
-        <div className={styles.wheels}>
-          <DateWheel label="연도" value={year} values={years} onChange={y => showMonth(y, month)} onConfirm={returnToDays} />
-          <DateWheel label="월" value={month} values={months} onChange={m => showMonth(year, m)} onConfirm={returnToDays} />
-        </div>
-      ) : (
-        <div className={styles.days}>
-          {Array.from(weekdays, name => <span key={name} aria-hidden="true">{name}</span>)}
-          {range(1, lastDay + 1).map(d => {
-            const date = dateAt(year, month, d)
-            const weekday = (firstWeekday + d - 1) % 7
-            return (
-              <button
-                type="button"
-                key={date}
-                data-weekday={weekday}
-                ref={cursor === date ? active : undefined}
-                tabIndex={cursor === date ? 0 : -1}
-                style={d === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined}
-                disabled={date < min || date > max}
-                aria-label={`${year}년 ${month}월 ${d}일 ${weekdays[weekday]}요일`}
-                aria-pressed={date === selected}
-                onClick={() => {
-                  setCursor(date)
-                  setSelected(date)
-                }}
-                onKeyDown={event => {
-                  const offset = arrows[event.key]
-                  if (!offset) return
-                  event.preventDefault()
-                  flushSync(() => setCursor(withinBounds(dateAt(year, month, d + offset))))
-                  active.current?.focus()
-                }}
-              >
-                <span>{d}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
     </div>
   )
   const size = mobile ? 'xlarge' : 'medium'
-  const action = showWheels ? (
-    <Button variant="fill" size={size} onClick={returnToDays}>선택</Button>
-  ) : (
-    <Dialog.Close asChild>
-      <Button variant="fill" size={size} disabled={!selected} onClick={() => onChange(selected)}>확인</Button>
-    </Dialog.Close>
-  )
+  const action = showWheels
+    ? <ConfirmMonthButton size={size} onConfirm={returnToDays} />
+    : <ConfirmDateButton size={size} selected={selected} onConfirm={onChange} />
 
   if (mobile) {
     return (
@@ -221,7 +195,7 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
           {calendar}
           <div className={styles.actions}>
             <BottomActions.Double
-              leftButton={<Dialog.Close asChild><Button variant="weak" size="medium">닫기</Button></Dialog.Close>}
+              leftButton={<CloseCalendarButton />}
               rightButton={action}
             />
           </div>
@@ -230,15 +204,6 @@ function Calendar({ value, min, max, label, onChange, trigger, controller }: Cal
     </Dialog.Root>
   )
 }
-
-const [MonthNavigation, useMonthNavigation] = buildContext<{
-  year: number
-  month: number
-  lastDay: number
-  min: string
-  max: string
-  showMonth: (year: number, month: number) => void
-}>('MonthNavigation')
 
 function LastMonthButton() {
   const { year, month, min, showMonth } = useMonthNavigation()
@@ -263,5 +228,54 @@ function NextMonthButton() {
       disabled={dateAt(year, month, lastDay) >= max}
       onClick={() => showMonth(year, month + 1)}
     />
+  )
+}
+
+function ToggleMonthPickerButton({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
+  const { year, month } = useMonthNavigation()
+
+  return (
+    <button className={styles.month} type="button" aria-expanded={expanded} onClick={onToggle}>
+      {year}년 {month}월
+    </button>
+  )
+}
+
+function YearMonthWheels({ onConfirm }: { onConfirm: () => void }) {
+  const { year, month, min, max, showMonth } = useMonthNavigation()
+  const [firstYear, firstMonth] = min.split('-').map(Number)
+  const [lastYear, lastMonth] = max.split('-').map(Number)
+  const years = range(firstYear, lastYear + 1)
+  const months = range(year === firstYear ? firstMonth : 1, year === lastYear ? lastMonth + 1 : 13)
+
+  return (
+    <div className={styles.wheels}>
+      <DateWheel label="연도" value={year} values={years} onChange={y => showMonth(y, month)} onConfirm={onConfirm} />
+      <DateWheel label="월" value={month} values={months} onChange={m => showMonth(year, m)} onConfirm={onConfirm} />
+    </div>
+  )
+}
+
+type ActionSize = 'xlarge' | 'medium'
+
+function ConfirmMonthButton({ size, onConfirm }: { size: ActionSize; onConfirm: () => void }) {
+  return <Button variant="fill" size={size} onClick={onConfirm}>선택</Button>
+}
+
+type ConfirmDateButtonProps = { size: ActionSize; selected: string; onConfirm: (date: string) => void }
+
+function ConfirmDateButton({ size, selected, onConfirm }: ConfirmDateButtonProps) {
+  return (
+    <Dialog.Close asChild>
+      <Button variant="fill" size={size} disabled={!selected} onClick={() => onConfirm(selected)}>확인</Button>
+    </Dialog.Close>
+  )
+}
+
+function CloseCalendarButton() {
+  return (
+    <Dialog.Close asChild>
+      <Button variant="weak" size="medium">닫기</Button>
+    </Dialog.Close>
   )
 }

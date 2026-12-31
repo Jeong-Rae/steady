@@ -13,14 +13,21 @@ export function ValueRange({ label, range, formatValue }: {
       {range && range.min !== range.max ? (
         <>
           <span>{formatValue(range.min).text}</span>
-          <span className={styles['range-track']} title={value}>
-            <meter aria-label={label} min={range.min} max={range.max} value={range.value}
-              aria-valuetext={value} />
-            <i style={{ left: (range.value - range.min) / (range.max - range.min) * 100 + '%' }} />
-          </span>
+          <RangeMeter label={label} range={range} valueText={value} />
           <span>{formatValue(range.max).text}</span>
         </>
       ) : <span className={styles['single-value']}>{value}</span>}
     </div>
+  )
+}
+
+function RangeMeter({ label, range, valueText }: { label: string; range: Range; valueText: string }) {
+  const position = (range.value - range.min) / (range.max - range.min) * 100
+
+  return (
+    <span className={styles['range-track']} title={valueText}>
+      <meter aria-label={label} min={range.min} max={range.max} value={range.value} aria-valuetext={valueText} />
+      <i style={{ left: position + '%' }} />
+    </span>
   )
 }

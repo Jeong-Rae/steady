@@ -49,10 +49,14 @@ function InstrumentNotice({ title, onRetry }: { title: string; onRetry: () => vo
     <main aria-label="백테스트" className={`wrap ${styles.instruments}`}>
       <FailureNotice
         title={title}
-        action={<Button onClick={() => onRetry()}>종목 다시 불러오기</Button>}
+        action={<ReloadInstrumentsButton onRetry={onRetry} />}
       />
     </main>
   )
+}
+
+function ReloadInstrumentsButton({ onRetry }: { onRetry: () => void }) {
+  return <Button onClick={() => onRetry()}>종목 다시 불러오기</Button>
 }
 
 function Backtest({ instruments, initial }: { instruments: Instrument[]; initial: Conditions }) {

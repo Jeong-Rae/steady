@@ -23,7 +23,6 @@ type BottomSheetProps = {
 export function BottomSheet({ controller, trigger, title, children, footer, initialFocus }: BottomSheetProps) {
   const { isOpen, close, unmount } = controller
   const sheet = useRef<HTMLDivElement>(null)
-  const startY = useRef(0)
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={close}>
@@ -46,35 +45,49 @@ export function BottomSheet({ controller, trigger, title, children, footer, init
           }}
         >
           <div className={styles.header}>
-            <div
-              className={styles.handle}
-              aria-hidden="true"
-              onPointerDown={event => {
-                if (!event.isPrimary || event.button !== 0) return
-                startY.current = event.clientY
-                event.currentTarget.setPointerCapture(event.pointerId)
-              }}
-              onPointerMove={event => {
-                if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId)) return
-                sheet.current!.style.transform = 'translateY(' + Math.max(0, event.clientY - startY.current) + 'px)'
-              }}
-              onPointerUp={event => {
-                if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId)) return
-                const panel = sheet.current!
-                if (event.clientY - startY.current >= panel.offsetHeight / 4) close()
-                else panel.style.removeProperty('transform')
-              }}
-              onPointerCancel={() => sheet.current?.style.removeProperty('transform')}
-            />
+            <SheetHandle sheet={sheet} close={close} />
             <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-            <Dialog.Close asChild>
-              <IconButton icon="close" iconSize={22} aria-label="닫기" className={styles.close} />
-            </Dialog.Close>
+            <CloseSheetButton />
           </div>
           <div className={styles.body}>{children}</div>
           {footer && <div className={styles.footer}>{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+function SheetHandle({ sheet, close }: { sheet: RefObject<HTMLDivElement | null>; close: () => void }) {
+  const startY = useRef(0)
+
+  return (
+    <div
+      className={styles.handle}
+      aria-hidden="true"
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return
+        startY.current = event.clientY
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={event => {
+        if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+        sheet.current!.style.setProperty('transform', 'translateY(' + Math.max(0, event.clientY - startY.current) + 'px)')
+      }}
+      onPointerUp={event => {
+        if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+        const panel = sheet.current!
+        if (event.clientY - startY.current >= panel.offsetHeight / 4) close()
+        else panel.style.removeProperty('transform')
+      }}
+      onPointerCancel={() => sheet.current?.style.removeProperty('transform')}
+    />
+  )
+}
+
+function CloseSheetButton() {
+  return (
+    <Dialog.Close asChild>
+      <IconButton icon="close" iconSize={22} aria-label="닫기" className={styles.close} />
+    </Dialog.Close>
   )
 }

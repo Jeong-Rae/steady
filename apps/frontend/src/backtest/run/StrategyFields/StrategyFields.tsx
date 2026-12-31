@@ -1,10 +1,8 @@
-import { Field } from '~/Field'
+import { StrategySelect } from './StrategySelect'
 import { MovingAverageField } from './MovingAverageField'
-import { Select } from '~/Select'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { pick } from 'es-toolkit'
-import { strategies } from '../../conditions'
 import { movingAveragePeriodError, useDraftStore } from '../draft'
 
 const periods = [
@@ -18,19 +16,10 @@ export function StrategyFields() {
     store,
     useShallow(state => pick(state, ['strategy', 'shortPeriod', 'longPeriod'])),
   )
-  const update = store.setState
   const error = movingAveragePeriodError(draft)
   return (
     <>
-      <Field label="투자 전략" htmlFor="strategy">
-        <Select
-          id="strategy"
-          label="투자 전략"
-          options={strategies}
-          value={draft.strategy}
-          onChange={(strategy) => update({ strategy })}
-        />
-      </Field>
+      <StrategySelect />
       {draft.strategy === 'SMA_CROSSOVER' ? (
         <>
           {periods.map(([key, label]) => (

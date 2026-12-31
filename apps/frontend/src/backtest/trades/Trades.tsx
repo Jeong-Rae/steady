@@ -5,7 +5,7 @@ import type { Conditions } from '../conditions'
 import { BacktestResult } from '../run'
 import { ResultSection } from '~/ResultSection'
 import { Panel } from '../Panel'
-import { SegmentedControl } from '~/SegmentedControl'
+import { TradeFilterControl } from './TradeFilterControl'
 import type { Result } from '../result'
 import { filters, type TradeFilter } from './filters'
 import { TradeList } from './TradeList'
@@ -19,11 +19,7 @@ export function Trades({ request, pending }: TradesProps) {
 
   return (
     <Panel className={styles.trades} title="거래 내역">
-      <SegmentedControl size="large" aria-label="거래 구분" value={side} onChange={setSide}>
-        {filters.map(({ value, label }) => (
-          <SegmentedControl.Item key={value} value={value}>{label}</SegmentedControl.Item>
-        ))}
-      </SegmentedControl>
+      <TradeFilterControl value={side} onChange={setSide} />
       <div className={styles.results}>
         <BacktestResult
           request={request}

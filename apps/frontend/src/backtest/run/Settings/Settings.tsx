@@ -65,14 +65,7 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
       as="aside"
       className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
       title="백테스트 설정"
-      actions={
-        <SettingsActions
-          formId={formId}
-          onReset={() => store.setState(store.getInitialState(), true)}
-          expanded={expanded}
-          onToggle={toggle}
-        />
-      }
+      actions={<SettingsActions formId={formId} expanded={expanded} onToggle={toggle} />}
     >
       <form ref={form} id={formId} onSubmit={submit}>
         <div className={styles.fields}>
