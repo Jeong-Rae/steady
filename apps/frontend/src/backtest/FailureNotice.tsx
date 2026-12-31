@@ -13,7 +13,7 @@ export function FailureNotice({ title, description, action }: FailureNoticeProps
   return (
     <div role="alert">
       <ResultSection
-        figure={<Asset src={errorAsset} size={36} />}
+        figure={<Asset src={errorAsset} size={36} color="original" />}
         title={title}
         description={description}
         action={action}

@@ -6,5 +6,5 @@ import meta from './Asset.meta'
 
 export default { component: Asset, ...documentation(meta) }
 
-export const Error = { args: { src: errorAsset, size: 36 } }
+export const Error = { args: { src: errorAsset, size: 36, color: 'original' } }
 export const Documents = { args: { src: emptyDocuments, size: 48 } }

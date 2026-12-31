@@ -9,11 +9,11 @@ import icon from '../../src/s3d/Icon/Icon.meta'
 import { testTransitions } from './transitions'
 
 describe.each([
-  [asset, () => <Asset src={errorAsset} size={36} />, 36],
-  [asset, () => <Asset src={emptyDocuments} size={48} />, 48],
-  [icon, () => <Icon name="calendar" />, 18],
-  [icon, () => <Icon name="help" size={16} />, 16],
-] as const)('그림 %#', (meta, artwork, size) => {
+  [asset, () => <Asset src={errorAsset} size={36} color="original" />, 36, 'original'],
+  [asset, () => <Asset src={emptyDocuments} size={48} />, 48, 'currentColor'],
+  [icon, () => <Icon name="calendar" />, 18, 'icon'],
+  [icon, () => <Icon name="help" size={16} />, 16, 'icon'],
+] as const)('그림 %#', (meta, artwork, size, rendering) => {
   testTransitions(meta, () => {
     let view: Awaited<ReturnType<typeof render>>
 
@@ -31,7 +31,13 @@ describe.each([
           expect(graphic).toHaveAttribute('aria-hidden', 'true')
           expect(graphic.getBoundingClientRect()).toMatchObject({ width: size, height: size })
 
-          if (meta === asset) {
+          if (rendering === 'icon') return
+          if (rendering === 'original') {
+            assert.instanceOf(graphic, HTMLImageElement)
+            await graphic.decode()
+            expect(graphic.src).toBe(new URL(errorAsset, document.baseURI).href)
+            expect(graphic.alt).toBe('')
+          } else {
             const mask = getComputedStyle(graphic).maskImage
             expect(mask).toMatch(/^url\("/)
             const image = new Image()

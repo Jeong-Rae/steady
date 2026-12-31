@@ -3,9 +3,14 @@ import styles from './Asset.module.css'
 type AssetProps = {
   src: string
   size: number
+  color?: 'currentColor' | 'original'
 }
 
-export function Asset({ src, size }: AssetProps) {
+export function Asset({ src, size, color = 'currentColor' }: AssetProps) {
+  if (color === 'original') {
+    return <img src={src} width={size} height={size} alt="" aria-hidden="true" />
+  }
+
   return (
     <span
       aria-hidden="true"
