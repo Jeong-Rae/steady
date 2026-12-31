@@ -73,6 +73,8 @@ src/
 
 ## 3. 의존 방향과 공개 범위
 
+프런트엔드 import는 `@/`로 `apps/frontend/src/`를, `@tests/`로 `apps/frontend/tests/`를 참조합니다. 별칭은 `apps/frontend/tsconfig.json`에서 관리합니다.
+
 [Bulletproof React의 단방향 의존 규칙](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md)을 적용합니다. 서로 다른 기능을 연결하는 코드는 두 기능을 사용하는 상위 컴포넌트에 둡니다.
 
 | 가져오는 곳 | 가져올 수 있는 코드 | 피할 의존 |

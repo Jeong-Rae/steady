@@ -2,7 +2,7 @@
 
 Before modifying files, the worker asks the orchestrator about anything it cannot confidently determine.
 
-Read [Worker Question Schema](/.agents/skills/orbis/en/references/worker-question.schema.md) for the exact response shape.
+Read [Worker Question Schema](worker-question.schema.md) for the exact response shape.
 
 ## Preparation
 

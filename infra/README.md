@@ -16,14 +16,14 @@ gcloud auth login --no-launch-browser
 
 ## 수집과 게시
 
-게시 담당자는 [KIS 인증 정보](/docs/server.md#데이터-갱신과-검증)를 설정하고 Java 25와 Gradle 9로 수집기를 실행합니다. 공급처에서 공유를 허용한 범위에서만 게시하세요.
+게시 담당자는 [KIS 인증 정보](../docs/server.md#데이터-갱신과-검증)를 설정하고 Java 25와 Gradle 9로 수집기를 실행합니다. 공급처에서 공유를 허용한 범위에서만 게시하세요.
 
 ```sh
 ./infra/scripts/prices.ts collect
 ./infra/scripts/prices.ts publish
 ```
 
-`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](/infra/splits.json)을 자동으로 적용한 뒤 `prices/<거래소>/<종목>/` 아래에 원주가를 연도별 `raw/YYYY.csv`로, 전체 기간의 환산본을 `adjusted.csv`로 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
+`collect`는 최근 10년 원주가를 `.prices/candidates/`에 저장합니다. `publish`는 [분할 이력](splits.json)을 자동으로 적용한 뒤 `prices/<거래소>/<종목>/` 아래에 원주가를 연도별 `raw/YYYY.csv`로, 전체 기간의 환산본을 `adjusted.csv`로 게시합니다. 파일별로 교체하므로 게시가 끝난 뒤 내려받으세요.
 
 | 종목 | 버킷 내 경로 |
 | --- | --- |
@@ -40,7 +40,7 @@ gcloud auth login --no-launch-browser
 
 ## 분할 이력 갱신
 
-발행사 공시를 확인해 [분할 이력](/infra/splits.json)에 새 단위로 거래를 시작한 날(`firstTradingDay`), 기존 1주당 새 주식 수(`sharesPerOldShare`), 공시 링크(`source`)를 추가합니다. 거래정지가 있으면 시작일(`suspendedFrom`)도 기록합니다. 가격 급락만으로 분할을 등록하지 않습니다. [환산 기준](/docs/stock-splits.md)에 따라 정수 배율의 분할만 지원합니다.
+발행사 공시를 확인해 [분할 이력](splits.json)에 새 단위로 거래를 시작한 날(`firstTradingDay`), 기존 1주당 새 주식 수(`sharesPerOldShare`), 공시 링크(`source`)를 추가합니다. 거래정지가 있으면 시작일(`suspendedFrom`)도 기록합니다. 가격 급락만으로 분할을 등록하지 않습니다. [환산 기준](../docs/stock-splits.md)에 따라 정수 배율의 분할만 지원합니다.
 
 게시 전에 다음 명령으로 로컬에서 검증할 수 있습니다. `adjust`는 원주가에서 다시 계산해 `.prices/candidates/adjusted/`에 저장합니다. 같은 이력을 반복 적용해도 배율이 누적되지 않습니다.
 

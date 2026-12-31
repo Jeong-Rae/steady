@@ -2,7 +2,7 @@
 
 Worker는 파일을 수정하기 전에 이해하거나 스스로 확정하기 어려운 사항을 오케스트레이터에게 질문합니다.
 
-정확한 응답 형식은 [Worker 질의 스키마](/.agents/skills/orbis/references/worker-question.schema.md)를 따릅니다.
+정확한 응답 형식은 [Worker 질의 스키마](worker-question.schema.md)를 따릅니다.
 
 ## 준비
 

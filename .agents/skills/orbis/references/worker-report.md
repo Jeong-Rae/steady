@@ -2,7 +2,7 @@
 
 Worker는 맡은 책임을 종료 보고 한 건으로 마칩니다.
 
-정확한 응답 형식은 [Worker 보고 스키마](/.agents/skills/orbis/references/worker-report.schema.md)를 따릅니다.
+정확한 응답 형식은 [Worker 보고 스키마](worker-report.schema.md)를 따릅니다.
 
 `WORKER_FINAL_REPORT`는 종료 보고임을 나타낼 뿐 성공을 뜻하지 않습니다.
 

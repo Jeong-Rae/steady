@@ -5,7 +5,7 @@
 테스트 본문은 기본적으로 준비(Given), 행위(When), 검증(Then) 순서로 작성합니다.
 Given에서 사전 조건과 입력을 준비하고, When에서 핵심 행위를 실행합니다. Then에서 공개 결과를 확인합니다.
 Given과 When 사이, When과 Then 사이에는 코드가 없는 빈 줄을 각각 2개 둡니다.
-Actor의 Behavior가 행위와 검증을 묶으면 Given과 When/Then 구간 사이에 빈 줄 2개를 둡니다. [Actor와 Fixture](/.agents/skills/test-for-be/references/actor-fixture.md)
+Actor의 Behavior가 행위와 검증을 묶으면 Given과 When/Then 구간 사이에 빈 줄 2개를 둡니다. [Actor와 Fixture](actor-fixture.md)
 
 ```java
 @Test

@@ -18,7 +18,7 @@ then add only the context needed to understand or act on it.
 
 Before writing, editing, or reviewing text-based content or responding in
 conversation, read
-[references/document-style.md](/.agents/skills/writing-guide/references/document-style.md). Apply the rules
+[references/document-style.md](references/document-style.md). Apply the rules
 that match the language and format of the finished text.
 
 ## Shared Principles

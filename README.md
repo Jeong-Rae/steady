@@ -2,7 +2,7 @@
 
 ## 실행 환경
 
-[초기 인프라 계획](/docs/infrastructure.md)에서 개발 환경 간 시세 데이터 공유 절차와 전환 기준을 확인합니다.
+[초기 인프라 계획](docs/infrastructure.md)에서 개발 환경 간 시세 데이터 공유 절차와 전환 기준을 확인합니다.
 
 | 프로파일 | 의미 | 상태 |
 | --- | --- | --- |
@@ -10,11 +10,11 @@
 | develop | 운영과 동일한 실행 구조를 사용하는 격리된 공유 개발 인프라 | 미구현 |
 | production | 실제 사용자에게 제공하는 운영 인프라 | 미구현 |
 
-프로파일을 생략하면 `local`을 사용합니다. `./mise run start`와 `./mise -E local run dev`는 같은 개발 서버를 실행합니다. 공통 설정과 프로파일별 명령은 [.config/mise](/.config/mise)에서 관리합니다.
+프로파일을 생략하면 `local`을 사용합니다. `./mise run start`와 `./mise -E local run dev`는 같은 개발 서버를 실행합니다. 공통 설정과 프로파일별 명령은 [.config/mise](.config/mise/)에서 관리합니다.
 
 Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 내려받고 SHA-256을 확인한 뒤 `.mise-wrapper/`에 보관합니다. Wrapper로 실행하면 프로젝트에 지정된 Gradle과 다른 개발 도구를 사용합니다. Linux와 macOS에서는 `curl`과 SHA-256 도구가 필요합니다. Windows PowerShell에서는 `./mise` 대신 `.\mise.cmd`를 사용합니다.
 
-엔진을 처음 실행하거나 공유 일봉을 갱신할 때는 [개발용 일봉 공유](/infra/README.md)에 따라 Google Cloud CLI에 로그인합니다. 내려받은 뒤에는 오프라인에서도 실행할 수 있습니다.
+엔진을 처음 실행하거나 공유 일봉을 갱신할 때는 [개발용 일봉 공유](infra/README.md)에 따라 Google Cloud CLI에 로그인합니다. 내려받은 뒤에는 오프라인에서도 실행할 수 있습니다.
 
 ```sh
 ./mise trust
@@ -56,4 +56,4 @@ Mise Wrapper는 첫 실행 때 `tools/mise/version`에 고정된 공식 mise를 
 
 ## 디자인
 
-[Steady 디자인 기준](/docs/design/Design.md)에서 백테스트 화면과 디자인 시스템의 사양을 확인할 수 있습니다.
+[Steady 디자인 기준](docs/design/Design.md)에서 백테스트 화면과 디자인 시스템의 사양을 확인할 수 있습니다.
