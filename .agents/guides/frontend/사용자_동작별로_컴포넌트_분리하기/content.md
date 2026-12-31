@@ -11,6 +11,10 @@
 - 여러 곳에서 반복되거나 독립적인 도메인·서비스 규칙을 맡으면 [해당 기능 폴더에 별도 파일을 만듭니다](../기능과_컴포넌트별로_파일_묶기/content.md). 한 곳에서만 쓰더라도 거래일 탐색처럼 자체 규칙이 있으면 이 기준을 적용합니다.
 - 여러 동작이 공유하는 상태는 기존 소유자에게 둡니다. 필요한 값과 동작은 props로 전달하거나 해당 기능의 Context에서 읽습니다.
 
+## 한 번 더 분리할지 판단하기
+
+분리 전후에 호출자가 결정하는 조건과 잘못 조합할 수 있는 속성을 비교합니다. 이름만 바뀌고 같은 속성과 분기를 그대로 전달한다면 거기서 멈춥니다. 역할마다 다른 제약을 맡기거나 잘못된 조합을 없앨 수 있다면 한 번 더 분리합니다. 공통인 저장과 오류 연결은 한곳에 둡니다.
+
 ## 같은 파일에서 달력의 월 이동 버튼 분리하기
 
 ### Do Not 예시
@@ -49,38 +53,53 @@ function LastMonthButton() {
 }
 ```
 
-## 반복되는 날짜 입력을 별도 파일로 분리하기
+## 시작일과 종료일의 선택 범위 분리하기
 
 ### Do Not 예시
 
 ```tsx
-// 날짜 입력을 분리해도 부모가 입력마다 라벨, 선택 범위와 저장 방식을 조합해야 함
-<PeriodDateField
-  label="시작일"
-  max={inDateRange(dates.end, range) ? dates.end : range.lastDate}
-  value={dates.start}
-  onChange={start => store.setState({ start })}
-/>
+// 입력 이름과 오류를 따로 지정해 시작일에 종료일 오류를 연결해도 타입 검사를 통과
+<PeriodDateField name="start" dates={dates} range={range} invalid={error?.end ?? false} />
+
+// 한 입력의 선택 범위를 바꿀 때 다른 입력의 조건까지 확인해야 함
+function PeriodDateField({ name, dates, range, invalid }) {
+  const min = name === 'end' && inDateRange(dates.start, range) ? dates.start : range.firstDate
+  const max = name === 'start' && inDateRange(dates.end, range) ? dates.end : range.lastDate
+  return <DatePicker min={min} max={max} aria-invalid={invalid} />
+}
 ```
 
 ### Do 예시
 
 ```tsx
-// PeriodField.tsx — 부모는 두 입력에 공통인 기간과 각 입력의 검증 결과만 전달
-<PeriodDateField name="start" dates={dates} range={range} invalid={error?.start ?? false} />
-<PeriodDateField name="end" dates={dates} range={range} invalid={error?.end ?? false} />
+// PeriodField.tsx — 부모가 입력마다 오류를 골라 전달할 필요가 없음
+const period = { dates, range, error }
+return (
+  <>
+    <StartPeriodDateField {...period} />
+    <EndPeriodDateField {...period} />
+  </>
+)
 
-// PeriodDateField.tsx — 입력별 선택 범위와 저장 규칙을 함께 수정할 수 있음
-function PeriodDateField({ name, dates, range, invalid }: PeriodDateFieldProps) {
+// PeriodDateField.tsx — 시작일의 상한과 종료일의 하한을 각각 독립적으로 결정
+function StartPeriodDateField({ dates, range, error }) {
+  const max = inDateRange(dates.end, range) ? dates.end : range.lastDate
+  return <PeriodDateField name="start" min={range.firstDate} max={max} dates={dates} error={error} />
+}
+
+function EndPeriodDateField({ dates, range, error }) {
+  const min = inDateRange(dates.start, range) ? dates.start : range.firstDate
+  return <PeriodDateField name="end" min={min} max={range.lastDate} dates={dates} error={error} />
+}
+
+// 같은 키로 값, 저장 대상과 오류를 연결해 입력 간 혼동 방지
+function PeriodDateField({ name, min, max, dates, error }) {
   const store = useDraftStore()
-  const label = name === 'start' ? '시작일' : '종료일'
-  const min = name === 'end' && inDateRange(dates.start, range) ? dates.start : range.firstDate
-  const max = name === 'start' && inDateRange(dates.end, range) ? dates.end : range.lastDate
-
+  const invalid = error?.[name] ?? false
   return (
     <DatePicker
       id={name}
-      label={label}
+      label={name === 'start' ? '시작일' : '종료일'}
       min={min}
       max={max}
       value={dates[name]}

@@ -6,5 +6,5 @@ when: [file_changed]
 match:
   any:
     - regex:
-        pattern: '<[\w$]|[\w$:-]+\s*=\s*[{"'']'
+        pattern: '\b(?:on[A-Z]\w*|aria-[\w-]+|role|disabled|action)\s*='
 content: content.md
