@@ -1,7 +1,7 @@
 package dev.steady.app.backtest.application;
 
-import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
-import dev.steady.app.backtest.domain.backtest.Backtest;
+import dev.steady.app.backtest.application.port.in.CalculateInvestmentResultUsecase;
+import dev.steady.app.backtest.domain.backtest.InvestmentConditions;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException.Reason;
 import dev.steady.app.backtest.domain.strategy.Strategy;
 import dev.steady.app.backtest.domain.strategy.StrategySelection;
@@ -19,7 +19,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 @SpringJUnitConfig
-@DisplayName("투자자의 백테스트 실행")
+@DisplayName("투자자의 투자 결과 계산")
 class BacktestAcceptanceTest {
     @Configuration(proxyBeanMethods = false)
     @ComponentScan({"dev.steady.app.backtest.application", "dev.steady.app.backtest.adapter.out",
@@ -40,13 +40,13 @@ class BacktestAcceptanceTest {
     }
 
     @Autowired
-    private RunBacktestUsecase backtests;
+    private CalculateInvestmentResultUsecase calculations;
 
     @ParameterizedTest
     @ValueSource(strings = {"005930", "VTI"})
     void 엔진이_지원하는_종목의_체결과_종가_평가액을_확인한다(String symbol) {
-        var investor = new Investor(backtests);
-        var request = new Backtest(symbol, DAY, DAY, 100,
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions(symbol, DAY, DAY, 100,
                 new StrategySelection(Strategy.BUY_AND_HOLD, null, null));
 
 
@@ -55,21 +55,21 @@ class BacktestAcceptanceTest {
 
     @Test
     void 엔진에_등록되지_않은_종목은_지원하지_않는다고_안내한다() {
-        var investor = new Investor(backtests);
-        var request = new Backtest("UNKNOWN", DAY, DAY, 100,
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions("UNKNOWN", DAY, DAY, 100,
                 new StrategySelection(Strategy.BUY_AND_HOLD, null, null));
 
 
-        investor.cannotRunUnsupportedSymbol(request);
+        investor.cannotCalculateForUnsupportedSymbol(request);
     }
 
     @Test
     void 이동평균_계산에_필요한_이력이_부족하면_투자자에게_거부_사유를_전달한다() {
-        var investor = new Investor(backtests);
-        var request = new Backtest("005930", DAY, DAY, 100,
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions("005930", DAY, DAY, 100,
                 new StrategySelection(Strategy.SMA_CROSSOVER, 5, 20));
 
 
-        investor.cannotRunBacktest(request, Reason.INSUFFICIENT_WARMUP);
+        investor.cannotCalculateInvestmentResult(request, Reason.INSUFFICIENT_WARMUP);
     }
 }

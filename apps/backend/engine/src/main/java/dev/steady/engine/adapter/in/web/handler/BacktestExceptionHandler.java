@@ -2,7 +2,7 @@ package dev.steady.engine.adapter.in.web.handler;
 
 import dev.steady.engine.adapter.in.web.controller.BacktestController;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
-import dev.steady.engine.domain.shared.InvalidBacktestException;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -19,11 +19,11 @@ public class BacktestExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleMalformedRequest() {
-        return problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "백테스트 요청 형식을 읽을 수 없습니다.");
+        return problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "투자 조건을 읽지 못했어요.");
     }
 
-    @ExceptionHandler(InvalidBacktestException.class)
-    public ProblemDetail handleInvalidRequest(InvalidBacktestException error) {
+    @ExceptionHandler(InvalidInvestmentConditionsException.class)
+    public ProblemDetail handleInvalidRequest(InvalidInvestmentConditionsException error) {
         return problem(HttpStatus.BAD_REQUEST, error.reason().name(), error.getMessage());
     }
 
@@ -39,8 +39,8 @@ public class BacktestExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public ProblemDetail handleSimulationFailure(RuntimeException error, HttpServletRequest request) {
         var requestId = requestId(request);
-        log.error("POST /simulations 백테스트 실행 실패 requestId={}", requestId, error);
-        var problem = problem(HttpStatus.INTERNAL_SERVER_ERROR, "SIMULATION_FAILED", "백테스트를 완료할 수 없습니다.");
+        log.error("POST /simulations 투자 결과 계산 실패 requestId={}", requestId, error);
+        var problem = problem(HttpStatus.INTERNAL_SERVER_ERROR, "SIMULATION_FAILED", "투자 결과를 계산하지 못했어요.");
         problem.setProperty("requestId", requestId);
         return problem;
     }

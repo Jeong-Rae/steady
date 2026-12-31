@@ -22,7 +22,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.steady.app.backtest.adapter.in.web.dto.BacktestRequest;
 import dev.steady.app.backtest.adapter.in.web.handler.BacktestExceptionHandler;
 import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
-import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
+import dev.steady.app.backtest.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
@@ -46,7 +46,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ExtendWith(RestDocumentationExtension.class)
 @DisplayName("/api/backtests 요청과 응답")
 class BacktestControllerTest {
-    private final RunBacktestUsecase backtests = mock(RunBacktestUsecase.class);
+    private final CalculateInvestmentResultUsecase calculations = mock(CalculateInvestmentResultUsecase.class);
     private final JsonMapper json = JsonMapper.builder()
             .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
             .enable(SerializationFeature.INDENT_OUTPUT)
@@ -55,7 +55,7 @@ class BacktestControllerTest {
 
     @BeforeEach
     void setUp(RestDocumentationContextProvider documentation) {
-        mvc = MockMvcBuilders.standaloneSetup(new BacktestController(backtests, new NdjsonStream(json)))
+        mvc = MockMvcBuilders.standaloneSetup(new BacktestController(calculations, new NdjsonStream(json)))
                 .setControllerAdvice(new BacktestExceptionHandler())
                 .apply(documentationConfiguration(documentation))
                 .build();
@@ -63,7 +63,7 @@ class BacktestControllerTest {
 
     @Test
     void 선택할_수_있는_종목의_이름과_통화_일봉_범위를_반환한다() throws Exception {
-        when(backtests.instruments()).thenReturn(List.of(
+        when(calculations.instruments()).thenReturn(List.of(
                 new AvailableInstrument("VTI", "Vanguard Total Stock Market ETF", "USD",
                         LocalDate.parse("2017-01-03"), LocalDate.parse("2026-12-28"))));
 
@@ -81,7 +81,7 @@ class BacktestControllerTest {
 
     @Test
     void 초기_투자금_상한인_1억_원을_입력_포트에_전달한다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100_000_000,
                 null, null);
@@ -91,12 +91,12 @@ class BacktestControllerTest {
                 .andExpect(status().isOk());
 
 
-        verify(backtests).run(argThat(input -> input.initialCash() == 100_000_000));
+        verify(calculations).calculate(argThat(input -> input.initialCash() == 100_000_000));
     }
 
     @Test
     void 매수_후_보유_요청에_일별_평가와_체결을_반환한다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100,
                 null, null);
@@ -147,7 +147,7 @@ class BacktestControllerTest {
 
     @Test
     void 거래일별로_새로운_평가액과_체결을_보내고_마지막에_완료를_알린다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100,
                 null, null);
@@ -184,7 +184,7 @@ class BacktestControllerTest {
 
     @Test
     void 선행_일봉이_부족하면_스트림_시작_전에_시작일_변경을_제안한다() throws Exception {
-        when(backtests.run(any())).thenThrow(new UnavailableTradingPeriodException(
+        when(calculations.calculate(any())).thenThrow(new UnavailableTradingPeriodException(
                 UnavailableTradingPeriodException.Reason.INSUFFICIENT_WARMUP));
         var request = new BacktestRequest("005930", Strategy.SMA_CROSSOVER,
                 LocalDate.of(2021, 12, 20), LocalDate.of(2022, 1, 10), 100_000,
@@ -203,7 +203,7 @@ class BacktestControllerTest {
     @Test
     void 엔진_장애에는_추적_ID와_재시도_안내를_반환한다() throws Exception {
         var requestId = UUID.fromString("d530225c-7ce3-453b-b114-f76a59566ad7");
-        when(backtests.run(any())).thenThrow(new BacktestEngineUnavailableException(requestId,
+        when(calculations.calculate(any())).thenThrow(new BacktestEngineUnavailableException(requestId,
                 new IllegalStateException("엔진 연결 실패")));
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100,

@@ -1,7 +1,7 @@
 package dev.steady.engine.application.simulation;
 
-import dev.steady.engine.application.port.in.RunSimulationUsecase;
-import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
+import dev.steady.engine.domain.backtest.InvestmentConditions;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.shared.money.Won;
@@ -20,12 +20,12 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@DisplayName("일봉으로 백테스트 실행")
+@DisplayName("일봉으로 투자 결과 계산")
 class SimulationAcceptanceTest {
     private static final LocalDate FIRST_TRADING_DAY = LocalDate.of(2024, 4, 25);
 
     @Autowired
-    private RunSimulationUsecase simulations;
+    private CalculateInvestmentResultUsecase calculations;
 
     @DynamicPropertySource
     static void useDailyPricesFixture(DynamicPropertyRegistry properties) throws IOException {
@@ -35,18 +35,18 @@ class SimulationAcceptanceTest {
 
     @Test
     void 투자자는_첫날_시가로_매수하고_종가로_평가한다() {
-        var investor = new Investor(simulations);
-        var request = new Backtest("005930", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions("005930", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
                 StrategySelection.buyAndHold());
 
 
-        investor.canRunBacktest(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, new Won(10), 2), 24);
+        investor.canCalculateInvestmentResult(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, new Won(10), 2), 24);
     }
 
     @Test
     void 저장소에_없는_종목은_거래할_수_없다() {
-        var investor = new Investor(simulations);
-        var request = new Backtest("UNKNOWN", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions("UNKNOWN", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
                 StrategySelection.buyAndHold());
 
 
@@ -55,32 +55,32 @@ class SimulationAcceptanceTest {
 
     @Test
     void 선행_일봉이_부족하면_교차_전략을_거부한다() {
-        var investor = new Investor(simulations);
-        var request = new Backtest("005930", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions("005930", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 20,
                 StrategySelection.smaCrossover(5, 20));
 
 
-        investor.cannotRunBacktest(request, Reason.INSUFFICIENT_WARMUP);
+        investor.cannotCalculateInvestmentResult(request, Reason.INSUFFICIENT_WARMUP);
     }
 
     @Test
     void 이동평균이_상향_교차하면_다음_거래일_시가에_매수한다() {
-        var investor = new Investor(simulations);
+        var investor = new Investor(calculations);
         var crossover = LocalDate.of(2024, 4, 29);
         var nextDay = LocalDate.of(2024, 4, 30);
-        var request = new Backtest("005930", crossover, nextDay, 25, StrategySelection.smaCrossover(1, 2));
+        var request = new InvestmentConditions("005930", crossover, nextDay, 25, StrategySelection.smaCrossover(1, 2));
 
 
-        investor.canRunBacktest(request, new Fill(nextDay, Fill.Side.BUY, new Won(10), 2), 31);
+        investor.canCalculateInvestmentResult(request, new Fill(nextDay, Fill.Side.BUY, new Won(10), 2), 31);
     }
 
     @ParameterizedTest
     @CsvSource({"AAPL,16,4868.1744", "QQQ,4,1229.0536", "SPY,2,654.4668"})
     void 미국_종목은_당시_주문_단위로_매수하고_10년_뒤_달러로_평가한다(
             String symbol, long shares, BigDecimal finalEquity) {
-        var investor = new Investor(simulations);
+        var investor = new Investor(calculations);
         var start = LocalDate.of(2016, 12, 29);
-        var request = new Backtest(symbol, start, start.plusYears(10), 500, StrategySelection.buyAndHold());
+        var request = new InvestmentConditions(symbol, start, start.plusYears(10), 500, StrategySelection.buyAndHold());
 
 
         investor.canInvestInUsMarket(request, shares, finalEquity);

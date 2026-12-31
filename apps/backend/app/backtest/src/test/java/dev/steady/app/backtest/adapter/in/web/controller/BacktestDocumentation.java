@@ -16,7 +16,7 @@ final class BacktestDocumentation {
                 fieldWithPath("strategy").type(STRING).description("BUY_AND_HOLD 또는 SMA_CROSSOVER"),
                 fieldWithPath("start").type(STRING).description("시작일(포함)"),
                 fieldWithPath("end").type(STRING).description("종료일(포함)"),
-                fieldWithPath("initialCash").type(NUMBER).description("초기 투자금(종목 통화 기준 1~1억)"),
+                fieldWithPath("initialCash").type(NUMBER).description("시작 투자금(종목 통화 기준 1~1억)"),
                 fieldWithPath("shortPeriod").type(NUMBER).optional().description("교차 전략의 단기 거래일 수"),
                 fieldWithPath("longPeriod").type(NUMBER).optional().description("단기보다 긴 장기 거래일 수"));
     }
@@ -26,8 +26,8 @@ final class BacktestDocumentation {
                 fieldWithPath("symbol").type(STRING).description("종목 코드"),
                 fieldWithPath("currency").type(STRING).description("통화(KRW 또는 USD)"),
                 fieldWithPath("finalEquity").type(STRING).description("최종 평가액(종목 통화)"),
-                fieldWithPath("cumulativeReturn").type(NUMBER).description("누적 수익률(비율)"),
-                fieldWithPath("maxDrawdown").type(NUMBER).description("최대 낙폭(비율)"),
+                fieldWithPath("cumulativeReturn").type(NUMBER).description("기간 수익률(비율)"),
+                fieldWithPath("maxDrawdown").type(NUMBER).description("최고점 대비 최대 하락률(비율)"),
                 fieldWithPath("series[].candle.date").type(STRING).description("거래일"),
                 fieldWithPath("series[].candle.open").type(STRING).description("시가(종목 통화)"),
                 fieldWithPath("series[].candle.high").type(STRING).description("고가(종목 통화)"),

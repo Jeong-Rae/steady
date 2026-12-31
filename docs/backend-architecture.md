@@ -13,8 +13,8 @@
 | 포트폴리오 | `Portfolio.open`에서 종목에 따라 `Won` 또는 `Dollar`를 선택합니다. `Money<T>`는 같은 통화끼리만 십진수로 연산합니다. 매수 가능 수량을 정수로 내리고 당시 1주에 해당하는 환산 수량의 배수로 주문합니다. |
 
 1. 엔진의 CSV 어댑터가 `.prices/adjusted/{symbol}.csv`를 읽습니다. 설정한 디렉터리의 파일이 누락되거나 잘못된 경우 초기화를 중단합니다.
-2. 앱의 `RunBacktestUsecase`가 종목과 조건을 검증하고 HTTP로 엔진을 호출합니다. 엔진은 요청을 독립적으로 검증합니다.
-3. `RunSimulationUsecase`는 `DailyPrices` 포트에서 종목의 이력을 얻습니다. `PriceHistory.windowFor`가 요청 구간을 정하고 `TradingStrategies`가 전략을 준비합니다.
+2. 앱의 `CalculateInvestmentResultUsecase`가 종목과 조건을 검증하고 HTTP로 엔진을 호출합니다. 엔진은 요청을 독립적으로 검증합니다.
+3. `CalculateInvestmentResultUsecase`는 `DailyPrices` 포트에서 종목의 이력을 얻습니다. `PriceHistory.windowFor`가 요청 구간을 정하고 `TradingStrategies`가 전략을 준비합니다.
 4. `TradingWindow`가 거래일마다 포트폴리오에 신호를 전달합니다. 앱은 체결과 평가 결과를 JSON 또는 NDJSON으로 전달합니다.
 
 10년 전체를 매수 후 보유로 실행할 때는 종목별 첫 거래일과 마지막 거래일을 지정합니다. 이동평균 교차는 장기 기간만큼 선행 일봉을 확보한 시점부터 실행합니다. CSV 교체는 엔진 재시작 시 반영합니다. 수집과 원격 저장소 접근은 이 실행 흐름에서 제외합니다.
@@ -25,8 +25,8 @@
 
 | 앱과 패키지 루트 | 입력 포트와 구현 | 도메인 패키지 |
 | --- | --- | --- |
-| 서비스 앱 `dev.steady.app.backtest` | `RunBacktestUsecase` → `application.execution.RemoteBacktest` | `backtest` 실행 조건, `strategy` 전략 선택, `result` 조회 결과, `shared` 공통 입력 오류와 일봉 |
-| 엔진 `dev.steady.engine` | `RunSimulationUsecase` → `application.simulation.SimulateBacktest` | `backtest` 시뮬레이션 조건, `marketdata` 가격 이력과 거래 구간, `strategy` 신호와 전략, `portfolio` 체결과 평가, `shared` 금액·일봉·입력 오류 |
+| 서비스 앱 `dev.steady.app.backtest` | `CalculateInvestmentResultUsecase` → `application.execution.RemoteInvestmentCalculator` | `backtest` 실행 조건, `strategy` 전략 선택, `result` 조회 결과, `shared` 공통 입력 오류와 일봉 |
+| 엔진 `dev.steady.engine` | `CalculateInvestmentResultUsecase` → `application.simulation.InvestmentResultCalculator` | `backtest` 시뮬레이션 조건, `marketdata` 가격 이력과 거래 구간, `strategy` 신호와 전략, `portfolio` 체결과 평가, `shared` 금액·일봉·입력 오류 |
 | 동기화 `dev.steady.prices` | `SyncDailyPricesUsecase` → `application.sync.PriceSync` | `price` 일봉 값 검증, `history` 수집 범위와 이력 병합 |
 
 각 앱의 `domain.shared`는 해당 앱 안에서 여러 기능이 함께 쓰는 타입에 한정합니다. 같은 말단 패키지에서 협력하는 `Position`이나 `Recovery`는 패키지 접근으로 둡니다.
@@ -50,8 +50,8 @@
 
 | 시나리오 | 실제 실행 경로 | 관계와 관찰할 결과 |
 | --- | --- | --- |
-| 앱 `BacktestAcceptanceTest` | 입력 포트 → `RemoteBacktest` → `HttpTradingEngine` → 로컬 엔진 대역 | 투자자가 요청한 종목과 거래일의 체결, 평가액과 기간 거부 사유 |
-| 엔진 `SimulationAcceptanceTest` | `RunSimulationUsecase` → 전략·포트폴리오 → 결과 반환. 실제 CSV 어댑터로 테스트용 일봉 로드 | 투자금과 전략에 따른 체결일, 수량과 평가액. 선행 이력이 부족하면 거부 사유 |
+| 앱 `BacktestAcceptanceTest` | 입력 포트 → `RemoteInvestmentCalculator` → `HttpTradingEngine` → 로컬 엔진 대역 | 투자자가 요청한 종목과 거래일의 체결, 평가액과 기간 거부 사유 |
+| 엔진 `SimulationAcceptanceTest` | `CalculateInvestmentResultUsecase` → 전략·포트폴리오 → 결과 반환. 실제 CSV 어댑터로 테스트용 일봉 로드 | 투자금과 전략에 따른 체결일, 수량과 평가액. 선행 이력이 부족하면 거부 사유 |
 | 동기화 `PriceSyncAcceptanceTest` | `PriceSync.refresh` → 공급처 대역 → 일봉 검증과 실제 파일 교체 | 운영자가 관리하는 기존 이력과 갱신 후 파일의 거래일 순서, 실패 전후 파일 내용 |
 
 공급처의 인증과 페이지 요청은 `PriceSourceTest`에서 로컬 HTTP 서버와 실제 공급처 어댑터로 검증합니다.
@@ -80,8 +80,8 @@ void 같은_거래일을_다시_처리하면_첫_평가를_보존한다() {
 
 | 앱 | 유스케이스와 소유 데이터 | 담당 코드와 후속 변경 |
 | --- | --- | --- |
-| Service App | 사용자 백테스트 입력 검증, 엔진 호출, 결과 응답과 스트림 재생, 오류 안내 | `:backtest`의 `RemoteBacktest`, `BacktestController`, `HttpTradingEngine`. 사용자 API와 엔진 호출의 DTO를 각 어댑터에서 관리 |
-| Trading Engine | 거래일 범위와 선행 일봉 판단, 전략과 체결, 포트폴리오와 성과 계산 | `SimulateBacktest`와 `DailyPrices` 포트 유지. 웹 응답에서 도메인 레코드를 경계 타입으로 매핑하고, `CsvDailyPrices`의 입력을 발행 스냅샷으로 전환 |
+| Service App | 사용자 백테스트 입력 검증, 엔진 호출, 결과 응답과 스트림 재생, 오류 안내 | `:backtest`의 `RemoteInvestmentCalculator`, `BacktestController`, `HttpTradingEngine`. 사용자 API와 엔진 호출의 DTO를 각 어댑터에서 관리 |
+| Trading Engine | 거래일 범위와 선행 일봉 판단, 전략과 체결, 포트폴리오와 성과 계산 | `InvestmentResultCalculator`와 `DailyPrices` 포트 유지. 웹 응답에서 도메인 레코드를 경계 타입으로 매핑하고, `CsvDailyPrices`의 입력을 발행 스냅샷으로 전환 |
 | Market Data Sync | KIS·공공데이터 Open API 호출, 일봉 검증과 병합, 스냅샷 쓰기 | `PriceSync`에서 공급처 조회, 날짜 병합과 CSV 파일 교체를 분리. `PriceSyncConfiguration`에서 공급처 선택, `PriceSyncJob`에서 실행 |
 
 ```mermaid
@@ -105,7 +105,7 @@ HTTP 요청은 기존처럼 동기식으로 처리합니다. 일봉 동기화는
 apps/backend/
 ├── service-app/                       # :app, AppApplication
 │   └── backtest/                       # :backtest, dev.steady.app.backtest
-│       ├── domain/                     # Backtest, StrategySelection
+│       ├── domain/                     # InvestmentConditions, StrategySelection
 │       ├── application/               # execution/, replay/, port/{in,out}
 │       └── adapter/{in/web,out/engine}  # 사용자 API와 엔진 HTTP 매핑
 ├── trading-engine/                     # :engine, dev.steady.engine

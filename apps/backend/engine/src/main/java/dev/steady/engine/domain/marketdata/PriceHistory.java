@@ -1,6 +1,6 @@
 package dev.steady.engine.domain.marketdata;
 
-import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.domain.backtest.InvestmentConditions;
 import dev.steady.engine.domain.shared.Candle;
 import java.time.LocalDate;
 import java.util.List;
@@ -36,10 +36,10 @@ public final class PriceHistory {
      *   <li>{@code throw UnavailableTradingPeriodException:} 요청 기간에 거래일 없음</li>
      * </ul>
      */
-    public TradingWindow windowFor(Backtest backtest) {
-        requireCoveredPeriod(backtest.start(), backtest.end());
-        var history = historyThrough(backtest.end());
-        int startIndex = countDaysBefore(history, backtest.start());
+    public TradingWindow windowFor(InvestmentConditions conditions) {
+        requireCoveredPeriod(conditions.start(), conditions.end());
+        var history = historyThrough(conditions.end());
+        int startIndex = countDaysBefore(history, conditions.start());
 
         boolean hasTradingDays = startIndex < history.size();
         if (!hasTradingDays) {

@@ -1,0 +1,27 @@
+package dev.steady.app.backtest.domain.backtest;
+
+import dev.steady.app.backtest.domain.shared.InvalidInvestmentConditionsException.Reason;
+import dev.steady.app.backtest.domain.shared.InvalidInvestmentConditionsException;
+import dev.steady.app.backtest.domain.strategy.StrategySelection;
+import java.time.LocalDate;
+
+public record InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
+    public InvestmentConditions {
+        if (strategy == null) {
+            throw new InvalidInvestmentConditionsException(Reason.MISSING_STRATEGY);
+        }
+
+        if (symbol == null || symbol.isBlank()) {
+            throw new InvalidInvestmentConditionsException(Reason.UNSUPPORTED_SYMBOL);
+        }
+        if (start == null || end == null) {
+            throw new InvalidInvestmentConditionsException(Reason.MISSING_DATES);
+        }
+        if (start.isAfter(end)) {
+            throw new InvalidInvestmentConditionsException(Reason.REVERSED_DATES);
+        }
+        if (initialCash < 1 || initialCash > 100_000_000L) {
+            throw new InvalidInvestmentConditionsException(Reason.INVALID_CASH);
+        }
+    }
+}

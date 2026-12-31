@@ -24,7 +24,7 @@ public final class Portfolio {
 
     public static Portfolio open(Instrument instrument, long initialCash) {
         if (initialCash <= 0) {
-            throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
+            throw new IllegalArgumentException("시작 투자금은 양수여야 합니다.");
         }
         return switch (instrument.currency()) {
             case KRW -> new Portfolio(instrument, new Won(initialCash));
@@ -41,7 +41,7 @@ public final class Portfolio {
     }
 
     /**
-     * 시가에 신호를 실행하고 종가로 자산을 평가합니다.
+     * 신호에 따라 시가에 거래하고 종가로 자산을 평가합니다.
      *
      * <ul>
      *   <li>{@code throw IllegalArgumentException:} 마지막 평가일과 같거나 앞선 거래일</li>
@@ -57,8 +57,8 @@ public final class Portfolio {
     }
 
     /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
-    public BacktestResult result() {
-        return new BacktestResult(position.symbol(), equity,
+    public InvestmentResult result() {
+        return new InvestmentResult(position.symbol(), equity,
                 equity.returnSince(initialCash), maxDrawdown, List.copyOf(series), List.copyOf(fills));
     }
 

@@ -3,7 +3,7 @@ package dev.steady.app.backtest.adapter.in.web.handler;
 import dev.steady.app.backtest.adapter.in.web.controller.BacktestController;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
-import dev.steady.app.backtest.domain.shared.InvalidBacktestException;
+import dev.steady.app.backtest.domain.shared.InvalidInvestmentConditionsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -18,12 +18,12 @@ public class BacktestExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleMalformedRequest() {
-        return problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "백테스트 요청 형식을 읽을 수 없습니다.",
+        return problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "투자 조건을 읽지 못했어요.",
                 Recovery.CHECK_SETTINGS);
     }
 
-    @ExceptionHandler(InvalidBacktestException.class)
-    public ProblemDetail handleInvalidRequest(InvalidBacktestException error) {
+    @ExceptionHandler(InvalidInvestmentConditionsException.class)
+    public ProblemDetail handleInvalidRequest(InvalidInvestmentConditionsException error) {
         return problem(HttpStatus.BAD_REQUEST, error.reason().name(), error.getMessage(),
                 Recovery.forInput(error.reason()));
     }
@@ -40,8 +40,8 @@ public class BacktestExceptionHandler {
 
     @ExceptionHandler(BacktestEngineUnavailableException.class)
     public ProblemDetail handleEngineUnavailable(BacktestEngineUnavailableException error) {
-        log.error("백테스트 엔진 호출 실패 requestId={}", error.requestId(), error);
-        var problem = problem(HttpStatus.BAD_GATEWAY, "ENGINE_UNAVAILABLE", "백테스트 결과를 받을 수 없습니다.",
+        log.error("거래 엔진 호출 실패 requestId={}", error.requestId(), error);
+        var problem = problem(HttpStatus.BAD_GATEWAY, "ENGINE_UNAVAILABLE", "계산 중에 일시적인 문제가 생겼어요.",
                 Recovery.RETRY);
         problem.setProperty("requestId", error.requestId());
         return problem;

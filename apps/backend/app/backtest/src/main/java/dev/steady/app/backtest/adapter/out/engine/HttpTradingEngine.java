@@ -5,10 +5,10 @@ import dev.steady.app.backtest.adapter.out.engine.dto.SimulationResponse;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.application.port.out.TradingEngine;
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
-import dev.steady.app.backtest.domain.backtest.Backtest;
+import dev.steady.app.backtest.domain.backtest.InvestmentConditions;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
-import dev.steady.app.backtest.domain.result.BacktestResult;
-import dev.steady.app.backtest.domain.shared.InvalidBacktestException;
+import dev.steady.app.backtest.domain.result.InvestmentResult;
+import dev.steady.app.backtest.domain.shared.InvalidInvestmentConditionsException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -40,8 +40,8 @@ class HttpTradingEngine implements TradingEngine {
     }
 
     @Override
-    public BacktestResult simulate(Backtest backtest) {
-        var request = SimulationRequest.from(backtest);
+    public InvestmentResult calculate(InvestmentConditions conditions) {
+        var request = SimulationRequest.from(conditions);
         var requestId = UUID.randomUUID();
         try {
             var response = client.post().uri("/simulations")
@@ -57,8 +57,8 @@ class HttpTradingEngine implements TradingEngine {
                 throw new UnavailableTradingPeriodException(reason, warmup(problem.path("warmup")));
             }
             if (HttpStatus.BAD_REQUEST.isSameCodeAs(exception.getStatusCode())
-                    && InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL.name().equals(readProblem(exception).path("code").asString(""))) {
-                throw new InvalidBacktestException(InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL);
+                    && InvalidInvestmentConditionsException.Reason.UNSUPPORTED_SYMBOL.name().equals(readProblem(exception).path("code").asString(""))) {
+                throw new InvalidInvestmentConditionsException(InvalidInvestmentConditionsException.Reason.UNSUPPORTED_SYMBOL);
             }
             throw new BacktestEngineUnavailableException(requestId, exception);
         } catch (RestClientException exception) {
