@@ -4,3 +4,7 @@
   gap: var(--space-s);
   align-items: center;
 }
+.control input:not(:focus)::placeholder {
+  color: currentColor;
+  opacity: 1;
+}

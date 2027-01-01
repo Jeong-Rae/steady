@@ -44,6 +44,7 @@ export function configure(page: Page, api: BacktestApi) {
     async canCalculateWithWeeklyContributions(amount: number, profit: string) {
       await page.getByRole('radio', { name: '매주' }).click()
       await cash.clear()
+      await expect(cash).toHaveAttribute('placeholder', '0')
       await expect(calculate).toBeDisabled()
       await page.getByLabel('한 번에 넣을 금액').fill(String(amount))
       api.replyNext({

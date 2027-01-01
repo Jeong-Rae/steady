@@ -12,6 +12,7 @@ const indicator = () => readIndicator(page.getByRole('radiogroup'))
 
 testTransitions(meta, () => {
   const change = vi.fn()
+  let fourItems = false
   let disabled = false
 
   async function mount(defaultValue: string) {
@@ -19,6 +20,8 @@ testTransitions(meta, () => {
       <SegmentedControl aria-label="순서" defaultValue={defaultValue} onChange={change}>
         <SegmentedControl.Item value="first">첫째</SegmentedControl.Item>
         <SegmentedControl.Item value="second" disabled={disabled}>둘째</SegmentedControl.Item>
+        {fourItems && <SegmentedControl.Item value="third">셋째</SegmentedControl.Item>}
+        {fourItems && <SegmentedControl.Item value="fourth">넷째</SegmentedControl.Item>}
       </SegmentedControl>,
     )
   }
@@ -62,6 +65,9 @@ testTransitions(meta, () => {
 
   return {
     conditions: {
+      '항목 네 개'() {
+        fourItems = true
+      },
       large() {
         size = 'large'
       },
@@ -97,6 +103,14 @@ testTransitions(meta, () => {
     },
 
     states: {
+      async '넷째 항목 선택'() {
+        const fourth = page.getByRole('radio', { name: '넷째' })
+        await expect.element(fourth).toBeChecked()
+
+        const distance = fourth.element().getBoundingClientRect().left - first.element().getBoundingClientRect().left
+        expect(indicator().duration).toBe('0.2s')
+        await expect.poll(() => indicator().x).toBeCloseTo(distance, 1)
+      },
       'PC 크기': () => checkSize(32, 40),
       '터치 크기': () => checkSize(44, 48),
 
@@ -135,6 +149,7 @@ testTransitions(meta, () => {
     },
 
     events: {
+      '넷째 항목 클릭': () => page.getByRole('radio', { name: '넷째' }).click(),
       '960px로 축소': () => page.viewport(widths.tabletMax, defaultHeight),
       '961px로 확대': () => page.viewport(widths.desktopMin, defaultHeight),
       End: () => userEvent.keyboard('{End}'),
