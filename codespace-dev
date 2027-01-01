@@ -4,35 +4,12 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 usage() {
-  printf '%s\n' 'Usage: ./codespace-dev backend | frontend std-N | public std-N' >&2
+  printf '%s\n' 'Usage: ./codespace-dev main | backend | frontend std-N | public std-N' >&2
   exit 2
 }
 
-if [[ $# == 1 && $1 == backend ]]; then
-  exec ./mise -E local run backend:dev
-fi
-
-if [[ $# != 2 || ( $1 != frontend && $1 != public ) ]]; then
-  usage
-fi
-
-change=$2
-if [[ ! $change =~ ^std-(0|[1-9][0-9]{0,4})$ ]]; then
-  usage
-fi
-port=$((50000 + BASH_REMATCH[1]))
-if (( port > 65535 )); then
-  printf 'Change port exceeds 65535: %s\n' "$change" >&2
-  exit 2
-fi
-
-worktree=.worktree/$change
-if [[ ! -f $worktree/apps/frontend/package.json ]]; then
-  printf 'Frontend worktree not found: %s\n' "$worktree" >&2
-  exit 1
-fi
-
-if [[ $1 == public ]]; then
+publish_port() (
+  local port=$1
   : "${CODESPACE_NAME:?Run this command inside the target Codespace}"
   port_registered() {
     gh codespace ports --codespace "$CODESPACE_NAME" --json sourcePort \
@@ -64,6 +41,69 @@ if [[ $1 == public ]]; then
   fi
 
   gh codespace ports visibility --codespace "$CODESPACE_NAME" "$port:public"
+)
+
+run_main() {
+  : "${CODESPACE_NAME:?Run this command inside the target Codespace}"
+  local port=5173
+  local host="$CODESPACE_NAME-$port.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+
+  if ( : > "/dev/tcp/127.0.0.1/$port" ) 2>/dev/null; then
+    printf 'Port %s is already in use\n' "$port" >&2
+    return 1
+  fi
+
+  __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$host" ./mise -E local run dev &
+  dev_pid=$!
+  trap 'kill "$dev_pid" 2>/dev/null || true; wait "$dev_pid" 2>/dev/null || true' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  local deadline=$((SECONDS + 180))
+  until curl --fail --silent --max-time 1 --output /dev/null "http://127.0.0.1:$port/"; do
+    if ! kill -0 "$dev_pid" 2>/dev/null || (( SECONDS >= deadline )); then
+      printf 'Dev server did not start on port %s\n' "$port" >&2
+      return 1
+    fi
+    sleep 1
+  done
+
+  publish_port "$port"
+  printf 'https://%s/\n' "$host"
+  wait "$dev_pid"
+}
+
+if [[ $# == 1 && $1 == main ]]; then
+  run_main
+  exit
+fi
+
+if [[ $# == 1 && $1 == backend ]]; then
+  exec ./mise -E local run backend:dev
+fi
+
+if [[ $# != 2 || ( $1 != frontend && $1 != public ) ]]; then
+  usage
+fi
+
+change=$2
+if [[ ! $change =~ ^std-(0|[1-9][0-9]{0,4})$ ]]; then
+  usage
+fi
+port=$((50000 + BASH_REMATCH[1]))
+if (( port > 65535 )); then
+  printf 'Change port exceeds 65535: %s\n' "$change" >&2
+  exit 2
+fi
+
+worktree=.worktree/$change
+if [[ ! -f $worktree/apps/frontend/package.json ]]; then
+  printf 'Frontend worktree not found: %s\n' "$worktree" >&2
+  exit 1
+fi
+
+if [[ $1 == public ]]; then
+  publish_port "$port"
   exit
 fi
 
