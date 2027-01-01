@@ -8,6 +8,6 @@ import org.springframework.stereotype.Component;
 class FixedExchangeRateClient implements ExchangeRateClient {
     @Override
     public BigDecimal wonPerDollar() {
-        return BigDecimal.valueOf(1000);
+        return BigDecimal.valueOf(1_500);
     }
 }
