@@ -56,7 +56,7 @@ flowchart LR
 | 텍스트 입력, 단위 표시, 초점과 오류 테두리 | [Input](/apps/frontend/src/s3d/Input/Input.tsx) |
 | 라벨과 입력란 연결, 도움말을 입력란의 설명으로 제공 | [Field](/apps/frontend/src/s3d/Field/Field.tsx), [TextField](/apps/frontend/src/s3d/TextField/TextField.tsx) |
 | 통화별 단위 선택, 투자금 상한 검증, 편집 종료 시 금액 표시 | [InitialCashField](/apps/frontend/src/backtest/run/InitialCashField/InitialCashField.tsx) |
-| 투자 통화와 최종 자산 통화 선택 | [CurrencyControl](/apps/frontend/src/backtest/run/InitialCashField/CurrencyControl.tsx), [FinalEquity](/apps/frontend/src/backtest/performance/InvestmentSummary/FinalEquity.tsx) |
+| 화면 전체의 투자 통화 선택 | [CurrencyControl](/apps/frontend/src/backtest/run/InitialCashField/CurrencyControl.tsx) |
 
 오류가 발생하는 조건과 문구는 Steady가 정합니다. S3D는 전달받은 오류 상태를 화면에 표시하고 보조 기술이 읽을 수 있도록 입력란과 설명을 연결합니다.
 

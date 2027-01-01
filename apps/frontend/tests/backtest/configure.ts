@@ -217,14 +217,12 @@ export function configure(page: Page, api: BacktestApi) {
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, currency: 'USD', initialCash: limit }])
       await expect(cash).toHaveValue(limit.toLocaleString('ko-KR'))
       await expect(summary).toContainText('101,000달러')
-      await page.route('**/api/backtests/convert', route => {
-        expect(route.request().postDataJSON()).toEqual({ amount: '101000', from: 'USD', to: 'KRW' })
-        return route.fulfill({ json: { amount: '126250000' } })
-      })
-      await summary.getByRole('radio', { name: '원', exact: true }).click()
-      await expect(summary).toContainText('126,250,000원')
       await expect(summary).toContainText('+1,000달러')
-      await expect(cash).toHaveValue('100,000')
+      await page.route('**/api/backtests/convert', route => route.fulfill({ json: { amount: '1500' } }))
+      await settings.getByRole('radio', { name: '원', exact: true }).click()
+      await expect(summary).toContainText('151,500,000원')
+      await expect(summary).toContainText('+1,500,000원')
+      await expect(cash).toHaveValue('10,000,000')
       expect(api.requests).toHaveLength(2)
     },
 

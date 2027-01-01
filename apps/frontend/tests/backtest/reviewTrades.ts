@@ -19,23 +19,26 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
-    async canDisplayDollars(amount: string, expected: string) {
-      const currency = page.getByRole('radiogroup', { name: '최종 자산 통화' })
+    async canDisplayDollars(wonPerDollar: string, expected: string) {
+      const currency = page.getByRole('radiogroup', { name: '투자 통화' })
       const valuation = page.getByRole('region', { name: '투자 결과 요약' })
+      const chart = page.getByRole('slider', { name: '자산 변화' })
       await page.route('**/api/backtests/convert', route => {
-        expect(route.request().postDataJSON()).toEqual({ amount: result.finalEquity, from: 'KRW', to: 'USD' })
-        return route.fulfill({ json: { amount } })
+        expect(route.request().postDataJSON()).toEqual({ amount: '1', from: 'USD', to: 'KRW' })
+        return route.fulfill({ json: { amount: wonPerDollar } })
       })
-
 
       await currency.getByRole('radio', { name: '달러' }).click()
       await expect(valuation).toContainText(expected)
-      await expect(valuation).toContainText('+375,000원')
-      await expect(trades).toContainText('80,000원')
-      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000,000')
-      await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /원/)
+      await expect(valuation).toContainText('+250달러')
+      await expect(summary).toContainText('-166.67달러')
+      await expect(trades).toContainText('53.333달러')
+      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000')
+      await expect(chart).toHaveAttribute('aria-valuetext', /달러/)
       await currency.getByRole('radio', { name: '원', exact: true }).click()
       await expect(valuation).toContainText('10,375,000원')
+      await expect(trades).toContainText('80,000원')
+      await expect(chart).toHaveAttribute('aria-valuetext', /원/)
       expect(api.requests).toEqual([defaults])
     },
 

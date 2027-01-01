@@ -1,4 +1,3 @@
-import { FinalEquity } from '@/backtest/performance/InvestmentSummary/FinalEquity'
 import { useMoneyFormats } from '@/backtest/displayCurrency'
 import { InvestmentResultBoundary } from '@/backtest/run'
 import type { InvestmentConditions } from '@/backtest/conditions'
@@ -34,7 +33,7 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
   const last = result?.series.at(-1)
   const principal = Number(last?.totalContributed ?? request.initialCash)
   const profit = result && new Decimal(result.finalEquity).minus(principal).toNumber()
-  const money = useMoneyFormats(result?.currency ?? 'KRW')
+  const money = useMoneyFormats(result?.currency)
   const assetLabel = pending ? '마감 자산' : '최종 자산'
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
@@ -43,13 +42,10 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
         <Money value={money.profit(profit)} unitClassName={styles.unit} />
       </InvestmentSummaryItem>
       <PeriodReturn ratio={result?.cumulativeReturn} direction={direction} />
-      {result && !pending ? (
-        <FinalEquity amount={result.finalEquity} from={result.currency} />
-      ) : (
-        <InvestmentSummaryItem className={styles.pendingAsset} label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
-          <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
-        </InvestmentSummaryItem>
-      )}
+      <InvestmentSummaryItem label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
+        <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
+        {money.conversionFailed && <span role="alert">환산에 실패해 계산 통화로 표시합니다.</span>}
+      </InvestmentSummaryItem>
       <MaxDrawdown depth={result?.maxDrawdown} />
       {request.recurringContribution && (
         <>
@@ -65,11 +61,11 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
   )
 }
 
-type InvestmentSummaryItemProps = { label: string; className?: string; direction?: Direction; children: ReactNode }
+type InvestmentSummaryItemProps = { label: string; direction?: Direction; children: ReactNode }
 
-function InvestmentSummaryItem({ label, className, direction, children }: InvestmentSummaryItemProps) {
+function InvestmentSummaryItem({ label, direction, children }: InvestmentSummaryItemProps) {
   return (
-    <div className={className}>
+    <div>
       <Text as="dt" size="s" weight="medium">{label}</Text>
       <Text as="dd" size="xl" weight="bold" className={direction}>{children}</Text>
     </div>

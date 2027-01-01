@@ -29,7 +29,7 @@ export function TradeSummary({ className = '', request, pending }: TradeSummaryP
 type TradeStatsProps = { result?: InvestmentResult; request: InvestmentConditions }
 
 function TradeStats({ result, request }: TradeStatsProps) {
-  const money = useMoneyFormats(result?.currency ?? 'KRW')
+  const money = useMoneyFormats(result?.currency)
   const stats = result && {
     ...summarizeTrades(result, request.initialCash),
     money,

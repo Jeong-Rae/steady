@@ -48,13 +48,3 @@
     }
   }
 }
-
-.asset {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.pendingAsset {
-  min-height: calc(var(--height-xs) + 4px);
-}

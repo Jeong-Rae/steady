@@ -63,7 +63,7 @@ type IndicatorProps = {
 }
 
 function Indicators({ result, initialCash, cursor }: IndicatorProps) {
-  const money = useMoneyFormats(result?.currency ?? 'KRW')
+  const money = useMoneyFormats(result?.currency)
   const ranges = useMemo(() => result && chartRanges(result.series, initialCash), [result, initialCash])
   const last = (result?.series.length ?? 0) - 1
   const index = Math.min(cursor ?? last, last)
