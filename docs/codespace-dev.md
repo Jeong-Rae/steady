@@ -15,10 +15,17 @@
 ./mise run worktree:fe std-39 --backend worktree
 ```
 
+Windows PowerShell 7(`pwsh`)에서는 `.\mise.cmd`로 실행합니다.
+
+```powershell
+.\mise.cmd run worktree:be std-39
+.\mise.cmd run worktree:fe std-39 --backend worktree
+```
+
 | 서비스 | 포트 | `std-39` |
 | --- | --- | --- |
 | 프런트엔드 | `50000 + Change 번호` | `50039` |
 | Service App | `10000 + Change 번호` | `10039` |
 | Trading Engine | `30000 + Change 번호` | `30039` |
 
-Codespaces에서 `worktree:fe`와 `worktree:be`는 서버가 준비되면 `gh`로 각각 프런트엔드와 Service App 포트를 전달하고 공개 URL을 출력합니다. URL을 아는 사람은 로그인 없이 해당 서비스에 접근할 수 있습니다. 프런트엔드의 공개 URL에는 프록시를 통한 `/api` 접근도 포함됩니다.
+Linux Codespaces에서 `worktree:fe`와 `worktree:be`는 서버가 준비되면 `gh`로 각각 프런트엔드와 Service App 포트를 전달하고 공개 URL을 출력합니다. URL을 아는 사람은 로그인 없이 해당 서비스에 접근할 수 있습니다. 프런트엔드의 공개 URL에는 프록시를 통한 `/api` 접근도 포함됩니다.

@@ -6,16 +6,16 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 
 const run = promisify(execFile)
-const codespace = process.env.CODESPACES === 'true' ? process.env.CODESPACE_NAME : undefined
+const inCodespace = process.platform === 'linux' && process.env.CODESPACES === 'true'
+const codespace = inCodespace ? process.env.CODESPACE_NAME : undefined
 const windows = process.platform === 'win32'
-const isolateChildren = Boolean(codespace) && process.platform === 'linux'
 const stop = new AbortController()
 const children = new Set()
 
 function start(command, args, options = {}) {
   const child = spawn(command, args, {
     stdio: codespace ? ['ignore', 'inherit', 'inherit'] : 'inherit',
-    detached: isolateChildren,
+    detached: inCodespace,
     ...options,
   })
   children.add(child)
@@ -131,7 +131,7 @@ async function main() {
     env.ENGINE_URL = `http://127.0.0.1:${enginePort}`
   }
 
-  if (process.env.CODESPACES === 'true') {
+  if (inCodespace) {
     if (!codespace) throw new Error('CODESPACE_NAME is required in Codespaces')
     const domain = process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
     if (frontend) {
@@ -179,7 +179,7 @@ try {
 function terminate(child) {
   children.delete(child)
   if (!child.pid) return
-  if (!isolateChildren) {
+  if (!inCodespace) {
     if (child.exitCode === null && child.signalCode === null) child.kill()
     return
   }
