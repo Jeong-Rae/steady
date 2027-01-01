@@ -1,12 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-
-usage() {
-  printf '%s\n' 'Usage: ./codespace-dev main' >&2
-  exit 2
-}
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 
 publish_port() (
   local port=$1
@@ -43,43 +38,9 @@ publish_port() (
   gh codespace ports visibility --codespace "$CODESPACE_NAME" "$port:public"
 )
 
-run_main() {
-  : "${CODESPACE_NAME:?Run this command inside the target Codespace}"
-  local port=5173
-  local host="$CODESPACE_NAME-$port.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
-
-  if ( : > "/dev/tcp/127.0.0.1/$port" ) 2>/dev/null; then
-    printf 'Port %s is already in use\n' "$port" >&2
-    return 1
-  fi
-
-  __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$host" ./mise -E local run dev &
-  dev_pid=$!
-  trap 'kill "$dev_pid" 2>/dev/null || true; wait "$dev_pid" 2>/dev/null || true' EXIT
-  trap 'exit 130' INT
-  trap 'exit 143' TERM
-
-  local deadline=$((SECONDS + 180))
-  until curl --fail --silent --max-time 1 --output /dev/null "http://127.0.0.1:$port/"; do
-    if ! kill -0 "$dev_pid" 2>/dev/null || (( SECONDS >= deadline )); then
-      printf 'Dev server did not start on port %s\n' "$port" >&2
-      return 1
-    fi
-    sleep 1
-  done
-
-  publish_port "$port"
-  printf 'https://%s/\n' "$host"
-  wait "$dev_pid"
-}
-
-if [[ $# == 1 && $1 == main ]]; then
-  run_main
-  exit
-fi
-
 if (( $# < 2 )) || [[ $1 != frontend && $1 != backend ]]; then
-  usage
+  printf 'Use mise run worktree:fe or worktree:be with a Change ID\n' >&2
+  exit 2
 fi
 if [[ $OSTYPE != linux* ]]; then
   printf 'Worktree development tasks require Linux\n' >&2
