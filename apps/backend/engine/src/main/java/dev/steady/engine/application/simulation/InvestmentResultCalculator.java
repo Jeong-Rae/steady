@@ -1,24 +1,24 @@
 package dev.steady.engine.application.simulation;
 
-import dev.steady.engine.application.port.in.RunSimulationUsecase;
+import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
 import dev.steady.engine.application.port.out.InstrumentRepository;
-import dev.steady.engine.domain.backtest.Backtest;
-import dev.steady.engine.domain.portfolio.BacktestResult;
+import dev.steady.engine.domain.backtest.InvestmentConditions;
+import dev.steady.engine.domain.portfolio.InvestmentResult;
 import dev.steady.engine.domain.portfolio.Portfolio;
-import dev.steady.engine.domain.shared.InvalidBacktestException;
-import dev.steady.engine.domain.shared.InvalidBacktestException.Reason;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException.Reason;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
-class SimulateBacktest implements RunSimulationUsecase {
+class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
     private final InstrumentRepository instruments;
     private final DailyPrices prices;
     private final TradingStrategies strategies;
 
-    SimulateBacktest(InstrumentRepository instruments, DailyPrices prices, TradingStrategies strategies) {
+    InvestmentResultCalculator(InstrumentRepository instruments, DailyPrices prices, TradingStrategies strategies) {
         this.instruments = instruments;
         this.prices = prices;
         this.strategies = strategies;
@@ -36,15 +36,15 @@ class SimulateBacktest implements RunSimulationUsecase {
     }
 
     @Override
-    public BacktestResult run(Backtest backtest) {
-        var instrument = instruments.findBySymbol(backtest.symbol())
-                .orElseThrow(() -> new InvalidBacktestException(Reason.UNSUPPORTED_SYMBOL));
+    public InvestmentResult calculate(InvestmentConditions conditions) {
+        var instrument = instruments.findBySymbol(conditions.symbol())
+                .orElseThrow(() -> new InvalidInvestmentConditionsException(Reason.UNSUPPORTED_SYMBOL));
         var history = prices.load(instrument);
-        var window = history.windowFor(backtest);
-        var strategy = strategies.prepare(backtest.strategy(), window);
-        var portfolio = Portfolio.open(instrument, backtest.initialCash());
+        var window = history.windowFor(conditions);
+        var strategy = strategies.prepare(conditions.strategy(), window);
+        var portfolio = Portfolio.open(instrument, conditions.initialCash());
 
-        window.replay(strategy, portfolio, backtest);
+        window.replay(strategy, portfolio, conditions);
 
         return portfolio.result();
     }

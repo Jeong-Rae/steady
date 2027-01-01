@@ -1,17 +1,17 @@
 import emptyDocuments from '@/assets/status/empty-documents.svg'
 import { Asset } from '@/s3d/Asset'
 import { useState } from 'react'
-import type { Conditions } from '@/backtest/conditions'
-import { BacktestResult } from '@/backtest/run'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import { InvestmentResultBoundary } from '@/backtest/run'
 import { ResultSection } from '@/s3d/ResultSection'
 import { Panel } from '@/backtest/Panel'
 import { TradeFilterControl } from '@/backtest/trades/TradeFilterControl'
-import type { Result } from '@/backtest/result'
+import type { InvestmentResult } from '@/backtest/result'
 import { filters, type TradeFilter } from '@/backtest/trades/filters'
 import { TradeList } from '@/backtest/trades/TradeList'
 import styles from '@/backtest/trades/Trades.module.css'
 
-type TradesProps = { request: Conditions; pending: boolean }
+type TradesProps = { request: InvestmentConditions; pending: boolean }
 
 export function Trades({ request, pending }: TradesProps) {
   const [side, setSide] = useState('ALL')
@@ -21,19 +21,19 @@ export function Trades({ request, pending }: TradesProps) {
     <Panel className={styles.trades} title="거래 내역">
       <TradeFilterControl value={side} onChange={setSide} />
       <div className={styles.results}>
-        <BacktestResult
+        <InvestmentResultBoundary
           request={request}
           pending={pending}
-          errorFallback={() => <EmptyTrades title="백테스트가 완료되면 거래 내역이 표시돼요." />}
+          errorFallback={() => <EmptyTrades title="투자 결과를 받으면 거래 내역을 볼 수 있어요." />}
         >
           {result => <FilteredTrades key={side} result={result} pending={pending} filter={filter} />}
-        </BacktestResult>
+        </InvestmentResultBoundary>
       </div>
     </Panel>
   )
 }
 
-function FilteredTrades({ result, pending, filter }: { result: Result; pending: boolean; filter: TradeFilter }) {
+function FilteredTrades({ result, pending, filter }: { result: InvestmentResult; pending: boolean; filter: TradeFilter }) {
   const { fills, currency } = result
 
   const rows = filter.value === 'ALL' ? fills : fills.filter(fill => fill.side === filter.value)

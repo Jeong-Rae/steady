@@ -3,7 +3,7 @@ package dev.steady.engine.domain.marketdata;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.domain.backtest.InvestmentConditions;
 import dev.steady.engine.domain.backtest.RecurringContribution;
 import dev.steady.engine.domain.backtest.RecurringContribution.Frequency;
 import dev.steady.engine.domain.portfolio.Fill;
@@ -37,7 +37,7 @@ class TradingWindowTest {
                 new Candle(monday.minusDays(3), 10, 10, 10, 10, 100),
                 new Candle(tuesday, 10, 12, 10, 12, 100),
                 new Candle(tuesday.plusDays(1), 12, 12, 12, 12, 100)));
-        var request = new Backtest("005930", monday, tuesday.plusDays(1), 0, StrategySelection.buyAndHold(),
+        var request = new InvestmentConditions("005930", monday, tuesday.plusDays(1), 0, StrategySelection.buyAndHold(),
                 new RecurringContribution(25, frequency));
         var account = Portfolio.open(SAMSUNG, 0);
 
@@ -58,7 +58,7 @@ class TradingWindowTest {
         var prices = new PriceHistory(List.of(
                 new Candle(friday, 10, 12, 10, 12, 100),
                 new Candle(monday, 12, 12, 9, 9, 100)));
-        var request = new Backtest("005930", friday, monday, 0, StrategySelection.buyAndHold(),
+        var request = new InvestmentConditions("005930", friday, monday, 0, StrategySelection.buyAndHold(),
                 new RecurringContribution(15, Frequency.DAILY));
         var account = Portfolio.open(SAMSUNG, 0);
 
@@ -100,7 +100,7 @@ class TradingWindowTest {
         var second = new Candle(secondDay, 9, 11, 9, 11, 100);
         var window = new TradingWindow(List.of(first, second), 0);
         var portfolio = Portfolio.open(SAMSUNG, 100);
-        var request = new Backtest("005930", firstDay, secondDay, 100, StrategySelection.buyAndHold());
+        var request = new InvestmentConditions("005930", firstDay, secondDay, 100, StrategySelection.buyAndHold());
         TradingStrategy strategy = tradingDay -> tradingDay == 1 ? TradeSignal.BUY : TradeSignal.HOLD;
 
 

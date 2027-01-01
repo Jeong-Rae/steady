@@ -1,6 +1,6 @@
 import type { Currency } from '@/backtest/result'
 
-export const strategies = { SMA_CROSSOVER: '이동평균선 교차 (SMA)', BUY_AND_HOLD: '매수 후 보유' }
+export const strategies = { SMA_CROSSOVER: '이동평균선 교차', BUY_AND_HOLD: '매수 후 보유' }
 
 export type Contribution = { frequency: 'DAILY' | 'WEEKLY' | 'MONTHLY'; amount: number }
 
@@ -21,7 +21,7 @@ export type Draft = CommonConditions & {
   longPeriod?: number
 }
 
-export type Conditions = CommonConditions & { recurringContribution?: Contribution } & (
+export type InvestmentConditions = CommonConditions & { recurringContribution?: Contribution } & (
   | { strategy: 'SMA_CROSSOVER'; shortPeriod: number; longPeriod: number }
   | { strategy: 'BUY_AND_HOLD'; shortPeriod?: never; longPeriod?: never }
 )

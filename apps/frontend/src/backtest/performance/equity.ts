@@ -1,9 +1,9 @@
 import Decimal from 'decimal.js'
 import { clamp } from 'es-toolkit'
 import { closingShares, dailyProfit, depositOn } from '@/backtest/daily'
-import type { Point, Result } from '@/backtest/result'
+import type { Point, InvestmentResult } from '@/backtest/result'
 
-export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
+export const modes = { range: '하루 변화', candle: '캔들', area: '영역', baseline: '투자금 기준' } as const
 export type Mode = keyof typeof modes | 'price'
 
 export function tradingDayForKey(key: string, index: number, last: number) {
@@ -29,7 +29,7 @@ export function chartRanges(series: Point[], initialCash: number) {
   return { assets, profits }
 }
 
-export function chartData(result: Result, initial: number, mode: Mode, buyOnContribution = false) {
+export function chartData(result: InvestmentResult, initial: number, mode: Mode, buyOnContribution = false) {
   const { series } = result
   const shares = mode === 'candle' ? closingShares(result) : undefined
   const first = series[0]?.candle

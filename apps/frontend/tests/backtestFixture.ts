@@ -1,8 +1,8 @@
-import type { Conditions } from '@/backtest/conditions'
-import type { Result } from '@/backtest/result'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import type { InvestmentResult } from '@/backtest/result'
 
 export const initial = 10_000_000
-export const defaults: Conditions = {
+export const defaults: InvestmentConditions = {
   symbol: '005930',
   strategy: 'SMA_CROSSOVER',
   start: '2025-01-01',
@@ -11,7 +11,7 @@ export const defaults: Conditions = {
   shortPeriod: 5,
   longPeriod: 20,
 }
-export const result: Result = {
+export const result: InvestmentResult = {
   currency: 'KRW',
   finalEquity: '10375000',
   cumulativeReturn: 0.0375,

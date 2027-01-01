@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.steady.engine.adapter.in.web.dto.BacktestRequest;
 import dev.steady.engine.adapter.in.web.handler.BacktestExceptionHandler;
-import dev.steady.engine.application.port.in.RunSimulationUsecase;
+import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
 import dev.steady.engine.domain.backtest.RecurringContribution;
 import dev.steady.engine.domain.strategy.Strategy;
@@ -38,7 +38,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ExtendWith(RestDocumentationExtension.class)
 @DisplayName("/simulations 요청과 응답")
 class BacktestControllerTest {
-    private final RunSimulationUsecase backtests = mock(RunSimulationUsecase.class);
+    private final CalculateInvestmentResultUsecase calculations = mock(CalculateInvestmentResultUsecase.class);
     private final JsonMapper json = JsonMapper.builder()
             .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
             .build();
@@ -46,7 +46,7 @@ class BacktestControllerTest {
 
     @BeforeEach
     void setUp(RestDocumentationContextProvider documentation) {
-        mvc = MockMvcBuilders.standaloneSetup(new BacktestController(backtests))
+        mvc = MockMvcBuilders.standaloneSetup(new BacktestController(calculations))
                 .setControllerAdvice(new BacktestExceptionHandler())
                 .apply(documentationConfiguration(documentation))
                 .build();
@@ -54,7 +54,7 @@ class BacktestControllerTest {
 
     @Test
     void 월간_투자_조건을_입력_포트에_전달한다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 1), LocalDate.of(2024, 4, 30), 100,
                 null, null, new BacktestRequest.Contribution(100, RecurringContribution.Frequency.MONTHLY));
@@ -65,13 +65,13 @@ class BacktestControllerTest {
                 .andExpect(jsonPath("$.series[0].totalContributed").value("100"));
 
 
-        verify(backtests).run(argThat(input ->
+        verify(calculations).calculate(argThat(input ->
                 input.recurringContribution().frequency() == RecurringContribution.Frequency.MONTHLY));
     }
 
     @Test
     void 교차_전략에도_정기_납입_조건을_전달한다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.SMA_CROSSOVER,
                 LocalDate.of(2024, 4, 1), LocalDate.of(2024, 4, 30), 100,
                 5, 20, new BacktestRequest.Contribution(10, RecurringContribution.Frequency.DAILY));
@@ -81,7 +81,7 @@ class BacktestControllerTest {
                 .andExpect(status().isOk());
 
 
-        verify(backtests).run(argThat(input -> input.recurringContribution().amount() == 10
+        verify(calculations).calculate(argThat(input -> input.recurringContribution().amount() == 10
                 && input.strategy().strategy() == Strategy.SMA_CROSSOVER));
     }
 
@@ -99,7 +99,7 @@ class BacktestControllerTest {
 
     @Test
     void 초기_투자금_상한인_1억_원을_입력_포트에_전달한다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100_000_000,
                 null, null);
@@ -109,12 +109,12 @@ class BacktestControllerTest {
                 .andExpect(status().isOk());
 
 
-        verify(backtests).run(argThat(input -> input.initialCash() == 100_000_000));
+        verify(calculations).calculate(argThat(input -> input.initialCash() == 100_000_000));
     }
 
     @Test
     void 매수_후_보유_요청에_일별_평가와_체결을_반환한다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays());
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100,
                 null, null);
@@ -133,7 +133,7 @@ class BacktestControllerTest {
 
     @Test
     void 달러_체결가와_평가액을_센트_미만까지_문자열로_보낸다() throws Exception {
-        when(backtests.run(any())).thenReturn(BacktestFixtures.fractionalPrice());
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.fractionalPrice());
         var date = LocalDate.of(2024, 4, 22);
         var request = new BacktestRequest("AAPL", Strategy.BUY_AND_HOLD, date, date, 30, null, null);
 
@@ -179,7 +179,7 @@ class BacktestControllerTest {
 
     @Test
     void 내부_오류의_파일_경로는_응답에서_제외한다() throws Exception {
-        when(backtests.run(any())).thenThrow(new IllegalStateException("/private/prices.csv"));
+        when(calculations.calculate(any())).thenThrow(new IllegalStateException("/private/prices.csv"));
         var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100_000,
                 null, null);
@@ -190,14 +190,14 @@ class BacktestControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.requestId").value("d530225c-7ce3-453b-b114-f76a59566ad7"))
                 .andExpect(jsonPath("$.code").value("SIMULATION_FAILED"))
-                .andExpect(jsonPath("$.detail").value("백테스트를 완료할 수 없습니다."))
+                .andExpect(jsonPath("$.detail").value("투자 결과를 계산하지 못했어요."))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andDo(document("simulation-failure", requestFieldsForStrategy(), problemFields()));
     }
 
     @Test
     void 선행_일봉이_부족하면_기간_오류를_반환한다() throws Exception {
-        when(backtests.run(any())).thenThrow(new UnavailableTradingPeriodException(
+        when(calculations.calculate(any())).thenThrow(new UnavailableTradingPeriodException(
                 UnavailableTradingPeriodException.Reason.INSUFFICIENT_WARMUP));
         var request = new BacktestRequest("005930", Strategy.SMA_CROSSOVER,
                 LocalDate.of(2024, 4, 22), LocalDate.of(2024, 4, 23), 100,

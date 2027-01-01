@@ -1,6 +1,6 @@
 package dev.steady.engine.adapter.in.web.dto;
 
-import dev.steady.engine.domain.portfolio.BacktestResult;
+import dev.steady.engine.domain.portfolio.InvestmentResult;
 import dev.steady.engine.domain.portfolio.EquityPoint;
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.shared.money.Dollar;
@@ -11,7 +11,7 @@ import java.util.List;
 
 public record BacktestResponse(String symbol, String currency, String finalEquity, double cumulativeReturn,
                                double maxDrawdown, List<Point> series, List<Trade> fills) {
-    public static BacktestResponse from(BacktestResult result) {
+    public static BacktestResponse from(InvestmentResult result) {
         return new BacktestResponse(result.symbol(), result.finalEquity().currency().name(),
                 amount(result.finalEquity()), result.cumulativeReturn(), result.maxDrawdown(),
                 result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());

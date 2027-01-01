@@ -4,9 +4,9 @@ import java.time.LocalDate;
 
 public final class UnavailableTradingPeriodException extends RuntimeException {
     public enum Reason {
-        OUTSIDE_HISTORY("투자 기간이 일봉 수집 범위를 벗어났습니다."),
-        NO_TRADING_DAYS("투자 기간에 거래일이 없습니다."),
-        INSUFFICIENT_WARMUP("장기 이동평균 계산에 필요한 선행 일봉이 부족합니다.");
+        OUTSIDE_HISTORY("선택한 기간이 주가 기록 범위를 벗어났어요."),
+        NO_TRADING_DAYS("선택한 기간에 거래일이 없어요."),
+        INSUFFICIENT_WARMUP("장기 이동평균을 계산하려면 시작일 전 주가 기록이 더 필요해요.");
 
         private final String description;
 

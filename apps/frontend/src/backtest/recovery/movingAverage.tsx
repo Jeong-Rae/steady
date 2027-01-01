@@ -1,14 +1,14 @@
-import { strategies, type Conditions } from '@/backtest/conditions'
-import { actions, type BacktestFailure } from '@/backtest/failure'
+import { strategies, type InvestmentConditions } from '@/backtest/conditions'
+import { actions, type InvestmentCalculationFailure } from '@/backtest/failure'
 import type { Choice, Notice } from '@/backtest/recovery/types'
 
 const startDateFormat = new Intl.DateTimeFormat('ko-KR', {
   year: '2-digit', month: 'long', day: 'numeric', timeZone: 'UTC',
 })
 
-type MovingAverage = Extract<Conditions, { strategy: 'SMA_CROSSOVER' }>
+type MovingAverage = Extract<InvestmentConditions, { strategy: 'SMA_CROSSOVER' }>
 
-export function movingAverageWarmup(request: MovingAverage, { warmup }: BacktestFailure): Notice | undefined {
+export function movingAverageWarmup(request: MovingAverage, { warmup }: InvestmentCalculationFailure): Notice | undefined {
   if (!warmup || warmup.availableDays >= request.longPeriod) return
 
   const { availableDays, earliestStart } = warmup
@@ -38,7 +38,7 @@ export function movingAverageWarmup(request: MovingAverage, { warmup }: Backtest
 
   return {
     title: '이동평균을 계산할 수 없어요.',
-    reason: `시작일 전 일봉은 ${availableDays}개예요. 최소 ${request.longPeriod}개가 필요해요.`,
+    reason: `시작일 전 주가 기록은 ${availableDays}거래일분이에요. 최소 ${request.longPeriod}거래일분이 필요해요.`,
     choices,
   }
 }

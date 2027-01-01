@@ -1,22 +1,22 @@
 import { useMoneyFormats } from '@/backtest/displayCurrency'
-import { BacktestResult, InstrumentSelect } from '@/backtest/run'
+import { InvestmentResultBoundary, InstrumentSelect } from '@/backtest/run'
 import { PanelBoundary } from '@/backtest/Panel/PanelBoundary'
-import type { BacktestFailure } from '@/backtest/failure'
+import type { InvestmentCalculationFailure } from '@/backtest/failure'
 import { useMemo, useState, type ReactNode } from 'react'
 import { dailyProfit } from '@/backtest/daily'
 import { ValueRange } from '@/backtest/ValueRange'
 import styles from '@/backtest/performance/PerformanceChart/PerformanceChart.module.css'
 import { chartRanges } from '@/backtest/performance/equity'
 import { ChartPanel } from '@/backtest/performance/ChartPanel'
-import type { Conditions } from '@/backtest/conditions'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import type { Instrument } from '@/backtest/instruments'
-import type { Result } from '@/backtest/result'
+import type { InvestmentResult } from '@/backtest/result'
 
 type PerformanceChartProps = {
-  request: Conditions
+  request: InvestmentConditions
   instruments: Instrument[]
   pending: boolean
-  errorFallback: (error: BacktestFailure) => ReactNode
+  errorFallback: (error: InvestmentCalculationFailure) => ReactNode
 }
 
 export function PerformanceChart({ request, instruments, pending, errorFallback }: PerformanceChartProps) {
@@ -26,13 +26,13 @@ export function PerformanceChart({ request, instruments, pending, errorFallback 
   const [cursor, setCursor] = useState<number>()
   const indicators = (
     <PanelBoundary>
-      <BacktestResult
+      <InvestmentResultBoundary
         request={request}
         pending={pending}
         placeholder={<Indicators initialCash={initialCash} cursor={cursor} />}
       >
         {result => <Indicators result={result} initialCash={initialCash} cursor={cursor} />}
-      </BacktestResult>
+      </InvestmentResultBoundary>
     </PanelBoundary>
   )
   return (
@@ -57,7 +57,7 @@ export function PerformanceChart({ request, instruments, pending, errorFallback 
 }
 
 type IndicatorProps = {
-  result?: Result
+  result?: InvestmentResult
   initialCash: number
   cursor: number | undefined
 }
@@ -70,7 +70,7 @@ function Indicators({ result, initialCash, cursor }: IndicatorProps) {
   return (
     <>
       <ValueRange label="자산 범위" formatValue={money.assetRange} range={result && ranges && { ...ranges.assets, value: Number(result.series[index].equity) }} />
-      <ValueRange label="일일 손익 범위" formatValue={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
+      <ValueRange label="매일 손익 범위" formatValue={money.dailyProfit} range={result && ranges && { ...ranges.profits, value: dailyProfit(result.series, index, initialCash).toNumber() }} />
     </>
   )
 }

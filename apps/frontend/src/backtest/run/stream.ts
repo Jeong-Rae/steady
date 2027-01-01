@@ -1,22 +1,22 @@
 import { attempt, isBoolean, isPlainObject, isString } from 'es-toolkit'
 import { isFinite as isFiniteNumber } from 'es-toolkit/compat'
 import { isCalendarDate } from '@/s3d/DatePicker/date'
-import type { Conditions } from '@/backtest/conditions'
-import { BacktestFailure, actions, type Action, type Warmup } from '@/backtest/failure'
-import type { Fill, Point, Result } from '@/backtest/result'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import { InvestmentCalculationFailure, actions, type Action, type Warmup } from '@/backtest/failure'
+import type { Fill, Point, InvestmentResult } from '@/backtest/result'
 
-export type Step = Result & { start: number; complete: boolean }
+export type Step = InvestmentResult & { start: number; complete: boolean }
 
-export async function* simulate(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
+export async function* requestInvestmentResult(request: InvestmentConditions, signal: AbortSignal): AsyncGenerator<Step> {
   try {
-    yield* readSimulation(request, signal)
+    yield* readInvestmentResult(request, signal)
   } catch (error) {
-    if (signal.aborted || error instanceof BacktestFailure) throw error
-    throw new BacktestFailure('서버와 연결이 끊겼어요.', 'RETRY', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
+    if (signal.aborted || error instanceof InvestmentCalculationFailure) throw error
+    throw new InvestmentCalculationFailure('서버와 연결이 끊겼어요.', 'RETRY', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
   }
 }
 
-async function* readSimulation(request: Conditions, signal: AbortSignal): AsyncGenerator<Step> {
+async function* readInvestmentResult(request: InvestmentConditions, signal: AbortSignal): AsyncGenerator<Step> {
   const response = await fetch('/api/backtests/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -24,10 +24,10 @@ async function* readSimulation(request: Conditions, signal: AbortSignal): AsyncG
     signal,
   })
   if (!response.ok) throw await readFailure(response)
-  const interrupted = new BacktestFailure('결과를 끝까지 받지 못했어요.', 'RETRY', '같은 조건으로 다시 시도해 주세요.')
+  const interrupted = new InvestmentCalculationFailure('결과를 끝까지 받지 못했어요.', 'RETRY', '같은 조건으로 다시 시도해 주세요.')
   if (!response.body) throw interrupted
 
-  let currency: Result['currency'] | undefined
+  let currency: InvestmentResult['currency'] | undefined
   let received = 0
   for await (const line of readLines(response.body)) {
     const [, step] = attempt<unknown>(() => JSON.parse(line))
@@ -136,14 +136,14 @@ function readWarmup(value: unknown): Warmup | undefined {
 async function readFailure(response: Response) {
   const problem: unknown = await response.json().catch(() => null)
   if (isBacktestProblem(problem)) {
-    return new BacktestFailure(problem.detail, problem.action, problem.suggestion, problem.code, readWarmup(problem.warmup))
+    return new InvestmentCalculationFailure(problem.detail, problem.action, problem.suggestion, problem.code, readWarmup(problem.warmup))
   }
 
   if (response.status === 422) {
-    return new BacktestFailure('선택한 기간에 거래 데이터가 부족해요.', 'EDIT_DATES', '투자 기간을 조정해 주세요.')
+    return new InvestmentCalculationFailure('선택한 기간에 거래 데이터가 부족해요.', 'EDIT_DATES', '투자 기간을 조정해 주세요.')
   }
   if (response.status === 400) {
-    return new BacktestFailure('기간과 초기 투자금, 전략 설정을 확인해 주세요.', 'CHECK_SETTINGS')
+    return new InvestmentCalculationFailure('기간과 시작 투자금, 전략 설정을 확인해 주세요.', 'CHECK_SETTINGS')
   }
-  return new BacktestFailure('서버에서 결과를 받지 못했어요.', 'RETRY', '잠시 후 다시 시도해 주세요.')
+  return new InvestmentCalculationFailure('서버에서 결과를 받지 못했어요.', 'RETRY', '잠시 후 다시 시도해 주세요.')
 }

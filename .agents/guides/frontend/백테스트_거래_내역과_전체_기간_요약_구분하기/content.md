@@ -18,7 +18,7 @@ return <TradeSummary result={{ ...result, fills }} initial={draft.initialCash} /
 <TradeSummary result={result} initial={request.initialCash} />
 ```
 
-[결과 화면](/apps/frontend/src/backtest/BacktestPage/Results.tsx)은 제출한 투자금과 그 요청의 결과를 함께 전달합니다. [거래 내역](/apps/frontend/src/backtest/trades/Trades.tsx) 안에서만 체결을 거릅니다. 거래 구분을 바꿀 때 백테스트를 다시 요청하지 않습니다.
+[결과 화면](/apps/frontend/src/backtest/InvestmentResultsPage/Results.tsx)은 제출한 투자금과 그 요청의 결과를 함께 전달합니다. [거래 내역](/apps/frontend/src/backtest/trades/Trades.tsx) 안에서만 체결을 거릅니다. 거래 구분을 바꿀 때 투자 결과를 다시 계산하지 않습니다.
 
 | 수신 상태 | 거래 내역 | 거래 요약 |
 | --- | --- | --- |

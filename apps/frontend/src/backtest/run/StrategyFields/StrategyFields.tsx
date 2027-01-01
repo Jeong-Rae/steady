@@ -35,7 +35,7 @@ export function StrategyFields() {
           {error && <p id="moving-average-period-error" role="alert">{error.message}</p>}
         </>
       ) : (
-        <p>{recurring ? '초기 투자금은 첫날 시가에, 납입금은 납입일 종가에 매수해요.' : '첫 거래일 시가에 매수해 마지막 날까지 보유해요.'}</p>
+        <p>{recurring ? '시작 투자금은 첫 거래일에 장이 열릴 때 써요. 납입금은 그날 장이 끝날 때 주식을 사는 데 써요.' : '첫 거래일에 장이 열릴 때 사서 마지막 날까지 보유해요.'}</p>
       )}
     </>
   )

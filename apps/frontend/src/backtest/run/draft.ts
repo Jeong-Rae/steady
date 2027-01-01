@@ -2,7 +2,7 @@ import Decimal from 'decimal.js'
 import { isCalendarDate } from '@/s3d/DatePicker'
 import { createContext, use } from 'react'
 import { createStore } from 'zustand'
-import type { Conditions, Draft } from '@/backtest/conditions'
+import type { InvestmentConditions, Draft } from '@/backtest/conditions'
 import { dateText } from '@/backtest/format'
 import type { Instrument, TradingDates } from '@/backtest/instruments'
 import type { Currency } from '@/backtest/result'
@@ -11,7 +11,7 @@ function defaultInitialCash(currency: Currency) {
   return currency === 'USD' ? 10_000 : 10_000_000
 }
 
-export function initialConditions(instrument: Instrument): Conditions {
+export function initialConditions(instrument: Instrument): InvestmentConditions {
   const { symbol, currency, firstDate, lastDate } = instrument
   const initialCash = defaultInitialCash(currency)
   const start = '2025-01-01'
@@ -25,7 +25,7 @@ export function initialConditions(instrument: Instrument): Conditions {
 
 export const defaultRate = '1000'
 
-export function createDraft(initial: Conditions, currency: Currency) {
+export function createDraft(initial: InvestmentConditions, currency: Currency) {
   const { recurringContribution } = initial
   return createStore<Draft>(() => ({
     ...initial, currency, cashCurrency: currency, rate: defaultRate,
@@ -37,7 +37,7 @@ export const DraftContext = createContext<ReturnType<typeof createDraft> | null>
 
 export function useDraftStore() {
   const store = use(DraftContext)
-  if (!store) throw new Error('백테스트 화면 안에서만 입력 조건을 사용할 수 있습니다.')
+  if (!store) throw new Error('과거 투자 결과 화면 안에서만 입력 조건을 사용할 수 있습니다.')
   return store
 }
 
@@ -138,7 +138,7 @@ export function validCash(value: number, currency: Currency) {
   return value >= 1 && value <= maxInitialCash[currency]
 }
 
-export function requestConditions(draft: Draft, range: Instrument | undefined): Conditions | undefined {
+export function requestConditions(draft: Draft, range: Instrument | undefined): InvestmentConditions | undefined {
   if (!range || dateRangeError(draft, range)) return
   const { strategy, shortPeriod, longPeriod, symbol, start, end, currency } = draft
   const displayed = cashIn(draft, currency)

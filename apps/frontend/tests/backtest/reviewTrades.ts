@@ -22,15 +22,15 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     async canDisplayDollars(rate: string, equity: string, price: string, total: string) {
       const currency = page.getByRole('radiogroup', { name: '표시 통화' })
       const input = page.getByLabel('달러당 원화 환율')
-      const valuation = page.getByRole('region', { name: '평가가치' })
+      const valuation = page.getByRole('region', { name: '투자 결과 요약' })
 
 
       await currency.getByRole('radio', { name: '달러' }).click()
       await expect(valuation).toContainText('10,375달러')
-      await expect(page.getByLabel('초기 투자금')).toHaveValue('10,000')
+      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000')
       await input.fill('0')
       await expect(input).toHaveAccessibleDescription('0보다 큰 환율을 입력해 주세요.')
-      await expect(page.getByRole('button', { name: '백테스트 실행' })).toBeDisabled()
+      await expect(page.getByRole('button', { name: '투자 결과 계산하기' })).toBeDisabled()
 
 
       await expect(valuation).toContainText('10,375,000원')
@@ -39,8 +39,8 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await input.fill(rate)
 
 
-      await expect(page.getByLabel('초기 투자금')).toHaveValue('8,000')
-      await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /달러/)
+      await expect(page.getByLabel('시작 투자금')).toHaveValue('8,000')
+      await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /달러/)
       await expect(valuation).toContainText(equity)
       await expect(trades).toContainText(price)
       await expect(trades).toContainText(total)
@@ -72,8 +72,8 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     async canRestoreSummaryWithoutRerun(side: string, expectedSummary: string) {
       await select(side)
       await expect(items).toHaveCount(1)
-      await expect(page.getByRole('slider', { name: '자산 추이' })).toBeVisible()
-      await expect(page.getByRole('region', { name: '평가가치' })).toContainText('10,375,000원')
+      await expect(page.getByRole('slider', { name: '자산 변화' })).toBeVisible()
+      await expect(page.getByRole('region', { name: '투자 결과 요약' })).toContainText('10,375,000원')
       await page.evaluate(() => window.dispatchEvent(new Event('restore-format')))
 
       await summary.getByRole('button', { name: '다시 표시' }).click()
@@ -95,7 +95,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await expect(trades.getByRole('radio', { name: side })).toBeChecked()
       await expect(summary.getByRole('heading', { level: 3 })).toHaveText(headings)
       await expect(items).toHaveCount(0)
-      await expect(trades.getByText(/거래가 없어요|백테스트가 완료되면/)).toHaveCount(0)
+      await expect(trades.getByText(/거래가 없어요|투자 결과를 받으면/)).toHaveCount(0)
 
       respond({ json: result })
       await expectTrade(side, details)

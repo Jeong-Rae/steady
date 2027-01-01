@@ -1,6 +1,6 @@
 package dev.steady.app.backtest.application.replay;
 
-import dev.steady.app.backtest.domain.result.BacktestResult;
+import dev.steady.app.backtest.domain.result.InvestmentResult;
 import dev.steady.app.backtest.domain.result.EquityPoint;
 import dev.steady.app.backtest.domain.result.Fill;
 import java.math.BigDecimal;
@@ -9,15 +9,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
+public final class InvestmentResultReplay implements Iterator<InvestmentResultReplay.Step> {
     private static final int MAX_STEPS = 20;
 
-    private final BacktestResult result;
+    private final InvestmentResult result;
     private final int batchSize;
     private int dayIndex;
     private int fillIndex;
 
-    public BacktestReplay(BacktestResult result) {
+    public InvestmentResultReplay(InvestmentResult result) {
         this.result = result;
         this.batchSize = Math.ceilDiv(result.series().size(), MAX_STEPS);
     }

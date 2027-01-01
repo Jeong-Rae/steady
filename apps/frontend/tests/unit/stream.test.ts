@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { simulate } from '@/backtest/run/stream'
+import { requestInvestmentResult } from '@/backtest/run/stream'
 import { defaults, result } from '@tests/backtestFixture'
 
 afterEach(() => {
@@ -8,7 +8,7 @@ afterEach(() => {
 
 function firstStep(body: string, status = 200) {
   vi.stubGlobal('fetch', async () => new Response(body, { status }))
-  return simulate(defaults, new AbortController().signal).next()
+  return requestInvestmentResult(defaults, new AbortController().signal).next()
 }
 
 const problem = { code: 'INVALID', action: 'EDIT_CASH', detail: '금액 오류', suggestion: '금액을 수정해 주세요.' }
@@ -65,7 +65,7 @@ test('재생 도중 통화가 바뀌면 결과를 합치지 않는다', async ()
   const last = { ...step, start: first.series.length, currency: 'USD' }
   const body = [first, last].map(value => JSON.stringify(value)).join('\n') + '\n'
   vi.stubGlobal('fetch', async () => new Response(body))
-  const steps = simulate(defaults, new AbortController().signal)
+  const steps = requestInvestmentResult(defaults, new AbortController().signal)
 
   expect((await steps.next()).value).toEqual(first)
   await expect(steps.next()).rejects.toThrow('결과를 끝까지 받지 못했어요.')

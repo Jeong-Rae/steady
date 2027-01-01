@@ -11,7 +11,7 @@ function ResetSettingsButton({ expanded }: { expanded: boolean }) {
   }
 
   return (
-    <Button className={expanded ? styles.reset : styles.reset + ' ' + styles.collapsed} aria-label="설정 초기화" onClick={resetSettings}>
+    <Button className={expanded ? styles.reset : styles.reset + ' ' + styles.collapsed} aria-label="투자 조건 초기화" onClick={resetSettings}>
       초기화
     </Button>
   )
@@ -24,7 +24,7 @@ function ToggleSettingsButton({ formId, expanded, onToggle }: ToggleProps) {
     <IconButton
       icon={expanded ? 'collapse' : 'expand'}
       iconSize={20}
-      aria-label={expanded ? '설정 접기' : '설정 펼치기'}
+      aria-label={expanded ? '투자 조건 접기' : '투자 조건 펼치기'}
       className={styles.toggle}
       aria-expanded={expanded}
       aria-controls={formId}

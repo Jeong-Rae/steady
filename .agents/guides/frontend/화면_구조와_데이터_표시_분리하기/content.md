@@ -83,4 +83,4 @@ function OrderList({ orders }) { return <ul>{orders.map(...)}</ul> }
 
 여러 패널이 한 응답을 공유하면 공통 상위에서 조회하고 각 패널에는 필요한 값만 전달합니다. 이미 받은 결과를 표시하면서 갱신하는 경우에는 요청 중이라는 이유만으로 화면을 비우지 않습니다. 렌더링 중 대기하거나 오류를 던지는 영역은 `@suspensive/react`의 Suspense와 ErrorBoundary로 감쌉니다.
 
-Steady에서는 [조회 훅](/apps/frontend/src/backtest/run/useBacktest.ts), [결과 패널 조합](/apps/frontend/src/backtest/BacktestPage/Results.tsx), [차트 본문의 경계](/apps/frontend/src/backtest/performance/ChartPanel/ChartPanel.tsx), [거래 요약의 내부 함수 컴포넌트](/apps/frontend/src/backtest/trades/TradeSummary/index.tsx)를 참고합니다.
+Steady에서는 [조회 훅](/apps/frontend/src/backtest/run/useInvestmentCalculation.ts), [결과 패널 조합](/apps/frontend/src/backtest/InvestmentResultsPage/Results.tsx), [차트 본문의 경계](/apps/frontend/src/backtest/performance/ChartPanel/ChartPanel.tsx), [거래 요약의 내부 함수 컴포넌트](/apps/frontend/src/backtest/trades/TradeSummary/index.tsx)를 참고합니다.

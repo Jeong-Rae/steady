@@ -24,74 +24,74 @@ async function expectOneRow(items: Locator[]) {
 export function layout(page: Page) {
   return {
     async canExpandAllSettingsAndCollapse() {
-      const panel = page.getByRole('complementary', { name: '백테스트 설정' })
-      const fields = panel.getByRole('region', { name: '투자 조건' })
-      const run = panel.getByRole('button', { name: '백테스트 실행' })
+      const panel = page.getByRole('complementary', { name: '투자 조건' })
+      const fields = panel.getByRole('region', { name: '투자 조건 입력' })
+      const calculate = panel.getByRole('button', { name: '투자 결과 계산하기' })
       await panel.getByRole('radio', { name: '매월' }).click()
-      await panel.getByLabel('회당 납입액').fill('500000')
+      await panel.getByLabel('한 번에 넣을 금액').fill('500000')
 
 
-      await run.scrollIntoViewIfNeeded()
-      await expect(run).toBeInViewport({ ratio: 0.99 })
+      await calculate.scrollIntoViewIfNeeded()
+      await expect(calculate).toBeInViewport({ ratio: 0.99 })
       expect(await fields.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
       expect(await panel.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
-      const collapse = panel.getByRole('button', { name: '설정 접기', expanded: true })
+      const collapse = panel.getByRole('button', { name: '투자 조건 접기', expanded: true })
       await expect(collapse.locator('svg')).toBeVisible()
       const size = (await collapse.boundingBox())!
       expect(size.width).toBe(32)
       expect(size.height).toBe(32)
       await collapse.click()
       await expect(fields).toBeHidden()
-      await expect(run).toBeHidden()
-      const expand = panel.getByRole('button', { name: '설정 펼치기', expanded: false })
+      await expect(calculate).toBeHidden()
+      const expand = panel.getByRole('button', { name: '투자 조건 펼치기', expanded: false })
       await expect(expand.locator('svg')).toBeVisible()
       await expectOneRow([panel.getByRole('heading'), expand])
       await expand.click()
-      await expect(panel.getByLabel('회당 납입액')).toHaveValue('500,000')
+      await expect(panel.getByLabel('한 번에 넣을 금액')).toHaveValue('500,000')
       await expectFitsScreen(page)
     },
 
     async canScrollToContribution() {
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      const panel = page.getByRole('complementary', { name: '백테스트 설정' })
-      const run = panel.getByRole('button', { name: '백테스트 실행' })
+      const panel = page.getByRole('complementary', { name: '투자 조건' })
+      const calculate = panel.getByRole('button', { name: '투자 결과 계산하기' })
       const monthly = panel.getByRole('radio', { name: '매월' })
       await monthly.scrollIntoViewIfNeeded()
       const height = await panel.evaluate(element => element.clientHeight)
-      const buttonOffset = () => run.evaluate(element =>
+      const buttonOffset = () => calculate.evaluate(element =>
         element.getBoundingClientRect().top - element.closest('aside')!.getBoundingClientRect().top,
       )
       const offset = await buttonOffset()
       await monthly.click()
-      const amount = panel.getByLabel('회당 납입액')
-      const fields = panel.getByRole('region', { name: '투자 조건' })
+      const amount = panel.getByLabel('한 번에 넣을 금액')
+      const fields = panel.getByRole('region', { name: '투자 조건 입력' })
       await amount.fill('500000')
       await fields.evaluate(el => { el.scrollTop = el.scrollHeight })
 
 
       await expect(amount).toBeInViewport({ ratio: 0.99 })
-      await expect(run).toBeInViewport({ ratio: 0.99 })
+      await expect(calculate).toBeInViewport({ ratio: 0.99 })
       expect(await panel.evaluate(element => element.clientHeight)).toBe(height)
       expect(await buttonOffset()).toBe(offset)
       expect(await fields.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
       expect(await fields.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThanOrEqual(1)
-      const button = (await run.boundingBox())!
+      const button = (await calculate.boundingBox())!
       const frame = (await panel.boundingBox())!
       const inputs = (await fields.boundingBox())!
       expect(button.y).toBeGreaterThanOrEqual(inputs.y + inputs.height)
       expect(button.y + button.height).toBeLessThan(frame.y + frame.height)
       expect(button.x).toBeGreaterThanOrEqual(frame.x)
       expect(button.x + button.width).toBeLessThanOrEqual(frame.x + frame.width)
-      await expect(run).toBeEnabled()
+      await expect(calculate).toBeEnabled()
       await expectFitsScreen(page)
     },
 
     async canSeeSettingsLayout(width: number) {
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
-      const heading = settings.getByRole('heading', { name: '백테스트 설정' })
-      const reset = settings.getByRole('button', { name: '설정 초기화' })
-      const collapse = settings.getByRole('button', { name: '설정 접기' })
+      const settings = page.getByRole('complementary', { name: '투자 조건' })
+      const heading = settings.getByRole('heading', { name: '투자 조건' })
+      const reset = settings.getByRole('button', { name: '투자 조건 초기화' })
+      const collapse = settings.getByRole('button', { name: '투자 조건 접기' })
       await expectOneRow(width <= widths.tabletMax ? [heading, reset, collapse] : [heading, reset])
 
       const buttons = settings.getByRole('group', { name: '투자 기간' }).getByRole('button')
@@ -129,7 +129,7 @@ export function layout(page: Page) {
       await page.setViewportSize({ width, height })
       const main = page.getByRole('main')
       const chart = page.getByRole('region', { name: '차트', exact: true })
-      const settings = page.getByRole('complementary', { name: '백테스트 설정' })
+      const settings = page.getByRole('complementary', { name: '투자 조건' })
       await expect(chart).toBeVisible()
       await expectFitsScreen(page)
       await expect(main).toBeInViewport({ ratio: 1 })

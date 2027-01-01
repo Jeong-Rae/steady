@@ -7,7 +7,7 @@ export type Point = {
 }
 export type Currency = 'KRW' | 'USD'
 
-export type Result = {
+export type InvestmentResult = {
   currency: Currency
   finalEquity: string
   cumulativeReturn: number

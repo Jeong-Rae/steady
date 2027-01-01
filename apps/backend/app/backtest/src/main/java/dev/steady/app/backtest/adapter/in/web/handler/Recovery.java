@@ -1,11 +1,11 @@
 package dev.steady.app.backtest.adapter.in.web.handler;
 
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
-import dev.steady.app.backtest.domain.shared.InvalidBacktestException;
+import dev.steady.app.backtest.domain.shared.InvalidInvestmentConditionsException;
 
 enum Recovery {
-    CHECK_SETTINGS("투자 조건을 확인하고 다시 실행해 주세요."),
-    EDIT_CASH("초기 투자금을 1부터 1억까지 입력하거나 정기 납입을 설정해 주세요."),
+    CHECK_SETTINGS("투자 조건을 확인하고 다시 계산해 주세요."),
+    EDIT_CASH("시작 투자금을 1부터 1억까지 입력하거나 정기 납입을 설정해 주세요."),
     EDIT_DATES("거래일이 포함되도록 시작일과 종료일을 조정해 주세요."),
     DELAY_START("시작일을 늦추거나 장기 이동평균 기간을 줄여 주세요."),
     EDIT_PERIODS("단기 기간은 1일 이상, 장기 기간은 단기보다 길게 입력해 주세요."),
@@ -23,7 +23,7 @@ enum Recovery {
         return suggestion;
     }
 
-    static Recovery forInput(InvalidBacktestException.Reason reason) {
+    static Recovery forInput(InvalidInvestmentConditionsException.Reason reason) {
         return switch (reason) {
             case INVALID_CONTRIBUTION -> CHECK_SETTINGS;
             case INVALID_CASH -> EDIT_CASH;

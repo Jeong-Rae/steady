@@ -74,7 +74,7 @@ flowchart LR
 
 바텀시트에서는 `footer`가 작업 영역을 유지하므로 `BottomActions`를 사용합니다. [DatePicker](/apps/frontend/src/s3d/DatePicker/DatePicker.tsx)는 [확인]을 누를 때 선택한 날짜를 전달합니다. [PeriodField](/apps/frontend/src/backtest/run/PeriodField/PeriodField.tsx)는 거래 가능 기간에 맞춰 날짜 범위를 정합니다.
 
-[RunBacktestButton](/apps/frontend/src/backtest/run/RunBacktestButton/RunBacktestButton.tsx)은 입력 오류를 `disabled`로, 계산 대기를 `loading`으로 전달합니다. 두 상태 모두 실행을 막고 처리 중에만 진행 표시를 보여 줍니다.
+[CalculateInvestmentResultButton](/apps/frontend/src/backtest/run/CalculateInvestmentResultButton/CalculateInvestmentResultButton.tsx)은 입력 오류를 `disabled`로, 계산 대기를 `loading`으로 전달합니다. 두 상태 모두 실행을 막고 처리 중에만 진행 표시를 보여 줍니다.
 
 토스의 [Button](https://tossmini-docs.toss.im/tds-mobile/components/button/)과 [Single](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/Single/), [Double](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/Double/), [FixedBottomCTA](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/fixed-bottom-cta/)를 참고했습니다. S3D에서는 대화상자의 닫기와 초점 복원 동작을 유지하도록 Single에도 버튼 요소를 전달합니다.
 

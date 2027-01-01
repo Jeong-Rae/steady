@@ -6,9 +6,9 @@ import { CashInput } from '@/backtest/run/CashInput'
 import { contributionIn, useDraftStore, validCash } from '@/backtest/run/draft'
 
 const schedule = {
-  DAILY: '거래일마다 납입해요.',
-  WEEKLY: '월요일이 휴장일이면 다음 거래일에 납입해요.',
-  MONTHLY: '매월 1일이 휴장일이면 다음 거래일에 납입해요.',
+  DAILY: '장이 열리는 날마다 넣어요.',
+  WEEKLY: '매주 월요일에 넣어요. 장이 열리지 않으면 다음 거래일에 넣어요.',
+  MONTHLY: '매월 1일에 넣어요. 장이 열리지 않으면 다음 거래일에 넣어요.',
 }
 
 function ContributionFrequency() {
@@ -56,7 +56,7 @@ function ContributionAmount({ source }: { source: Currency }) {
 
   return (
     <div ref={revealAmount}>
-      <Field label="회당 납입액" htmlFor="contributionAmount" help={help}>
+      <Field label="한 번에 넣을 금액" htmlFor="contributionAmount" help={help}>
         <CashInput
           id="contributionAmount"
           currency={currency}

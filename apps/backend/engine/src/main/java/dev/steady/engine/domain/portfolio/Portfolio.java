@@ -24,7 +24,7 @@ public final class Portfolio {
 
     public static Portfolio open(Instrument instrument, long initialCash) {
         if (initialCash < 0) {
-            throw new IllegalArgumentException("초기 투자금은 음수일 수 없습니다.");
+            throw new IllegalArgumentException("시작 투자금은 음수일 수 없습니다.");
         }
         return new Portfolio(instrument, initialCash);
     }
@@ -84,13 +84,13 @@ public final class Portfolio {
     }
 
     /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
-    public BacktestResult result() {
+    public InvestmentResult result() {
         Money principal = switch (cash) {
             case Won ignored -> new Won(totalContributed);
             case Dollar ignored -> new Dollar(totalContributed);
         };
         double gain = totalContributed == 0 ? 0 : equity.returnSince(principal);
-        return new BacktestResult(position.symbol(), equity, gain, maxDrawdown, List.copyOf(series), List.copyOf(fills));
+        return new InvestmentResult(position.symbol(), equity, gain, maxDrawdown, List.copyOf(series), List.copyOf(fills));
     }
 
     private void requireNextTradingDay(Candle day) {

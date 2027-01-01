@@ -3,19 +3,19 @@ package dev.steady.engine.application.simulation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import dev.steady.engine.application.port.in.RunSimulationUsecase;
-import dev.steady.engine.domain.backtest.Backtest;
+import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
+import dev.steady.engine.domain.backtest.InvestmentConditions;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
 import dev.steady.engine.domain.portfolio.Fill;
-import dev.steady.engine.domain.shared.InvalidBacktestException;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 import dev.steady.engine.domain.shared.money.Dollar;
 import dev.steady.engine.domain.shared.money.Won;
 import java.math.BigDecimal;
 
-record Investor(RunSimulationUsecase simulations) {
-    void canRunBacktest(Backtest request, Fill expectedFill, long expectedFinalEquity) {
-        var result = simulations.run(request);
+record Investor(CalculateInvestmentResultUsecase calculations) {
+    void canCalculateInvestmentResult(InvestmentConditions request, Fill expectedFill, long expectedFinalEquity) {
+        var result = calculations.calculate(request);
 
 
         assertThat(result.symbol()).isEqualTo(request.symbol());
@@ -25,8 +25,8 @@ record Investor(RunSimulationUsecase simulations) {
         assertThat(result.finalEquity()).isEqualTo(new Won(expectedFinalEquity));
     }
 
-    void canInvestInUsMarket(Backtest request, long quantity, BigDecimal expectedEquity) {
-        var result = simulations.run(request);
+    void canInvestInUsMarket(InvestmentConditions request, long quantity, BigDecimal expectedEquity) {
+        var result = calculations.calculate(request);
 
 
         assertThat(result.symbol()).isEqualTo(request.symbol());
@@ -40,15 +40,15 @@ record Investor(RunSimulationUsecase simulations) {
                 dollar -> assertThat(dollar.amount()).isEqualByComparingTo(expectedEquity));
     }
 
-    void cannotInvestInUnknownInstrument(Backtest request) {
-        assertThatExceptionOfType(InvalidBacktestException.class)
-                .isThrownBy(() -> simulations.run(request))
-                .satisfies(error -> assertThat(error.reason()).isEqualTo(InvalidBacktestException.Reason.UNSUPPORTED_SYMBOL));
+    void cannotInvestInUnknownInstrument(InvestmentConditions request) {
+        assertThatExceptionOfType(InvalidInvestmentConditionsException.class)
+                .isThrownBy(() -> calculations.calculate(request))
+                .satisfies(error -> assertThat(error.reason()).isEqualTo(InvalidInvestmentConditionsException.Reason.UNSUPPORTED_SYMBOL));
     }
 
-    void cannotRunBacktest(Backtest request, Reason reason) {
+    void cannotCalculateInvestmentResult(InvestmentConditions request, Reason reason) {
         assertThatExceptionOfType(UnavailableTradingPeriodException.class)
-                .isThrownBy(() -> simulations.run(request))
+                .isThrownBy(() -> calculations.calculate(request))
                 .satisfies(error -> assertThat(error.reason()).isEqualTo(reason));
     }
 }

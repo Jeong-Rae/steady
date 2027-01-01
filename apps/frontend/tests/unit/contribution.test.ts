@@ -7,7 +7,7 @@ const samsung = {
   firstDate: '2016-12-29', lastDate: '2026-12-29',
 } as const
 
-test('초기 투자금은 원화로 두고 달러로 입력한 월 납입액만 원화로 환산한다', () => {
+test('시작 투자금은 원화로 두고 달러로 입력한 월 납입액만 원화로 환산한다', () => {
   const draft = createDraft(defaults, 'KRW')
   draft.setState({
     currency: 'USD', rate: '1300',

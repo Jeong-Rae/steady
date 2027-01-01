@@ -1,6 +1,6 @@
 package dev.steady.engine.domain.backtest;
 
-import dev.steady.engine.domain.shared.InvalidBacktestException;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -12,7 +12,7 @@ public record RecurringContribution(long amount, Frequency frequency) {
 
     public RecurringContribution {
         if (amount < 1 || amount > 100_000_000 || frequency == null) {
-            throw new InvalidBacktestException(InvalidBacktestException.Reason.INVALID_CONTRIBUTION);
+            throw new InvalidInvestmentConditionsException(InvalidInvestmentConditionsException.Reason.INVALID_CONTRIBUTION);
         }
     }
 

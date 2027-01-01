@@ -6,8 +6,8 @@ const sellDetails = ['1월 6일', '125주', '83,000원', '10,375,000원'] as con
 test('응답 전에 매도를 선택하면 요약 항목을 유지하고 매도 체결만 채운다', async ({ investor }) => {
   await investor.canSelectWhileLoading({
     side: '매도',
-    headings: ['일별 손익', '원금과 비교', '최대 낙폭과 회복', '주식 보유', '체결가 범위와 평균'],
-    dailyProfit: /일별 손익.*4거래일 중 보합 1일/,
+    headings: ['매일 손익', '시작 투자금과 비교', '최대 하락과 회복', '주식 보유', '거래 가격 범위와 평균'],
+    dailyProfit: /매일 손익.*4거래일 중 변동 없음 1일/,
     details: sellDetails,
   })
 })
@@ -61,7 +61,7 @@ test('매도만 선택해도 별도 거래 요약 패널에는 전체 기간의 
   await investor.hasResult()
 
   await investor.canReviewExperienceAfterFiltering('매도', [
-    '4거래일 중 보합 1일', '손실 25%', '수익 50%', '-250,000원', '+312,500원',
+    '4거래일 중 변동 없음 1일', '손실 25%', '수익 50%', '-250,000원', '+312,500원',
     '미회복 · 2일 경과', '보유 2일 (50%)', '매수 1회', '매도 1회',
   ])
 })
@@ -81,10 +81,10 @@ test('스크롤이 필요한 매수 목록과 한 건인 매도 목록을 오가
 test('거래 요약만 표시하지 못하면 선택한 거래 구분을 유지하고 재요청 없이 요약을 복구한다', async ({ investor }) => {
   await investor.hasTradeSummaryError()
 
-  await investor.canRestoreSummaryWithoutRerun('매도', '4거래일 중 보합 1일')
+  await investor.canRestoreSummaryWithoutRerun('매도', '4거래일 중 변동 없음 1일')
 })
 
-test('표시 통화를 바꾸면 재실행 없이 평가액과 거래 내역을 같은 환율로 환산한다', async ({ investor }) => {
+test('표시 통화를 바꾸면 재계산 없이 평가액과 거래 내역을 같은 환율로 환산한다', async ({ investor }) => {
   await investor.hasResult()
 
 

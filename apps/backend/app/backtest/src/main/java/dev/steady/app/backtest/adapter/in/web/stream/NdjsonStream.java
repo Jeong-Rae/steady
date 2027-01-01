@@ -44,7 +44,7 @@ public final class NdjsonStream {
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            var failure = new InterruptedIOException("백테스트 결과 전송이 중단되었습니다.");
+            var failure = new InterruptedIOException("투자 결과 전송이 중단되었습니다.");
             failure.initCause(interrupted);
             throw failure;
         }

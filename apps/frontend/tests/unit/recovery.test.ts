@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
-import { BacktestFailure } from '@/backtest/failure'
+import { InvestmentCalculationFailure } from '@/backtest/failure'
 import { recoveryNotice } from '@/backtest/recovery/registry'
 import { defaults } from '@tests/backtestFixture'
 
 function warmup(availableDays: number, earliestStart?: string) {
-  return new BacktestFailure('일봉 부족', 'DELAY_START', '시작일을 조정해 주세요.', 'INSUFFICIENT_WARMUP', {
+  return new InvestmentCalculationFailure('일봉 부족', 'DELAY_START', '시작일을 조정해 주세요.', 'INSUFFICIENT_WARMUP', {
     availableDays, earliestStart,
   })
 }
@@ -39,7 +39,7 @@ test('같은 오류라도 매수 후 보유에는 이동평균 수정값을 적�
 })
 
 test.each(['UNKNOWN', 'toString', '__proto__'])('등록되지 않은 %s 오류는 공통 안내를 사용한다', code => {
-  const failure = new BacktestFailure('연결 실패', 'RETRY', '잠시 후 다시 시도해 주세요.', code)
+  const failure = new InvestmentCalculationFailure('연결 실패', 'RETRY', '잠시 후 다시 시도해 주세요.', code)
   expect(recoveryNotice(defaults, failure).choices).toEqual([{
     explanation: failure.guidance,
     command: { kind: 'retry', label: '다시 시도' },

@@ -20,13 +20,13 @@ export function InitialCashField({ currency: source }: { currency: Currency }) {
 
   const showCashError = !skipInitial && validRate && invalidCash && (converting || cash > 0)
   const limit = currency === 'USD' ? '최대 10만 달러' : '최대 1억 원'
-  const hint = recurring ? '비워 두면 0으로 시작해요.' : limit
+  const hint = recurring ? '비워 두면 정기 납입만으로 시작해요.' : limit
 
   return (
     <>
       <Field
         className={fieldStyles.section}
-        label="초기 투자금"
+        label="시작 투자금"
         htmlFor="initialCash"
         help={showCashError ? <span role="alert">환산 후 1원~1억 원, 1달러~10만 달러 범위로 입력해 주세요.</span> : hint}
       >

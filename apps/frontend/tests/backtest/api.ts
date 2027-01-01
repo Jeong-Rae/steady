@@ -2,14 +2,14 @@
 
 import type { Page } from '@playwright/test'
 import type { Instrument } from '@/backtest/instruments'
-import type { Conditions } from '@/backtest/conditions'
-import type { Result } from '@/backtest/result'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import type { InvestmentResult } from '@/backtest/result'
 import { result, stream } from '@tests/backtestFixture'
 
-type Reply = { json: Result } | { status: number; body?: string; contentType?: string }
+type Reply = { json: InvestmentResult } | { status: number; body?: string; contentType?: string }
 
 export async function mockBacktests(page: Page) {
-  const requests: Conditions[] = []
+  const requests: InvestmentConditions[] = []
   const usDates = { firstDate: '2016-12-28', lastDate: '2026-12-28' }
   const instruments: Instrument[] = [
     { symbol: '005930', name: '삼성전자', currency: 'KRW', firstDate: '2016-12-29', lastDate: '2026-12-29' },
@@ -32,7 +32,7 @@ export async function mockBacktests(page: Page) {
     addInstrument(instrument: Instrument) {
       instruments.push(instrument)
     },
-    replyNext(value: Result) {
+    replyNext(value: InvestmentResult) {
       next = { json: value }
     },
     holdNext() {

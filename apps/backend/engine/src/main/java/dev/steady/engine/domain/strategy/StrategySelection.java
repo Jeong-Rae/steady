@@ -1,12 +1,12 @@
 package dev.steady.engine.domain.strategy;
 
-import dev.steady.engine.domain.shared.InvalidBacktestException.Reason;
-import dev.steady.engine.domain.shared.InvalidBacktestException;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException.Reason;
+import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 
 public record StrategySelection(Strategy strategy, Integer shortPeriod, Integer longPeriod) {
     public StrategySelection {
         if (strategy == null) {
-            throw new InvalidBacktestException(Reason.MISSING_STRATEGY);
+            throw new InvalidInvestmentConditionsException(Reason.MISSING_STRATEGY);
         }
 
         strategy.validate(shortPeriod, longPeriod);
