@@ -25,8 +25,8 @@ import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
 import dev.steady.app.backtest.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
-import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.backtest.RecurringContribution;
+import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.strategy.Strategy;
 import java.time.LocalDate;
 import java.util.List;
@@ -153,6 +153,7 @@ class BacktestControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.currency").value("KRW"))
                 .andExpect(jsonPath("$.fills[0].price").value("100"))
+                .andExpect(jsonPath("$.closingRate.wonPerDollar").value(1375))
                 .andExpect(jsonPath("$.finalEquity").value("110"))
                 .andExpect(jsonPath("$.series[1].equity").value("110"))
                 .andExpect(jsonPath("$.fills[0].quantity").value(1))
@@ -218,6 +219,7 @@ class BacktestControllerTest {
         assertThat(steps.getLast().get("fills").size()).isZero();
         assertThat(steps.getLast().get("series").size()).isOne();
         assertThat(steps).allSatisfy(step -> {
+            assertThat(step.get("closingRate").get("wonPerDollar").asInt()).isEqualTo(1375);
             assertThat(step.get("currency").asString()).isEqualTo("KRW");
             assertThat(step.get("finalEquity").isString()).isTrue();
             assertThat(step.at("/series/0/equity").isString()).isTrue();

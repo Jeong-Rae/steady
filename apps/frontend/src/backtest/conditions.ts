@@ -12,16 +12,14 @@ type CommonConditions = {
 }
 
 export type Draft = CommonConditions & {
-  recurringContribution?: Contribution & { currency: Currency }
+  recurringContribution?: Contribution
   currency: Currency
-  cashCurrency: Currency
-  rate: string
   strategy: keyof typeof strategies
   shortPeriod?: number
   longPeriod?: number
 }
 
-export type InvestmentConditions = CommonConditions & { recurringContribution?: Contribution } & (
+export type InvestmentConditions = CommonConditions & { currency?: Currency; recurringContribution?: Contribution } & (
   | { strategy: 'SMA_CROSSOVER'; shortPeriod: number; longPeriod: number }
   | { strategy: 'BUY_AND_HOLD'; shortPeriod?: never; longPeriod?: never }
 )

@@ -1,5 +1,6 @@
 package dev.steady.app.backtest.adapter.in.web.dto;
 
+import dev.steady.app.backtest.domain.result.ClosingRate;
 import dev.steady.app.backtest.application.replay.InvestmentResultReplay;
 import dev.steady.app.backtest.domain.result.InvestmentResult;
 import dev.steady.app.backtest.domain.result.EquityPoint;
@@ -7,11 +8,11 @@ import dev.steady.app.backtest.domain.result.Fill;
 import java.time.LocalDate;
 import java.util.List;
 
-public record BacktestResponse(String symbol, String currency, String finalEquity, double cumulativeReturn,
+public record BacktestResponse(String symbol, String currency, ClosingRate closingRate, String finalEquity, double cumulativeReturn,
                                double maxDrawdown, List<Point> series, List<Trade> fills) {
     public static BacktestResponse from(InvestmentResult result) {
         return new BacktestResponse(result.symbol(), result.currency(),
-                result.finalEquity().toPlainString(), result.cumulativeReturn(), result.maxDrawdown(),
+                result.closingRate(), result.finalEquity().toPlainString(), result.cumulativeReturn(), result.maxDrawdown(),
                 result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());
     }
 
@@ -34,10 +35,10 @@ public record BacktestResponse(String symbol, String currency, String finalEquit
         }
     }
 
-    public record ReplayStep(int start, boolean complete, String currency, List<Point> series, List<Trade> fills,
+    public record ReplayStep(int start, boolean complete, String currency, ClosingRate closingRate, List<Point> series, List<Trade> fills,
                              String finalEquity, double cumulativeReturn, double maxDrawdown) {
-        public static ReplayStep from(String currency, InvestmentResultReplay.Step step) {
-            return new ReplayStep(step.start(), step.complete(), currency,
+        public static ReplayStep from(InvestmentResult result, InvestmentResultReplay.Step step) {
+            return new ReplayStep(step.start(), step.complete(), result.currency(), result.closingRate(),
                     step.series().stream().map(Point::from).toList(), step.fills().stream().map(Trade::from).toList(),
                     step.finalEquity().toPlainString(), step.cumulativeReturn(), step.maxDrawdown());
         }

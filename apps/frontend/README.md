@@ -47,7 +47,7 @@ git config --local core.hooksPath .githooks
 
 [S3D 디자인 시스템과 Steady 컴포넌트 레이어](../../docs/design/s3d.md) · [입력 필드 분리 예시](../../.agents/guides/frontend/공통_UI와_제품_동작_구분하기/content.md)
 
-- Steady의 Service는 기능별로 묶습니다. 예를 들어 `InvestmentResultsPage`에서 Zustand 저장소를 만들고 설정과 결과 화면이 표시 통화와 환율을 공유합니다. `useInvestmentCalculation`은 제출한 조건으로 결과를 조회합니다.
+- Steady의 Service는 기능별로 묶습니다. 예를 들어 `InvestmentResultsPage`에서 Zustand 저장소를 만들고 투자 조건을 편집합니다. 최종 자산의 표시 통화는 결과 요약에서 관리합니다. `useInvestmentCalculation`은 제출한 조건으로 결과를 조회합니다.
 - 기능 내부에서는 상대 경로를 사용합니다. 기능 밖에 공개할 컴포넌트와 훅은 `index.ts`에서 내보냅니다.
 
 기본 조건은 삼성전자 2025년 일봉, 초기 투자금 1,000만 원, 5일선과 20일선 교차입니다. 날짜 입력 범위와 이용 가이드는 [엔진에 포함된 CSV](../backend/engine/data/005930.csv)를 기준으로 작성했습니다. CSV 기간이 바뀌면 설정과 이용 가이드의 날짜도 갱신해야 합니다.

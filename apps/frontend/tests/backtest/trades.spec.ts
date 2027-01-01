@@ -84,9 +84,8 @@ test('거래 요약만 표시하지 못하면 선택한 거래 구분을 유지�
   await investor.canRestoreSummaryWithoutRerun('매도', '4거래일 중 변동 없음 1일')
 })
 
-test('표시 통화를 바꾸면 재계산 없이 평가액과 거래 내역을 같은 환율로 환산한다', async ({ investor }) => {
+test('시작 투자금의 통화를 바꾸면 재계산 없이 요약과 차트, 거래 내역을 함께 환산한다', async ({ investor }) => {
   await investor.hasResult()
 
-
-  await investor.canDisplayDollars('1250', '8,300달러', '64달러', '8,000달러')
+  await investor.canDisplayDollars('6,916.667달러')
 })

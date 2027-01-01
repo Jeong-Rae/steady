@@ -8,12 +8,11 @@ type CashInputProps = {
   id: string
   cash: number
   currency: Currency
-  invalid: boolean
   required?: boolean
   onEdit: (value: number) => void
 }
 
-export function CashInput({ id, cash, currency, invalid, required = true, onEdit }: CashInputProps) {
+export function CashInput({ id, cash, currency, required = true, onEdit }: CashInputProps) {
   const [editingCash, { setTrue: startEditing, setFalse: stopEditing }] = useBooleanState()
 
   function editCash(input: string) {
@@ -32,7 +31,6 @@ export function CashInput({ id, cash, currency, invalid, required = true, onEdit
       suffix={moneyUnit(currency)}
       required={required}
       placeholder={required ? undefined : '0'}
-      aria-invalid={invalid}
       aria-describedby={id + '-help'}
       onBlur={stopEditing}
       value={cash ? (editingCash ? cash : amount(cash)) : ''}

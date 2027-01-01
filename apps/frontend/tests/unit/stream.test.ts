@@ -46,6 +46,8 @@ test('일봉 부족 오류 코드와 서버가 보낸 일봉 수와 시작일을
 const step = { ...result, start: 0, complete: true }
 
 test.each([
+  ['누락된 환율', JSON.stringify({ ...step, closingRate: undefined })],
+  ['0인 환율', JSON.stringify({ ...step, closingRate: { date: '2025-01-07', wonPerDollar: 0 } })],
   ['누락된 통화', JSON.stringify({ ...step, currency: undefined })],
   ['숫자 평가액', JSON.stringify({ ...step, finalEquity: 100 })],
   ['지수 표기 체결가', JSON.stringify({ ...step, fills: [{ ...step.fills[0], price: '1e3' }] })],
@@ -60,9 +62,13 @@ test.each([
   await expect(firstStep(body + '\n')).rejects.toThrow('결과를 끝까지 받지 못했어요.')
 })
 
-test('재생 도중 통화가 바뀌면 결과를 합치지 않는다', async () => {
+test.each([
+  ['통화', { currency: 'USD' }],
+  ['환율', { closingRate: { ...result.closingRate, wonPerDollar: 1400 } }],
+  ['환율 기준일', { closingRate: { ...result.closingRate, date: '2025-01-06' } }],
+] as const)('재생 도중 %s 정보가 바뀌면 결과를 합치지 않는다', async (_, change) => {
   const first = { ...step, complete: false }
-  const last = { ...step, start: first.series.length, currency: 'USD' }
+  const last = { ...step, start: first.series.length, ...change }
   const body = [first, last].map(value => JSON.stringify(value)).join('\n') + '\n'
   vi.stubGlobal('fetch', async () => new Response(body))
   const steps = requestInvestmentResult(defaults, new AbortController().signal)

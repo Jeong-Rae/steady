@@ -1,5 +1,6 @@
 package dev.steady.app.backtest.adapter.in.web.dto;
 
+import dev.steady.app.backtest.domain.backtest.Currency;
 import dev.steady.app.backtest.domain.backtest.InvestmentConditions;
 import dev.steady.app.backtest.domain.backtest.RecurringContribution;
 import dev.steady.app.backtest.domain.strategy.Strategy;
@@ -8,7 +9,12 @@ import java.time.LocalDate;
 
 public record BacktestRequest(String symbol, Strategy strategy, LocalDate start, LocalDate end,
                               long initialCash, Integer shortPeriod, Integer longPeriod,
-                              Contribution recurringContribution) {
+                              Contribution recurringContribution, Currency currency) {
+    public BacktestRequest(String symbol, Strategy strategy, LocalDate start, LocalDate end,
+                           long initialCash, Integer shortPeriod, Integer longPeriod, Contribution recurringContribution) {
+        this(symbol, strategy, start, end, initialCash, shortPeriod, longPeriod, recurringContribution, null);
+    }
+
     public record Contribution(long amount, RecurringContribution.Frequency frequency) {}
 
     public BacktestRequest(String symbol, Strategy strategy, LocalDate start, LocalDate end,
@@ -30,6 +36,6 @@ public record BacktestRequest(String symbol, Strategy strategy, LocalDate start,
         var selection = new StrategySelection(strategy, shortPeriod, longPeriod);
         var plan = recurringContribution == null ? null
                 : new RecurringContribution(recurringContribution.amount(), recurringContribution.frequency());
-        return new InvestmentConditions(symbol, start, end, initialCash, selection, plan);
+        return new InvestmentConditions(symbol, start, end, initialCash, selection, plan, currency);
     }
 }

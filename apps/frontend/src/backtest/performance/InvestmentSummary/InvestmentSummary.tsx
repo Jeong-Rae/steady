@@ -36,7 +36,7 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
   const last = result?.series.at(-1)
   const principal = Number(last?.totalContributed ?? request.initialCash)
   const profit = result && new Decimal(result.finalEquity).minus(principal).toNumber()
-  const money = useMoneyFormats(result?.currency ?? 'KRW')
+  const money = useMoneyFormats(result)
   const assetLabel = pending ? '마감 자산' : '최종 자산'
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (

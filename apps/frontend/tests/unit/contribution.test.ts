@@ -7,16 +7,16 @@ const samsung = {
   firstDate: '2016-12-29', lastDate: '2026-12-29',
 } as const
 
-test('시작 투자금은 원화로 두고 달러로 입력한 월 납입액만 원화로 환산한다', () => {
+test('달러 투자금과 월 납입액을 입력한 금액 그대로 제출한다', () => {
   const draft = createDraft(defaults, 'KRW')
   draft.setState({
-    currency: 'USD', rate: '1300',
-    recurringContribution: { amount: 100, currency: 'USD', frequency: 'MONTHLY' },
+    currency: 'USD', initialCash: 500,
+    recurringContribution: { amount: 100, frequency: 'MONTHLY' },
   })
 
 
   const request = requestConditions(draft.getState(), samsung)
 
 
-  expect(request).toEqual({ ...defaults, recurringContribution: { amount: 130000, frequency: 'MONTHLY' } })
+  expect(request).toEqual({ ...defaults, currency: 'USD', initialCash: 500, recurringContribution: { amount: 100, frequency: 'MONTHLY' } })
 })

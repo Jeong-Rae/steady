@@ -56,14 +56,14 @@ final class EngineFixture implements AutoCloseable {
                     var point = new Point(candle, "220", "4", "200", 0);
                     var fill = new Trade(candle.date(), "BUY", "12", 8);
                     respond(exchange, 200, "application/json",
-                            new Result(symbol, currency, "220", 0.1, 0, List.of(point),
+                            new Result(symbol, currency, new Rate(candle.date(), 1375), "220", 0.1, 0, List.of(point),
                                     List.of(new Trade(candle.date(), "BUY", "10", 10), fill)));
                     return;
                 }
                 var point = new Point(candle, "120", "0", "100", 0);
                 var fill = new Trade(candle.date(), "BUY", "10", 10);
                 respond(exchange, 200, "application/json",
-                        new Result(symbol, currency, "120", 0.2, 0, List.of(point), List.of(fill)));
+                        new Result(symbol, currency, new Rate(candle.date(), 1375), "120", 0.2, 0, List.of(point), List.of(fill)));
             } else if ("SMA_CROSSOVER".equals(strategy)
                     && request.required("shortPeriod").asInt() == 5
                     && request.required("longPeriod").asInt() == 20) {
@@ -82,7 +82,9 @@ final class EngineFixture implements AutoCloseable {
         exchange.getResponseBody().write(bytes);
     }
 
-    private record Result(String symbol, String currency, String finalEquity, double cumulativeReturn,
+    private record Rate(String date, int wonPerDollar) {}
+
+    private record Result(String symbol, String currency, Rate closingRate, String finalEquity, double cumulativeReturn,
                           double maxDrawdown, List<Point> series, List<Trade> fills) {}
 
     private record Point(Price candle, String equity, String cash, String totalContributed, double maxDrawdown) {}

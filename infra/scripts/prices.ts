@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { collectRates } from './exchange.ts'
 import { preparePrices } from './splits.ts'
 import { bucket, storage } from './gcloud.ts'
 
@@ -19,7 +20,11 @@ function remoteDirectory({ exchange, symbol }: typeof listings[number]) {
   return `${bucket}/prices/${exchange}/${symbol}`
 }
 
+const remoteRates = bucket + '/prices/FX/USDKRW/close.csv'
 switch (process.argv[2]) {
+  case 'rates':
+    await collectRates(local, listings.map(listing => listing.symbol))
+    break
   case 'collect':
     mkdirSync(candidates, { recursive: true })
     execFileSync('gradle', [':price-sync:bootRun', '--args=--prices.cron=-'], {
@@ -27,6 +32,7 @@ switch (process.argv[2]) {
       env: { ...process.env, PRICE_PROVIDER: 'kis', PRICES_DIRECTORY: candidates },
       stdio: 'inherit',
     })
+    await collectRates(candidates, listings.map(listing => listing.symbol))
     break
   case 'adjust':
   case 'publish': {
@@ -35,6 +41,7 @@ switch (process.argv[2]) {
       ...preparePrices(candidates, listing.symbol),
     }))
     if (process.argv[2] === 'publish') {
+      storage('cp', resolve(candidates, 'USDKRW.csv'), remoteRates)
       for (const { remote, raw, adjusted } of files) {
         storage('rsync', raw, remote + '/raw/', '--checksums-only',
           '--exclude=^(?![0-9]{4}[.]csv$)', '--delete-unmatched-destination-objects')
@@ -45,11 +52,12 @@ switch (process.argv[2]) {
   }
   case 'pull':
     mkdirSync(local, { recursive: true })
+    storage('cp', remoteRates, resolve(local, 'USDKRW.csv'))
     for (const listing of listings) {
       storage('cp', remoteDirectory(listing) + '/adjusted.csv', resolve(local, listing.symbol + '.csv'))
     }
     break
   default:
-    console.error('prices.ts collect|adjust|publish|pull')
+    console.error('prices.ts collect|rates|adjust|publish|pull')
     process.exitCode = 1
 }

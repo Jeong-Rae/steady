@@ -1,5 +1,6 @@
 package dev.steady.engine.adapter.in.web.dto;
 
+import dev.steady.engine.domain.marketdata.ClosingRate;
 import dev.steady.engine.domain.portfolio.InvestmentResult;
 import dev.steady.engine.domain.portfolio.EquityPoint;
 import dev.steady.engine.domain.portfolio.Fill;
@@ -9,11 +10,11 @@ import dev.steady.engine.domain.shared.money.Won;
 import java.time.LocalDate;
 import java.util.List;
 
-public record BacktestResponse(String symbol, String currency, String finalEquity, double cumulativeReturn,
+public record BacktestResponse(String symbol, String currency, ClosingRate closingRate, String finalEquity, double cumulativeReturn,
                                double maxDrawdown, List<Point> series, List<Trade> fills) {
     public static BacktestResponse from(InvestmentResult result) {
         return new BacktestResponse(result.symbol(), result.finalEquity().currency().name(),
-                amount(result.finalEquity()), result.cumulativeReturn(), result.maxDrawdown(),
+                result.closingRate(), amount(result.finalEquity()), result.cumulativeReturn(), result.maxDrawdown(),
                 result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());
     }
 
