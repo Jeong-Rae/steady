@@ -22,7 +22,7 @@ type ToggleProps = { formId: string; expanded: boolean; onToggle: () => void }
 function ToggleSettingsButton({ formId, expanded, onToggle }: ToggleProps) {
   return (
     <IconButton
-      icon={expanded ? 'zoomOut' : 'zoomIn'}
+      icon={expanded ? 'collapse' : 'expand'}
       iconSize={20}
       aria-label={expanded ? '설정 접기' : '설정 펼치기'}
       className={styles.toggle}

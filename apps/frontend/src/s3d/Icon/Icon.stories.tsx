@@ -11,5 +11,5 @@ export const ChevronRight = { args: { name: 'chevronRight' } }
 export const Check = { args: { name: 'check' } }
 export const Help = { args: { name: 'help' } }
 export const Star = { args: { name: 'star' } }
-export const ZoomIn = { args: { name: 'zoomIn' } }
-export const ZoomOut = { args: { name: 'zoomOut' } }
+export const Expand = { args: { name: 'expand' } }
+export const Collapse = { args: { name: 'collapse' } }
