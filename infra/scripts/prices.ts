@@ -1,20 +1,15 @@
 #!/usr/bin/env node
+import listings from '../instruments.json' with { type: 'json' }
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { collectRates } from './exchange.ts'
 import { preparePrices } from './splits.ts'
-import { bucket, storage } from './gcloud.ts'
+import { bucket, publishedFiles, storage } from './gcloud.ts'
 
 const root = resolve(import.meta.dirname, '../..')
 const local = resolve(root, '.prices/adjusted')
 const candidates = resolve(root, '.prices/candidates')
-const listings = [
-  { exchange: 'KRX', symbol: '005930' },
-  { exchange: 'NAS', symbol: 'AAPL' },
-  { exchange: 'NAS', symbol: 'QQQ' },
-  { exchange: 'AMS', symbol: 'SPY' },
-] as const
 
 function remoteDirectory({ exchange, symbol }: typeof listings[number]) {
   return `${bucket}/prices/${exchange}/${symbol}`
@@ -41,6 +36,7 @@ switch (process.argv[2]) {
       ...preparePrices(candidates, listing.symbol),
     }))
     if (process.argv[2] === 'publish') {
+      if (publishedFiles()) throw new Error('Manifest 전환 후에는 ./market storage sync를 사용하세요.')
       storage('cp', resolve(candidates, 'USDKRW.csv'), remoteRates)
       for (const { remote, raw, adjusted } of files) {
         storage('rsync', raw, remote + '/raw/', '--checksums-only',
@@ -50,13 +46,21 @@ switch (process.argv[2]) {
     }
     break
   }
-  case 'pull':
+  case 'pull': {
+    const files = publishedFiles()
+    function published(path: string) {
+      if (!files) return path
+      const version = files[path.slice(bucket.length + 1)]?.generation
+      if (!version || !/^[0-9]+$/.test(version)) throw new Error('Manifest에 버전이 없습니다. ' + path)
+      return path + '#' + version
+    }
     mkdirSync(local, { recursive: true })
-    storage('cp', remoteRates, resolve(local, 'USDKRW.csv'))
+    storage('cp', published(remoteRates), resolve(local, 'USDKRW.csv'))
     for (const listing of listings) {
-      storage('cp', remoteDirectory(listing) + '/adjusted.csv', resolve(local, listing.symbol + '.csv'))
+      storage('cp', published(remoteDirectory(listing) + '/adjusted.csv'), resolve(local, listing.symbol + '.csv'))
     }
     break
+  }
   default:
     console.error('prices.ts collect|rates|adjust|publish|pull')
     process.exitCode = 1

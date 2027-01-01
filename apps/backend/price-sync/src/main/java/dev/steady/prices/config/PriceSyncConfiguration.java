@@ -1,7 +1,7 @@
 package dev.steady.prices.config;
 
 import dev.steady.prices.adapter.out.provider.JsonClient;
-import dev.steady.prices.adapter.out.provider.KisPrices;
+import dev.steady.prices.adapter.out.provider.KisClient;
 import dev.steady.prices.adapter.out.provider.OpenDataPrices;
 import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
 import dev.steady.prices.application.port.in.SyncDailyPricesUsecase;
@@ -21,7 +21,7 @@ class PriceSyncConfiguration {
             @Value("${prices.kis.app-secret}") String secret,
             @Value("${prices.open-data.service-key}") String serviceKey) {
         return switch (provider) {
-            case "kis" -> new KisPrices(new JsonClient("https://openapi.koreainvestment.com:9443"),
+            case "kis" -> new KisClient(new JsonClient("https://openapi.koreainvestment.com:9443"),
                     required(key, "KIS_APP_KEY"), required(secret, "KIS_APP_SECRET"));
             case "open-data" -> new OpenDataPrices(new JsonClient("https://apis.data.go.kr"),
                     required(serviceKey, "OPEN_DATA_STOCK_SERVICE_KEY"));
@@ -35,7 +35,8 @@ class PriceSyncConfiguration {
     }
 
     private static String required(String value, String name) {
-        if (value.isBlank()) {
+        boolean isMissing = value.isBlank();
+        if (isMissing) {
             throw new IllegalArgumentException(name + "를 설정하세요.");
         }
         return value;

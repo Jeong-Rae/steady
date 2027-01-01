@@ -7,6 +7,7 @@ dependencies {
     implementation platform(libs.spring.boot.bom)
     implementation libs.spring.boot.starter
     implementation libs.jackson.databind
+    implementation 'com.google.cloud:google-cloud-storage:2.50.0'
     testImplementation libs.spring.boot.test
     testRuntimeOnly libs.junit.launcher
 }
@@ -17,4 +18,9 @@ test {
 
 bootRun {
     workingDir rootProject.projectDir
+}
+
+processResources {
+    from(rootProject.file('infra/splits.json'))
+    from(rootProject.file('infra/instruments.json'))
 }
