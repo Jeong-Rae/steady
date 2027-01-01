@@ -1,6 +1,6 @@
 import Decimal from 'decimal.js'
 import { clamp } from 'es-toolkit'
-import { closingShares, dailyProfit } from '@/backtest/daily'
+import { closingShares, dailyProfit, depositOn } from '@/backtest/daily'
 import type { Point, Result } from '@/backtest/result'
 
 export const modes = { range: '레인지바', candle: '캔들', area: '영역', baseline: '베이스라인' } as const
@@ -29,22 +29,29 @@ export function chartRanges(series: Point[], initialCash: number) {
   return { assets, profits }
 }
 
-export function chartData(result: Result, initial: number, mode: Mode) {
+export function chartData(result: Result, initial: number, mode: Mode, buyOnContribution = false) {
   const { series } = result
   const shares = mode === 'candle' ? closingShares(result) : undefined
-  return series.map(({ candle, equity }, i) => {
+  const first = series[0]?.candle
+  const lot = first?.sharesPerOldShare ?? 1
+  const initialShares = shares && buyOnContribution && first
+    ? new Decimal(initial).div(first.open).div(lot).floor().times(lot).toNumber()
+    : 0
+  return series.map(({ candle, equity, totalContributed }, i) => {
+    const principal = Number(totalContributed ?? initial)
     const time = candle.date
     const profit = dailyProfit(series, i, initial).toNumber()
     const close = Number(equity)
     const value = mode === 'price' ? Number(candle.close) : close
     if (shares) {
-      // 시가 체결 후에는 보유 수량이 일정하므로 종가와의 차이만 마감 평가액에 반영합니다.
-      const at = (price: string) => new Decimal(price).minus(candle.close).times(shares[i]).plus(equity).toNumber()
-      return { time, value, profit, open: at(candle.open), high: at(candle.high), low: at(candle.low), close }
+      // 종가에 산 주식은 장중 손익에 포함하지 않습니다.
+      const held = buyOnContribution ? (shares[i - 1] ?? initialShares) : shares[i]
+      const at = (price: string) => new Decimal(price).minus(candle.close).times(held).plus(equity).toNumber()
+      return { time, value, profit, principal, open: at(candle.open), high: at(candle.high), low: at(candle.low), close }
     }
-    const previous = Number(series[i - 1]?.equity ?? initial)
+    const previous = new Decimal(series[i - 1]?.equity ?? initial).plus(depositOn(series, i, initial)).toNumber()
     return {
-      time, value, profit,
+      time, value, profit, principal,
       open: previous,
       high: Math.max(previous, close),
       low: Math.min(previous, close),

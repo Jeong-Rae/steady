@@ -1,4 +1,5 @@
 import { BottomActions } from '@/s3d/BottomActions'
+import { ScrollArea } from '@/s3d/ScrollArea'
 import { Panel } from '@/backtest/Panel'
 import styles from '@/backtest/run/Settings/Settings.module.css'
 import { useImperativeHandle, useRef, type SubmitEvent, type Ref } from 'react'
@@ -13,6 +14,7 @@ import { useStore } from 'zustand'
 import { SettingsActions } from '@/backtest/run/SettingsActions'
 import { StrategyFields } from '@/backtest/run/StrategyFields'
 import { PeriodField } from '@/backtest/run/PeriodField'
+import { ContributionFields } from '@/backtest/run/ContributionFields'
 import { InitialCashField } from '@/backtest/run/InitialCashField'
 import { RunBacktestButton } from '@/backtest/run/RunBacktestButton'
 
@@ -39,7 +41,8 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
 
       // 오류가 난 뒤 계산 조건을 편집했다면 추천값으로 덮어쓰지 않습니다.
       const draft = store.getState()
-      if (!isEqual(omit(draft, ['initialCash', 'currency', 'cashCurrency', 'rate']), omit(submitted, ['initialCash']))) return
+      const current = requestConditions(draft, instrument)
+      if (!current || !isEqual(omit(current, ['initialCash']), omit(submitted, ['initialCash']))) return
       const change = { [command.field]: command.value }
       if (requestConditions({ ...draft, ...change }, instrument)) store.setState(change)
     })
@@ -68,11 +71,18 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
       actions={<SettingsActions formId={formId} expanded={expanded} onToggle={toggle} />}
     >
       <form ref={form} id={formId} onSubmit={submit}>
-        <div className={styles.fields}>
-          <StrategyFields />
-          <PeriodField range={instrument} />
-          {instrument && <InitialCashField currency={instrument.currency} />}
-        </div>
+        <ScrollArea label="투자 조건" scrollFog>
+          <div className={styles.fields}>
+            <StrategyFields />
+            <PeriodField range={instrument} />
+            {instrument && (
+              <>
+                <InitialCashField currency={instrument.currency} />
+                <ContributionFields source={instrument.currency} />
+              </>
+            )}
+          </div>
+        </ScrollArea>
         <BottomActions.Single>
           <RunBacktestButton pending={pending} range={instrument} />
         </BottomActions.Single>

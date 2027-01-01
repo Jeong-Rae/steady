@@ -41,9 +41,49 @@ export function configure(page: Page, api: BacktestApi) {
   }
 
   return {
+    async canRunWeekly(amount: number, profit: string) {
+      await page.getByRole('radio', { name: '매주' }).click()
+      await cash.clear()
+      await expect(run).toBeDisabled()
+      await page.getByLabel('회당 납입액').fill(String(amount))
+      api.replyNext({
+        ...result, fills: [], finalEquity: '205000', cumulativeReturn: 0.025, maxDrawdown: 0,
+        series: [
+          { ...result.series[0], equity: '100000', cash: '100000', totalContributed: '100000' },
+          { ...result.series[1], equity: '205000', cash: '100000', totalContributed: '200000' },
+        ],
+      })
+      await run.click()
+
+
+      await expect.poll(() => api.requests.at(-1)).toEqual({
+        ...defaults, initialCash: 0, recurringContribution: { frequency: 'WEEKLY', amount },
+      })
+      await expect(summary).toContainText(profit)
+      await expect(summary).toContainText('누적 원금200,000원')
+      await expect(summary).toContainText('보유 현금100,000원')
+      await expect(page.getByRole('slider', { name: '자산 추이' })).toHaveAttribute('aria-valuetext', /일일 손익 .*5,000원/)
+    },
+
+    async canStopContributions() {
+      await page.getByLabel('투자 전략').click()
+      await page.getByRole('option', { name: '매수 후 보유' }).click()
+      await page.getByRole('radio', { name: '매일' }).click()
+      await page.getByLabel('회당 납입액').fill('1000')
+      await page.getByRole('radio', { name: '없음', exact: true }).click()
+      await run.click()
+
+
+      await expect(page.getByLabel('회당 납입액')).toBeHidden()
+      await expect.poll(() => api.requests.at(-1)).toEqual({
+        symbol: defaults.symbol, start: defaults.start, end: defaults.end,
+        initialCash: defaults.initialCash, strategy: 'BUY_AND_HOLD',
+      })
+    },
+
     async canAdjustPeriodsAtWidth(width: number) {
       await page.setViewportSize({ width, height: defaultHeight })
-      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '설정 펼치기' }).click()
       await short.fill('2')
       const group = page.getByRole('group', { name: '단기 이동평균 기간 조절' })
       const decrease = group.getByRole('button', { name: '단기 이동평균 하루 줄이기' })
@@ -253,7 +293,7 @@ export function configure(page: Page, api: BacktestApi) {
 
     async canPickStartAtWidth(width: number, year: number, month: number, day: number, expected: string) {
       await page.setViewportSize({ width, height: defaultHeight })
-      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '설정 펼치기' }).click()
       await page.getByRole('button', { name: '시작일 달력 열기' }).click()
       const calendar = page.getByRole('dialog', { name: '시작일 선택' })
       await expect(calendar).toBeInViewport({ ratio: 0.99 })
@@ -298,7 +338,7 @@ export function configure(page: Page, api: BacktestApi) {
 
     async hasWarmupFailure({ from, to, earliestStart, dateLabel }: { from: string; to: string; earliestStart: string; dateLabel: string }) {
       await page.setViewportSize(mobile)
-      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '설정 펼치기' }).click()
       await page.getByRole('button', { name: 'Max', exact: true }).click()
       replyWarmup(0, earliestStart)
       await run.click()
@@ -324,7 +364,7 @@ export function configure(page: Page, api: BacktestApi) {
     },
 
     async canKeepEditedPeriod(days: number) {
-      await page.getByRole('button', { name: '조건 변경' }).click()
+      await page.getByRole('button', { name: '설정 펼치기' }).click()
       const long = page.getByLabel('장기 이동평균', { exact: true })
       await long.fill(String(days))
       await error.getByRole('button', { name: '장기 이동평균 수정' }).click()

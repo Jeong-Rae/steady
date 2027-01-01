@@ -2,7 +2,7 @@ import type { useMoneyFormats } from '@/backtest/displayCurrency'
 import viewport from '@/backtest/performance/chart-viewport.module.css'
 import { useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
-import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts'
+import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle, LineType } from 'lightweight-charts'
 import { amount, marketPriceDecimals } from '@/backtest/format'
 import type { Currency } from '@/backtest/result'
 import { type chartData, tradingDayForKey, type Mode } from '@/backtest/performance/equity'
@@ -117,7 +117,12 @@ export function TradingDaySlider({
     for (let scope: HTMLElement | null = node; scope; scope = scope.parentElement) {
       observer.observe(scope, { attributeFilter: ['data-s3d-brand', 'data-s3d-theme', 'data-market'] })
     }
-    if (!stock) {
+    if (!stock && mode !== 'baseline' && data[last].principal !== initialCash) {
+      const principal = chart.addSeries(LineSeries, {
+        ...options, color: color('label-fg'), lineStyle: LineStyle.Dashed, lineWidth: 1, lineType: LineType.WithSteps,
+      })
+      principal.setData(data.map(({ time, principal }) => ({ time, value: principal })))
+    } else if (!stock) {
       series.createPriceLine({
         price: initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
         lineWidth: 1, axisLabelVisible: false, title: '초기 투자금',
@@ -137,7 +142,7 @@ export function TradingDaySlider({
       observer.disconnect()
       chart.remove()
     }
-  }, [data, initialCash, mode, stock, currency, money, onCursorChange])
+  }, [data, last, initialCash, mode, stock, currency, money, onCursorChange])
 
   function selectTradingDayWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     const next = tradingDayForKey(event.key, index, last)

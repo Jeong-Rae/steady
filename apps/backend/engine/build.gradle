@@ -43,9 +43,23 @@ tasks.register('serve', Exec) {
     }
 }
 
+def adjustedDirectory = providers.environmentVariable('PRICES_ADJUSTED_DIRECTORY').orElse(providers.provider {
+    def local = rootProject.file('.prices/adjusted')
+    if (local.isDirectory() || !rootProject.file('.git').isFile()) {
+        return local.absolutePath
+    }
+
+    // 연결된 worktree에 일봉이 없으면 기본 worktree의 데이터를 공유합니다.
+    def worktrees = providers.exec {
+        workingDir rootProject.projectDir
+        commandLine 'git', 'worktree', 'list', '--porcelain', '-z'
+    }.standardOutput.asText.get()
+    def mainWorktree = worktrees.substring('worktree '.length(), worktrees.indexOf('\u0000'))
+    return new File(mainWorktree, '.prices/adjusted').absolutePath
+})
+
 [bootRunTask, tasks.named('serve')].each { server ->
     server.configure {
-        environment 'PRICES_ADJUSTED_DIRECTORY', providers.environmentVariable('PRICES_ADJUSTED_DIRECTORY')
-                .getOrElse(rootProject.file('.prices/adjusted').absolutePath)
+        environment 'PRICES_ADJUSTED_DIRECTORY', adjustedDirectory.get()
     }
 }

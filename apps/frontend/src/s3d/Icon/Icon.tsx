@@ -1,4 +1,6 @@
 const shapes = {
+  expand: <path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6" strokeWidth="2" />,
+  collapse: <path d="M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6" strokeWidth="2" />,
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="3" />
