@@ -6,20 +6,27 @@
 }
 
 @media (max-width: 960px) {
+  .toggle,
+  .reset {
+    position: relative;
+    --height-xs: 32px;
+  }
+  .toggle::after,
+  .reset::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-xs));
+  }
   .toggle {
     display: flex;
+    width: var(--height-xs);
+    padding: 0;
   }
   .reset {
-    margin: 0 6px 0 auto;
+    margin: 0 var(--space-s) 0 auto;
+    padding-inline: var(--space-s);
   }
   .reset.collapsed {
     display: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .reset,
-  .toggle {
-    padding: 0 6px;
   }
 }

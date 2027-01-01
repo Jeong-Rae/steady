@@ -1,5 +1,6 @@
 import { useDraftStore } from '@/backtest/run/draft'
 import styles from '@/backtest/run/SettingsActions/SettingsActions.module.css'
+import { IconButton } from '@/s3d/IconButton'
 import { Button } from '@/s3d/Button'
 
 function ResetSettingsButton({ expanded }: { expanded: boolean }) {
@@ -20,15 +21,15 @@ type ToggleProps = { formId: string; expanded: boolean; onToggle: () => void }
 
 function ToggleSettingsButton({ formId, expanded, onToggle }: ToggleProps) {
   return (
-    <Button
-      variant="weak"
+    <IconButton
+      icon={expanded ? 'zoomOut' : 'zoomIn'}
+      iconSize={20}
+      aria-label={expanded ? '설정 접기' : '설정 펼치기'}
       className={styles.toggle}
       aria-expanded={expanded}
       aria-controls={formId}
       onClick={onToggle}
-    >
-      {expanded ? '접기' : '조건 변경'}
-    </Button>
+    />
   )
 }
 

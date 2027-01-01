@@ -1,4 +1,16 @@
 const shapes = {
+  zoomIn: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6M7 10h6M10 7v6" />
+    </>
+  ),
+  zoomOut: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6M7 10h6" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="3" />
