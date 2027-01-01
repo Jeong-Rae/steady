@@ -3,6 +3,7 @@ import { InvestmentResultBoundary } from '@/backtest/run'
 import type { InvestmentConditions } from '@/backtest/conditions'
 import Decimal from 'decimal.js'
 import type { ReactNode } from 'react'
+import { ScrollArea } from '@/s3d/ScrollArea'
 import { Panel } from '@/backtest/Panel'
 import { Money } from '@/backtest/Money'
 import { Percentage } from '@/backtest/Percentage'
@@ -16,13 +17,15 @@ type InvestmentSummaryProps = { className?: string; request: InvestmentCondition
 export function InvestmentSummary({ className = '', request, pending }: InvestmentSummaryProps) {
   return (
     <Panel className={`${styles.summary} ${className}`} title="투자 결과 요약">
-      <InvestmentResultBoundary
-        request={request}
-        pending={pending}
-        placeholder={<InvestmentSummaryItems request={request} pending={pending} />}
-      >
-        {result => <InvestmentSummaryItems result={result} request={request} pending={pending} />}
-      </InvestmentResultBoundary>
+      <ScrollArea label="투자 성과 지표" hideScrollbar scrollFog>
+        <InvestmentResultBoundary
+          request={request}
+          pending={pending}
+          placeholder={<InvestmentSummaryItems request={request} pending={pending} />}
+        >
+          {result => <InvestmentSummaryItems result={result} request={request} pending={pending} />}
+        </InvestmentResultBoundary>
+      </ScrollArea>
     </Panel>
   )
 }
