@@ -52,11 +52,6 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
     target?.scrollIntoView({ block: 'center' })
   }, [expand, store, submitted, instrument])
 
-  function toggleSettings() {
-    flushSync(toggle)
-    if (!expanded) form.current?.closest('aside')?.scrollIntoView({ block: 'nearest' })
-  }
-
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
@@ -73,7 +68,7 @@ export function Settings({ pending, instruments, submitted, onRun, ref }: Settin
       as="aside"
       className={expanded ? styles.settings : styles.settings + ' ' + styles.collapsed}
       title="백테스트 설정"
-      actions={<SettingsActions formId={formId} expanded={expanded} onToggle={toggleSettings} />}
+      actions={<SettingsActions formId={formId} expanded={expanded} onToggle={toggle} />}
     >
       <form ref={form} id={formId} onSubmit={submit}>
         <ScrollArea label="투자 조건" scrollFog>

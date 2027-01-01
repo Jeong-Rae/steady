@@ -12,7 +12,6 @@
   }
   @media (max-width: 960px) {
     form {
-      max-height: 80dvh;
       flex: none;
     }
     &.collapsed {

@@ -23,6 +23,26 @@ async function expectOneRow(items: Locator[]) {
 
 export function layout(page: Page) {
   return {
+    async canExpandAllSettingsAndCollapse() {
+      const panel = page.getByRole('complementary', { name: '백테스트 설정' })
+      const fields = panel.getByRole('region', { name: '투자 조건' })
+      const run = panel.getByRole('button', { name: '백테스트 실행' })
+      await panel.getByRole('radio', { name: '매월' }).click()
+      await panel.getByLabel('회당 납입액').fill('500000')
+
+
+      await run.scrollIntoViewIfNeeded()
+      await expect(run).toBeInViewport({ ratio: 0.99 })
+      expect(await fields.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+      expect(await panel.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+      await panel.getByRole('button', { name: '접기' }).click()
+      await expect(fields).toBeHidden()
+      await expect(run).toBeHidden()
+      await panel.getByRole('button', { name: '조건 변경' }).click()
+      await expect(panel.getByLabel('회당 납입액')).toHaveValue('500,000')
+      await expectFitsScreen(page)
+    },
+
     async canScrollToContribution() {
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       const panel = page.getByRole('complementary', { name: '백테스트 설정' })
@@ -36,14 +56,25 @@ export function layout(page: Page) {
       const offset = await buttonOffset()
       await monthly.click()
       const amount = panel.getByLabel('회당 납입액')
+      const fields = panel.getByRole('region', { name: '투자 조건' })
+      await amount.fill('500000')
+      await fields.evaluate(el => { el.scrollTop = el.scrollHeight })
 
 
       await expect(amount).toBeInViewport({ ratio: 0.99 })
       await expect(run).toBeInViewport({ ratio: 0.99 })
       expect(await panel.evaluate(element => element.clientHeight)).toBe(height)
       expect(await buttonOffset()).toBe(offset)
-      const fields = panel.getByRole('region', { name: '투자 조건' })
-      expect(await fields.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+      expect(await fields.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+      expect(await fields.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThanOrEqual(1)
+      const button = (await run.boundingBox())!
+      const frame = (await panel.boundingBox())!
+      const inputs = (await fields.boundingBox())!
+      expect(button.y).toBeGreaterThanOrEqual(inputs.y + inputs.height)
+      expect(button.y + button.height).toBeLessThan(frame.y + frame.height)
+      expect(button.x).toBeGreaterThanOrEqual(frame.x)
+      expect(button.x + button.width).toBeLessThanOrEqual(frame.x + frame.width)
+      await expect(run).toBeEnabled()
       await expectFitsScreen(page)
     },
 
