@@ -210,7 +210,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     async canRerunWithoutLosingCandle(finalEquity: string) {
       await selectMode('캔들')
       await page.getByRole('button', { name: '투자 결과 계산하기' }).click()
-      await expect(page.getByRole('region', { name: '투자 결과 요약' }).locator('dd').filter({ hasText: finalEquity })).toBeVisible()
+      await expect(page.getByRole('region', { name: '투자 결과 요약' }).getByLabel('자산 금액').getByText(finalEquity)).toBeVisible()
       await expect(page.getByText(/^시작 [\d,]+원$/)).toBeVisible()
       expect(requests).toEqual([defaults, defaults])
     },

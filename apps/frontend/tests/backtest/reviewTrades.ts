@@ -19,6 +19,24 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
+    async canInspectSummary(title: string, expected: string[]) {
+      const trigger = page.getByRole('button', { name: title + ' 보기' })
+      await trigger.click()
+      const sheet = page.getByRole('dialog', { name: title })
+      for (const item of expected) await expect(sheet).toContainText(item)
+      await sheet.getByRole('button', { name: '닫기' }).click()
+      await expect(trigger).toBeFocused()
+    },
+
+    async canConvertSummaryOnly(expected: string) {
+      const panel = page.getByRole('region', { name: '투자 결과 요약' })
+      await panel.getByRole('radio', { name: '달러로 표시' }).click()
+      await expect(panel).toContainText(expected)
+      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000,000')
+      await expect(trades).toContainText('80,000원')
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canDisplayDollars(expected: string) {
       const currency = page.getByRole('radiogroup', { name: '투자 통화' })
       const valuation = page.getByRole('region', { name: '투자 결과 요약' })

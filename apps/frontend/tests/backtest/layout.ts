@@ -122,6 +122,10 @@ export function layout(page: Page) {
         const bounds = (await panel.boundingBox())!
         expect(bounds.y, name).toBeGreaterThanOrEqual(bottom)
         bottom = bounds.y + bounds.height
+        if (name === '투자 결과 요약') {
+          const metrics = (await panel.getByRole('region', { name: '투자 성과 지표' }).boundingBox())!
+          expect(metrics.y + metrics.height).toBeLessThanOrEqual(bottom)
+        }
       }
     },
 
@@ -145,6 +149,11 @@ export function layout(page: Page) {
         expect(bounds.width).toBe(frame.width)
         expect(bounds.y + bounds.height).toBeLessThan(controls.y)
       } else {
+        const summary = page.getByRole('region', { name: '투자 결과 요약' })
+        const panel = (await summary.boundingBox())!
+        expect(panel.x).toBeGreaterThanOrEqual(bounds.x + bounds.width)
+        expect(panel.y).toBe(bounds.y)
+        expect(panel.height).toBeGreaterThan(bounds.height)
         expect(bounds.y).toBe(controls.y)
         expect(bounds.height).toBe(controls.height)
         expect(bounds.width).toBeGreaterThan(width * 0.4)

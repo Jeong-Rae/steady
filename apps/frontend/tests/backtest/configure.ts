@@ -30,7 +30,7 @@ export function configure(page: Page, api: BacktestApi) {
     for (const name of ['차트', '거래 내역', '거래 요약', '투자 결과 요약']) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
-    await expect(summary.locator('dd')).toHaveText(['-', '-', '-', '-'])
+    await expect(summary.locator('dd')).toHaveText(['-', '-', '-'])
     await expect(page.getByRole('radiogroup', { name: '거래 구분' })).toBeVisible()
   }
 
