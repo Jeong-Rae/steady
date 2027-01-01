@@ -12,7 +12,7 @@ gcloud auth login --no-launch-browser
 ./mise run start
 ```
 
-`pull`은 거래소별 종목 경로에서 `adjusted.csv`만 내려받아 `.prices/adjusted/<종목>.csv`로 저장합니다. 로컬 엔진은 시작할 때 네 종목의 파일을 직접 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
+`pull`은 거래소별 종목 경로에서 `adjusted.csv`를 내려받아 `.prices/adjusted/<종목>.csv`로 저장합니다. 원·달러 종가도 같은 디렉터리에 `USDKRW.csv`로 저장합니다. 엔진은 시작할 때 이 파일들을 읽습니다. 백테스트에는 네트워크와 KIS 인증 정보가 필요하지 않습니다.
 
 ## 수집과 게시
 
@@ -31,6 +31,14 @@ gcloud auth login --no-launch-browser
 | Apple | `prices/NAS/AAPL/` |
 | QQQ | `prices/NAS/QQQ/` |
 | SPY | `prices/AMS/SPY/` |
+
+### 환율
+
+[한국은행 ECOS](https://ecos.bok.or.kr/api/StatisticItemList/sample/json/kr/1/10/731Y003)의 일별 원·달러 종가(15:30)를 사용합니다. 통계표는 `731Y003`, 항목은 `0000003`입니다. [한국투자증권 환율 일봉](https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/overseas_stock/inquire_daily_chartprice/inquire_daily_chartprice.py)은 비교 조회에서 삼성전자 거래일 일부가 빠져 있어 ECOS를 선택했습니다.
+
+`collect`는 주가 기록 시작일 14일 전부터 마지막 날까지 조회합니다. `ECOS_API_KEY`가 있으면 365일씩, 없으면 공개 샘플 API의 요청당 10건 제한에 맞춰 14일씩 조회합니다. `publish`는 `.prices/candidates/USDKRW.csv`를 `prices/FX/USDKRW/close.csv`에 저장합니다. 열은 `date,close`입니다.
+
+이미 일봉을 내려받은 환경에서 환율만 다시 수집하려면 `node infra/scripts/prices.ts rates`를 실행합니다. [계산 기준](/docs/server.md#http-계약)은 서버 문서를 참고하세요.
 
 ### 연도별 원주가 갱신
 

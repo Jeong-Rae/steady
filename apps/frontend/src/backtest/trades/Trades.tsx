@@ -34,11 +34,11 @@ export function Trades({ request, pending }: TradesProps) {
 }
 
 function FilteredTrades({ result, pending, filter }: { result: InvestmentResult; pending: boolean; filter: TradeFilter }) {
-  const { fills, currency } = result
+  const { fills } = result
 
   const rows = filter.value === 'ALL' ? fills : fills.filter(fill => fill.side === filter.value)
   if (!rows.length) return <EmptyTrades title={`${pending ? '아직' : '이 기간에'} ${filter.subject}가 없어요.`} />
-  return <TradeList fills={rows} currency={currency} />
+  return <TradeList fills={rows} result={result} />
 }
 
 function EmptyTrades({ title }: { title: string }) {

@@ -52,7 +52,7 @@ function formatMoney(value: Value, { unit, wonPerDollar, change, round = 3 }: Om
     const won = new Decimal(value).times(wonPerDollar ?? 1).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN)
     value = won.isZero() ? 0 : won.toNumber()
   } else if (wonPerDollar) {
-    value = new Decimal(value).div(wonPerDollar).toNumber()
+    value = new Decimal(value).div(wonPerDollar).toDecimalPlaces(round, Decimal.ROUND_HALF_EVEN).toNumber()
   }
   const digits = round === 3 ? amount(value) : value.toLocaleString('ko-KR', { maximumFractionDigits: round })
   const numeral = sign(value, change) + digits

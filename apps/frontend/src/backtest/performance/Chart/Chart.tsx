@@ -25,7 +25,7 @@ export default function Chart({ result, initialCash, buyOnContribution, mode, cu
   const stock = mode === 'price'
   const variablePrincipal = data[last].principal !== initialCash && mode !== 'baseline'
   const currency = result.currency
-  const money = useMoneyFormats(currency)
+  const money = useMoneyFormats(result)
 
   const lot = result.series[index].candle.sharesPerOldShare ?? 1
   const splitLabel = lot > 1 ? `분할 반영 · ${lot}주 단위` : '분할 반영'

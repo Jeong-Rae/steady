@@ -1,6 +1,7 @@
 package dev.steady.engine.domain.marketdata;
 
 import dev.steady.engine.domain.backtest.InvestmentConditions;
+import dev.steady.engine.domain.backtest.PriceConversion;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Warmup;
 import dev.steady.engine.domain.portfolio.Portfolio;
@@ -17,6 +18,11 @@ public final class TradingWindow {
     TradingWindow(List<Candle> historyThroughEnd, int startIndex) {
         this.historyThroughEnd = List.copyOf(historyThroughEnd);
         this.startIndex = startIndex;
+    }
+
+    public TradingWindow convertPrices(PriceConversion conversion) {
+        var days = historyThroughEnd.subList(startIndex, historyThroughEnd.size());
+        return new TradingWindow(days.stream().map(conversion::convert).toList(), 0);
     }
 
     public void replay(TradingStrategy strategy, Portfolio portfolio, InvestmentConditions conditions) {

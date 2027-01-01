@@ -6,13 +6,13 @@ import { Numeral } from '@/s3d/Numeral'
 import { Text } from '@/s3d/Text'
 import { amount } from '@/backtest/format'
 import { Money } from '@/backtest/Money'
-import type { Currency, Fill } from '@/backtest/result'
+import type { InvestmentResult, Fill } from '@/backtest/result'
 import styles from '@/backtest/trades/TradeList/TradeList.module.css'
 
-export function TradeList({ fills, currency }: { fills: Fill[]; currency: Currency }) {
+export function TradeList({ fills, result }: { fills: Fill[]; result: InvestmentResult }) {
   const byMonth = groupBy(fills, fill => fill.date.slice(0, 7))
 
-  const money = useMoneyFormats(currency)
+  const money = useMoneyFormats(result)
 
   return (
     <List label="거래 목록" divider scrollFog hideScrollbar>

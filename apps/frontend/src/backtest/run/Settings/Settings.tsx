@@ -77,8 +77,8 @@ export function Settings({ pending, instruments, submitted, onCalculate, ref }: 
             <PeriodField range={instrument} />
             {instrument && (
               <>
-                <InitialCashField currency={instrument.currency} />
-                <ContributionFields source={instrument.currency} />
+                <InitialCashField />
+                <ContributionFields />
               </>
             )}
           </div>

@@ -40,7 +40,7 @@ public class BacktestController {
         var result = calculations.calculate(request.toInvestmentConditions());
         var steps = new InvestmentResultReplay(result);
         var records = StreamSupport.stream(Spliterators.spliteratorUnknownSize(steps, 0), false)
-                .map(step -> BacktestResponse.ReplayStep.from(result.currency(), step));
+                .map(step -> BacktestResponse.ReplayStep.from(result, step));
         return streams.write(response, records.iterator(), Duration.ofMillis(100));
     }
 }

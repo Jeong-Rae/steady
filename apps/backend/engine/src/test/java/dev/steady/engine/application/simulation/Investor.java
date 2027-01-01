@@ -10,6 +10,7 @@ import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException;
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 import dev.steady.engine.domain.shared.money.Dollar;
+import dev.steady.engine.domain.shared.money.Money;
 import dev.steady.engine.domain.shared.money.Won;
 import java.math.BigDecimal;
 
@@ -23,6 +24,17 @@ record Investor(CalculateInvestmentResultUsecase calculations) {
         assertThat(result.series().getLast().equity()).isEqualTo(new Won(expectedFinalEquity));
         assertThat(result.fills()).containsExactly(expectedFill);
         assertThat(result.finalEquity()).isEqualTo(new Won(expectedFinalEquity));
+    }
+
+    void canInvestContributions(InvestmentConditions request, Fill fill, long principal, Money cash) {
+        var result = calculations.calculate(request);
+
+
+        var last = result.series().getLast();
+        assertThat(result.fills()).containsExactly(fill);
+        assertThat(last.totalContributed()).isEqualTo(principal);
+        assertThat(last.cash()).isEqualTo(cash);
+        assertThat(result.finalEquity().currency()).isEqualTo(cash.currency());
     }
 
     void canInvestInUsMarket(InvestmentConditions request, long quantity, BigDecimal expectedEquity) {

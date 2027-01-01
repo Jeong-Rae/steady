@@ -9,6 +9,7 @@ export type Currency = 'KRW' | 'USD'
 
 export type InvestmentResult = {
   currency: Currency
+  closingRate: { date: string; wonPerDollar: number }
   finalEquity: string
   cumulativeReturn: number
   maxDrawdown: number

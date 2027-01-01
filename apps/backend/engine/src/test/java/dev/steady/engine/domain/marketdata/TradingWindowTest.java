@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import dev.steady.engine.domain.backtest.InvestmentConditions;
-import dev.steady.engine.domain.backtest.RecurringContribution;
 import dev.steady.engine.domain.backtest.RecurringContribution.Frequency;
+import dev.steady.engine.domain.backtest.RecurringContribution;
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.portfolio.Portfolio;
 import dev.steady.engine.domain.shared.Candle;
@@ -17,6 +17,7 @@ import dev.steady.engine.domain.strategy.MovingAveragePeriods;
 import dev.steady.engine.domain.strategy.StrategySelection;
 import dev.steady.engine.domain.strategy.TradeSignal;
 import dev.steady.engine.domain.strategy.TradingStrategy;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -26,6 +27,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 @DisplayName("거래 구간 재생")
 class TradingWindowTest {
+    private static final ClosingRate RATE = new ClosingRate(LocalDate.of(2024, 4, 25), BigDecimal.valueOf(1375));
     private static final Instrument SAMSUNG = new Instrument("005930", "삼성전자", Currency.KRW);
 
     @ParameterizedTest
@@ -45,7 +47,7 @@ class TradingWindowTest {
         prices.windowFor(request).replay(new BuyAndHold(), account, request);
 
 
-        var result = account.result();
+        var result = account.result(RATE);
         assertThat(result.fills()).containsExactly(new Fill(tuesday, Fill.Side.BUY, new Won(12), 2));
         assertThat(result.series().getLast().cash()).isEqualTo(new Won(1));
         assertThat(result.finalEquity()).isEqualTo(new Won(25));
@@ -66,7 +68,7 @@ class TradingWindowTest {
         prices.windowFor(request).replay(new BuyAndHold(), account, request);
 
 
-        var result = account.result();
+        var result = account.result(RATE);
         assertThat(result.fills()).containsExactly(new Fill(friday, Fill.Side.BUY, new Won(12), 1),
                 new Fill(monday, Fill.Side.BUY, new Won(9), 2));
         assertThat(result.series().getLast().totalContributed()).isEqualTo(30);
@@ -107,7 +109,7 @@ class TradingWindowTest {
         window.replay(strategy, portfolio, request);
 
 
-        var result = portfolio.result();
+        var result = portfolio.result(RATE);
         assertThat(result.fills()).containsExactly(new Fill(secondDay, Fill.Side.BUY, new Won(9), 11));
         assertThat(result.finalEquity()).isEqualTo(new Won(122));
     }
