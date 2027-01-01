@@ -47,6 +47,21 @@ run = "gradle :price-sync:bootRun --args=--prices.cron=-"
 [tasks."prices:schedule"]
 run = "gradle :price-sync:bootRun"
 
+[tasks."worktree:fe"]
+description = "Start a worktree frontend"
+usage = '''
+arg "<change>" help="Change ID (std-N)"
+flag "--backend <target>" help="API proxy target" default="shared" {
+  choices "shared" "worktree"
+}
+'''
+run = "node tools/mise/worktree-dev.mjs frontend"
+
+[tasks."worktree:be"]
+description = "Start a worktree Service App and Trading Engine"
+usage = 'arg "<change>" help="Change ID (std-N)"'
+run = "node tools/mise/worktree-dev.mjs backend"
+
 [vars]
 profile = "{{ mise_env | default(value=['local']) | first }}"
 

@@ -23,8 +23,9 @@ bootJar {
 }
 
 def localServerArgs = ['--server.port=8081']
+def devServerPort = providers.environmentVariable('STEADY_DEV_ENGINE_PORT').orElse('8081')
 def bootRunTask = tasks.named('bootRun') {
-    args localServerArgs
+    args "--server.port=${devServerPort.get()}"
 }
 def bootJarTask = tasks.named('bootJar')
 def archiveFile = bootJarTask.flatMap { it.archiveFile }
