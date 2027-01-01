@@ -10,7 +10,7 @@
 
 `mise`로 프런트엔드와 백엔드를 실행합니다. 프런트엔드가 준비되면 5173 포트를 전달하고 공개 주소를 출력합니다. 주소를 아는 사람은 로그인 없이 프런트엔드와 프런트엔드가 전달하는 API에 접근할 수 있습니다.
 
-## Change별 개발 서버 실행
+## Linux에서 Change별 개발 서버 실행
 
 공용 백엔드를 루트에서 한 번 실행합니다. 명령마다 터미널을 하나 열어 필요한 worktree의 프런트엔드를 실행합니다. 각 프런트엔드는 `/api` 요청을 공용 백엔드(`8080`)로 전달합니다.
 
@@ -25,13 +25,6 @@
 ```sh
 ./mise run worktree:be std-39
 ./mise run worktree:fe std-39 --backend worktree
-```
-
-Windows PowerShell 7(`pwsh`)에서는 `.\mise.cmd`로 실행합니다.
-
-```powershell
-.\mise.cmd run worktree:be std-39
-.\mise.cmd run worktree:fe std-39 --backend worktree
 ```
 
 | 서비스 | 포트 | `std-39` |
