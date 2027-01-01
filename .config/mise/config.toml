@@ -55,12 +55,12 @@ flag "--backend <target>" help="API proxy target" default="shared" {
   choices "shared" "worktree"
 }
 '''
-run = "node tools/mise/worktree-dev.mjs frontend"
+run = 'bash .config/mise/worktree-dev.sh frontend "$usage_change" "$usage_backend"'
 
 [tasks."worktree:be"]
 description = "Start a worktree Service App and Trading Engine"
 usage = 'arg "<change>" help="Change ID (std-N)"'
-run = "node tools/mise/worktree-dev.mjs backend"
+run = 'bash .config/mise/worktree-dev.sh backend "$usage_change"'
 
 [vars]
 profile = "{{ mise_env | default(value=['local']) | first }}"
