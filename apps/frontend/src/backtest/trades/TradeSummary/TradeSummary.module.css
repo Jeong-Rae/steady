@@ -5,30 +5,31 @@
 .trade-summary {
   container-type: inline-size;
 }
+.body {
+  font-size: 12px;
+  line-height: 21px;
+  height: 13lh;
+  @container (max-width: 850px) { height: 20lh; }
+  @container (max-width: 570px) { height: 34lh; }
+}
 .experience {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
-  overflow: auto;
-  height: 13lh;
   gap: var(--space-s) var(--space-xl);
   @container (min-width: 851px) {
     > div:nth-child(-n+2) { grid-row: span 2; }
     > div:last-child { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   @container (max-width: 850px) {
-    height: 20lh;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     > div:nth-child(n+3) { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   @container (max-width: 570px) {
-    height: 34lh;
     grid-template-columns: minmax(0, 1fr);
     > div + div { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
-  font-size: 12px;
   font-weight: 500;
-  line-height: 21px;
   font-variant-numeric: tabular-nums;
   small, summary, .comparison > :first-child, .comparison:first-child {
     font-size: inherit;
@@ -102,7 +103,7 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .experience {
+  .body {
     height: auto;
   }
 }

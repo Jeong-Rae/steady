@@ -152,6 +152,21 @@ export function layout(page: Page) {
       await expect.poll(() => chart.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
     },
 
+    async canScrollSummaries(viewport: Viewport) {
+      await page.setViewportSize(viewport)
+      await page.evaluate(() => document.fonts.ready)
+      const results = page.getByRole('region', { name: '투자 성과 지표' })
+      for (const value of await results.locator('dd').all()) {
+        await expect(value).toHaveCSS('overflow', 'visible')
+      }
+      for (const body of [results, page.getByRole('region', { name: '거래 통계' })]) {
+        await expect(body).toHaveAttribute('data-fog-bottom', '')
+        await body.press('End')
+        await expect(body).toHaveAttribute('data-fog-top', '')
+        await expect(body).not.toHaveAttribute('data-fog-bottom', '')
+      }
+    },
+
     async canScrollToSummary({ width, height }: Viewport) {
       await page.setViewportSize({ width, height })
       const summary = page.getByRole('region', { name: '거래 요약' })

@@ -61,3 +61,9 @@ for (const viewport of [desktop, shortDesktop, { width: widths.desktopMin, heigh
     await investor.canScrollToContribution()
   })
 }
+
+test('낮은 데스크톱 화면에서 긴 금액과 거래 통계를 요약 패널별로 스크롤한다', async ({ investor }) => {
+  await investor.hasResult(987_654_321_012_345)
+
+  await investor.canScrollSummaries(desktop)
+})

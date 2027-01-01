@@ -2,6 +2,7 @@ import { useMoneyFormats } from '@/backtest/displayCurrency'
 import { InvestmentResultBoundary } from '@/backtest/run'
 import type { InvestmentConditions } from '@/backtest/conditions'
 import { List } from '@/s3d/List'
+import { ScrollArea } from '@/s3d/ScrollArea'
 import { Panel } from '@/backtest/Panel'
 import { amount, dateText, format, percentageText, type MoneyFormatter } from '@/backtest/format'
 import type { InvestmentResult } from '@/backtest/result'
@@ -15,13 +16,17 @@ type TradeSummaryProps = { className?: string; request: InvestmentConditions; pe
 export function TradeSummary({ className = '', request, pending }: TradeSummaryProps) {
   return (
     <Panel className={`${styles['trade-summary']} ${className}`} title="거래 요약">
-      <InvestmentResultBoundary
-        request={request}
-        pending={pending}
-        placeholder={<TradeStats request={request} />}
-      >
-        {result => <TradeStats result={result} request={request} />}
-      </InvestmentResultBoundary>
+      <div className={styles.body}>
+        <ScrollArea label="거래 통계" hideScrollbar scrollFog>
+          <InvestmentResultBoundary
+            request={request}
+            pending={pending}
+            placeholder={<TradeStats request={request} />}
+          >
+            {result => <TradeStats result={result} request={request} />}
+          </InvestmentResultBoundary>
+        </ScrollArea>
+      </div>
     </Panel>
   )
 }
