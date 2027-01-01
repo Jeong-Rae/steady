@@ -1,0 +1,100 @@
+package dev.steady.prices.application.sync;
+
+import dev.steady.prices.adapter.out.provider.KisPrices.Listing;
+import dev.steady.prices.application.port.out.MarketStore;
+import dev.steady.prices.domain.price.DailyPrice;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class MarketSyncTest {
+    private static final String RAW = "prices/NAS/AAPL/raw/2020.csv";
+    private static final String ADJUSTED = "prices/NAS/AAPL/adjusted.csv";
+    private static final String FX = "prices/FX/USDKRW/close.csv";
+    private static final String MANIFEST = "prices/manifest.json";
+    private static final ZonedDateTime NOW = ZonedDateTime.parse("2020-09-01T09:10:00+09:00");
+    private final Bucket bucket = new Bucket();
+
+    @Test
+    void 한투가_반환한_거래일만_반영하고_분할과_환율을_같은_Manifest에_게시한다() throws Exception {
+        var sync = syncWithClose(101);
+
+
+        sync.run(NOW);
+
+
+        assertFalse(bucket.text(RAW).contains("2020-08-27"));
+        assertTrue(bucket.text(ADJUSTED).contains("2020-08-28,100,100,100,100,40,4"));
+        assertTrue(bucket.text(ADJUSTED).endsWith("2020-08-31,101,101,101,101,10,1\n"));
+        assertTrue(bucket.text(FX).endsWith("2020-08-31,1200\n"));
+        var manifest = JsonMapper.builder().build().readValue(bucket.text(MANIFEST), Manifest.class);
+        assertEquals(2, manifest.files().get(ADJUSTED).rowCount());
+        for (var path : manifest.files().keySet()) {
+            assertEquals(Long.toString(bucket.files.get(path).generation()), manifest.files().get(path).generation());
+        }
+    }
+
+    @Test
+    void 같은_응답으로_다시_실행하면_파일과_Manifest를_교체하지_않는다() throws Exception {
+        var sync = syncWithClose(101);
+        sync.run(NOW);
+        var before = bucket.load();
+
+
+        sync.run(NOW);
+
+
+        assertEquals(before, bucket.load());
+    }
+
+    @Test
+    void 일부_파일_저장이_실패하면_이전_Manifest를_유지한다() throws Exception {
+        syncWithClose(101).run(NOW);
+        var previous = bucket.text(MANIFEST);
+        bucket.fail = RAW;
+
+
+        assertThrows(IllegalStateException.class, () -> syncWithClose(102).run(NOW));
+
+
+        assertEquals(previous, bucket.text(MANIFEST));
+    }
+
+    private MarketSync syncWithClose(int close) {
+        return new MarketSync(bucket, Map.of(new Listing("NAS", "AAPL"), (start, end, accept) -> {
+            assertEquals(LocalDate.parse("2020-08-31"), end);
+            accept.accept(new DailyPrice(end.minusDays(3), 400, 400, 400, 400, 10));
+            accept.accept(new DailyPrice(end, close, close, close, close, 10));
+        }), (start, end) -> Map.of(end, BigDecimal.valueOf(1200)));
+    }
+
+    private static class Bucket implements MarketStore {
+        private final Map<String, File> files = new HashMap<>();
+        private String fail;
+
+        Bucket() {
+            put(RAW, 0, "date,open,high,low,close,volume\n2020-08-27,400,400,400,400,10\n");
+        }
+
+        String text(String path) {
+            return files.get(path).content();
+        }
+
+        public Map<String, File> load() {
+            return Map.copyOf(files);
+        }
+
+        public long put(String path, long expected, String content) {
+            if (path.equals(fail)) throw new IllegalStateException("저장 실패");
+            assertEquals(expected, files.getOrDefault(path, new File(0, "")).generation());
+            files.put(path, new File(expected + 1, content));
+            return expected + 1;
+        }
+    }
+}

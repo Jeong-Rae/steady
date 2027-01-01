@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import tools.jackson.databind.JsonNode;
@@ -35,24 +36,33 @@ public final class KisPrices implements PriceSource {
         fetchKorean(start, end, accept, headers(issueAccessToken(), "FHKST03010100"));
     }
 
-    public void collect(Path directory) throws IOException, InterruptedException {
-        var token = issueAccessToken();
-        var domestic = headers(token, "FHKST03010100");
-        PriceSource samsung = (start, end, accept) -> fetchKorean(start, end, accept, domestic);
-        new PriceSync(samsung, new CsvSnapshotStore(directory.resolve("005930.csv"))).snapshot(closedDay("Asia/Seoul"));
-
-        var overseas = headers(token, "HHDFS76240000");
-        var end = closedDay("America/New_York");
-        for (String symbol : new String[]{"AAPL", "SPY", "QQQ"}) {
-            var exchange = symbol.equals("SPY") ? "AMS" : "NAS";
-            var source = new KisUsPrices(client, overseas, exchange, symbol);
-            new PriceSync(source, new CsvSnapshotStore(directory.resolve(symbol + ".csv"))).snapshot(end);
+    public record Listing(String exchange, String symbol) {
+        public LocalDate closedDay(ZonedDateTime now) {
+            var local = now.withZoneSameInstant(ZoneId.of(exchange.equals("KRX") ? "Asia/Seoul" : "America/New_York"));
+            return local.getHour() >= 18 ? local.toLocalDate() : local.toLocalDate().minusDays(1);
         }
     }
 
-    private static LocalDate closedDay(String zone) {
-        var now = ZonedDateTime.now(ZoneId.of(zone));
-        return now.getHour() >= 18 ? now.toLocalDate() : now.toLocalDate().minusDays(1);
+    public Map<Listing, PriceSource> listings() throws IOException, InterruptedException {
+        var token = issueAccessToken();
+        var domestic = headers(token, "FHKST03010100");
+        var sources = new LinkedHashMap<Listing, PriceSource>();
+        sources.put(new Listing("KRX", SYMBOL), (start, end, accept) -> fetchKorean(start, end, accept, domestic));
+        var overseas = headers(token, "HHDFS76240000");
+        for (String symbol : new String[]{"AAPL", "SPY", "QQQ"}) {
+            var exchange = symbol.equals("SPY") ? "AMS" : "NAS";
+            sources.put(new Listing(exchange, symbol), new KisUsPrices(client, overseas, exchange, symbol));
+        }
+        return sources;
+    }
+
+    public void collect(Path directory) throws IOException, InterruptedException {
+        var now = ZonedDateTime.now();
+        for (var entry : listings().entrySet()) {
+            var listing = entry.getKey();
+            var file = directory.resolve(listing.symbol() + ".csv");
+            new PriceSync(entry.getValue(), new CsvSnapshotStore(file)).snapshot(listing.closedDay(now));
+        }
     }
 
     private Map<String, String> headers(String token, String transaction) {

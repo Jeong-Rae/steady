@@ -37,7 +37,7 @@ public record CsvSnapshotStore(Path file) implements SnapshotStore {
         }
     }
 
-    private static DailyPrice parse(String line) {
+    public static DailyPrice parse(String line) {
         var fields = line.split(",", -1);
         if (fields.length != 6) {
             throw new IllegalArgumentException("일봉 CSV 열 개수가 잘못되었습니다.");
@@ -46,7 +46,7 @@ public record CsvSnapshotStore(Path file) implements SnapshotStore {
                 new BigDecimal(fields[3]), new BigDecimal(fields[4]), Long.parseLong(fields[5]));
     }
 
-    private static String format(DailyPrice price) {
+    public static String format(DailyPrice price) {
         return price.date() + "," + price.open() + "," + price.high() + "," + price.low() + ","
                 + price.close() + "," + price.volume();
     }

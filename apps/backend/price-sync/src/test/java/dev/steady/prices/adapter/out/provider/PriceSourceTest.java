@@ -140,4 +140,19 @@ class PriceSourceTest {
                 {"xymd":"%s","open":"10.0123","high":"12.0000","low":"9.0120","clos":"11.0001","tvol":"500"}]}
                 """.formatted(symbol, date);
     }
+
+    @Test
+    void 한국은행에서_원달러_종가를_조회한다() throws Exception {
+        responses.add("""
+                {"StatisticSearch":{"list_total_count":1,"row":[{"TIME":"20251230","DATA_VALUE":"1439.50"}]}}
+                """);
+        var rates = new EcosRates(client, "test-key");
+
+
+        var result = rates.fetch(LocalDate.parse("2025-12-20"), LocalDate.parse("2025-12-31"));
+
+
+        assertThat(requests.remove()).contains("/731Y003/D/20251220/20251231/0000003");
+        assertThat(result.get(LocalDate.parse("2025-12-30"))).isEqualByComparingTo("1439.50");
+    }
 }
