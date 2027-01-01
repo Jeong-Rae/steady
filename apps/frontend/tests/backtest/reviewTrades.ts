@@ -19,18 +19,30 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
-    async canInspectSummary(title: string, expected: string[]) {
-      const trigger = page.getByRole('button', { name: title + ' 보기' })
-      await trigger.click()
-      const sheet = page.getByRole('dialog', { name: title })
-      for (const item of expected) await expect(sheet).toContainText(item)
-      await sheet.getByRole('button', { name: '닫기' }).click()
-      await expect(trigger).toBeFocused()
+    async hasRecoveredFromFirstDayLoss() {
+      api.replyNext({
+        ...result, maxDrawdown: 0.1, cumulativeReturn: 0, finalEquity: '10000000',
+        fills: [result.fills[0]],
+        series: [
+          { candle: { ...result.series[0].candle, low: '72000', close: '72000' }, equity: '9000000' },
+          { candle: { ...result.series[1].candle, close: '80000' }, equity: '10000000' },
+        ],
+      })
+      await page.goto('/')
+    },
+
+    async canReadSummary(expected: string[]) {
+      const panel = page.getByRole('region', { name: '투자 결과 요약' })
+      for (const item of expected) await expect(panel).toContainText(item)
+      await expect(panel.getByText('자산 구성')).toHaveCount(0)
+      await expect(panel.getByRole('button')).toHaveCount(0)
+      await expect(summary.getByText('주식 보유')).toHaveCount(0)
+      expect(await panel.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true)
     },
 
     async canConvertSummaryOnly(expected: string) {
       const panel = page.getByRole('region', { name: '투자 결과 요약' })
-      await panel.getByRole('radio', { name: '달러로 표시' }).click()
+      await panel.getByRole('radio', { name: '달러' }).click()
       await expect(panel).toContainText(expected)
       await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000,000')
       await expect(trades).toContainText('80,000원')

@@ -26,8 +26,6 @@ export function investmentBreakdown(result: InvestmentResult, initial: number) {
   const unrealized = stock.minus(cost)
   return {
     principal, equity: equity.toNumber(), profit: profit.toNumber(),
-    stock: stock.toNumber(), cash: equity.minus(stock).toNumber(),
-    stockShare: equity.gt(0) ? stock.div(equity).toNumber() : undefined,
     realized: profit.minus(unrealized).toNumber(), unrealized: unrealized.toNumber(),
     drop: drawdown(series, initial),
   }

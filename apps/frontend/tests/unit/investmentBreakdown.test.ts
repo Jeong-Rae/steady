@@ -14,10 +14,10 @@ test('다른 가격으로 매수한 주식의 일부를 팔면 평균 매입 단
     finalEquity: '490',
   }, 400)
 
-  expect(data).toMatchObject({ principal: 500, profit: -10, stock: 200, cash: 290, realized: 30, unrealized: -40 })
+  expect(data).toMatchObject({ principal: 500, profit: -10, realized: 30, unrealized: -40 })
 })
 
-test('첫 납입 전에는 주식과 현금 비중을 계산하지 않는다', () => {
+test('첫 납입 전에는 실현 손익과 평가 손익이 모두 0이다', () => {
   const data = investmentBreakdown({ ...result, series: [], fills: [], finalEquity: '0' }, 0)
-  expect(data.stockShare).toBeUndefined()
+  expect(data).toMatchObject({ realized: 0, unrealized: 0 })
 })

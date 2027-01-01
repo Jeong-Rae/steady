@@ -30,7 +30,7 @@ export function configure(page: Page, api: BacktestApi) {
     for (const name of ['차트', '거래 내역', '거래 요약', '투자 결과 요약']) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
-    await expect(summary.locator('dd')).toHaveText(['-', '-', '-'])
+    await expect(summary.getByLabel('자산 금액').getByRole('definition')).toHaveText('-')
     await expect(page.getByRole('radiogroup', { name: '거래 구분' })).toBeVisible()
   }
 
@@ -62,7 +62,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(summary).toContainText(profit)
       await expect(summary).toContainText('누적 원금200,000원')
       await expect(page.getByRole('heading', { name: '누적 원금과 비교' })).toBeVisible()
-      await expect(summary).toContainText('보유 현금100,000원')
+      await expect(summary).toContainText('추가 납입금200,000원')
       await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /매일 손익 .*5,000원/)
     },
 

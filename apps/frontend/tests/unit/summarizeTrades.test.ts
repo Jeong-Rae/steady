@@ -42,10 +42,9 @@ test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없
   expect(stats.loss.average).toBeUndefined()
   expect(stats.drop).toBeUndefined()
   expect(stats.buy.range).toBeUndefined()
-  expect(stats.held.days).toBe(0)
 })
 
-test('체결 수량으로 매수가를 가중 평균하고 진행 중인 보유 기간은 분리한다', () => {
+test('체결 수량으로 매수가를 가중 평균한다', () => {
   const stats = summarizeTrades({ ...result, series: series(100, 100, 100, 100), fills: [
     { date: '0', side: 'BUY', quantity: 3, price: '10' },
     { date: '1', side: 'SELL', quantity: 3, price: '10' },
@@ -53,7 +52,6 @@ test('체결 수량으로 매수가를 가중 평균하고 진행 중인 보유 
   ] }, 100)
 
   expect(stats.buy.range).toEqual({ min: 10, max: 30, value: 15 })
-  expect(stats.held).toEqual({ days: 3, ongoing: 2, completed: { min: 1, max: 1, average: 1 } })
 })
 
 test('원금과 같은 날은 초과와 미만에 포함하지 않는다', () => {

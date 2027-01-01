@@ -1,8 +1,7 @@
 import { drawdown } from '@/backtest/drawdown'
 import Decimal from 'decimal.js'
-import { closingShares, dailyProfit } from '@/backtest/daily'
-import { countBy, mean, partition, sumBy } from 'es-toolkit'
-import { max, min } from 'es-toolkit/compat'
+import { dailyProfit } from '@/backtest/daily'
+import { countBy, partition, sumBy } from 'es-toolkit'
 import type { Fill, InvestmentResult } from '@/backtest/result'
 
 function outcomes(profits: Decimal[], direction: 1 | -1) {
@@ -31,27 +30,6 @@ function longestStreak(profits: Decimal[], matches: (value: Decimal) => boolean)
     if (run > longest.days) longest = { days: run, start: index - run + 1, end: index, total: total.toNumber() }
   })
   return longest
-}
-
-function holdings(result: InvestmentResult) {
-  let days = 0
-  let ongoing = 0
-  const periods: number[] = []
-  for (const shares of closingShares(result)) {
-    if (shares > 0) {
-      days++
-      ongoing++
-    } else if (ongoing) {
-      periods.push(ongoing)
-      ongoing = 0
-    }
-  }
-  const shortest = min(periods)
-  const longest = max(periods)
-  const completed = shortest == null || longest == null
-    ? undefined
-    : { min: shortest, max: longest, average: mean(periods) }
-  return { days, ongoing, completed }
 }
 
 function prices(fills: Fill[]) {
@@ -83,7 +61,6 @@ export function summarizeTrades(result: InvestmentResult, initial: number) {
     above,
     below,
     drop: drawdown(series, initial),
-    held: holdings(result),
     buy: { count: buys.length, range: prices(buys) },
     sell: { count: sells.length, range: prices(sells) },
   }

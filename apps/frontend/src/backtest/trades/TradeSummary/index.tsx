@@ -38,7 +38,7 @@ function TradeStats({ result, request }: TradeStatsProps) {
   const stats = result && {
     ...summarizeTrades(result, request.initialCash),
     money,
-    formatTradingDate: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
+    formatTradingDate: (index: number) => dateText(index < 0 ? request.start : result.series[index].candle.date),
   }
   return (
     <div className={styles.experience}>
@@ -53,11 +53,7 @@ function TradeStats({ result, request }: TradeStatsProps) {
         <h3>{request.recurringContribution ? '누적 원금과 비교' : '시작 투자금과 비교'}</h3>
         {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
         <h3>최대 하락과 회복</h3>
-        {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}
-      </div>
-      <div>
-        <h3>주식 보유</h3>
-        {stats && <HoldingPeriod held={stats.held} days={stats.days} />}
+        {stats && <Drawdown drop={stats.drop} days={stats.days} formatTradingDate={stats.formatTradingDate} />}
       </div>
       <div>
         <h3>거래 가격 범위와 평균</h3>
@@ -69,10 +65,6 @@ function TradeStats({ result, request }: TradeStatsProps) {
 
 function dayShare(count: number, days: number) {
   return percentageText(days ? count / days : undefined, { format: format.dayShare })
-}
-
-function averageDays(days?: number) {
-  return days == null ? '-' : days.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '일'
 }
 
 type TradingDate = { formatTradingDate: (index: number) => string }
@@ -144,7 +136,7 @@ function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'abov
   )
 }
 
-function Drawdown({ drop, formatTradingDate }: Pick<Stats, 'drop'> & TradingDate) {
+function Drawdown({ drop, days, formatTradingDate }: Pick<Stats, 'drop' | 'days'> & TradingDate) {
   const recovery = !drop ? '-' : drop.end < 0
     ? '미회복 · ' + amount(drop.days) + '일 경과'
     : amount(drop.days) + '일'
@@ -158,26 +150,7 @@ function Drawdown({ drop, formatTradingDate }: Pick<Stats, 'drop'> & TradingDate
         <span>저점에서 회복까지</span>
         {recovery}
       </div>
-      {drop && drop.end >= 0 && <small>{formatTradingDate(drop.low)} ~ {formatTradingDate(drop.end)}</small>}
-    </>
-  )
-}
-
-function HoldingPeriod({ held, days }: Pick<Stats, 'held' | 'days'>) {
-  const period = held.completed
-  return (
-    <>
-      <div className={styles.row}>
-        <span>보유 {amount(held.days)}일 ({dayShare(held.days, days)})</span>
-        <span>현금만 {amount(days - held.days)}일 ({dayShare(days - held.days, days)})</span>
-      </div>
-      <div className={styles['holding-track']}><i style={{ width: days ? held.days / days * 100 + '%' : '0%' }} /></div>
-      <div className={styles.row}>
-        <span>평균 보유 기간</span>
-        {averageDays(period?.average)}
-      </div>
-      {period && <div className={styles.row}><span>최단 {amount(period.min)}일</span>최장 {amount(period.max)}일</div>}
-      {held.ongoing > 0 && <div className={styles.row}><span>마지막 거래일 기준 보유 중</span>{amount(held.ongoing)}일</div>}
+      {drop && <small>{formatTradingDate(drop.low)} ~ {formatTradingDate(drop.end < 0 ? days - 1 : drop.end)}</small>}
     </>
   )
 }
