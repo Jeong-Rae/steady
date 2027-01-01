@@ -1,7 +1,8 @@
 package dev.steady.prices.application.sync;
 
-import dev.steady.prices.adapter.out.provider.KisPrices.Listing;
-import dev.steady.prices.application.port.out.MarketStore;
+import dev.steady.prices.adapter.out.snapshot.InstrumentRepository;
+import dev.steady.prices.adapter.out.snapshot.ObjectStore;
+import dev.steady.prices.adapter.out.snapshot.StoragePublication;
 import dev.steady.prices.domain.price.DailyPrice;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,10 +34,13 @@ class MarketSyncTest {
         assertTrue(bucket.text(ADJUSTED).contains("2020-08-28,100,100,100,100,40,4"));
         assertTrue(bucket.text(ADJUSTED).endsWith("2020-08-31,101,101,101,101,10,1\n"));
         assertTrue(bucket.text(FX).endsWith("2020-08-31,1200\n"));
-        var manifest = JsonMapper.builder().build().readValue(bucket.text(MANIFEST), Manifest.class);
-        assertEquals(2, manifest.files().get(ADJUSTED).rowCount());
-        for (var path : manifest.files().keySet()) {
-            assertEquals(Long.toString(bucket.files.get(path).generation()), manifest.files().get(path).generation());
+        var manifest = JsonMapper.builder().build().readTree(bucket.text(MANIFEST)).required("files");
+        assertEquals(1, manifest.required("prices/instruments.json").required("rowCount").asInt());
+        assertEquals("AAPL", JsonMapper.builder().build().readTree(bucket.text("prices/instruments.json"))
+                .get(0).required("symbol").asString());
+        assertEquals(2, manifest.required(ADJUSTED).required("rowCount").asInt());
+        for (var path : manifest.propertyNames()) {
+            assertEquals(Long.toString(bucket.files.get(path).generation()), manifest.required(path).required("generation").asString());
         }
     }
 
@@ -66,15 +70,36 @@ class MarketSyncTest {
         assertEquals(previous, bucket.text(MANIFEST));
     }
 
+    @Test
+    void 환율_수집이_실패하면_종목_정보와_시세도_게시하지_않는다() {
+        var storage = appleStorage();
+        var before = bucket.load();
+        var sync = new MarketSync(storage, listing -> (start, end, accept) ->
+                accept.accept(new DailyPrice(end, 101, 101, 101, 101, 10)),
+                (start, end) -> { throw new java.io.IOException("ECOS 장애"); });
+
+
+        assertThrows(java.io.IOException.class, () -> sync.run(NOW));
+
+
+        assertEquals(before, bucket.load());
+    }
+
+    private StoragePublication appleStorage() {
+        var listings = InstrumentRepository.bundled().registered().stream()
+                .filter(item -> item.symbol().equals("AAPL")).toList();
+        return new StoragePublication(bucket, new InstrumentRepository(listings));
+    }
+
     private MarketSync syncWithClose(int close) {
-        return new MarketSync(bucket, Map.of(new Listing("NAS", "AAPL"), (start, end, accept) -> {
+        return new MarketSync(appleStorage(), listing -> (start, end, accept) -> {
             assertEquals(LocalDate.parse("2020-08-31"), end);
             accept.accept(new DailyPrice(end.minusDays(3), 400, 400, 400, 400, 10));
             accept.accept(new DailyPrice(end, close, close, close, close, 10));
-        }), (start, end) -> Map.of(end, BigDecimal.valueOf(1200)));
+        }, (start, end) -> Map.of(end, BigDecimal.valueOf(1200)));
     }
 
-    private static class Bucket implements MarketStore {
+    private static class Bucket implements ObjectStore {
         private final Map<String, File> files = new HashMap<>();
         private String fail;
 
@@ -84,6 +109,18 @@ class MarketSyncTest {
 
         String text(String path) {
             return files.get(path).content();
+        }
+
+        public File get(String path) {
+            return files.get(path);
+        }
+
+        public Map<String, File> list(String prefix) {
+            var result = new HashMap<String, File>();
+            files.forEach((path, file) -> {
+                if (path.startsWith(prefix)) result.put(path, file);
+            });
+            return result;
         }
 
         public Map<String, File> load() {

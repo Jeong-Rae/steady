@@ -4,27 +4,22 @@ import dev.steady.prices.application.port.out.PriceSource;
 import dev.steady.prices.domain.price.DailyPrice;
 import static java.time.format.DateTimeFormatter.BASIC_ISO_DATE;
 
-import dev.steady.prices.application.sync.PriceSync;
-import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
+import dev.steady.prices.application.port.out.MarketData;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import tools.jackson.databind.JsonNode;
 
-public final class KisPrices implements PriceSource {
+public final class KisClient implements PriceSource {
     private static final String QUERY = "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice"
-            + "?FID_COND_MRKT_DIV_CODE=J&FID_INPUT_ISCD=" + SYMBOL
+            + "?FID_COND_MRKT_DIV_CODE=J&FID_INPUT_ISCD=%s"
             + "&FID_PERIOD_DIV_CODE=D&FID_ORG_ADJ_PRC=1&FID_INPUT_DATE_1=%s&FID_INPUT_DATE_2=%s";
     private final JsonClient client;
     private final String key;
     private final String secret;
 
-    public KisPrices(JsonClient client, String key, String secret) {
+    public KisClient(JsonClient client, String key, String secret) {
         this.client = client;
         this.key = key;
         this.secret = secret;
@@ -33,36 +28,16 @@ public final class KisPrices implements PriceSource {
     @Override
     public void fetch(LocalDate start, LocalDate end, Consumer<DailyPrice> accept)
             throws IOException, InterruptedException {
-        fetchKorean(start, end, accept, headers(issueAccessToken(), "FHKST03010100"));
+        fetchKorean(SYMBOL, start, end, accept, headers(issueAccessToken(), "FHKST03010100"));
     }
 
-    public record Listing(String exchange, String symbol) {
-        public LocalDate closedDay(ZonedDateTime now) {
-            var local = now.withZoneSameInstant(ZoneId.of(exchange.equals("KRX") ? "Asia/Seoul" : "America/New_York"));
-            return local.getHour() >= 18 ? local.toLocalDate() : local.toLocalDate().minusDays(1);
-        }
-    }
-
-    public Map<Listing, PriceSource> listings() throws IOException, InterruptedException {
+    public MarketData session() throws IOException, InterruptedException {
         var token = issueAccessToken();
         var domestic = headers(token, "FHKST03010100");
-        var sources = new LinkedHashMap<Listing, PriceSource>();
-        sources.put(new Listing("KRX", SYMBOL), (start, end, accept) -> fetchKorean(start, end, accept, domestic));
         var overseas = headers(token, "HHDFS76240000");
-        for (String symbol : new String[]{"AAPL", "SPY", "QQQ"}) {
-            var exchange = symbol.equals("SPY") ? "AMS" : "NAS";
-            sources.put(new Listing(exchange, symbol), new KisUsPrices(client, overseas, exchange, symbol));
-        }
-        return sources;
-    }
-
-    public void collect(Path directory) throws IOException, InterruptedException {
-        var now = ZonedDateTime.now();
-        for (var entry : listings().entrySet()) {
-            var listing = entry.getKey();
-            var file = directory.resolve(listing.symbol() + ".csv");
-            new PriceSync(entry.getValue(), new CsvSnapshotStore(file)).snapshot(listing.closedDay(now));
-        }
+        return listing -> listing.exchange().equals("KRX")
+                ? (start, end, accept) -> fetchKorean(listing.symbol(), start, end, accept, domestic)
+                : new KisUsPrices(client, overseas, listing.exchange(), listing.symbol());
     }
 
     private Map<String, String> headers(String token, String transaction) {
@@ -70,7 +45,7 @@ public final class KisPrices implements PriceSource {
                 "tr_id", transaction, "custtype", "P");
     }
 
-    private void fetchKorean(LocalDate start, LocalDate end, Consumer<DailyPrice> accept, Map<String, String> headers)
+    private void fetchKorean(String symbol, LocalDate start, LocalDate end, Consumer<DailyPrice> accept, Map<String, String> headers)
             throws IOException, InterruptedException {
         // 한 번에 최대 100건을 반환하므로 달력 기준 100일씩 조회합니다.
         for (var from = start; !from.isAfter(end); from = from.plusDays(100)) {
@@ -79,7 +54,7 @@ public final class KisPrices implements PriceSource {
             if (!from.equals(start)) {
                 Thread.sleep(300);
             }
-            fetchWindow(from, to, headers, accept);
+            fetchWindow(symbol, from, to, headers, accept);
         }
     }
 
@@ -93,13 +68,13 @@ public final class KisPrices implements PriceSource {
         return token;
     }
 
-    private void fetchWindow(LocalDate from, LocalDate to, Map<String, String> headers, Consumer<DailyPrice> accept)
+    private void fetchWindow(String symbol, LocalDate from, LocalDate to, Map<String, String> headers, Consumer<DailyPrice> accept)
             throws IOException, InterruptedException {
-        var path = QUERY.formatted(from.format(BASIC_ISO_DATE), to.format(BASIC_ISO_DATE));
+        var path = QUERY.formatted(symbol, from.format(BASIC_ISO_DATE), to.format(BASIC_ISO_DATE));
         var result = client.get(path, headers);
         var items = result.path("output2");
         boolean requestSucceeded = "0".equals(result.path("rt_cd").asString(""));
-        boolean matchesSymbol = SYMBOL.equals(result.at("/output1/stck_shrn_iscd").asString(""));
+        boolean matchesSymbol = symbol.equals(result.at("/output1/stck_shrn_iscd").asString(""));
         if (!requestSucceeded || !matchesSymbol || !items.isArray() || items.isEmpty()) {
             throw new IOException("한투 일봉 조회 실패 " + from + " ~ " + to);
         }

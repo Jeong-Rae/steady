@@ -22,4 +22,5 @@ bootRun {
 
 processResources {
     from(rootProject.file('infra/splits.json'))
+    from(rootProject.file('infra/instruments.json'))
 }

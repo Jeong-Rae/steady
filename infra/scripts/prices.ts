@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import listings from '../instruments.json' with { type: 'json' }
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -9,12 +10,6 @@ import { bucket, publishedFiles, storage } from './gcloud.ts'
 const root = resolve(import.meta.dirname, '../..')
 const local = resolve(root, '.prices/adjusted')
 const candidates = resolve(root, '.prices/candidates')
-const listings = [
-  { exchange: 'KRX', symbol: '005930' },
-  { exchange: 'NAS', symbol: 'AAPL' },
-  { exchange: 'NAS', symbol: 'QQQ' },
-  { exchange: 'AMS', symbol: 'SPY' },
-] as const
 
 function remoteDirectory({ exchange, symbol }: typeof listings[number]) {
   return `${bucket}/prices/${exchange}/${symbol}`

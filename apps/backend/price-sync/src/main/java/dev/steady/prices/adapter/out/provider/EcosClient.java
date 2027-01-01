@@ -1,5 +1,6 @@
 package dev.steady.prices.adapter.out.provider;
 
+import dev.steady.prices.application.port.out.MarketData;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
@@ -10,7 +11,16 @@ import java.util.TreeMap;
 
 import static java.time.format.DateTimeFormatter.BASIC_ISO_DATE;
 
-public record EcosRates(JsonClient client, String key) {
+public final class EcosClient implements MarketData.ExchangeRates {
+    private final JsonClient client;
+    private final String key;
+
+    public EcosClient(JsonClient client, String key) {
+        this.client = client;
+        this.key = key;
+    }
+
+    @Override
     public Map<LocalDate, BigDecimal> fetch(LocalDate start, LocalDate end) throws IOException, InterruptedException {
         var rates = new TreeMap<LocalDate, BigDecimal>();
         for (var from = start; !from.isAfter(end); from = from.plusDays(365)) {
