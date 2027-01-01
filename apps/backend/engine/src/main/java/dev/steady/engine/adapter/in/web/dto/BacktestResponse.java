@@ -24,12 +24,13 @@ public record BacktestResponse(String symbol, String currency, String finalEquit
         };
     }
 
-    public record Point(DailyPrice candle, String equity) {
+    public record Point(DailyPrice candle, String equity, String cash, String totalContributed, double maxDrawdown) {
         static Point from(EquityPoint point) {
             var day = point.candle();
             var price = new DailyPrice(day.date(), day.open().toPlainString(), day.high().toPlainString(),
                     day.low().toPlainString(), day.close().toPlainString(), day.volume(), day.sharesPerOldShare());
-            return new Point(price, amount(point.equity()));
+            return new Point(price, amount(point.equity()),
+                    amount(point.cash()), Long.toString(point.totalContributed()), point.maxDrawdown());
         }
     }
 

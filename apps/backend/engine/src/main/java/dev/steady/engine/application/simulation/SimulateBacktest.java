@@ -44,7 +44,7 @@ class SimulateBacktest implements RunSimulationUsecase {
         var strategy = strategies.prepare(backtest.strategy(), window);
         var portfolio = Portfolio.open(instrument, backtest.initialCash());
 
-        window.replay(strategy, portfolio);
+        window.replay(strategy, portfolio, backtest);
 
         return portfolio.result();
     }

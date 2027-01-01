@@ -5,7 +5,12 @@ import dev.steady.engine.domain.shared.InvalidBacktestException;
 import dev.steady.engine.domain.strategy.StrategySelection;
 import java.time.LocalDate;
 
-public record Backtest(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
+public record Backtest(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy,
+                       RecurringContribution recurringContribution) {
+    public Backtest(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
+        this(symbol, start, end, initialCash, strategy, null);
+    }
+
     public Backtest {
         if (strategy == null) {
             throw new InvalidBacktestException(Reason.MISSING_STRATEGY);
@@ -20,7 +25,8 @@ public record Backtest(String symbol, LocalDate start, LocalDate end, long initi
         if (start.isAfter(end)) {
             throw new InvalidBacktestException(Reason.REVERSED_DATES);
         }
-        if (initialCash < 1 || initialCash > 100_000_000L) {
+        boolean missingFunds = initialCash == 0 && recurringContribution == null;
+        if (missingFunds || initialCash < 0 || initialCash > 100_000_000L) {
             throw new InvalidBacktestException(Reason.INVALID_CASH);
         }
     }

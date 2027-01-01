@@ -37,25 +37,55 @@ curl http://127.0.0.1:8080/api/backtests \
 Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다.
 
 - `GET /api/backtests/instruments`는 엔진에 등록된 종목의 코드(`symbol`), 이름(`name`), 통화(`currency`), 첫 거래일(`firstDate`)과 마지막 거래일(`lastDate`)을 배열로 반환합니다. 화면의 초기 종목은 배열의 첫 항목입니다.
-- 실행 요청의 `symbol`은 목록의 종목 코드를 사용합니다. `initialCash`는 해당 통화 기준 1부터 1억까지 정수로 받습니다. 환율 변환은 적용하지 않습니다.
+- 실행 요청의 `symbol`은 목록의 종목 코드를 사용합니다. `initialCash`는 종목 통화 기준 1부터 1억까지 정수로 받습니다. 정기 납입을 설정하면 0도 허용합니다. 환율 변환은 적용하지 않습니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
-- `BUY_AND_HOLD`는 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
+- `BUY_AND_HOLD`는 초기 투자금으로 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
 
 [액면분할 처리 기준](/docs/stock-splits.md)에 따라 공유 일봉은 데이터 마지막 날의 주식 단위를 사용합니다. 각 거래일 이후 적용된 분할 배율의 곱을 `sharesPerOldShare`로 기록합니다. 시가·고가·저가·종가는 이 값으로 나누고 거래량은 곱합니다. 가격 모멘텀과 거래량 변화율은 환산값으로 비교합니다. 당시 거래 주식 수 기준의 제한에는 `volume / sharesPerOldShare`를 사용합니다.
 
 매수 수량은 현금으로 살 수 있는 최대 수량을 `sharesPerOldShare`의 배수로 내립니다. 삼성전자는 2018년 4월 27일까지 환산 50주, 5월 4일부터 1주 단위입니다. 분할일에 보유 수량을 다시 늘리지 않습니다. 매도 시 전량을 팔고 마지막 날 보유분은 종가로 평가합니다. 공매도, 차입, 분할 체결은 없습니다. 배당, 수수료, 세금, 슬리피지는 반영하지 않습니다.
 
+### 계좌 정기 납입
+
+`POST /api/backtests`와 `POST /api/backtests/stream`에서 `recurringContribution`을 생략하면 초기 투자금만 사용합니다. 다음 요청은 초기 투자금 없이 매주 10만 원을 납입합니다.
+
+```json
+{
+  "symbol": "005930",
+  "strategy": "BUY_AND_HOLD",
+  "start": "2024-01-01",
+  "end": "2024-01-31",
+  "initialCash": 0,
+  "recurringContribution": { "amount": 100000, "frequency": "WEEKLY" }
+}
+```
+
+회당 납입액(`amount`)은 종목 통화 기준 1부터 1억까지 정수입니다. 요청 기간 안에 예정일과 실제 납입일이 모두 들어오는 회차만 반영합니다. 종목의 일봉이 있는 날을 거래일로 봅니다.
+
+| 주기(`frequency`) | 납입일 |
+| --- | --- |
+| `DAILY` | 매 거래일. 휴장일은 건너뜁니다. |
+| `WEEKLY` | 매주 월요일. 휴장일이면 다음 거래일에 납입합니다. |
+| `MONTHLY` | 매월 1일. 휴장일이면 다음 거래일에 납입합니다. |
+
+`RecurringContribution`이 납입액을 계산하고 `Portfolio`가 장 마감 시 계좌에 더합니다. 매수 시점은 전략이 정합니다.
+
+- `BUY_AND_HOLD`는 납입일 종가에 잔액과 납입금을 합쳐 매수합니다. 남은 현금은 다음 납입일에 다시 사용합니다.
+- `SMA_CROSSOVER`는 매수 신호가 나올 때까지 현금을 쌓아 둡니다. 시가 주문에는 전 거래일까지 납입한 금액만 사용할 수 있습니다.
+
+### 실행 결과
+
 성공하면 HTTP 200으로 종목과 통화(`KRW` 또는 `USD`)를 포함한 결과를 반환합니다. 일반 응답과 NDJSON의 각 단계에 `currency`를 한 번씩 보냅니다.
 
-`finalEquity`, `equity`, `price`와 일봉의 `open`, `high`, `low`, `close`는 지수 표기 없는 십진 문자열입니다. 예를 들어 달러 체결가는 `"29.50415"`로 받습니다. 수량과 비율은 JSON 숫자입니다. 이전 숫자형 금액을 기대하는 클라이언트는 서비스 앱과 함께 갱신해야 합니다.
+`finalEquity`, `equity`, `cash`, `totalContributed`, `price`와 일봉의 `open`, `high`, `low`, `close`는 지수 표기 없는 십진 문자열입니다. 예를 들어 달러 체결가는 `"29.50415"`로 받습니다. 수량과 비율은 JSON 숫자입니다. 이전 숫자형 금액을 기대하는 클라이언트는 서비스 앱과 함께 갱신해야 합니다.
 
 | 필드 | 의미 |
 |---|---|
 | finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(종목 통화) |
-| cumulativeReturn | 최종 손익을 초기 투자금으로 나눈 비율 |
-| maxDrawdown | 초기 투자금을 포함한 누적 최고 자산 대비 하락률의 최댓값(양수 또는 0) |
-| series | 거래일별 candle(date, open, high, low, close, volume, sharesPerOldShare)과 종가 기준 equity |
+| cumulativeReturn | 평가액에서 누적 납입 원금을 뺀 손익을 누적 납입 원금으로 나눈 비율. 원금이 0이면 0 |
+| maxDrawdown | 납입 직전 평가액과 전일 마감 평가액으로 구한 일별 수익률을 누적해 계산한 고점 대비 최대 하락률 |
+| series | 거래일별 candle(date, open, high, low, close, volume, sharesPerOldShare), 마감 평가액(equity), 주문 가능 현금(cash), 초기 투자금을 포함한 누적 납입 원금(totalContributed), 해당 일까지의 최대 낙폭(maxDrawdown) |
 | fills | 체결 순서별 date, side(BUY 또는 SELL), 분할 반영 price(종목 통화), quantity(주) |
 
 요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다.
@@ -71,7 +101,8 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 | 400 | `MISSING_STRATEGY`, `UNEXPECTED_PERIODS` | `EDIT_STRATEGY` | 전략 선택과 이동평균 사용 여부 확인 |
 | 400 | `MISSING_PERIODS`, `INVALID_PERIODS` | `EDIT_PERIODS` | 0 < 단기 < 장기 조건에 맞게 수정 |
 | 400 | `MISSING_DATES`, `REVERSED_DATES` | `EDIT_DATES` | 시작일과 종료일 입력 순서 확인 |
-| 400 | `INVALID_CASH` | `EDIT_CASH` | 종목 통화 기준 1부터 1억까지 입력 |
+| 400 | `INVALID_CASH` | `EDIT_CASH` | 초기 투자금 범위 확인. 정기 납입 시 0 허용 |
+| 400 | `INVALID_CONTRIBUTION` | `CHECK_SETTINGS` | 회당 납입액과 주기 확인 |
 | 422 | `OUTSIDE_HISTORY`, `NO_TRADING_DAYS` | `EDIT_DATES` | 수집 범위 안에서 거래일을 포함하는 기간 선택 |
 | 422 | `INSUFFICIENT_WARMUP` | `DELAY_START` | 가능한 시작일과 장기 기간 상한 확인 |
 | 422 | `UNAVAILABLE_PERIOD` | `EDIT_DATES` | 엔진이 세부 사유를 제공하지 않으면 기간 확인 |

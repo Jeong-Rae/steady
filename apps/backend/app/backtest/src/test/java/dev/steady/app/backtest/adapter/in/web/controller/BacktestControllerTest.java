@@ -26,6 +26,7 @@ import dev.steady.app.backtest.application.port.in.RunBacktestUsecase;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
+import dev.steady.app.backtest.domain.backtest.RecurringContribution;
 import dev.steady.app.backtest.domain.strategy.Strategy;
 import java.time.LocalDate;
 import java.util.List;
@@ -77,6 +78,51 @@ class BacktestControllerTest {
                 .andExpect(jsonPath("$[0].currency").value("USD"))
                 .andExpect(jsonPath("$[0].firstDate").value("2017-01-03"))
                 .andExpect(jsonPath("$[0].lastDate").value("2026-12-28"));
+    }
+
+    @Test
+    void 월간_투자_조건을_입력_포트에_전달한다() throws Exception {
+        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
+                LocalDate.of(2024, 4, 1), LocalDate.of(2024, 4, 30), 100,
+                null, null, new BacktestRequest.Contribution(100, RecurringContribution.Frequency.MONTHLY));
+
+
+        mvc.perform(postJson("/api/backtests", request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.series[0].totalContributed").value("100"));
+
+
+        verify(backtests).run(argThat(input ->
+                input.recurringContribution().frequency() == RecurringContribution.Frequency.MONTHLY));
+    }
+
+    @Test
+    void 교차_전략에도_정기_납입_조건을_전달한다() throws Exception {
+        when(backtests.run(any())).thenReturn(BacktestFixtures.twoTradingDays());
+        var request = new BacktestRequest("005930", Strategy.SMA_CROSSOVER,
+                LocalDate.of(2024, 4, 1), LocalDate.of(2024, 4, 30), 100,
+                5, 20, new BacktestRequest.Contribution(10, RecurringContribution.Frequency.DAILY));
+
+
+        mvc.perform(postJson("/api/backtests", request))
+                .andExpect(status().isOk());
+
+
+        verify(backtests).run(argThat(input -> input.recurringContribution().amount() == 10
+                && input.strategy().strategy() == Strategy.SMA_CROSSOVER));
+    }
+
+    @Test
+    void 납입액이_0이면_거부한다() throws Exception {
+        var request = new BacktestRequest("005930", Strategy.BUY_AND_HOLD,
+                LocalDate.of(2024, 4, 1), LocalDate.of(2024, 4, 30), 100,
+                null, null, new BacktestRequest.Contribution(0, RecurringContribution.Frequency.DAILY));
+
+
+        mvc.perform(postJson("/api/backtests", request))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_CONTRIBUTION"));
     }
 
     @Test

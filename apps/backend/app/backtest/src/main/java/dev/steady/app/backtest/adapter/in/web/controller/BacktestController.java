@@ -38,7 +38,7 @@ public class BacktestController {
     @PostMapping("/api/backtests/stream")
     public StreamingResponseBody stream(@RequestBody BacktestRequest request, HttpServletResponse response) {
         var result = backtests.run(request.toBacktest());
-        var steps = new BacktestReplay(result, request.initialCash());
+        var steps = new BacktestReplay(result);
         var records = StreamSupport.stream(Spliterators.spliteratorUnknownSize(steps, 0), false)
                 .map(step -> BacktestResponse.ReplayStep.from(result.currency(), step));
         return streams.write(response, records.iterator(), Duration.ofMillis(100));

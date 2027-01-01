@@ -13,53 +13,84 @@ import java.util.List;
 
 public final class Portfolio {
     private final Position position;
-    private final Money initialCash;
     private final List<Fill> fills = new ArrayList<>();
     private final List<EquityPoint> series = new ArrayList<>();
 
+    private long totalContributed;
+    private double drawdown;
     private Money cash;
     private Money equity;
-    private Money peak;
     private double maxDrawdown;
 
     public static Portfolio open(Instrument instrument, long initialCash) {
-        if (initialCash <= 0) {
-            throw new IllegalArgumentException("초기 투자금은 양수여야 합니다.");
+        if (initialCash < 0) {
+            throw new IllegalArgumentException("초기 투자금은 음수일 수 없습니다.");
         }
-        return switch (instrument.currency()) {
-            case KRW -> new Portfolio(instrument, new Won(initialCash));
-            case USD -> new Portfolio(instrument, new Dollar(initialCash));
-        };
+        return new Portfolio(instrument, initialCash);
     }
 
-    private Portfolio(Instrument instrument, Money initialCash) {
+    private Portfolio(Instrument instrument, long initialCash) {
         position = new Position(instrument);
-        this.initialCash = initialCash;
-        cash = initialCash;
-        equity = initialCash;
-        peak = initialCash;
+        totalContributed = initialCash;
+        cash = switch (instrument.currency()) {
+            case KRW -> new Won(initialCash);
+            case USD -> new Dollar(initialCash);
+        };
+        equity = cash;
     }
 
-    /**
-     * 시가에 신호를 실행하고 종가로 자산을 평가합니다.
-     *
-     * <ul>
-     *   <li>{@code throw IllegalArgumentException:} 마지막 평가일과 같거나 앞선 거래일</li>
-     * </ul>
-     */
     public void tradeDay(Candle day, TradeSignal signal) {
+        tradeDay(day, signal, 0, false);
+    }
+
+    /** 시가 주문을 처리하고 종가로 손익을 계산한 뒤 납입금을 반영합니다. */
+    public void tradeDay(Candle day, TradeSignal signal, long contribution, boolean buyOnContribution) {
         requireNextTradingDay(day);
+        if (contribution < 0) {
+            throw new IllegalArgumentException("납입금은 음수일 수 없습니다.");
+        }
         if (cash instanceof Won) {
             day.close().longValueExact();
         }
         executeAtOpen(day, signal);
-        recordClosingValuation(day);
+        var beforeDeposit = liquidationValue(day.close());
+        if (totalContributed > 0) {
+            // 납입으로 평가액이 늘어도 고점 대비 낙폭은 회복되지 않습니다.
+            double dailyReturn = beforeDeposit.returnSince(equity);
+            drawdown = Math.max(0, drawdown - (1 - drawdown) * dailyReturn);
+            maxDrawdown = Math.max(maxDrawdown, drawdown);
+        }
+        equity = beforeDeposit;
+        if (contribution > 0) {
+            deposit(contribution);
+            if (buyOnContribution) {
+                buyAt(day, day.close());
+            }
+        }
+        series.add(new EquityPoint(day, equity, cash, totalContributed, maxDrawdown));
+    }
+
+    private void deposit(long amount) {
+        totalContributed = Math.addExact(totalContributed, amount);
+        cash = add(cash, amount);
+        equity = add(equity, amount);
+    }
+
+    private Money add(Money balance, long amount) {
+        return switch (balance) {
+            case Won won -> won.plus(new Won(amount));
+            case Dollar dollar -> dollar.plus(new Dollar(amount));
+        };
     }
 
     /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
     public BacktestResult result() {
-        return new BacktestResult(position.symbol(), equity,
-                equity.returnSince(initialCash), maxDrawdown, List.copyOf(series), List.copyOf(fills));
+        Money principal = switch (cash) {
+            case Won ignored -> new Won(totalContributed);
+            case Dollar ignored -> new Dollar(totalContributed);
+        };
+        double gain = totalContributed == 0 ? 0 : equity.returnSince(principal);
+        return new BacktestResult(position.symbol(), equity, gain, maxDrawdown, List.copyOf(series), List.copyOf(fills));
     }
 
     private void requireNextTradingDay(Candle day) {
@@ -72,39 +103,27 @@ public final class Portfolio {
 
     private void executeAtOpen(Candle day, TradeSignal signal) {
         switch (signal) {
-            case BUY -> buyAtOpen(day);
+            case BUY -> {
+                if (!position.isOpen()) {
+                    buyAt(day, day.open());
+                }
+            }
             case SELL -> sellAtOpen(day);
             case HOLD -> { }
         }
     }
 
-    private void recordClosingValuation(Candle day) {
-        equity = liquidationValue(day.close());
-        double change = equity.returnSince(peak);
-        if (change > 0) {
-            peak = equity;
-        }
-        maxDrawdown = Math.max(maxDrawdown, -change);
-
-        series.add(new EquityPoint(day, equity));
-    }
-
-    private void buyAtOpen(Candle day) {
-        boolean hasPosition = position.isOpen();
-        if (hasPosition) {
-            return;
-        }
-
+    private void buyAt(Candle day, BigDecimal quote) {
         switch (cash) {
             case Won balance -> {
-                var price = new Won(day.open().longValueExact());
+                var price = new Won(quote.longValueExact());
                 long quantity = day.tradableShares(balance.affordableSharesAt(price));
                 if (quantity > 0) {
                     buy(day, price, quantity, balance.minus(price.times(quantity)));
                 }
             }
             case Dollar balance -> {
-                var price = new Dollar(day.open());
+                var price = new Dollar(quote);
                 long quantity = day.tradableShares(balance.affordableSharesAt(price));
                 if (quantity > 0) {
                     buy(day, price, quantity, balance.minus(price.times(quantity)));
@@ -114,7 +133,7 @@ public final class Portfolio {
     }
 
     private void buy(Candle day, Money price, long quantity, Money remaining) {
-        position.open(quantity);
+        position.buy(quantity);
         cash = remaining;
         fills.add(new Fill(day.date(), Side.BUY, price, quantity));
     }

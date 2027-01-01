@@ -135,7 +135,7 @@ apps/backend/
 
 | 항목 | v1 |
 | --- | --- |
-| 요청 | `symbol`은 선행 0을 보존하는 문자열, `start`와 `end`는 양 끝을 포함하는 `YYYY-MM-DD`, `initialCash`는 종목 통화 기준 1 이상 1억 이하 정수 |
+| 요청 | `symbol`은 선행 0을 보존하는 문자열, `start`와 `end`는 양 끝을 포함하는 `YYYY-MM-DD`, 초기 투자금과 선택 항목 `recurringContribution`은 [계좌 정기 납입](/docs/server.md#계좌-정기-납입) 참조 |
 | 전략 | `BUY_AND_HOLD`는 `shortPeriod`, `longPeriod` 생략 또는 `null`. `SMA_CROSSOVER`는 거래일 기준 양의 정수 `0 < shortPeriod < longPeriod` |
 | 성공 | JSON `symbol`, `currency`, `finalEquity`, `cumulativeReturn`, `maxDrawdown`, `series`, `fills`. 금액은 종목 통화 기준 [십진 문자열](/docs/server.md), 수익률과 낙폭은 비율, 수량은 정수 주. `series`는 거래일 오름차순, `fills`는 체결 순서 |
 | 오류 | 400 입력 오류, 422 거래 기간 오류, 500 실행 오류. `application/problem+json`에 `status`, `code`, `detail`을 기록. 500의 `requestId`는 `X-Request-Id`와 연계 |

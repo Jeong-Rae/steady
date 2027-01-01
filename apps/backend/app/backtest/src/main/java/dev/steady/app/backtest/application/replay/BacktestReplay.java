@@ -13,17 +13,12 @@ public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
     private static final int MAX_STEPS = 20;
 
     private final BacktestResult result;
-    private final BigDecimal initialCash;
     private final int batchSize;
     private int dayIndex;
     private int fillIndex;
-    private BigDecimal peak;
-    private double drawdown;
 
-    public BacktestReplay(BacktestResult result, long initialCash) {
+    public BacktestReplay(BacktestResult result) {
         this.result = result;
-        this.initialCash = BigDecimal.valueOf(initialCash);
-        this.peak = this.initialCash;
         this.batchSize = Math.ceilDiv(result.series().size(), MAX_STEPS);
     }
 
@@ -48,10 +43,10 @@ public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
                     result.finalEquity(), result.cumulativeReturn(), result.maxDrawdown());
         }
 
-        trackDrawdown(days);
+        var principal = BigDecimal.valueOf(lastDay.totalContributed());
         var equity = lastDay.equity();
-        double gain = equity.subtract(initialCash).doubleValue() / initialCash.doubleValue();
-        return new Step(start, false, days, fills, equity, gain, drawdown);
+        double gain = principal.signum() == 0 ? 0 : equity.subtract(principal).doubleValue() / principal.doubleValue();
+        return new Step(start, false, days, fills, equity, gain, lastDay.maxDrawdown());
     }
 
     private List<Fill> fillsThrough(LocalDate date) {
@@ -61,13 +56,6 @@ public final class BacktestReplay implements Iterator<BacktestReplay.Step> {
             fillIndex++;
         }
         return fills.subList(firstFill, fillIndex);
-    }
-
-    private void trackDrawdown(List<EquityPoint> days) {
-        for (var day : days) {
-            peak = peak.max(day.equity());
-            drawdown = Math.max(drawdown, peak.subtract(day.equity()).doubleValue() / peak.doubleValue());
-        }
     }
 
     public record Step(int start, boolean complete, List<EquityPoint> series, List<Fill> fills,
