@@ -2,6 +2,8 @@ package dev.steady.engine.application.simulation;
 
 import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.engine.application.port.out.DailyPrices;
+import dev.steady.engine.application.port.out.ExchangeRates;
+import dev.steady.engine.domain.backtest.PriceConversion;
 import dev.steady.engine.application.port.out.InstrumentRepository;
 import dev.steady.engine.domain.backtest.InvestmentConditions;
 import dev.steady.engine.domain.portfolio.InvestmentResult;
@@ -17,11 +19,13 @@ import org.springframework.stereotype.Service;
 class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
     private final InstrumentRepository instruments;
     private final DailyPrices prices;
+    private final ExchangeRates rates;
     private final TradingStrategies strategies;
 
-    InvestmentResultCalculator(InstrumentRepository instruments, DailyPrices prices, TradingStrategies strategies) {
+    InvestmentResultCalculator(InstrumentRepository instruments, DailyPrices prices, TradingStrategies strategies, ExchangeRates rates) {
         this.instruments = instruments;
         this.prices = prices;
+        this.rates = rates;
         this.strategies = strategies;
     }
 
@@ -43,8 +47,9 @@ class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
         var history = prices.load(instrument);
         var window = history.windowFor(conditions);
         var strategy = strategies.prepare(conditions.strategy(), window);
-        var conversion = conditions.conversion();
-        if (conversion != null && conversion.currency() != instrument.currency()) {
+        var rate = rates.closeOnOrBefore(window.historyThroughEnd().getLast().date());
+        if (conditions.currency() != null && conditions.currency() != instrument.currency()) {
+            var conversion = new PriceConversion(conditions.currency(), rate.wonPerDollar());
             window = window.convertPrices(conversion);
             instrument = new Instrument(instrument.symbol(), instrument.displayName(), conversion.currency());
         }
@@ -52,6 +57,6 @@ class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
 
         window.replay(strategy, portfolio, conditions);
 
-        return portfolio.result();
+        return portfolio.result(rate);
     }
 }

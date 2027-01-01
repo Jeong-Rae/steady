@@ -13,6 +13,7 @@ export const defaults: InvestmentConditions = {
 }
 export const result: InvestmentResult = {
   currency: 'KRW',
+  closingRate: { date: '2025-01-07', wonPerDollar: 1500 },
   finalEquity: '10375000',
   cumulativeReturn: 0.0375,
   maxDrawdown: 250_000 / 10_500_000,

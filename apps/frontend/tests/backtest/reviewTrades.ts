@@ -19,14 +19,10 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
-    async canDisplayDollars(wonPerDollar: string, expected: string) {
+    async canDisplayDollars(expected: string) {
       const currency = page.getByRole('radiogroup', { name: '투자 통화' })
       const valuation = page.getByRole('region', { name: '투자 결과 요약' })
       const chart = page.getByRole('slider', { name: '자산 변화' })
-      await page.route('**/api/backtests/convert', route => {
-        expect(route.request().postDataJSON()).toEqual({ amount: '1', from: 'USD', to: 'KRW' })
-        return route.fulfill({ json: { amount: wonPerDollar } })
-      })
 
       await currency.getByRole('radio', { name: '달러' }).click()
       await expect(valuation).toContainText(expected)

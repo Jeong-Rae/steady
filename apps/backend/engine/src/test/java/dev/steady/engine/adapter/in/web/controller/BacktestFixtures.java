@@ -1,5 +1,6 @@
 package dev.steady.engine.adapter.in.web.controller;
 
+import dev.steady.engine.domain.marketdata.ClosingRate;
 import dev.steady.engine.domain.portfolio.InvestmentResult;
 import dev.steady.engine.domain.portfolio.EquityPoint;
 import dev.steady.engine.domain.portfolio.Fill;
@@ -16,7 +17,8 @@ final class BacktestFixtures {
         var first = new EquityPoint(new Candle(date, 100, 100, 90, 90, 1), new Won(90), new Won(0), 100, 0.1);
         var second = new EquityPoint(new Candle(date.plusDays(1), 90, 110, 90, 110, 1), new Won(110), new Won(0), 100, 0.1);
         var buy = new Fill(date, Fill.Side.BUY, new Won(100), 1);
-        return new InvestmentResult("005930", new Won(110), 0.1, 0.1, List.of(first, second), List.of(buy));
+        return new InvestmentResult("005930", new Won(110), 0.1, 0.1, List.of(first, second), List.of(buy),
+                new ClosingRate(date, BigDecimal.valueOf(1375)));
     }
 
     static InvestmentResult fractionalPrice() {
@@ -27,6 +29,7 @@ final class BacktestFixtures {
         var buy = new Fill(date, Fill.Side.BUY, new Dollar(open), 1);
         var equity = new Dollar(new BigDecimal("30.00001"));
         return new InvestmentResult("AAPL", equity, 0.00001 / 30, 0,
-                List.of(new EquityPoint(candle, equity, new Dollar(new BigDecimal("0.49585")), 30, 0)), List.of(buy));
+                List.of(new EquityPoint(candle, equity, new Dollar(new BigDecimal("0.49585")), 30, 0)), List.of(buy),
+                new ClosingRate(date, BigDecimal.valueOf(1375)));
     }
 }

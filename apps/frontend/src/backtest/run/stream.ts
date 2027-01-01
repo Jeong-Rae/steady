@@ -27,15 +27,17 @@ async function* readInvestmentResult(request: InvestmentConditions, signal: Abor
   const interrupted = new InvestmentCalculationFailure('결과를 끝까지 받지 못했어요.', 'RETRY', '같은 조건으로 다시 시도해 주세요.')
   if (!response.body) throw interrupted
 
-  let currency: InvestmentResult['currency'] | undefined
+  let first: Step | undefined
   let received = 0
   for await (const line of readLines(response.body)) {
     const [, step] = attempt<unknown>(() => JSON.parse(line))
-    if (!isNextStep(step, received) || (currency && currency !== step.currency)) throw interrupted
+    if (!isNextStep(step, received)) throw interrupted
+    if (first && (first.currency !== step.currency || first.closingRate.date !== step.closingRate.date
+      || first.closingRate.wonPerDollar !== step.closingRate.wonPerDollar)) throw interrupted
     if (request.recurringContribution && step.series.some(day => day.totalContributed == null || day.cash == null)) {
       throw interrupted
     }
-    currency = step.currency
+    first ??= step
     received += step.series.length
     yield step
     if (step.complete) return
@@ -53,6 +55,9 @@ function isNextStep(value: unknown, received: number): value is Step {
     value.start === received &&
     isBoolean(value.complete) &&
     (value.currency === 'KRW' || value.currency === 'USD') &&
+    isPlainObject(value.closingRate) &&
+    isString(value.closingRate.date) && isCalendarDate(value.closingRate.date) &&
+    isFiniteNumber(value.closingRate.wonPerDollar) && value.closingRate.wonPerDollar > 0 &&
     isAmount(value.finalEquity) &&
     isFiniteNumber(value.cumulativeReturn) &&
     isFiniteNumber(value.maxDrawdown) &&

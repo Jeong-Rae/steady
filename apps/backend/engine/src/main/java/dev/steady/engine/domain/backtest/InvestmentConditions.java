@@ -3,10 +3,11 @@ package dev.steady.engine.domain.backtest;
 import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException.Reason;
 import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 import dev.steady.engine.domain.strategy.StrategySelection;
+import dev.steady.engine.domain.shared.money.Currency;
 import java.time.LocalDate;
 
 public record InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy,
-                                   RecurringContribution recurringContribution, PriceConversion conversion) {
+                                   RecurringContribution recurringContribution, Currency currency) {
     public InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash,
                                 StrategySelection strategy, RecurringContribution recurringContribution) {
         this(symbol, start, end, initialCash, strategy, recurringContribution, null);

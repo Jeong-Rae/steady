@@ -33,7 +33,7 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
   const last = result?.series.at(-1)
   const principal = Number(last?.totalContributed ?? request.initialCash)
   const profit = result && new Decimal(result.finalEquity).minus(principal).toNumber()
-  const money = useMoneyFormats(result?.currency)
+  const money = useMoneyFormats(result)
   const assetLabel = pending ? '마감 자산' : '최종 자산'
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
@@ -44,7 +44,6 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
       <PeriodReturn ratio={result?.cumulativeReturn} direction={direction} />
       <InvestmentSummaryItem label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
         <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
-        {money.conversionFailed && <span role="alert">환산에 실패해 계산 통화로 표시합니다.</span>}
       </InvestmentSummaryItem>
       <MaxDrawdown depth={result?.maxDrawdown} />
       {request.recurringContribution && (

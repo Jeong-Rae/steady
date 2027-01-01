@@ -87,5 +87,5 @@ test('거래 요약만 표시하지 못하면 선택한 거래 구분을 유지�
 test('시작 투자금의 통화를 바꾸면 재계산 없이 요약과 차트, 거래 내역을 함께 환산한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canDisplayDollars('1500', '6,916.667달러')
+  await investor.canDisplayDollars('6,916.667달러')
 })

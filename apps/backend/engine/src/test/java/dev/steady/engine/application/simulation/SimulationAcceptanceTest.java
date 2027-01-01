@@ -1,8 +1,9 @@
 package dev.steady.engine.application.simulation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.engine.domain.backtest.InvestmentConditions;
-import dev.steady.engine.domain.backtest.PriceConversion;
 import dev.steady.engine.domain.backtest.RecurringContribution;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.portfolio.Fill;
@@ -38,13 +39,43 @@ class SimulationAcceptanceTest {
     }
 
     @Test
+    void 종료일이_주말이면_마지막_거래일까지_공시된_최근_종가를_적용한다() {
+        var request = new InvestmentConditions("005930", FIRST_TRADING_DAY, LocalDate.of(2024, 4, 28),
+                1, StrategySelection.buyAndHold(), null, Currency.USD);
+
+
+        var result = calculations.calculate(request);
+
+
+        assertThat(result.closingRate().date()).isEqualTo(FIRST_TRADING_DAY);
+        assertThat(result.closingRate().wonPerDollar()).isEqualByComparingTo("1000");
+        assertThat(result.fills().getFirst().quantity()).isEqualTo(100);
+    }
+
+    @Test
+    void 마지막_거래일의_환율로_첫날_매수_수량을_계산한다() {
+        var request = new InvestmentConditions("005930", FIRST_TRADING_DAY, LocalDate.of(2024, 4, 29),
+                1, StrategySelection.buyAndHold(), null, Currency.USD);
+
+
+        var result = calculations.calculate(request);
+
+
+        assertThat(result.closingRate().date()).isEqualTo(request.end());
+        assertThat(result.closingRate().wonPerDollar()).isEqualByComparingTo("1300");
+        // 10원을 달러로 환산한 체결가로 130주를 사려면 1.000000001달러가 필요합니다.
+        assertThat(result.fills().getFirst().price()).isEqualTo(new Dollar(new BigDecimal("0.0076923077")));
+        assertThat(result.fills().getFirst().quantity()).isEqualTo(129);
+    }
+
+    @Test
     void 미국_종목에_원화로_매월_납입하면_원화_종가로_매수한다() {
         var investor = new Investor(calculations);
         var start = LocalDate.of(2016, 12, 29);
         var end = start.plusYears(10);
         var request = new InvestmentConditions("QQQ", start, end, 0, StrategySelection.buyAndHold(),
                 new RecurringContribution(3000, RecurringContribution.Frequency.MONTHLY),
-                new PriceConversion(Currency.KRW, BigDecimal.valueOf(1000)));
+                Currency.KRW);
 
 
         investor.canInvestContributions(request, new Fill(end, Fill.Side.BUY, new Won(302123), 1),
@@ -56,7 +87,7 @@ class SimulationAcceptanceTest {
         var investor = new Investor(calculations);
         var request = new InvestmentConditions("005930", FIRST_TRADING_DAY, FIRST_TRADING_DAY, 0,
                 StrategySelection.buyAndHold(), new RecurringContribution(1, RecurringContribution.Frequency.DAILY),
-                new PriceConversion(Currency.USD, BigDecimal.valueOf(1000)));
+                Currency.USD);
 
 
         investor.canInvestContributions(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY,

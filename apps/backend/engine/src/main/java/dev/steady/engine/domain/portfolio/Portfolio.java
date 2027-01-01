@@ -1,5 +1,6 @@
 package dev.steady.engine.domain.portfolio;
 
+import dev.steady.engine.domain.marketdata.ClosingRate;
 import dev.steady.engine.domain.portfolio.Fill.Side;
 import dev.steady.engine.domain.shared.Candle;
 import dev.steady.engine.domain.shared.Instrument;
@@ -84,13 +85,13 @@ public final class Portfolio {
     }
 
     /** 마지막 종가 기준의 성과와 거래 기록을 반환합니다. */
-    public InvestmentResult result() {
+    public InvestmentResult result(ClosingRate closingRate) {
         Money principal = switch (cash) {
             case Won ignored -> new Won(totalContributed);
             case Dollar ignored -> new Dollar(totalContributed);
         };
         double gain = totalContributed == 0 ? 0 : equity.returnSince(principal);
-        return new InvestmentResult(position.symbol(), equity, gain, maxDrawdown, List.copyOf(series), List.copyOf(fills));
+        return new InvestmentResult(position.symbol(), equity, gain, maxDrawdown, List.copyOf(series), List.copyOf(fills), closingRate);
     }
 
     private void requireNextTradingDay(Candle day) {

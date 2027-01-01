@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import dev.steady.engine.domain.marketdata.ClosingRate;
 import dev.steady.engine.domain.portfolio.Fill.Side;
 import dev.steady.engine.domain.shared.Candle;
 import dev.steady.engine.domain.shared.Instrument;
@@ -19,6 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 @DisplayName("투자자의 원화 계좌")
 class PortfolioTest {
+    private static final ClosingRate RATE = new ClosingRate(LocalDate.of(2024, 4, 25), BigDecimal.valueOf(1375));
     private static final Instrument SAMSUNG = new Instrument("005930", "삼성전자", Currency.KRW);
 
     private final LocalDate start = LocalDate.of(2024, 4, 25);
@@ -34,7 +36,7 @@ class PortfolioTest {
         investor.tradeDay(exit, TradeSignal.SELL);
 
 
-        var result = investor.result();
+        var result = investor.result(RATE);
         assertThat(result.fills()).containsExactly(new Fill(start, Side.BUY, new Won(10), 10),
                 new Fill(exit.date(), Side.SELL, new Won(9), 10));
         assertThat(result.finalEquity()).isEqualTo(new Won(95));
@@ -51,7 +53,7 @@ class PortfolioTest {
         investor.tradeDay(day, TradeSignal.BUY);
 
 
-        var result = investor.result();
+        var result = investor.result(RATE);
         assertThat(result.fills()).isEmpty();
         assertThat(result.finalEquity()).isEqualTo(new Won(9));
     }
@@ -61,13 +63,13 @@ class PortfolioTest {
         var portfolio = Portfolio.open(SAMSUNG, 100);
         var day = new Candle(start, BigDecimal.TEN, new BigDecimal("11"), BigDecimal.TEN,
                 new BigDecimal("10.5"), 100, 1);
-        var before = portfolio.result();
+        var before = portfolio.result(RATE);
 
 
         assertThatExceptionOfType(ArithmeticException.class).isThrownBy(() -> portfolio.tradeDay(day, TradeSignal.BUY));
 
 
-        assertThat(portfolio.result()).isEqualTo(before);
+        assertThat(portfolio.result(RATE)).isEqualTo(before);
     }
 
     @Test
@@ -75,13 +77,13 @@ class PortfolioTest {
         var portfolio = Portfolio.open(SAMSUNG, 105);
         var day = new Candle(start, 10, 12, 10, 12, 100);
         portfolio.tradeDay(day, TradeSignal.BUY);
-        var first = portfolio.result();
+        var first = portfolio.result(RATE);
 
 
         assertThatIllegalArgumentException().isThrownBy(() -> portfolio.tradeDay(day, TradeSignal.SELL));
 
 
-        assertThat(portfolio.result()).isEqualTo(first);
+        assertThat(portfolio.result(RATE)).isEqualTo(first);
     }
 
     @ParameterizedTest
@@ -94,7 +96,7 @@ class PortfolioTest {
         portfolio.tradeDay(day, TradeSignal.BUY);
 
 
-        var result = portfolio.result();
+        var result = portfolio.result(RATE);
         assertThat(result.fills().stream().mapToLong(Fill::quantity).sum()).isEqualTo(expectedShares);
         assertThat(result.finalEquity()).isEqualTo(new Won(cash));
     }
@@ -110,8 +112,8 @@ class PortfolioTest {
         portfolio.tradeDay(after, TradeSignal.SELL);
 
 
-        assertThat(portfolio.result().fills()).containsExactly(
+        assertThat(portfolio.result(RATE).fills()).containsExactly(
                 new Fill(before.date(), Side.BUY, new Won(53_000), 50), new Fill(after.date(), Side.SELL, new Won(53_000), 50));
-        assertThat(portfolio.result().finalEquity()).isEqualTo(new Won(2_700_000));
+        assertThat(portfolio.result(RATE).finalEquity()).isEqualTo(new Won(2_700_000));
     }
 }

@@ -225,7 +225,7 @@ function streamTradingDays(data: typeof result) {
     return new Response(new ReadableStream({
       start(controller) {
         const first = JSON.stringify({
-          currency: data.currency, start: 0, complete: false, series: data.series.slice(0, 1), fills: data.fills.slice(0, 1),
+          ...data, start: 0, complete: false, series: data.series.slice(0, 1), fills: data.fills.slice(0, 1),
           finalEquity: '10500000', cumulativeReturn: 0.05, maxDrawdown: 0,
         })
         window.addEventListener('first-day', () => {

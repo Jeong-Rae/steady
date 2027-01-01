@@ -1,6 +1,6 @@
 # 로컬 일봉으로 투자 결과를 계산하는 서버
 
-저장소 루트의 `.prices/adjusted/`에 분할을 반영한 `005930.csv`, `AAPL.csv`, `SPY.csv`, `QQQ.csv`를 준비합니다. 엔진은 시작할 때 모든 파일을 읽습니다.
+저장소 루트의 `.prices/adjusted/`에 분할을 반영한 `005930.csv`, `AAPL.csv`, `SPY.csv`, `QQQ.csv`와 [원·달러 종가](/infra/README.md#환율)를 담은 `USDKRW.csv`를 준비합니다. 엔진은 시작할 때 모든 파일을 읽습니다.
 
 `./mise run dev`와 `./mise run backend:serve`에서는 `PRICES_ADJUSTED_DIRECTORY`에 지정한 절대 경로를 우선합니다. 지정하지 않으면 현재 worktree의 `.prices/adjusted/`를 사용합니다. 이 디렉터리가 없을 때만 기본 worktree의 같은 경로를 사용합니다. 일부 파일만 누락되면 다른 디렉터리와 섞지 않고 시작을 중단합니다.
 
@@ -36,13 +36,13 @@ curl http://127.0.0.1:8080/api/backtests \
 
 ## HTTP 계약
 
-Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 투자 통화를 지정하면 앱이 엔진에 통화와 환율을 함께 전달합니다.
+Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 앱은 투자 통화를 전달하고 엔진이 마지막 거래일의 환율을 결정합니다.
 
 - `GET /api/backtests/instruments`는 엔진에 등록된 종목의 코드(`symbol`), 이름(`name`), 통화(`currency`), 첫 거래일(`firstDate`)과 마지막 거래일(`lastDate`)을 배열로 반환합니다. 화면의 초기 종목은 배열의 첫 항목입니다.
 - 계산 요청의 `symbol`은 목록의 종목 코드를 사용합니다. `initialCash`는 투자 통화 기준 정수로 받습니다. 화면에서는 1원부터 1억 원, 1달러부터 10만 달러까지 입력합니다. 정기 납입을 설정하면 0도 허용합니다.
-- `currency`는 투자 통화(`KRW` 또는 `USD`)입니다. 생략하면 종목 통화로 계산합니다. 통화가 다르면 엔진은 원래 주가로 전략 신호를 구하고 투자 통화로 환산한 주가로 매매와 평가를 처리합니다.
-- `POST /api/backtests/convert`는 금액을 환산합니다. 화면에서는 1달러를 원으로 환산해 받은 값을 모든 금액에 적용합니다. 예를 들어 `{"amount":"18750","from":"KRW","to":"USD"}`를 보내면 `{"amount":"12.500"}`을 반환합니다. 원은 정수, 달러는 소수 셋째 자리까지 표시하며 정확히 절반이면 짝수로 반올림합니다.
-- 현재 서버는 계산과 화면 표시용 환산에 1달러당 1,500원의 고정 환율을 사용합니다. 기간 중 환율 변동은 반영하지 않습니다.
+- `currency`는 투자 통화(`KRW` 또는 `USD`)입니다. 생략하면 종목 통화로 계산합니다. 통화가 다르면 엔진은 원래 주가로 전략 신호를 구하고 투자 통화로 환산한 주가로 매매와 평가를 처리합니다. 환산 주가는 원 단위 또는 달러 소수점 이하 10자리까지 반올림합니다. 정확히 절반이면 짝수로 반올림합니다. 매수 가능 수량은 반올림한 체결가로 계산합니다.
+- 엔진은 투자 기간의 마지막 거래일에 공시된 [한국은행 원·달러 종가(15:30)](https://ecos.bok.or.kr/api/StatisticItemList/sample/json/kr/1/10/731Y003)를 기간 전체에 적용합니다. 해당일 공시가 없으면 이전 14일 안에서 가장 최근 종가를 사용합니다. 이 기간에 기록이 없으면 HTTP 422를 반환합니다.
+- 일반 응답과 스트리밍의 모든 단계에 같은 `closingRate`를 보냅니다. 화면은 투자 통화를 변경할 때 이 환율로 기존 결과를 환산합니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
 - `BUY_AND_HOLD`는 시작 투자금으로 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
@@ -87,6 +87,8 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 | 필드 | 의미 |
 |---|---|
+| closingRate.date | 적용한 환율의 공시일 |
+| closingRate.wonPerDollar | 1달러당 원화 종가 |
 | finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(투자 통화) |
 | cumulativeReturn | 평가액에서 누적 원금을 뺀 손익을 누적 원금으로 나눈 비율. 원금이 0이면 0 |
 | maxDrawdown | 납입 직전 평가액과 전일 마감 평가액으로 구한 일별 수익률을 누적해 계산한 최고점 대비 최대 하락률 |

@@ -212,16 +212,18 @@ export function configure(page: Page, api: BacktestApi) {
       await cash.fill(String(limit))
       await cash.fill(String(limit + 1))
       await expect(cash).toHaveValue(String(limit))
-      api.replyNext({ ...result, currency: 'USD', finalEquity: '101000' })
+      api.replyNext({
+        ...result, currency: 'USD', finalEquity: '101000',
+        closingRate: { date: '2025-01-07', wonPerDollar: 1439.5 },
+      })
       await calculate.click()
       await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, currency: 'USD', initialCash: limit }])
       await expect(cash).toHaveValue(limit.toLocaleString('ko-KR'))
       await expect(summary).toContainText('101,000달러')
       await expect(summary).toContainText('+1,000달러')
-      await page.route('**/api/backtests/convert', route => route.fulfill({ json: { amount: '1500' } }))
       await settings.getByRole('radio', { name: '원', exact: true }).click()
-      await expect(summary).toContainText('151,500,000원')
-      await expect(summary).toContainText('+1,500,000원')
+      await expect(summary).toContainText('145,389,500원')
+      await expect(summary).toContainText('+1,439,500원')
       await expect(cash).toHaveValue('10,000,000')
       expect(api.requests).toHaveLength(2)
     },
