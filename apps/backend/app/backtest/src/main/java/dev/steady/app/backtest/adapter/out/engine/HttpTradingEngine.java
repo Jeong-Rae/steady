@@ -3,6 +3,7 @@ package dev.steady.app.backtest.adapter.out.engine;
 import dev.steady.app.backtest.adapter.out.engine.dto.SimulationRequest;
 import dev.steady.app.backtest.adapter.out.engine.dto.SimulationResponse;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
+import dev.steady.app.backtest.application.port.out.ExchangeRateClient;
 import dev.steady.app.backtest.application.port.out.TradingEngine;
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import dev.steady.app.backtest.domain.backtest.InvestmentConditions;
@@ -26,6 +27,7 @@ import tools.jackson.databind.JsonNode;
 @RequiredArgsConstructor
 class HttpTradingEngine implements TradingEngine {
     private final RestClient client;
+    private final ExchangeRateClient rates;
 
     @Override
     public List<AvailableInstrument> instruments() {
@@ -41,7 +43,7 @@ class HttpTradingEngine implements TradingEngine {
 
     @Override
     public InvestmentResult calculate(InvestmentConditions conditions) {
-        var request = SimulationRequest.from(conditions);
+        var request = SimulationRequest.from(conditions, conditions.currency() == null ? null : rates.wonPerDollar());
         var requestId = UUID.randomUUID();
         try {
             var response = client.post().uri("/simulations")

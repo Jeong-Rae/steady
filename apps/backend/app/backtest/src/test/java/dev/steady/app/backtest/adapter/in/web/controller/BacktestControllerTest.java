@@ -22,12 +22,14 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.steady.app.backtest.adapter.in.web.dto.BacktestRequest;
 import dev.steady.app.backtest.adapter.in.web.handler.BacktestExceptionHandler;
 import dev.steady.app.backtest.adapter.in.web.stream.NdjsonStream;
+import dev.steady.app.backtest.application.execution.CurrencyConverter;
 import dev.steady.app.backtest.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableException;
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
-import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.backtest.RecurringContribution;
+import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
 import dev.steady.app.backtest.domain.strategy.Strategy;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -56,10 +58,29 @@ class BacktestControllerTest {
 
     @BeforeEach
     void setUp(RestDocumentationContextProvider documentation) {
-        mvc = MockMvcBuilders.standaloneSetup(new BacktestController(calculations, new NdjsonStream(json)))
+        mvc = MockMvcBuilders.standaloneSetup(new BacktestController(calculations, new NdjsonStream(json),
+                        new CurrencyConverter(() -> BigDecimal.valueOf(1250))))
                 .setControllerAdvice(new BacktestExceptionHandler())
                 .apply(documentationConfiguration(documentation))
                 .build();
+    }
+
+    @Test
+    void 최종_자산을_서버_환율로_환산한다() throws Exception {
+        mvc.perform(post("/api/backtests/convert").contentType("application/json")
+                        .content("""
+                                {"amount":"10375000","from":"KRW","to":"USD"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount").value("8300.000"));
+
+
+        mvc.perform(post("/api/backtests/convert").contentType("application/json")
+                        .content("""
+                                {"amount":"1.25","from":"USD","to":"KRW"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount").value("1562"));
     }
 
     @Test

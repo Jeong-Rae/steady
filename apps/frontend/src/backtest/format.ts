@@ -16,17 +16,17 @@ export function marketPriceDecimals(currency: Currency) {
   return currency === 'USD' ? 2 : 0
 }
 
-export function moneyFormatters(currency: Currency, wonPerDollar?: number) {
+export function moneyFormatters(currency: Currency) {
   const unit = moneyUnit(currency)
   const round = marketPriceDecimals(currency)
   return {
-    equity: value => formatMoney(value, { unit, wonPerDollar }),
-    stockPrice: value => formatMoney(value, { unit, wonPerDollar }),
-    tradeTotal: value => formatMoney(value, { unit, wonPerDollar }),
-    profit: value => formatMoney(value, { unit, wonPerDollar, change: true }),
-    assetRange: value => formatMoney(value, { unit, wonPerDollar, round }),
-    executionPrice: value => formatMoney(value, { unit, wonPerDollar, round }),
-    dailyProfit: value => formatMoney(value, { unit, wonPerDollar, round, change: true }),
+    equity: value => formatMoney(value, { unit }),
+    stockPrice: value => formatMoney(value, { unit }),
+    tradeTotal: value => formatMoney(value, { unit }),
+    profit: value => formatMoney(value, { unit, change: true }),
+    assetRange: value => formatMoney(value, { unit, round }),
+    executionPrice: value => formatMoney(value, { unit, round }),
+    dailyProfit: value => formatMoney(value, { unit, round, change: true }),
   } satisfies Record<string, MoneyFormatter>
 }
 
@@ -46,13 +46,11 @@ function sign(value: number, change = false) {
 export type MoneyDisplay = { numeral: string; unit: Unit | ''; text: string }
 export type MoneyFormatter = (value: Value) => MoneyDisplay
 
-function formatMoney(value: Value, { unit, wonPerDollar, change, round = 3 }: Omit<NumberOptions, 'fixed'> & { unit: Unit; wonPerDollar?: number }): MoneyDisplay {
+function formatMoney(value: Value, { unit, change, round = 3 }: Omit<NumberOptions, 'fixed'> & { unit: Unit }): MoneyDisplay {
   if (value == null) return { numeral: '-', unit: '', text: '-' }
   if (unit === '원') {
-    const won = new Decimal(value).times(wonPerDollar ?? 1).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN)
+    const won = new Decimal(value).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN)
     value = won.isZero() ? 0 : won.toNumber()
-  } else if (wonPerDollar) {
-    value = new Decimal(value).div(wonPerDollar).toNumber()
   }
   const digits = round === 3 ? amount(value) : value.toLocaleString('ko-KR', { maximumFractionDigits: round })
   const numeral = sign(value, change) + digits

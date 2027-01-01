@@ -12,7 +12,7 @@ export function navigate(page: Page, api: BacktestApi) {
     async canSeeCenteredCurrencySymbols(width: number) {
       await page.setViewportSize({ width, height: defaultHeight })
       if (width <= widths.tabletMax) await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
-      const options = page.getByRole('radiogroup', { name: '표시 통화' }).getByRole('radio')
+      const options = page.getByRole('radiogroup', { name: '투자 통화' }).getByRole('radio')
       await expect(options).toHaveText(['₩', '$'])
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       for (const option of await options.all()) {

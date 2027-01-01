@@ -5,7 +5,7 @@
     gap: var(--space-s);
     margin-top: var(--space-l);
   }
-  dl div {
+  dl > div {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -47,4 +47,14 @@
       gap: var(--space-xs);
     }
   }
+}
+
+.asset {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.pendingAsset {
+  min-height: calc(var(--height-xs) + 4px);
 }

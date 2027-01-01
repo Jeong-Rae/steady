@@ -1,3 +1,4 @@
+import { FinalEquity } from '@/backtest/performance/InvestmentSummary/FinalEquity'
 import { useMoneyFormats } from '@/backtest/displayCurrency'
 import { InvestmentResultBoundary } from '@/backtest/run'
 import type { InvestmentConditions } from '@/backtest/conditions'
@@ -42,9 +43,13 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
         <Money value={money.profit(profit)} unitClassName={styles.unit} />
       </InvestmentSummaryItem>
       <PeriodReturn ratio={result?.cumulativeReturn} direction={direction} />
-      <InvestmentSummaryItem label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
-        <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
-      </InvestmentSummaryItem>
+      {result && !pending ? (
+        <FinalEquity amount={result.finalEquity} from={result.currency} />
+      ) : (
+        <InvestmentSummaryItem className={styles.pendingAsset} label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
+          <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
+        </InvestmentSummaryItem>
+      )}
       <MaxDrawdown depth={result?.maxDrawdown} />
       {request.recurringContribution && (
         <>
@@ -60,11 +65,11 @@ function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryI
   )
 }
 
-type InvestmentSummaryItemProps = { label: string; direction?: Direction; children: ReactNode }
+type InvestmentSummaryItemProps = { label: string; className?: string; direction?: Direction; children: ReactNode }
 
-function InvestmentSummaryItem({ label, direction, children }: InvestmentSummaryItemProps) {
+function InvestmentSummaryItem({ label, className, direction, children }: InvestmentSummaryItemProps) {
   return (
-    <div>
+    <div className={className}>
       <Text as="dt" size="s" weight="medium">{label}</Text>
       <Text as="dd" size="xl" weight="bold" className={direction}>{children}</Text>
     </div>

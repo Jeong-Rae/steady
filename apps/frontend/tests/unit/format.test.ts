@@ -8,28 +8,6 @@ test('금액이 없으면 단위를 생략하고 손익이 0이면 부호 없이
   expect(profit(0).text).toBe('0원')
 })
 
-test.each([
-  [1.2, '+1,200원'],
-  [1.20049, '+1,200원'],
-  [1.2005, '+1,200원'],
-  [1.20051, '+1,201원'],
-  [1.2015, '+1,202원'],
-  [-1.2005, '-1,200원'],
-  [-1.2015, '-1,202원'],
-  [-0.0005, '0원'],
-  [0.0005, '0원'],
-] as const)('달러 손익 %s을 원화로 환산할 때 정확히 반 원이면 짝수로 반올림한다', (dollars, expected) => {
-  const won = moneyFormatters('KRW', 1000)
-
-
-  const profit = won.profit(dollars).text
-  const dailyProfit = won.dailyProfit(dollars).text
-
-
-  expect(profit).toBe(expected)
-  expect(dailyProfit).toBe(expected)
-})
-
 test('원화 평균 체결가는 정수로 표시하고 달러 소수점은 유지한다', () => {
   const won = moneyFormatters('KRW')
   const dollar = moneyFormatters('USD')
@@ -66,14 +44,4 @@ test('비율의 고정 자릿수는 반올림과 천 단위 구분을 유지한�
     expect(percentageText(-0.01115, { fixed })).toBe('-1.12%')
     expect(percentageText(12.34, { fixed })).toBe(fixed ? '1,234.00%' : '1,234%')
   }
-})
-
-test('원화 손익을 달러로 환산한 뒤 표시 자릿수에 맞춘다', () => {
-  const dollar = moneyFormatters('USD', 1250)
-
-
-  const profit = dollar.dailyProfit(1256).text
-
-
-  expect(profit).toBe('+1달러')
 })

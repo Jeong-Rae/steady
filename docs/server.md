@@ -36,10 +36,13 @@ curl http://127.0.0.1:8080/api/backtests \
 
 ## HTTP 계약
 
-Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 두 API는 같은 JSON 형식을 사용하며 앱과 엔진은 각각 요청과 응답 모델을 관리합니다.
+Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST /simulations`를 호출합니다. 투자 통화를 지정하면 앱이 엔진에 통화와 환율을 함께 전달합니다.
 
 - `GET /api/backtests/instruments`는 엔진에 등록된 종목의 코드(`symbol`), 이름(`name`), 통화(`currency`), 첫 거래일(`firstDate`)과 마지막 거래일(`lastDate`)을 배열로 반환합니다. 화면의 초기 종목은 배열의 첫 항목입니다.
-- 계산 요청의 `symbol`은 목록의 종목 코드를 사용합니다. `initialCash`는 종목 통화 기준 1부터 1억까지 정수로 받습니다. 정기 납입을 설정하면 0도 허용합니다. 환율 변환은 적용하지 않습니다.
+- 계산 요청의 `symbol`은 목록의 종목 코드를 사용합니다. `initialCash`는 투자 통화 기준 정수로 받습니다. 화면에서는 1원부터 1억 원, 1달러부터 10만 달러까지 입력합니다. 정기 납입을 설정하면 0도 허용합니다.
+- `currency`는 투자 통화(`KRW` 또는 `USD`)입니다. 생략하면 종목 통화로 계산합니다. 통화가 다르면 엔진은 원래 주가로 전략 신호를 구하고 투자 통화로 환산한 주가로 매매와 평가를 처리합니다.
+- `POST /api/backtests/convert`는 최종 자산을 환산합니다. 예를 들어 `{"amount":"12500","from":"KRW","to":"USD"}`를 보내면 `{"amount":"12.500"}`을 반환합니다. 원은 정수, 달러는 소수 셋째 자리까지 표시하며 정확히 절반이면 짝수로 반올림합니다.
+- 현재 서버는 계산과 최종 자산 환산에 1달러당 1,000원의 고정 환율을 사용합니다. 기간 중 환율 변동은 반영하지 않습니다.
 - `start`와 `end`는 CSV 범위 안의 날짜입니다. 양 끝을 포함하며 휴장일은 건너뜁니다.
 - `BUY_AND_HOLD`는 시작 투자금으로 첫 거래일 시가에 매수합니다. 두 기간 필드는 생략합니다.
 - `SMA_CROSSOVER`는 거래일 수로 지정한 양의 정수 `shortPeriod < longPeriod`를 사용합니다. 첫날 직전까지 장기 기간만큼의 일봉이 필요합니다. 첫날 종가부터 단기선이 장기선을 상향 돌파하면 매수하고 하향 돌파하면 매도합니다. 신호 다음 거래일 시가에 체결하므로 마지막 날 신호는 체결하지 않습니다.
@@ -63,7 +66,7 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 }
 ```
 
-회당 납입액(`amount`)은 종목 통화 기준 1부터 1억까지 정수입니다. 요청 기간 안에 예정일과 실제 납입일이 모두 들어오는 회차만 반영합니다. 종목의 일봉이 있는 날을 거래일로 봅니다.
+회당 납입액(`amount`)은 시작 투자금과 같은 통화와 상한을 적용하며 1 이상의 정수입니다. 요청 기간 안에 예정일과 실제 납입일이 모두 들어오는 회차만 반영합니다. 종목의 일봉이 있는 날을 거래일로 봅니다.
 
 | 주기(`frequency`) | 납입일 |
 | --- | --- |
@@ -84,11 +87,11 @@ Service App은 `POST /api/backtests`로 요청을 받아 Trading Engine의 `POST
 
 | 필드 | 의미 |
 |---|---|
-| finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(종목 통화) |
+| finalEquity | 마지막 거래일의 현금과 보유 주식 평가액 합계(투자 통화) |
 | cumulativeReturn | 평가액에서 누적 원금을 뺀 손익을 누적 원금으로 나눈 비율. 원금이 0이면 0 |
 | maxDrawdown | 납입 직전 평가액과 전일 마감 평가액으로 구한 일별 수익률을 누적해 계산한 최고점 대비 최대 하락률 |
 | series | 거래일별 candle(date, open, high, low, close, volume, sharesPerOldShare), 마감 평가액(equity), 주문 가능 현금(cash), 시작 투자금을 포함한 누적 원금(totalContributed), 해당 일까지의 최고점 대비 최대 하락률(maxDrawdown) |
-| fills | 체결 순서별 date, side(BUY 또는 SELL), 분할 반영 price(종목 통화), quantity(주) |
+| fills | 체결 순서별 date, side(BUY 또는 SELL), 분할 반영 price(투자 통화), quantity(주) |
 
 요청 오류는 400, 거래일 또는 선행 데이터 부족은 422, 엔진 통신 장애는 502입니다.
 

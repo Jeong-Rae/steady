@@ -19,37 +19,22 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
-    async canDisplayDollars(rate: string, equity: string, price: string, total: string) {
-      const currency = page.getByRole('radiogroup', { name: '표시 통화' })
-      const input = page.getByLabel('달러당 원화 환율')
+    async canDisplayDollars(amount: string, expected: string) {
+      const currency = page.getByRole('radiogroup', { name: '최종 자산 통화' })
       const valuation = page.getByRole('region', { name: '투자 결과 요약' })
+      await page.route('**/api/backtests/convert', route => {
+        expect(route.request().postDataJSON()).toEqual({ amount: result.finalEquity, from: 'KRW', to: 'USD' })
+        return route.fulfill({ json: { amount } })
+      })
 
 
       await currency.getByRole('radio', { name: '달러' }).click()
-      await expect(valuation).toContainText('10,375달러')
-      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000')
-      await input.fill('0')
-      await expect(input).toHaveAccessibleDescription('0보다 큰 환율을 입력해 주세요.')
-      await expect(page.getByRole('button', { name: '투자 결과 계산하기' })).toBeDisabled()
-
-
-      await expect(valuation).toContainText('10,375,000원')
-
-
-      await input.fill(rate)
-
-
-      await expect(page.getByLabel('시작 투자금')).toHaveValue('8,000')
-      await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /달러/)
-      await expect(valuation).toContainText(equity)
-      await expect(trades).toContainText(price)
-      await expect(trades).toContainText(total)
-      await expect(summary).toContainText('평균 매수가 ' + price)
-
-
+      await expect(valuation).toContainText(expected)
+      await expect(valuation).toContainText('+375,000원')
+      await expect(trades).toContainText('80,000원')
+      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000,000')
+      await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /원/)
       await currency.getByRole('radio', { name: '원', exact: true }).click()
-
-
       await expect(valuation).toContainText('10,375,000원')
       expect(api.requests).toEqual([defaults])
     },

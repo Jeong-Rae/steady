@@ -6,7 +6,12 @@ import dev.steady.app.backtest.domain.strategy.StrategySelection;
 import java.time.LocalDate;
 
 public record InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy,
-                                   RecurringContribution recurringContribution) {
+                                   RecurringContribution recurringContribution, Currency currency) {
+    public InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash,
+                                StrategySelection strategy, RecurringContribution recurringContribution) {
+        this(symbol, start, end, initialCash, strategy, recurringContribution, null);
+    }
+
     public InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
         this(symbol, start, end, initialCash, strategy, null);
     }
@@ -25,8 +30,12 @@ public record InvestmentConditions(String symbol, LocalDate start, LocalDate end
         if (start.isAfter(end)) {
             throw new InvalidInvestmentConditionsException(Reason.REVERSED_DATES);
         }
+        long limit = currency == Currency.USD ? 100_000L : 100_000_000L;
+        if (recurringContribution != null && recurringContribution.amount() > limit) {
+            throw new InvalidInvestmentConditionsException(Reason.INVALID_CONTRIBUTION);
+        }
         boolean missingFunds = initialCash == 0 && recurringContribution == null;
-        if (missingFunds || initialCash < 0 || initialCash > 100_000_000L) {
+        if (missingFunds || initialCash < 0 || initialCash > limit) {
             throw new InvalidInvestmentConditionsException(Reason.INVALID_CASH);
         }
     }

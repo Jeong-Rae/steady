@@ -205,17 +205,27 @@ export function configure(page: Page, api: BacktestApi) {
       expect(api.requests).toHaveLength(2)
     },
 
-    async canCalculateInDollars(limit: number, expectedWon: number) {
+    async canCalculateInDollars(limit: number) {
       const settings = page.getByRole('complementary', { name: '투자 조건' })
       await settings.getByRole('radio', { name: '달러' }).click()
       await expect(settings).toContainText('최대 10만 달러')
       await cash.fill(String(limit))
       await cash.fill(String(limit + 1))
       await expect(cash).toHaveValue(String(limit))
+      api.replyNext({ ...result, currency: 'USD', finalEquity: '101000' })
       await calculate.click()
-      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, initialCash: expectedWon }])
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, currency: 'USD', initialCash: limit }])
       await expect(cash).toHaveValue(limit.toLocaleString('ko-KR'))
-      await expect(summary).toContainText('달러')
+      await expect(summary).toContainText('101,000달러')
+      await page.route('**/api/backtests/convert', route => {
+        expect(route.request().postDataJSON()).toEqual({ amount: '101000', from: 'USD', to: 'KRW' })
+        return route.fulfill({ json: { amount: '126250000' } })
+      })
+      await summary.getByRole('radio', { name: '원', exact: true }).click()
+      await expect(summary).toContainText('126,250,000원')
+      await expect(summary).toContainText('+1,000달러')
+      await expect(cash).toHaveValue('100,000')
+      expect(api.requests).toHaveLength(2)
     },
 
     async cannotExceedCashLimit(limit: number) {

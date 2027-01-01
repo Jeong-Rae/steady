@@ -6,7 +6,12 @@ import dev.steady.engine.domain.strategy.StrategySelection;
 import java.time.LocalDate;
 
 public record InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy,
-                                   RecurringContribution recurringContribution) {
+                                   RecurringContribution recurringContribution, PriceConversion conversion) {
+    public InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash,
+                                StrategySelection strategy, RecurringContribution recurringContribution) {
+        this(symbol, start, end, initialCash, strategy, recurringContribution, null);
+    }
+
     public InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
         this(symbol, start, end, initialCash, strategy, null);
     }

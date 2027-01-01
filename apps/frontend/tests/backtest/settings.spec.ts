@@ -30,10 +30,10 @@ test('설정을 초기화해도 재계산 없이 직전 결과를 유지한다',
   await investor.canResetWithoutRerunning(5_000_000)
 })
 
-test('달러로 최대 10만 달러까지 입력하고 국내 종목은 원화로 계산한다', async ({ investor }) => {
+test('국내 종목도 최대 10만 달러까지 달러로 투자한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canCalculateInDollars(100_000, 100_000_000)
+  await investor.canCalculateInDollars(100_000)
 })
 
 test('투자금이 상한을 넘으면 직전 값을 유지한다', async ({ investor }) => {
