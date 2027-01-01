@@ -2,6 +2,7 @@ package dev.steady.app.backtest.application;
 
 import dev.steady.app.backtest.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.app.backtest.domain.backtest.InvestmentConditions;
+import dev.steady.app.backtest.domain.backtest.RecurringContribution;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException.Reason;
 import dev.steady.app.backtest.domain.strategy.Strategy;
 import dev.steady.app.backtest.domain.strategy.StrategySelection;
@@ -41,6 +42,16 @@ class BacktestAcceptanceTest {
 
     @Autowired
     private CalculateInvestmentResultUsecase calculations;
+
+    @Test
+    void 주간_납입_조건을_엔진에_보내고_월요일_종가_체결을_받는다() {
+        var investor = new Investor(calculations);
+        var request = new InvestmentConditions("005930", DAY, DAY, 100,
+                new StrategySelection(Strategy.BUY_AND_HOLD, null, null), new RecurringContribution(100, RecurringContribution.Frequency.WEEKLY));
+
+
+        investor.canAddCash(request, 200, 4);
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"005930", "VTI"})

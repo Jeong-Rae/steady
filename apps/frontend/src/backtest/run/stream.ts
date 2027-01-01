@@ -32,6 +32,9 @@ async function* readInvestmentResult(request: InvestmentConditions, signal: Abor
   for await (const line of readLines(response.body)) {
     const [, step] = attempt<unknown>(() => JSON.parse(line))
     if (!isNextStep(step, received) || (currency && currency !== step.currency)) throw interrupted
+    if (request.recurringContribution && step.series.some(day => day.totalContributed == null || day.cash == null)) {
+      throw interrupted
+    }
     currency = step.currency
     received += step.series.length
     yield step
@@ -60,6 +63,8 @@ function isNextStep(value: unknown, received: number): value is Step {
 
 function isPoint(value: unknown): value is Point {
   if (!isPlainObject(value) || !isAmount(value.equity)) return false
+  if (value.totalContributed !== undefined && !isAmount(value.totalContributed)) return false
+  if (value.cash !== undefined && !isAmount(value.cash)) return false
   const { candle } = value
   return (
     isPlainObject(candle) &&

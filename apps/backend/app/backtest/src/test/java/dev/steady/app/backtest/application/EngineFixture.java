@@ -52,7 +52,15 @@ final class EngineFixture implements AutoCloseable {
             var strategy = request.required("strategy").asString();
             if ("BUY_AND_HOLD".equals(strategy)) {
                 var candle = new Price("2024-04-22", "10", "12", "10", "12", 100, 1);
-                var point = new Point(candle, "120");
+                if ("WEEKLY".equals(request.at("/recurringContribution/frequency").asString(""))) {
+                    var point = new Point(candle, "220", "4", "200", 0);
+                    var fill = new Trade(candle.date(), "BUY", "12", 8);
+                    respond(exchange, 200, "application/json",
+                            new Result(symbol, currency, "220", 0.1, 0, List.of(point),
+                                    List.of(new Trade(candle.date(), "BUY", "10", 10), fill)));
+                    return;
+                }
+                var point = new Point(candle, "120", "0", "100", 0);
                 var fill = new Trade(candle.date(), "BUY", "10", 10);
                 respond(exchange, 200, "application/json",
                         new Result(symbol, currency, "120", 0.2, 0, List.of(point), List.of(fill)));
@@ -77,7 +85,7 @@ final class EngineFixture implements AutoCloseable {
     private record Result(String symbol, String currency, String finalEquity, double cumulativeReturn,
                           double maxDrawdown, List<Point> series, List<Trade> fills) {}
 
-    private record Point(Price candle, String equity) {}
+    private record Point(Price candle, String equity, String cash, String totalContributed, double maxDrawdown) {}
 
     private record Price(String date, String open, String high, String low, String close, long volume,
                          long sharesPerOldShare) {}

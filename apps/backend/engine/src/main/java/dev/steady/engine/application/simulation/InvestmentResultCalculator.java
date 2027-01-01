@@ -44,7 +44,7 @@ class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
         var strategy = strategies.prepare(conditions.strategy(), window);
         var portfolio = Portfolio.open(instrument, conditions.initialCash());
 
-        window.replay(strategy, portfolio);
+        window.replay(strategy, portfolio, conditions);
 
         return portfolio.result();
     }

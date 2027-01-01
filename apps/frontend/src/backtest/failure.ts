@@ -1,5 +1,5 @@
 export const actions = {
-  CHECK_SETTINGS: { label: '설정 확인', kind: 'edit', field: 'strategy' },
+  CHECK_SETTINGS: { label: '투자 조건 확인', kind: 'edit', field: 'strategy' },
   EDIT_STRATEGY: { label: '투자 전략 변경', kind: 'edit', field: 'strategy' },
   EDIT_PERIODS: { label: '이동평균 기간 수정', kind: 'edit', field: 'shortPeriod' },
   EDIT_DATES: { label: '투자 기간 수정', kind: 'edit', field: 'start' },

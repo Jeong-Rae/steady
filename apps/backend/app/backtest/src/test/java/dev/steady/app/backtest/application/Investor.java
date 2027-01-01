@@ -19,9 +19,20 @@ record Investor(CalculateInvestmentResultUsecase calculations) {
         assertThat(result.fills()).containsExactly(new Fill(request.start(), Fill.Side.BUY, BigDecimal.valueOf(price), shares));
         assertThat(result.series()).singleElement().satisfies(day -> {
             assertThat(day.candle().date()).isEqualTo(request.start());
+            assertThat(day.totalContributed()).isEqualTo(request.initialCash());
             assertThat(day.equity()).isEqualByComparingTo(BigDecimal.valueOf(closingEquity));
         });
         assertThat(result.finalEquity()).isEqualByComparingTo(BigDecimal.valueOf(closingEquity));
+    }
+
+    void canAddCash(InvestmentConditions request, long principal, long cash) {
+        var result = calculations.calculate(request);
+
+
+        var day = result.series().getLast();
+        assertThat(day.totalContributed()).isEqualTo(principal);
+        assertThat(day.cash()).isEqualByComparingTo(BigDecimal.valueOf(cash));
+        assertThat(result.fills()).extracting(Fill::price).containsExactly(BigDecimal.TEN, BigDecimal.valueOf(12));
     }
 
     void cannotCalculateForUnsupportedSymbol(InvestmentConditions request) {

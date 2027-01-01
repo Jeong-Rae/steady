@@ -1,4 +1,4 @@
-import { desktop, narrowMobile, portrait, shortDesktop, ultrawide, widescreen, widths } from '@tests/viewports'
+import { desktop, narrowMobile, portrait, shortDesktop, shortMobile, ultrawide, widescreen, widths } from '@tests/viewports'
 import { test } from '@tests/backtest/investor'
 import { settingsViewports } from '@tests/backtest/settingsViewports'
 
@@ -41,3 +41,23 @@ test('낮은 창에서 거래 요약까지 스크롤해도 상단 메뉴가 보�
 
   await investor.canScrollToSummary(shortDesktop)
 })
+
+for (const viewport of [narrowMobile, shortMobile, { width: widths.tabletMax, height: 720 }]) {
+  test(`${viewport.width}px에서 설정을 펼치면 내부 스크롤 없이 모든 입력란이 나오고 다시 접을 수 있다`, async ({ investor }) => {
+    await investor.hasResult()
+    await investor.hasOpenSettings(viewport)
+
+
+    await investor.canExpandAllSettingsAndCollapse()
+  })
+}
+
+for (const viewport of [desktop, shortDesktop, { width: widths.desktopMin, height: 720 }]) {
+  test(`${viewport.width}×${viewport.height}에서 입력란 끝까지 스크롤해도 실행 버튼 전체가 보인다`, async ({ investor }) => {
+    await investor.hasResult()
+    await investor.hasOpenSettings(viewport)
+
+
+    await investor.canScrollToContribution()
+  })
+}

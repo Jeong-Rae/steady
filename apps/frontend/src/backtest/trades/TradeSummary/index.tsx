@@ -18,20 +18,20 @@ export function TradeSummary({ className = '', request, pending }: TradeSummaryP
       <InvestmentResultBoundary
         request={request}
         pending={pending}
-        placeholder={<TradeStats initialCash={request.initialCash} />}
+        placeholder={<TradeStats request={request} />}
       >
-        {result => <TradeStats result={result} initialCash={request.initialCash} />}
+        {result => <TradeStats result={result} request={request} />}
       </InvestmentResultBoundary>
     </Panel>
   )
 }
 
-type TradeStatsProps = { result?: InvestmentResult; initialCash: number }
+type TradeStatsProps = { result?: InvestmentResult; request: InvestmentConditions }
 
-function TradeStats({ result, initialCash }: TradeStatsProps) {
+function TradeStats({ result, request }: TradeStatsProps) {
   const money = useMoneyFormats(result?.currency ?? 'KRW')
   const stats = result && {
-    ...summarizeTrades(result, initialCash),
+    ...summarizeTrades(result, request.initialCash),
     money,
     formatTradingDate: (index: number) => index < 0 ? '시작 시점' : dateText(result.series[index].candle.date),
   }
@@ -45,7 +45,7 @@ function TradeStats({ result, initialCash }: TradeStatsProps) {
         {stats && <DailyProfit gain={stats.gain} loss={stats.loss} days={stats.days} formatTradingDate={stats.formatTradingDate} formatProfit={stats.money.dailyProfit} />}
       </div>
       <div>
-        <h3>시작 투자금과 비교</h3>
+        <h3>{request.recurringContribution ? '누적 원금과 비교' : '시작 투자금과 비교'}</h3>
         {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
         <h3>최대 하락과 회복</h3>
         {stats && <Drawdown drop={stats.drop} formatTradingDate={stats.formatTradingDate} />}

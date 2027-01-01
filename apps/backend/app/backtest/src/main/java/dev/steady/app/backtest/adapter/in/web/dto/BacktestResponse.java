@@ -15,12 +15,13 @@ public record BacktestResponse(String symbol, String currency, String finalEquit
                 result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());
     }
 
-    public record Point(DailyPrice candle, String equity) {
+    public record Point(DailyPrice candle, String equity, String cash, String totalContributed, double maxDrawdown) {
         static Point from(EquityPoint point) {
             var day = point.candle();
             var price = new DailyPrice(day.date(), day.open().toPlainString(), day.high().toPlainString(),
                     day.low().toPlainString(), day.close().toPlainString(), day.volume(), day.sharesPerOldShare());
-            return new Point(price, point.equity().toPlainString());
+            return new Point(price, point.equity().toPlainString(),
+                    point.cash().toPlainString(), Long.toString(point.totalContributed()), point.maxDrawdown());
         }
     }
 

@@ -5,7 +5,12 @@ import dev.steady.app.backtest.domain.shared.InvalidInvestmentConditionsExceptio
 import dev.steady.app.backtest.domain.strategy.StrategySelection;
 import java.time.LocalDate;
 
-public record InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
+public record InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy,
+                                   RecurringContribution recurringContribution) {
+    public InvestmentConditions(String symbol, LocalDate start, LocalDate end, long initialCash, StrategySelection strategy) {
+        this(symbol, start, end, initialCash, strategy, null);
+    }
+
     public InvestmentConditions {
         if (strategy == null) {
             throw new InvalidInvestmentConditionsException(Reason.MISSING_STRATEGY);
@@ -20,7 +25,8 @@ public record InvestmentConditions(String symbol, LocalDate start, LocalDate end
         if (start.isAfter(end)) {
             throw new InvalidInvestmentConditionsException(Reason.REVERSED_DATES);
         }
-        if (initialCash < 1 || initialCash > 100_000_000L) {
+        boolean missingFunds = initialCash == 0 && recurringContribution == null;
+        if (missingFunds || initialCash < 0 || initialCash > 100_000_000L) {
             throw new InvalidInvestmentConditionsException(Reason.INVALID_CASH);
         }
     }

@@ -78,3 +78,16 @@ test('달러 평가액의 작은 차이를 보합으로 처리하지 않는다',
   expect(stats.gain.average).toBe(1e-15)
   expect(stats.loss.average).toBe(-1e-15)
 })
+
+test('추가 납입으로 평가액이 고점을 넘어도 낙폭이 회복되거나 수익이 발생하지 않는다', () => {
+  const days = series(0, 100, 180, 180).map((day, i) => ({ ...day, totalContributed: String([0, 100, 200, 200][i]) }))
+
+
+  const stats = summarizeTrades({ ...result, series: days, fills: [] }, 0)
+
+
+  expect(stats.drop).toMatchObject({ start: 1, low: 2, end: -1 })
+  expect(stats.loss.extreme).toBe(-20)
+  expect(stats.below).toBe(2)
+  expect(stats.flat).toBe(3)
+})

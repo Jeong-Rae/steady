@@ -2,6 +2,7 @@ package dev.steady.engine.application.simulation;
 
 import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
 import dev.steady.engine.domain.backtest.InvestmentConditions;
+import dev.steady.engine.domain.backtest.RecurringContribution;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.portfolio.Fill;
 import dev.steady.engine.domain.shared.money.Won;
@@ -41,6 +42,29 @@ class SimulationAcceptanceTest {
 
 
         investor.canCalculateInvestmentResult(request, new Fill(FIRST_TRADING_DAY, Fill.Side.BUY, new Won(10), 2), 24);
+    }
+
+    @Test
+    void 주간_투자는_시작일이_목요일이면_다음_월요일_종가부터_매수한다() {
+        var investor = new Investor(calculations);
+        var monday = LocalDate.of(2024, 4, 29);
+        var request = new InvestmentConditions("005930", FIRST_TRADING_DAY, monday.plusDays(1), 0,
+                StrategySelection.buyAndHold(), new RecurringContribution(22, RecurringContribution.Frequency.WEEKLY));
+
+
+        investor.canCalculateInvestmentResult(request, new Fill(monday, Fill.Side.BUY, new Won(11), 2), 26);
+    }
+
+    @Test
+    void 교차_전략은_전날까지_쌓인_현금만_시가에_사용한다() {
+        var investor = new Investor(calculations);
+        var crossover = LocalDate.of(2024, 4, 29);
+        var nextDay = crossover.plusDays(1);
+        var request = new InvestmentConditions("005930", crossover, nextDay, 0,
+                StrategySelection.smaCrossover(1, 2), new RecurringContribution(25, RecurringContribution.Frequency.DAILY));
+
+
+        investor.canCalculateInvestmentResult(request, new Fill(nextDay, Fill.Side.BUY, new Won(10), 2), 56);
     }
 
     @Test

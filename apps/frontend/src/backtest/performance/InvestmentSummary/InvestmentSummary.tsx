@@ -19,32 +19,43 @@ export function InvestmentSummary({ className = '', request, pending }: Investme
       <InvestmentResultBoundary
         request={request}
         pending={pending}
-        placeholder={<InvestmentSummaryItems initialCash={request.initialCash} pending={pending} />}
+        placeholder={<InvestmentSummaryItems request={request} pending={pending} />}
       >
-        {result => <InvestmentSummaryItems result={result} initialCash={request.initialCash} pending={pending} />}
+        {result => <InvestmentSummaryItems result={result} request={request} pending={pending} />}
       </InvestmentResultBoundary>
     </Panel>
   )
 }
 
-type InvestmentSummaryItemsProps = { result?: InvestmentResult; initialCash: number; pending: boolean }
+type InvestmentSummaryItemsProps = { result?: InvestmentResult; request: InvestmentConditions; pending: boolean }
 
-function InvestmentSummaryItems({ result, pending, initialCash }: InvestmentSummaryItemsProps) {
-  const profit = result && new Decimal(result.finalEquity).minus(initialCash).toNumber()
+function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryItemsProps) {
+  const last = result?.series.at(-1)
+  const principal = Number(last?.totalContributed ?? request.initialCash)
+  const profit = result && new Decimal(result.finalEquity).minus(principal).toNumber()
   const money = useMoneyFormats(result?.currency ?? 'KRW')
-  const lastDay = result?.series.at(-1)?.candle.date
   const assetLabel = pending ? '마감 자산' : '최종 자산'
   const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
   return (
-    <dl aria-live="polite" aria-atomic="true">
+    <dl className={request.recurringContribution && styles.recurring} aria-live="polite" aria-atomic="true">
       <InvestmentSummaryItem label="투자 손익" direction={direction}>
         <Money value={money.profit(profit)} unitClassName={styles.unit} />
       </InvestmentSummaryItem>
       <PeriodReturn ratio={result?.cumulativeReturn} direction={direction} />
-      <InvestmentSummaryItem label={pending && lastDay ? dateText(lastDay) + ' 기준 자산' : assetLabel}>
+      <InvestmentSummaryItem label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
         <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
       </InvestmentSummaryItem>
       <MaxDrawdown depth={result?.maxDrawdown} />
+      {request.recurringContribution && (
+        <>
+          <InvestmentSummaryItem label="누적 원금">
+            <Money value={money.equity(last && principal)} unitClassName={styles.unit} />
+          </InvestmentSummaryItem>
+          <InvestmentSummaryItem label="보유 현금">
+            <Money value={money.equity(last && Number(last.cash))} unitClassName={styles.unit} />
+          </InvestmentSummaryItem>
+        </>
+      )}
     </dl>
   )
 }

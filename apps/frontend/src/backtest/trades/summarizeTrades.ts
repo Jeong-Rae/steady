@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js'
-import { closingShares, dailyProfit } from '@/backtest/daily'
+import { closingShares, dailyProfit, depositOn } from '@/backtest/daily'
 import { countBy, mean, partition, sumBy } from 'es-toolkit'
 import { max, min } from 'es-toolkit/compat'
 import type { Fill, Point, InvestmentResult } from '@/backtest/result'
@@ -37,21 +37,27 @@ function drawdown(series: Point[], initial: number) {
   let peakIndex = -1
   let worst = new Decimal(0)
   let drop
+  let end = -1
   for (const [index, { equity }] of series.entries()) {
-    if (peak.lte(equity)) {
+    const deposit = depositOn(series, index, initial)
+    const before = new Decimal(equity).minus(deposit)
+    if (before.gte(peak)) {
       peak = new Decimal(equity)
       peakIndex = index
+      if (drop && end < 0) end = index
+      continue
     }
-    const loss = peak.minus(equity).div(peak)
+    const loss = peak.minus(before).div(peak)
     if (loss.gt(worst)) {
       worst = loss
-      drop = { peak, start: peakIndex, low: index }
+      drop = { peak: peak.toNumber(), start: peakIndex, low: index }
+      end = -1
     }
+    // 납입 직전의 고점 대비 비율을 유지하도록 회복 기준액도 함께 올립니다.
+    if (deposit) peak = peak.times(equity).div(before)
   }
   if (!drop) return
-  const { low, peak: target } = drop
-  const end = series.findIndex(({ equity }, index) => index > low && target.lte(equity))
-  return { ...drop, peak: target.toNumber(), end, days: (end < 0 ? series.length - 1 : end) - low }
+  return { ...drop, end, days: (end < 0 ? series.length - 1 : end) - drop.low }
 }
 
 function holdings(result: InvestmentResult) {
@@ -90,8 +96,8 @@ export function summarizeTrades(result: InvestmentResult, initial: number) {
   const { series, fills } = result
   const profits = series.map((_, i) => dailyProfit(series, i, initial))
   const [buys, sells] = partition(fills, fill => fill.side === 'BUY')
-  const { above = 0, below = 0 } = countBy(series, ({ equity }) => {
-    const comparison = new Decimal(equity).comparedTo(initial)
+  const { above = 0, below = 0 } = countBy(series, ({ equity, totalContributed }) => {
+    const comparison = new Decimal(equity).comparedTo(totalContributed ?? initial)
     return comparison > 0 ? 'above' : comparison < 0 ? 'below' : 'equal'
   })
   const gain = outcomes(profits, 1)

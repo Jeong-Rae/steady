@@ -69,6 +69,11 @@
     @container (max-width: 560px) {
       --daily-height: calc(38px + var(--ohlc-height, 0px));
     }
+    @container (max-width: 380px) {
+      &[data-recurring='true'] {
+        --daily-height: calc(60px + var(--ohlc-height, 0px));
+      }
+    }
   }
   .chart[aria-busy] {
     margin-top: calc(2 * var(--space-m) + var(--daily-height));

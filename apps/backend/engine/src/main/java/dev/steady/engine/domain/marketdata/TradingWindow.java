@@ -1,5 +1,6 @@
 package dev.steady.engine.domain.marketdata;
 
+import dev.steady.engine.domain.backtest.InvestmentConditions;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Reason;
 import dev.steady.engine.domain.marketdata.UnavailableTradingPeriodException.Warmup;
 import dev.steady.engine.domain.portfolio.Portfolio;
@@ -18,12 +19,15 @@ public final class TradingWindow {
         this.startIndex = startIndex;
     }
 
-    public void replay(TradingStrategy strategy, Portfolio portfolio) {
+    public void replay(TradingStrategy strategy, Portfolio portfolio, InvestmentConditions conditions) {
         var days = historyThroughEnd.subList(startIndex, historyThroughEnd.size());
-
+        var plan = conditions.recurringContribution();
+        var from = conditions.start();
         for (int index = 0; index < days.size(); index++) {
-            var signal = strategy.signalAtOpen(index);
-            portfolio.tradeDay(days.get(index), signal);
+            var day = days.get(index);
+            long contribution = plan == null ? 0 : plan.amountDue(from, day.date());
+            portfolio.tradeDay(day, strategy.signalAtOpen(index), contribution, strategy.buyOnContribution());
+            from = day.date().plusDays(1);
         }
     }
 
