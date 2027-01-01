@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
+usage() {
+  printf '%s\n' 'Usage: ./codespace-dev main' >&2
+  exit 2
+}
+
+publish_port() (
+  local port=$1
+  : "${CODESPACE_NAME:?Run this command inside the target Codespace}"
+  port_registered() {
+    gh codespace ports --codespace "$CODESPACE_NAME" --json sourcePort \
+      --jq ".[] | select(.sourcePort == $port) | .sourcePort"
+  }
+
+  registered_port=$(port_registered)
+  if [[ -z $registered_port ]]; then
+    # Port 0 lets gh choose a local port without conflicting with the dev server.
+    gh codespace ports forward --codespace "$CODESPACE_NAME" "$port:0" &
+    forward_pid=$!
+    trap 'kill "$forward_pid" 2>/dev/null || true; wait "$forward_pid" 2>/dev/null || true' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+
+    deadline=$((SECONDS + 30))
+    while [[ -z $registered_port ]] && (( SECONDS < deadline )); do
+      if ! kill -0 "$forward_pid" 2>/dev/null; then
+        wait "$forward_pid"
+        break
+      fi
+      sleep 1
+      registered_port=$(port_registered)
+    done
+    if [[ -z $registered_port ]]; then
+      printf 'Codespaces port %s was not registered\n' "$port" >&2
+      exit 1
+    fi
+  fi
+
+  gh codespace ports visibility --codespace "$CODESPACE_NAME" "$port:public"
+)
+
+run_main() {
+  : "${CODESPACE_NAME:?Run this command inside the target Codespace}"
+  local port=5173
+  local host="$CODESPACE_NAME-$port.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+
+  if ( : > "/dev/tcp/127.0.0.1/$port" ) 2>/dev/null; then
+    printf 'Port %s is already in use\n' "$port" >&2
+    return 1
+  fi
+
+  __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$host" ./mise -E local run dev &
+  dev_pid=$!
+  trap 'kill "$dev_pid" 2>/dev/null || true; wait "$dev_pid" 2>/dev/null || true' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  local deadline=$((SECONDS + 180))
+  until curl --fail --silent --max-time 1 --output /dev/null "http://127.0.0.1:$port/"; do
+    if ! kill -0 "$dev_pid" 2>/dev/null || (( SECONDS >= deadline )); then
+      printf 'Dev server did not start on port %s\n' "$port" >&2
+      return 1
+    fi
+    sleep 1
+  done
+
+  publish_port "$port"
+  printf 'https://%s/\n' "$host"
+  wait "$dev_pid"
+}
+
+if [[ $# == 1 && $1 == main ]]; then
+  run_main
+  exit
+fi
+
+usage

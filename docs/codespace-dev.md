@@ -1,9 +1,21 @@
-# 루트에서 Change별 개발 서버 실행
+# Codespaces에서 개발 서버 실행
+
+## main 실행 및 공개
+
+`main`을 체크아웃한 저장소 루트에서 다음 명령을 실행합니다.
+
+```sh
+./codespace-dev main
+```
+
+`mise`로 프런트엔드와 백엔드를 실행합니다. 프런트엔드가 준비되면 5173 포트를 전달하고 공개 주소를 출력합니다. 주소를 아는 사람은 로그인 없이 프런트엔드와 프런트엔드가 전달하는 API에 접근할 수 있습니다.
+
+## Change별 개발 서버 실행
 
 공용 백엔드를 루트에서 한 번 실행합니다. 명령마다 터미널을 하나 열어 필요한 worktree의 프런트엔드를 실행합니다. 각 프런트엔드는 `/api` 요청을 공용 백엔드(`8080`)로 전달합니다.
 
 ```sh
-./mise run backend:dev
+./mise -E local run backend:dev
 ./mise run worktree:fe std-38
 ./mise run worktree:fe std-39
 ```
