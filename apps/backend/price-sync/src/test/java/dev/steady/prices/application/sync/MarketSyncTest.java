@@ -85,6 +85,19 @@ class MarketSyncTest {
         assertEquals(before, bucket.load());
     }
 
+    @Test
+    void 기존_Manifest의_환율_파일이_없으면_새_시세를_게시하지_않는다() throws Exception {
+        syncWithClose(101).run(NOW);
+        bucket.files.remove(FX);
+        var before = bucket.load();
+
+
+        assertThrows(IllegalStateException.class, () -> syncWithClose(102).run(NOW));
+
+
+        assertEquals(before, bucket.load());
+    }
+
     private StoragePublication appleStorage() {
         var listings = InstrumentRepository.bundled().registered().stream()
                 .filter(item -> item.symbol().equals("AAPL")).toList();
@@ -118,7 +131,8 @@ class MarketSyncTest {
         public Map<String, File> list(String prefix) {
             var result = new HashMap<String, File>();
             files.forEach((path, file) -> {
-                if (path.startsWith(prefix)) result.put(path, file);
+                boolean isUnderPrefix = path.startsWith(prefix);
+                if (isUnderPrefix) result.put(path, file);
             });
             return result;
         }
@@ -128,7 +142,8 @@ class MarketSyncTest {
         }
 
         public long put(String path, long expected, String content) {
-            if (path.equals(fail)) throw new IllegalStateException("저장 실패");
+            boolean shouldFail = path.equals(fail);
+            if (shouldFail) throw new IllegalStateException("저장 실패");
             assertEquals(expected, files.getOrDefault(path, new File(0, "")).generation());
             files.put(path, new File(expected + 1, content));
             return expected + 1;

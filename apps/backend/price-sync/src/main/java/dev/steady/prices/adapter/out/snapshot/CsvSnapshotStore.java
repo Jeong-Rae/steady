@@ -10,10 +10,17 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.List;
 
-public record CsvSnapshotStore(Path file) implements SnapshotStore {
+public final class CsvSnapshotStore implements SnapshotStore {
+    private final Path file;
+
+    public CsvSnapshotStore(Path file) {
+        this.file = file;
+    }
+
     @Override
     public List<DailyPrice> load() throws IOException {
-        if (!Files.exists(file)) {
+        boolean hasSnapshot = Files.exists(file);
+        if (!hasSnapshot) {
             return List.of();
         }
         try (var lines = Files.lines(file)) {
@@ -39,7 +46,8 @@ public record CsvSnapshotStore(Path file) implements SnapshotStore {
 
     public static DailyPrice parse(String line) {
         var fields = line.split(",", -1);
-        if (fields.length != 6) {
+        boolean hasExpectedColumns = fields.length == 6;
+        if (!hasExpectedColumns) {
             throw new IllegalArgumentException("일봉 CSV 열 개수가 잘못되었습니다.");
         }
         return new DailyPrice(LocalDate.parse(fields[0]), new BigDecimal(fields[1]), new BigDecimal(fields[2]),

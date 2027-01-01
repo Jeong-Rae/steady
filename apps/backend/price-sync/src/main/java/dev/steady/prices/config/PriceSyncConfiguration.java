@@ -35,7 +35,8 @@ class PriceSyncConfiguration {
     }
 
     private static String required(String value, String name) {
-        if (value.isBlank()) {
+        boolean isMissing = value.isBlank();
+        if (isMissing) {
             throw new IllegalArgumentException(name + "를 설정하세요.");
         }
         return value;

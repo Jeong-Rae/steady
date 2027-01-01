@@ -21,24 +21,40 @@ record Manifest(int schemaVersion, Map<String, Entry> files) {
 
     static void publish(ObjectStore store, Map<String, File> existing, Map<String, Document> output) {
         var previous = existing.getOrDefault(PATH, ABSENT);
-        if (previous.generation() != 0) {
+        boolean hasPreviousManifest = previous.generation() != 0;
+        if (hasPreviousManifest) {
             var manifest = JSON.readValue(previous.content(), Manifest.class);
-            if (manifest.schemaVersion != 1 || manifest.files.isEmpty()
-                    || !existing.keySet().containsAll(manifest.files.keySet())
-                    || !output.keySet().containsAll(
-                    manifest.files.keySet().stream().filter(path -> !path.contains("/raw/")).toList())) {
-                throw new IllegalStateException("기존 Manifest의 형식과 종목을 확인하세요.");
-            }
+            manifest.validatePublication(existing, output);
         }
         var entries = new TreeMap<String, Entry>();
         output.forEach((path, document) -> {
             var old = existing.getOrDefault(path, ABSENT);
-            var generation = document.text().equals(old.content()) ? old.generation()
+            boolean isUnchanged = document.text().equals(old.content());
+            var generation = isUnchanged ? old.generation()
                     : store.put(path, old.generation(), document.text());
             entries.put(path, new Entry(Long.toString(generation), document.firstDate(), document.lastDate(),
                     document.rowCount()));
         });
         var content = JSON.writeValueAsString(new Manifest(1, entries));
-        if (!content.equals(previous.content())) store.put(PATH, previous.generation(), content);
+        boolean shouldPublish = !content.equals(previous.content());
+        if (shouldPublish) store.put(PATH, previous.generation(), content);
+    }
+
+    private void validatePublication(Map<String, File> existing, Map<String, Document> output) {
+        boolean isSupportedSchema = schemaVersion == 1;
+        boolean hasFileEntries = files != null && !files.isEmpty();
+        boolean isValidManifest = isSupportedSchema && hasFileEntries;
+        if (!isValidManifest) {
+            throw new IllegalStateException("기존 Manifest의 형식을 확인하세요.");
+        }
+
+        boolean hasPublishedFiles = existing.keySet().containsAll(files.keySet());
+        // 보관 기간이 지난 연도별 원주가는 다음 게시본에서 제외할 수 있다.
+        var requiredPaths = files.keySet().stream().filter(path -> !path.contains("/raw/")).toList();
+        boolean retainsRequiredFiles = output.keySet().containsAll(requiredPaths);
+        boolean canPublish = hasPublishedFiles && retainsRequiredFiles;
+        if (!canPublish) {
+            throw new IllegalStateException("기존 Manifest의 게시 파일과 종목을 확인하세요.");
+        }
     }
 }

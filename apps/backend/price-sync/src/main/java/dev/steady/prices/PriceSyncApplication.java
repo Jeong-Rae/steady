@@ -18,45 +18,69 @@ import java.util.Arrays;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootApplication
 @EnableScheduling
 public class PriceSyncApplication {
+    private enum RunMode { STORAGE_SYNC, LOCAL_SYNC, COLLECT }
+
     public static void main(String[] args) throws Exception {
-        boolean storageSync = Arrays.equals(args, new String[]{"storage", "sync"});
-        if (storageSync) args = new String[]{"--prices.cron=-", "--prices.provider=kis"};
-        else if (args.length > 0 && !args[0].startsWith("--")) throw new IllegalArgumentException("storage sync");
-        var context = SpringApplication.run(PriceSyncApplication.class, args);
-        boolean runOnce = "-".equals(context.getEnvironment().getProperty("prices.cron"));
-        if (!runOnce) {
-            return;
-        }
+        boolean isStorageSync = Arrays.equals(args, new String[]{"storage", "sync"});
+        boolean hasCommand = args.length > 0 && !args[0].startsWith("--");
+        boolean isUnknownCommand = hasCommand && !isStorageSync;
+        if (isUnknownCommand) throw new IllegalArgumentException("storage sync");
+
+        var options = isStorageSync ? new String[]{"--prices.cron=-", "--prices.provider=kis"} : args;
+        var context = SpringApplication.run(PriceSyncApplication.class, options);
+        var env = context.getEnvironment();
+        boolean isScheduled = !"-".equals(env.getProperty("prices.cron"));
+        if (isScheduled) return;
 
         try (context) {
-            var directory = context.getEnvironment().getProperty("prices.directory", "");
-            if (storageSync) {
-                var env = context.getEnvironment();
-                var key = env.getRequiredProperty("ECOS_API_KEY");
-                if (key.isBlank()) throw new IllegalArgumentException("ECOS_API_KEY를 설정하세요.");
-                var rates = new EcosClient(new JsonClient("https://ecos.bok.or.kr"), key);
-                var kis = (KisClient) context.getBean(PriceSource.class);
-                try (var storage = StorageOptions.getDefaultInstance().getService()) {
-                    var store = new GcsObjectStore(storage, env.getProperty("STEADY_BUCKET", "dusst-steady-prices"));
-                    var publication = new StoragePublication(store, InstrumentRepository.bundled());
-                    new MarketSync(publication, kis.session(), rates).run(ZonedDateTime.now());
-                }
-            } else if (directory.isBlank()) {
-                context.getBean(PriceSyncJob.class).run();
-            } else if (context.getBean(PriceSource.class) instanceof KisClient kis) {
-                var market = kis.session();
-                var now = ZonedDateTime.now();
-                for (var listing : InstrumentRepository.bundled().registered()) {
-                    var file = Path.of(directory).resolve(listing.symbol() + ".csv");
-                    new PriceSync(market.prices(listing), new CsvSnapshotStore(file)).snapshot(listing.closedDay(now));
-                }
-            } else {
-                throw new IllegalArgumentException("기본 4종 수집에는 KIS가 필요합니다.");
+            var directory = env.getProperty("prices.directory", "");
+            switch (mode(isStorageSync, directory)) {
+                case STORAGE_SYNC -> syncStorage(context);
+                case LOCAL_SYNC -> context.getBean(PriceSyncJob.class).run();
+                case COLLECT -> collect(kisClient(context), Path.of(directory));
             }
         }
+    }
+
+    private static RunMode mode(boolean isStorageSync, String directory) {
+        if (isStorageSync) return RunMode.STORAGE_SYNC;
+        boolean hasDestination = !directory.isBlank();
+        return hasDestination ? RunMode.COLLECT : RunMode.LOCAL_SYNC;
+    }
+
+    private static void syncStorage(ConfigurableApplicationContext context) throws Exception {
+        var env = context.getEnvironment();
+        var key = env.getRequiredProperty("ECOS_API_KEY");
+        boolean isKeyMissing = key.isBlank();
+        if (isKeyMissing) throw new IllegalArgumentException("ECOS_API_KEY를 설정하세요.");
+
+        var rates = new EcosClient(new JsonClient("https://ecos.bok.or.kr"), key);
+        var kis = kisClient(context);
+        try (var storage = StorageOptions.getDefaultInstance().getService()) {
+            var store = new GcsObjectStore(storage, env.getProperty("STEADY_BUCKET", "dusst-steady-prices"));
+            var publication = new StoragePublication(store, InstrumentRepository.bundled());
+            new MarketSync(publication, kis.session(), rates).run(ZonedDateTime.now());
+        }
+    }
+
+    private static void collect(KisClient kis, Path directory) throws Exception {
+        var market = kis.session();
+        var now = ZonedDateTime.now();
+        for (var listing : InstrumentRepository.bundled().registered()) {
+            var file = directory.resolve(listing.symbol() + ".csv");
+            new PriceSync(market.prices(listing), new CsvSnapshotStore(file)).snapshot(listing.closedDay(now));
+        }
+    }
+
+    private static KisClient kisClient(ConfigurableApplicationContext context) {
+        return switch (context.getBean(PriceSource.class)) {
+            case KisClient kis -> kis;
+            default -> throw new IllegalArgumentException("기본 4종 수집에는 KIS가 필요합니다.");
+        };
     }
 }

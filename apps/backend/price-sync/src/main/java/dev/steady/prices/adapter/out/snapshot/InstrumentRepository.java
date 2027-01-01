@@ -6,24 +6,45 @@ import java.util.List;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-public record InstrumentRepository(List<Listing> registered) implements MarketStorage.Instruments {
+public final class InstrumentRepository implements MarketStorage.Instruments {
     private static final String PATH = "prices/instruments.json";
     private static final JsonMapper JSON = JsonMapper.builder().build();
+    private final List<Listing> registered;
 
-    public InstrumentRepository {
-        registered = List.copyOf(registered);
-        if (registered.isEmpty() || registered.stream().map(Listing::symbol).distinct().count() != registered.size()) {
+    public InstrumentRepository(List<Listing> registered) {
+        boolean hasListings = !registered.isEmpty();
+        boolean hasUniqueSymbols = registered.stream().map(Listing::symbol).distinct().count() == registered.size();
+        boolean canPublishCatalog = hasListings && hasUniqueSymbols;
+        if (!canPublishCatalog) {
             throw new IllegalArgumentException("등록 종목을 확인하세요.");
         }
+        this.registered = List.copyOf(registered);
     }
 
     public static InstrumentRepository bundled() {
-        return new InstrumentRepository(JSON.readValue(InstrumentRepository.class.getResourceAsStream("/instruments.json"),
-                new TypeReference<>() {}));
+        List<InstrumentData> data = JSON.readValue(InstrumentRepository.class.getResourceAsStream("/instruments.json"),
+                new TypeReference<>() {});
+        return new InstrumentRepository(data.stream().map(InstrumentData::listing).toList());
+    }
+
+    @Override
+    public List<Listing> registered() {
+        return registered;
     }
 
     void save(PublicationFiles files) {
         files.read(PATH);
-        files.stage(PATH, new Manifest.Document(JSON.writeValueAsString(registered), null, null, registered.size()));
+        var data = registered.stream().map(InstrumentData::from).toList();
+        files.stage(PATH, new Manifest.Document(JSON.writeValueAsString(data), null, null, data.size()));
+    }
+
+    private record InstrumentData(String exchange, String symbol, String name, String currency) {
+        static InstrumentData from(Listing listing) {
+            return new InstrumentData(listing.exchange(), listing.symbol(), listing.name(), listing.currency());
+        }
+
+        Listing listing() {
+            return new Listing(exchange, symbol, name, currency);
+        }
     }
 }

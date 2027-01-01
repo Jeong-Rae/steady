@@ -35,7 +35,7 @@ public final class KisClient implements PriceSource {
         var token = issueAccessToken();
         var domestic = headers(token, "FHKST03010100");
         var overseas = headers(token, "HHDFS76240000");
-        return listing -> listing.exchange().equals("KRX")
+        return listing -> listing.isDomestic()
                 ? (start, end, accept) -> fetchKorean(listing.symbol(), start, end, accept, domestic)
                 : new KisUsPrices(client, overseas, listing.exchange(), listing.symbol());
     }
@@ -51,7 +51,8 @@ public final class KisClient implements PriceSource {
         for (var from = start; !from.isAfter(end); from = from.plusDays(100)) {
             var to = from.plusDays(99).isAfter(end) ? end : from.plusDays(99);
             // 연속 조회 시 한투의 초당 호출 한도(EGW00201)를 넘지 않도록 간격을 둡니다.
-            if (!from.equals(start)) {
+            boolean shouldThrottle = !from.equals(start);
+            if (shouldThrottle) {
                 Thread.sleep(300);
             }
             fetchWindow(symbol, from, to, headers, accept);
@@ -62,7 +63,8 @@ public final class KisClient implements PriceSource {
         var auth = client.post("/oauth2/tokenP", Map.of(
                 "grant_type", "client_credentials", "appkey", key, "appsecret", secret));
         var token = auth.path("access_token").asString("");
-        if (token.isBlank()) {
+        boolean isTokenMissing = token.isBlank();
+        if (isTokenMissing) {
             throw new IOException("한투 접근 토큰을 발급받지 못했습니다.");
         }
         return token;
@@ -73,15 +75,18 @@ public final class KisClient implements PriceSource {
         var path = QUERY.formatted(symbol, from.format(BASIC_ISO_DATE), to.format(BASIC_ISO_DATE));
         var result = client.get(path, headers);
         var items = result.path("output2");
-        boolean requestSucceeded = "0".equals(result.path("rt_cd").asString(""));
-        boolean matchesSymbol = symbol.equals(result.at("/output1/stck_shrn_iscd").asString(""));
-        if (!requestSucceeded || !matchesSymbol || !items.isArray() || items.isEmpty()) {
+        boolean isSuccessful = "0".equals(result.path("rt_cd").asString(""));
+        boolean isRequestedSymbol = symbol.equals(result.at("/output1/stck_shrn_iscd").asString(""));
+        boolean hasDailyPrices = items.isArray() && !items.isEmpty();
+        boolean canReadPrices = isSuccessful && isRequestedSymbol && hasDailyPrices;
+        if (!canReadPrices) {
             throw new IOException("한투 일봉 조회 실패 " + from + " ~ " + to);
         }
 
         for (var item : items) {
             var date = LocalDate.parse(item.required("stck_bsop_date").asString(), BASIC_ISO_DATE);
-            if (date.isBefore(from) || date.isAfter(to)) {
+            boolean isOutsideWindow = date.isBefore(from) || date.isAfter(to);
+            if (isOutsideWindow) {
                 throw new IOException("한투 조회 기간을 벗어난 거래일입니다. " + date);
             }
             accept.accept(new DailyPrice(date, number(item, "stck_oprc"), number(item, "stck_hgpr"),

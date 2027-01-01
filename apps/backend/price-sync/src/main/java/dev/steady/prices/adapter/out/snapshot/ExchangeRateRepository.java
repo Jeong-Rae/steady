@@ -7,7 +7,13 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-record ExchangeRateRepository(PublicationFiles files) implements MarketStorage.Rates {
+final class ExchangeRateRepository implements MarketStorage.Rates {
+    private final PublicationFiles files;
+
+    ExchangeRateRepository(PublicationFiles files) {
+        this.files = files;
+    }
+
     private static final String FX = "prices/FX/USDKRW/close.csv";
 
     @Override

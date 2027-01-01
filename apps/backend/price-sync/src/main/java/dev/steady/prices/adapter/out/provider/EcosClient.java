@@ -29,16 +29,23 @@ public final class EcosClient implements MarketData.ExchangeRates {
                     + "/json/kr/1/1000/731Y003/D/" + from.format(BASIC_ISO_DATE) + "/" + to.format(BASIC_ISO_DATE)
                     + "/0000003";
             var response = client.get(path, Map.of());
-            if ("INFO-200".equals(response.at("/RESULT/CODE").asString("")) && to.equals(end)) break;
+            boolean hasNoData = "INFO-200".equals(response.at("/RESULT/CODE").asString(""));
+            boolean isLastWindow = to.equals(end);
+            boolean shouldKeepLastRate = hasNoData && isLastWindow;
+            if (shouldKeepLastRate) break;
             var data = response.required("StatisticSearch");
             var rows = data.required("row");
-            if (!rows.isArray() || rows.size() != data.required("list_total_count").asInt()) {
+            boolean hasAllRates = rows.isArray() && rows.size() == data.required("list_total_count").asInt();
+            if (!hasAllRates) {
                 throw new IOException("ECOS 환율 조회 실패 " + from);
             }
             for (var row : rows) {
                 var date = LocalDate.parse(row.required("TIME").asString(), BASIC_ISO_DATE);
                 var rate = new BigDecimal(row.required("DATA_VALUE").asString());
-                if (rate.signum() <= 0 || date.isBefore(from) || date.isAfter(to)) {
+                boolean isPositiveRate = rate.signum() > 0;
+                boolean isOutsideWindow = date.isBefore(from) || date.isAfter(to);
+                boolean isInvalidRate = !isPositiveRate || isOutsideWindow;
+                if (isInvalidRate) {
                     throw new IOException("ECOS 환율 확인 필요 " + date);
                 }
                 rates.put(date, rate);

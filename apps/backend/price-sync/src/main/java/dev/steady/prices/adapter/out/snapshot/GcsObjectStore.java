@@ -7,9 +7,15 @@ import java.util.Map;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-public record GcsObjectStore(Storage storage, String bucket) implements ObjectStore {
-    public GcsObjectStore {
-        if (!Boolean.TRUE.equals(storage.get(bucket).versioningEnabled())) {
+public final class GcsObjectStore implements ObjectStore {
+    private final Storage storage;
+    private final String bucket;
+
+    public GcsObjectStore(Storage storage, String bucket) {
+        this.storage = storage;
+        this.bucket = bucket;
+        boolean isVersioningEnabled = Boolean.TRUE.equals(storage.get(bucket).versioningEnabled());
+        if (!isVersioningEnabled) {
             throw new IllegalStateException("게시 전에 버킷 객체 버전 관리를 활성화하세요.");
         }
     }
