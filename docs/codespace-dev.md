@@ -1,20 +1,24 @@
-# Codespaces에서 Change별 프런트엔드 실행
+# 루트에서 Change별 개발 서버 실행
 
-저장소 루트에서 공용 백엔드를 한 번 실행합니다. 다른 터미널에서 기존 Change 워크트리의 프런트엔드를 실행합니다. 각 프런트엔드는 루트의 백엔드에 `/api` 요청을 전달합니다.
-
-```sh
-# 공용 백엔드
-./codespace-dev backend
-
-# Change마다 별도 터미널에서 실행
-./codespace-dev frontend std-38
-./codespace-dev frontend std-39
-```
-
-프런트엔드 포트는 `50000 + Change 번호`입니다. Codespaces의 [Ports] 탭에서 `50038`과 `50039`의 주소를 각각 브라우저 창으로 열 수 있습니다. 자동으로 전달되지 않으면 [Ports] > [Forward a Port]에서 포트를 추가합니다.
-
-외부에 공유하려면 프런트엔드를 실행한 뒤 다음 명령을 실행합니다. 전달되지 않은 포트는 `gh`로 전달한 뒤 공개합니다. 공개 주소를 아는 사람은 로그인 없이 프런트엔드와 프런트엔드가 전달하는 API에 접근할 수 있습니다.
+공용 백엔드를 루트에서 한 번 실행합니다. 명령마다 터미널을 하나 열어 필요한 worktree의 프런트엔드를 실행합니다. 각 프런트엔드는 `/api` 요청을 공용 백엔드(`8080`)로 전달합니다.
 
 ```sh
-./codespace-dev public std-39
+./mise run backend:dev
+./mise run worktree:fe std-38
+./mise run worktree:fe std-39
 ```
+
+특정 worktree의 프런트엔드와 백엔드를 함께 쓰려면 해당 worktree에 새 개발 설정을 반영한 뒤 아래 명령을 각각 실행합니다. `--backend worktree`는 프런트엔드의 `/api` 요청을 같은 worktree의 Service App으로 전달합니다.
+
+```sh
+./mise run worktree:be std-39
+./mise run worktree:fe std-39 --backend worktree
+```
+
+| 서비스 | 포트 | `std-39` |
+| --- | --- | --- |
+| 프런트엔드 | `50000 + Change 번호` | `50039` |
+| Service App | `10000 + Change 번호` | `10039` |
+| Trading Engine | `30000 + Change 번호` | `30039` |
+
+Codespaces에서 `worktree:fe`와 `worktree:be`는 서버가 준비되면 `gh`로 각각 프런트엔드와 Service App 포트를 전달하고 공개 URL을 출력합니다. URL을 아는 사람은 로그인 없이 해당 서비스에 접근할 수 있습니다. 프런트엔드의 공개 URL에는 프록시를 통한 `/api` 접근도 포함됩니다.
