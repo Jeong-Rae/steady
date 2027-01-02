@@ -63,16 +63,13 @@
     gap: 8px;
   }
   .plot {
-    --daily-height: calc(20px + var(--ohlc-height, 0px));
-    &[data-mode='candle'] {
-      --ohlc-height: 52px;
-    }
+    --daily-height: 20px;
     @container (max-width: 560px) {
-      --daily-height: calc(38px + var(--ohlc-height, 0px));
+      --daily-height: 38px;
     }
     @container (max-width: 380px) {
       &[data-recurring='true'] {
-        --daily-height: calc(60px + var(--ohlc-height, 0px));
+        --daily-height: 60px;
       }
     }
   }

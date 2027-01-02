@@ -1,4 +1,3 @@
-import { GridList } from '@/s3d/GridList'
 import { useMoneyFormats } from '@/backtest/displayCurrency'
 import { TradingDaySlider } from '@/backtest/performance/Chart/TradingDaySlider'
 import styles from '@/backtest/performance/Chart/Chart.module.css'
@@ -50,16 +49,9 @@ export default function Chart({ result, initialCash, buyOnContribution, mode, cu
             {variablePrincipal ? '누적 원금 ' + money.equity(day.principal).text : '시작 투자금'}
           </span>
         )}
-        {mode === 'candle' && (
-          <GridList column={4} className={styles.ohlc}>
-            <GridList.Item>시작 {money.stockPrice(day.open).text}</GridList.Item>
-            <GridList.Item>최고 {money.stockPrice(day.high).text}</GridList.Item>
-            <GridList.Item>최저 {money.stockPrice(day.low).text}</GridList.Item>
-            <GridList.Item>마감 {money.stockPrice(day.close).text}</GridList.Item>
-          </GridList>
-        )}
       </div>
       <TradingDaySlider
+        key={data[0].time + data[last].time}
         data={data}
         mode={mode}
         initialCash={initialCash}

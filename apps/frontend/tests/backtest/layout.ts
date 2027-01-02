@@ -23,21 +23,33 @@ async function expectOneRow(items: Locator[]) {
 
 export function layout(page: Page) {
   return {
-    async canSeeResultColumns(viewport: Viewport, tradeColumns: number, candleColumns: number) {
+    async canKeepChartBounds(viewport: Viewport) {
+      await page.setViewportSize(viewport)
+      await page.evaluate(() => document.fonts.ready)
+      const panel = page.getByRole('region', { name: '차트', exact: true })
+      const plot = panel.getByRole('slider')
+      await expect(plot).toBeVisible()
+      const bounds = await plot.boundingBox()
+      const canvas = plot.locator('canvas').first()
+      await expect(canvas).toBeVisible()
+      const canvasBounds = await canvas.boundingBox()
+      for (const name of ['주가', '자산 변화']) {
+        await panel.getByRole('radio', { name }).click()
+        expect(await plot.boundingBox()).toEqual(bounds)
+        await expect.poll(() => canvas.boundingBox()).toEqual(canvasBounds)
+      }
+    },
+
+    async canSeeResultColumns(viewport: Viewport, tradeColumns: number) {
       await page.setViewportSize(viewport)
       await page.evaluate(() => document.fonts.ready)
 
-      async function checkColumns(panel: string, columns: number, count: number) {
-        const list = page.getByRole('region', { name: panel, exact: true }).getByRole('list')
-        const items = list.getByRole('listitem')
-        await expect(items).toHaveCount(count)
-        const positions = await items.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
-        expect(new Set(positions).size).toBe(columns)
-        expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-      }
-
-      await checkColumns('거래 요약', tradeColumns, 3)
-      await checkColumns('차트', candleColumns, 4)
+      const list = page.getByRole('region', { name: '거래 요약' }).getByRole('list')
+      const items = list.getByRole('listitem')
+      await expect(items).toHaveCount(3)
+      const positions = await items.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
+      expect(new Set(positions).size).toBe(tradeColumns)
+      expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     },
 
     async canSeeCurrencyNextToEquity() {

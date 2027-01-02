@@ -37,7 +37,7 @@ export function ChartPanel({ indicators, instrumentName, pending, errorFallback,
         <ChartMetricControl value={metric} onChange={setMetric} />
         {metric === 'equity' && <ChartModeSelect value={mode} onChange={setMode} />}
       </div>
-      <div className={styles.plot} data-mode={displayMode} data-recurring={!!chart.request.recurringContribution}>
+      <div className={styles.plot} data-recurring={!!chart.request.recurringContribution}>
         <InvestmentResultBoundary
           request={chart.request}
           pending={pending}

@@ -182,9 +182,32 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
       await selectMode(mode)
       await expect(page.getByRole('region', { name: '차트', exact: true }).getByText(date, { exact: true })).toBeVisible()
       await expect(page.getByText('매일 손익 ' + profit)).toBeVisible()
-      if (mode === '캔들') await expect(opening).toBeVisible()
-      else await expect(opening).toBeHidden()
+      await expect(opening).toBeHidden()
       expect(requests).toEqual([defaults])
+    },
+
+    async hasZoomedEquity() {
+      await equity.hover()
+      for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -120)
+      await equity.hover({ position: { x: 20, y: 40 } })
+      await expect(equity).toHaveAttribute('aria-valuenow', '1')
+    },
+
+    async canKeepZoomAfterModeChange(mode: string) {
+      await selectMode(mode)
+      await equity.press('Home')
+      await equity.hover({ position: { x: 20, y: 40 } })
+      await expect(equity).toHaveAttribute('aria-valuenow', '1')
+    },
+
+    async canReturnToZoomedEquity() {
+      await page.getByRole('radio', { name: '주가' }).click()
+      const price = page.getByRole('slider', { name: '종가 추이' })
+      await price.hover({ position: { x: 20, y: 40 } })
+      await expect(price).toHaveAttribute('aria-valuenow', '0')
+      await page.getByRole('radio', { name: '자산 변화' }).click()
+      await equity.hover({ position: { x: 20, y: 40 } })
+      await expect(equity).toHaveAttribute('aria-valuenow', '1')
     },
 
     async hasFirstDayInCandle() {
@@ -202,7 +225,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
       await expect(expand).toBeFocused()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
       await page.getByRole('radio', { name: '자산 변화' }).click()
-      await expect(page.getByText('시작 10,000,000원')).toBeVisible()
+      await expect(shape).toHaveAccessibleName('차트 모양: 캔들')
       await expect(page.getByText('매일 손익 +500,000원')).toBeVisible()
       expect(requests).toEqual([defaults])
     },
@@ -211,7 +234,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
       await selectMode('캔들')
       await page.getByRole('button', { name: '투자 결과 계산하기' }).click()
       await expect(page.getByRole('region', { name: '투자 결과 요약' }).getByLabel('자산 금액').getByText(finalEquity)).toBeVisible()
-      await expect(page.getByText(/^시작 [\d,]+원$/)).toBeVisible()
+      await expect(shape).toHaveAccessibleName('차트 모양: 캔들')
       expect(requests).toEqual([defaults, defaults])
     },
   }

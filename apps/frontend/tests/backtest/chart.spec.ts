@@ -100,3 +100,17 @@ test('차트를 불러오지 못하면 새로고침으로 자산 변화를 다�
 
   await investor.canReloadChart()
 })
+
+test('영역을 확대하고 캔들로 바꿔도 같은 구간을 본다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasZoomedEquity()
+
+  await investor.canKeepZoomAfterModeChange('캔들')
+})
+
+test('주가를 확인하고 돌아오면 확대했던 자산 구간을 본다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasZoomedEquity()
+
+  await investor.canReturnToZoomedEquity()
+})
