@@ -4,7 +4,7 @@ matcher = "^(apply_patch|Bash)$"
 [[hooks.PostToolUse.hooks]]
 type = "command"
 command = 'guidebook post-tool-use'
-timeout = 10
+timeout = 20
 [[hooks.SessionStart]]
 matcher = "^(startup|resume)$"
 
