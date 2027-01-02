@@ -48,7 +48,7 @@ export function navigate(page: Page, api: BacktestApi) {
       const guide = page.getByRole('button', { name: '이용 가이드' })
       await guide.click()
       const content = dialog.getByRole('region', { name: '가이드 본문' })
-      await expect(content).toContainText('하루 변화')
+      await expect(content).toContainText('하루 손익')
       await content.press('End')
       await expect(content.getByText(/과거 수익률/)).toBeInViewport({ ratio: 0.99 })
       await expect(dialog.getByRole('button', { name: '닫기' })).toBeInViewport({ ratio: 0.99 })

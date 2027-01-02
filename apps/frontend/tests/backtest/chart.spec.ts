@@ -1,7 +1,7 @@
 import { narrowMobile, representativeViewports, widths } from '@tests/viewports'
 import { test } from '@tests/backtest/investor'
 
-const chartModes = ['하루 변화', '캔들', '영역', '투자금 기준'] as const
+const chartModes = ['기준선', '영역', '캔들', '하루 손익'] as const
 const streamHeight = 850
 const streamViewports = [
   ...representativeViewports,
@@ -56,7 +56,7 @@ test('완료 표시 없이 응답이 끝나면 오류를 안내한다', async ({
   await investor.canSeeInterruptedStreamError()
 })
 
-test('확대 화면에서 키보드로 영역을 투자금 기준으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
+test('확대 화면에서 키보드로 영역을 기준선으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
   await investor.hasResult()
   await investor.canChooseBaselineInExpandedChart(chartModes)
 })
@@ -78,10 +78,10 @@ test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선
   await investor.hasResult()
 
   await investor.canCompareChartModes({
-    '하루 변화': '매일 손익',
-    캔들: '최고·최저',
+    기준선: '시작 투자금',
     영역: '마감 자산',
-    '투자금 기준': '시작 투자금',
+    캔들: '최고·최저',
+    '하루 손익': '매일 손익',
   }, '캔들')
 })
 

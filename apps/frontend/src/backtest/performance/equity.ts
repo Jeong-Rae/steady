@@ -3,7 +3,7 @@ import { clamp } from 'es-toolkit'
 import { closingShares, dailyProfit, depositOn } from '@/backtest/daily'
 import type { Point, InvestmentResult } from '@/backtest/result'
 
-export const modes = { range: '하루 변화', candle: '캔들', area: '영역', baseline: '투자금 기준' } as const
+export const modes = { baseline: '기준선', area: '영역', candle: '캔들', range: '하루 손익' } as const
 export type Mode = keyof typeof modes | 'price'
 
 export function tradingDayForKey(key: string, index: number, last: number) {

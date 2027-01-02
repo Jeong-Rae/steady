@@ -3,5 +3,12 @@ matcher = "^(apply_patch|Bash)$"
 
 [[hooks.PostToolUse.hooks]]
 type = "command"
-command = '"$HOME/.local/share/agent-guidebook/hooks/post-tool-use.sh"'
+command = 'guidebook post-tool-use'
 timeout = 10
+[[hooks.SessionStart]]
+matcher = "^(startup|resume)$"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'guidebook session-start'
+timeout = 25

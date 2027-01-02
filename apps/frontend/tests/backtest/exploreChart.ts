@@ -134,18 +134,18 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
       for (const [index, name] of names.entries()) {
         await expect(options.nth(index)).toHaveAccessibleName(name)
       }
-      await expect(options.nth(2)).toBeFocused()
+      await expect(options.nth(1)).toBeFocused()
 
 
-      await page.keyboard.press('ArrowDown')
-      await expect(options.nth(3)).toBeFocused()
+      await page.keyboard.press('ArrowUp')
+      await expect(options.nth(0)).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(shape).toBeFocused()
 
 
       await page.keyboard.press('Escape')
       await expect(expand).toBeFocused()
-      await expect(shape).toHaveAccessibleName('차트 모양: 투자금 기준')
+      await expect(shape).toHaveAccessibleName('차트 모양: 기준선')
     },
 
     async canInspectStrategyOnPriceChart(asset: string, profit: string) {
