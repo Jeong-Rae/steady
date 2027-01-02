@@ -58,7 +58,7 @@
 }
 
 /* 폼에서 라디오 사이에 추가되는 숨은 input을 제외하고 버튼만 셉니다. */
-.fixed:has(> button:is(:nth-of-type(2), :nth-of-type(3)):last-of-type) {
+.fixed:has(> button:nth-of-type(n + 2):nth-of-type(-n + 4):last-of-type) {
   &::before {
     content: '';
     position: absolute;
@@ -73,6 +73,9 @@
   }
   &:has(> button:nth-of-type(3)[aria-checked='true'])::before {
     transform: translateX(200%);
+  }
+  &:has(> button:nth-of-type(4)[aria-checked='true'])::before {
+    transform: translateX(300%);
   }
   & > [aria-checked='true'] {
     background: transparent;

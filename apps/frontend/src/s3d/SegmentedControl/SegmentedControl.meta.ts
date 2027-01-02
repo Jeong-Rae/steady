@@ -38,6 +38,7 @@ export default {
       '마지막 항목 선택': '마지막 항목만 선택되어 있습니다.',
       '긴 목록 끝': '선택을 유지하고 마지막 항목에 초점이 있습니다.',
       '첫 항목 선택': '첫 항목만 선택되어 있습니다.',
+      '넷째 항목 선택': '선택 배경이 넷째 항목으로 이동합니다.',
       '둘째 항목 선택': '둘째 항목만 선택되어 있습니다.',
     },
     transitions: [
@@ -45,6 +46,7 @@ export default {
       { from: '터치 크기', condition: 'large', event: '961px로 확대', to: 'PC 크기' },
       { from: '긴 목록 끝', event: 'Space', to: '마지막 항목 선택' },
       { from: '긴 목록 시작', event: 'End', to: '긴 목록 끝' },
+      { from: '첫 항목 선택', condition: '항목 네 개', event: '넷째 항목 클릭', to: '넷째 항목 선택' },
       { from: '첫 항목 선택', event: 'ArrowRight', to: '둘째 항목 선택', effect: '둘째 항목으로 초점 이동' },
       { from: '둘째 항목 선택', event: 'ArrowLeft', to: '첫 항목 선택', condition: '동작 줄이기', effect: '첫 항목으로 즉시 이동' },
       { from: '첫 항목 선택', event: 'ArrowRight', to: '첫 항목 선택', condition: '둘째 항목 비활성', effect: '선택 변경 차단' },

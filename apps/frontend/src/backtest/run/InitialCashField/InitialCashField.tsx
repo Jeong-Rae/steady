@@ -11,10 +11,9 @@ export function InitialCashField() {
   const cash = useStore(store, draft => draft.initialCash)
   const recurring = useStore(store, draft => !!draft.recurringContribution)
   const limit = currency === 'USD' ? '최대 10만 달러' : '최대 1억 원'
-  const hint = recurring ? '비워 두면 정기 납입만으로 시작해요.' : limit
 
   return (
-    <Field className={fieldStyles.section} label="시작 투자금" htmlFor="initialCash" help={hint}>
+    <Field className={fieldStyles.section} label="시작 투자금" htmlFor="initialCash" help={limit}>
       <CurrencyControl>
         <CashInput
           id="initialCash"
