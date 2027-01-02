@@ -27,7 +27,9 @@
   transform: translateY(2px) rotate(225deg);
 }
 .trigger:hover,
-.trigger[aria-expanded='true'],
+.trigger[aria-expanded='true'] {
+  background: var(--s3d-sem-bg-neutral-weak-hover);
+}
 .list [data-active] {
   background: var(--s3d-comp-select-bg-highlighted);
 }

@@ -13,19 +13,26 @@ import type { Instrument } from '@/backtest/instruments'
 import type { InvestmentResult } from '@/backtest/result'
 
 type PerformanceChartProps = {
+  requestKey: string
+  onCalculate: (value: InvestmentConditions) => void
   request: InvestmentConditions
   instruments: Instrument[]
   pending: boolean
   errorFallback: (error: InvestmentCalculationFailure) => ReactNode
 }
 
-export function PerformanceChart({ request, instruments, pending, errorFallback }: PerformanceChartProps) {
+export function PerformanceChart({ requestKey, onCalculate, request, instruments, pending, errorFallback }: PerformanceChartProps) {
   const initialCash = request.initialCash
   const instrument = instruments.find(item => item.symbol === request.symbol)
   const name = instrument?.name ?? request.symbol
   const [cursor, setCursor] = useState<number>()
+  const [previousRequest, setPreviousRequest] = useState(requestKey)
+  if (previousRequest !== requestKey) {
+    setPreviousRequest(requestKey)
+    setCursor(undefined)
+  }
   const indicators = (
-    <PanelBoundary>
+    <PanelBoundary key={requestKey}>
       <InvestmentResultBoundary
         request={request}
         pending={pending}
@@ -39,11 +46,12 @@ export function PerformanceChart({ request, instruments, pending, errorFallback 
     <>
       <section className={styles['instrument-header']} aria-label="종목 정보">
         <div>
-          <InstrumentSelect instruments={instruments} submitted={request.symbol} resultName={name} />
+          <InstrumentSelect instruments={instruments} submitted={request.symbol} resultName={name} onCalculate={onCalculate} />
         </div>
         <div className={styles['value-ranges']}>{indicators}</div>
       </section>
       <ChartPanel
+        key={requestKey}
         instrumentName={name}
         request={request}
         pending={pending}

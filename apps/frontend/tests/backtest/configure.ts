@@ -122,14 +122,17 @@ export function configure(page: Page, api: BacktestApi) {
       await header.getByText('005930', { exact: true }).click()
       await page.getByRole('combobox', { name: '기업명 또는 종목 코드 검색' }).fill(query)
       await expect(page.getByRole('option')).toHaveCount(1)
+      const respond = api.holdNext()
       await page.keyboard.press('Enter')
 
       const selected = header.getByRole('button', { name: '종목 선택 ' + selection })
       await expect(selected).toBeFocused()
       await expect.poll(() => selected.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-      await expect(header).toContainText('다시 계산하기 전까지 삼성전자 결과를 보여 드려요.')
+      await expect.poll(() => api.requests).toEqual([defaults, { ...defaults, symbol: 'AAPL', initialCash: 10_000 }])
+      await expect(summary).not.toContainText('10,375,000원')
+      respond({ json: { ...result, currency: 'USD', finalEquity: '10375' } })
+      await expect(summary).toContainText('10,375달러')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-      expect(api.requests).toEqual([defaults])
     },
 
     async canCalculateTenYears({ symbol, name, from, to, finalEquity }: {
@@ -142,7 +145,8 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(page.getByRole('option')).toHaveCount(1)
       await page.getByRole('option', { name }).click()
       await expect(header.getByRole('button', { name: '종목 선택 ' + name })).toBeVisible()
-      await expect(header).toContainText('다시 계산하기 전까지 삼성전자 결과를 보여 드려요.')
+      const automatic = { ...defaults, symbol, initialCash: 10_000 }
+      await expect.poll(() => api.requests).toEqual([defaults, automatic])
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
       await page.getByRole('button', { name: '최대', exact: true }).click()
@@ -161,7 +165,7 @@ export function configure(page: Page, api: BacktestApi) {
         fills: [{ date: from, side: 'BUY', quantity: 1, price: '29.38' }],
       })
       await calculate.click()
-      await expect.poll(() => api.requests).toEqual([defaults, {
+      await expect.poll(() => api.requests).toEqual([defaults, automatic, {
         symbol, strategy: 'BUY_AND_HOLD', start: from, end: to, initialCash: 10_000,
       }])
       await expect(page.getByRole('region', { name: '종목 정보' })).toContainText(name)
@@ -169,6 +173,17 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(summary).toContainText(Number(finalEquity).toLocaleString('ko-KR') + '달러')
       await expect(page.getByRole('region', { name: '거래 내역' })).toContainText('29.38달러')
       await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /달러/)
+    },
+
+    async cannotCalculateSelectedInstrument(name: string) {
+      const header = page.getByRole('region', { name: '종목 정보' })
+      await header.getByRole('button', { name: /종목 선택/ }).click()
+      await page.getByRole('option', { name }).click()
+
+      await expect(header.getByRole('button', { name: '종목 선택 ' + name })).toBeFocused()
+      await expect(header).toContainText('다시 계산하기 전까지 삼성전자 결과를 보여 드려요.')
+      await expect(calculate).toBeDisabled()
+      expect(api.requests).toEqual([defaults])
     },
 
     async hasInvalidPeriods(shortDays: number) {

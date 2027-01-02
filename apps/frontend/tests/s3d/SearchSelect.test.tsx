@@ -52,6 +52,9 @@ testTransitions(meta, () => {
         await expect.element(trigger).toHaveAttribute('aria-expanded', 'false')
         await expect.element(search).not.toBeInTheDocument()
       },
+      async 호버() {
+        await expect.element(trigger).toHaveStyle('background-color: rgb(229, 232, 235)')
+      },
       async 열림() {
         await expect.element(search).toHaveFocus()
         await expect.element(page.getByRole('option', { name: '서울' })).toBeVisible()
@@ -71,6 +74,7 @@ testTransitions(meta, () => {
       },
     },
     events: {
+      '포인터 진입': () => trigger.hover(),
       클릭: () => trigger.click(),
       검색: () => search.fill('부'),
       '없는 값 검색': () => search.fill('제주'),
