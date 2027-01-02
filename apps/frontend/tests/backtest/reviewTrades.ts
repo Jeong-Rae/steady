@@ -47,7 +47,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
     },
 
     async canReadRiskHelp() {
-      const button = page.getByRole('button', { name: '최대 하락률(MDD) 도움말' })
+      const button = page.getByRole('button', { name: '고점 대비 최대 하락률 도움말' })
       const bubble = page.getByRole('tooltip')
       await button.hover()
       await expect(bubble).toContainText('추가 납입의 영향은 제외해요.')

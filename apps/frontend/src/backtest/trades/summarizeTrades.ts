@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js'
-import { dailyProfit } from '@/backtest/daily'
+import { dailyProfit, longestStreak } from '@/backtest/daily'
 import { countBy, partition, sumBy } from 'es-toolkit'
 import type { Fill, InvestmentResult } from '@/backtest/result'
 
@@ -10,25 +10,8 @@ function outcomes(profits: Decimal[], direction: 1 | -1) {
     days: values.length,
     average: values.length ? Decimal.sum(...values).div(values.length).toNumber() : undefined,
     extreme: values.length ? (direction > 0 ? Decimal.max(...values) : Decimal.min(...values)).toNumber() : undefined,
-    longest: longestStreak(profits, matches),
+    longest: longestStreak(profits, direction),
   }
-}
-
-function longestStreak(profits: Decimal[], matches: (value: Decimal) => boolean) {
-  let run = 0
-  let total = new Decimal(0)
-  let longest = { days: 0, start: 0, end: 0, total: 0 }
-  profits.forEach((value, index) => {
-    if (!matches(value)) {
-      run = 0
-      total = new Decimal(0)
-      return
-    }
-    run++
-    total = total.plus(value)
-    if (run > longest.days) longest = { days: run, start: index - run + 1, end: index, total: total.toNumber() }
-  })
-  return longest
 }
 
 function prices(fills: Fill[]) {

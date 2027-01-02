@@ -180,7 +180,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
 
     async canChangeModeWithoutLosingDay(mode: string, date: string, profit: string) {
       await selectMode(mode)
-      await expect(page.getByText(date, { exact: true })).toBeVisible()
+      await expect(page.getByRole('region', { name: '차트', exact: true }).getByText(date, { exact: true })).toBeVisible()
       await expect(page.getByText('매일 손익 ' + profit)).toBeVisible()
       if (mode === '캔들') await expect(opening).toBeVisible()
       else await expect(opening).toBeHidden()

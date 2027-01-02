@@ -1,9 +1,10 @@
 import Decimal from 'decimal.js'
-import { drawdown } from '@/backtest/drawdown'
+import { dailyProfit, longestStreak } from '@/backtest/daily'
 import type { InvestmentResult } from '@/backtest/result'
 
 export function investmentBreakdown(result: InvestmentResult, initial: number) {
   const { series, fills, finalEquity } = result
+  const profits = series.map((_, index) => dailyProfit(series, index, initial))
   const last = series.at(-1)
   const principal = Number(last?.totalContributed ?? initial)
   const equity = new Decimal(finalEquity)
@@ -27,6 +28,7 @@ export function investmentBreakdown(result: InvestmentResult, initial: number) {
   return {
     principal, equity: equity.toNumber(), profit: profit.toNumber(),
     realized: profit.minus(unrealized).toNumber(), unrealized: unrealized.toNumber(),
-    drop: drawdown(series, initial),
+    decline: longestStreak(profits, -1),
+    rise: longestStreak(profits, 1),
   }
 }

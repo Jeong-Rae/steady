@@ -95,43 +95,36 @@ function Summary({ result, request, pending, currency }: Props & { result?: Inve
           <Metric label="기간 수익률">
             <span className={direction(result?.cumulativeReturn)}><Percentage ratio={result?.cumulativeReturn} format={format.returnRate} /></span>
           </Metric>
-          <Metric label="최대 하락률(MDD)" note="이전 고점에서 가장 크게 하락한 비율이에요. 추가 납입의 영향은 제외해요.">
+          <Metric label="고점 대비 최대 하락률" note="이전 고점에서 가장 크게 하락한 비율이에요. 추가 납입의 영향은 제외해요.">
             <span className={result?.maxDrawdown ? 'down' : 'flat'}>
               <Percentage ratio={result && -result.maxDrawdown} format={format.drawdown} />
             </span>
           </Metric>
-          <DrawdownPeriods start={request.start} result={result} drop={data?.drop} />
+          <Streak label="가장 길었던 하락" note="추가 납입을 제외하고 자산이 연속으로 줄어든 최장 기간이에요." result={result} streak={data?.decline} />
+          <Streak label="가장 길었던 상승" note="추가 납입을 제외하고 자산이 연속으로 늘어난 최장 기간이에요." result={result} streak={data?.rise} />
         </dl>
       </section>
     </div>
   )
 }
 
-type PeriodProps = { start: string; result?: InvestmentResult; drop: ReturnType<typeof investmentBreakdown>['drop'] }
+type StreakProps = {
+  label: string
+  note: string
+  result?: InvestmentResult
+  streak?: ReturnType<typeof investmentBreakdown>['rise']
+}
 
-function DrawdownPeriods({ start, result, drop }: PeriodProps) {
-  const series = result?.series
-  const recovered = drop && drop.end >= 0
-  const tradingDate = (index: number) => dateText(series?.[index]?.candle.date ?? start)
-  const decline = drop && tradingDate(drop.start) + ' ~ ' + tradingDate(drop.low)
-  const recovery = drop && series && tradingDate(drop.low) + ' ~ ' + tradingDate(recovered ? drop.end : series.length - 1)
+function Streak({ label, note, result, streak }: StreakProps) {
+  let period = '-'
+  if (result && streak?.days) {
+    period = dateText(result.series[streak.start].candle.date)
+    if (streak.days > 1) period += ' ~ ' + dateText(result.series[streak.end].candle.date)
+  }
   return (
-    <>
-      <Metric
-        label="고점부터 저점까지"
-        period={decline ?? '-'}
-        note="최대 하락이 시작된 고점에서 저점까지 걸린 기간이에요."
-      >
-        {drop ? drop.low - drop.start + '거래일' : '-'}
-      </Metric>
-      <Metric
-        label="저점부터 회복까지"
-        period={recovery ?? '-'}
-        note="저점 이후 이전 고점까지 회복하는 데 걸린 기간이에요. 미회복이면 마지막 거래일까지 세요."
-      >
-        {drop ? (recovered ? '' : '미회복 · ') + drop.days + '거래일' : '-'}
-      </Metric>
-    </>
+    <Metric label={label} note={note} period={period}>
+      {streak ? streak.days + '거래일' : '-'}
+    </Metric>
   )
 }
 
