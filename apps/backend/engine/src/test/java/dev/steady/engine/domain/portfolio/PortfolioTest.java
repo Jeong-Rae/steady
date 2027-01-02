@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 @DisplayName("투자자의 원화 계좌")
 class PortfolioTest {
     private static final ClosingRate RATE = new ClosingRate(LocalDate.of(2024, 4, 25), BigDecimal.valueOf(1375));
-    private static final Instrument SAMSUNG = new Instrument("005930", "삼성전자", Currency.KRW);
+    private static final Instrument SAMSUNG = Instrument.listed("005930", "삼성전자", Currency.KRW);
 
     private final LocalDate start = LocalDate.of(2024, 4, 25);
 

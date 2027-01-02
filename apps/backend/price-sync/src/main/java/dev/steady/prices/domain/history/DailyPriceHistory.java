@@ -11,7 +11,11 @@ public final class DailyPriceHistory {
     private final LocalDate end;
     private final SortedMap<LocalDate, DailyPrice> collected = new TreeMap<>();
 
-    public DailyPriceHistory(LocalDate start, LocalDate end) {
+    public static DailyPriceHistory collectBetween(LocalDate start, LocalDate end) {
+        return new DailyPriceHistory(start, end);
+    }
+
+    private DailyPriceHistory(LocalDate start, LocalDate end) {
         this.start = start;
         this.end = end;
     }

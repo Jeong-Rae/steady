@@ -8,8 +8,12 @@ import java.util.List;
 public final class PriceHistory {
     private final List<Candle> candles;
 
-    public PriceHistory(List<Candle> candles) {
-        this.candles = List.copyOf(candles);
+    public static PriceHistory of(List<Candle> candles) {
+        return new PriceHistory(List.copyOf(candles));
+    }
+
+    private PriceHistory(List<Candle> candles) {
+        this.candles = candles;
         if (candles.isEmpty()) {
             throw new IllegalArgumentException("일봉이 없습니다.");
         }
@@ -22,6 +26,10 @@ public final class PriceHistory {
 
     public Candle firstTradingDay() {
         return candles.getFirst();
+    }
+
+    public LocalDate firstTradingDate() {
+        return firstTradingDay().date();
     }
 
     public LocalDate lastTradingDate() {
@@ -58,7 +66,7 @@ public final class PriceHistory {
     }
 
     private void requireCoveredPeriod(LocalDate start, LocalDate end) {
-        boolean startsBeforeHistory = start.isBefore(firstTradingDay().date());
+        boolean startsBeforeHistory = start.isBefore(firstTradingDate());
         boolean endsAfterHistory = end.isAfter(lastTradingDate());
         boolean isOutsideHistory = startsBeforeHistory || endsAfterHistory;
 

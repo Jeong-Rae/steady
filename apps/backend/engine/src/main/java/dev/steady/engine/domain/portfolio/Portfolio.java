@@ -4,6 +4,7 @@ import dev.steady.engine.domain.marketdata.ClosingRate;
 import dev.steady.engine.domain.portfolio.Fill.Side;
 import dev.steady.engine.domain.shared.Candle;
 import dev.steady.engine.domain.shared.Instrument;
+import dev.steady.engine.domain.shared.money.Currency;
 import dev.steady.engine.domain.shared.money.Dollar;
 import dev.steady.engine.domain.shared.money.Money;
 import dev.steady.engine.domain.shared.money.Won;
@@ -24,16 +25,20 @@ public final class Portfolio {
     private double maxDrawdown;
 
     public static Portfolio open(Instrument instrument, long initialCash) {
+        return open(instrument, initialCash, instrument.currency());
+    }
+
+    public static Portfolio open(Instrument instrument, long initialCash, Currency currency) {
         if (initialCash < 0) {
             throw new IllegalArgumentException("시작 투자금은 음수일 수 없습니다.");
         }
-        return new Portfolio(instrument, initialCash);
+        return new Portfolio(instrument, initialCash, currency);
     }
 
-    private Portfolio(Instrument instrument, long initialCash) {
-        position = new Position(instrument);
+    private Portfolio(Instrument instrument, long initialCash, Currency currency) {
+        position = Position.empty(instrument);
         totalContributed = initialCash;
-        cash = switch (instrument.currency()) {
+        cash = switch (currency) {
             case KRW -> new Won(initialCash);
             case USD -> new Dollar(initialCash);
         };

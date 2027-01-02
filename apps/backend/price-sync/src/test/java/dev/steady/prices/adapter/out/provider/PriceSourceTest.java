@@ -59,8 +59,8 @@ class PriceSourceTest {
         var session = new KisClient(client, "key", "secret").session();
 
 
-        session.prices(new Listing("KRX", "000660", "SK하이닉스", "KRW")).fetch(day, day, price -> {});
-        session.prices(new Listing("AMS", "SPY", "SPY", "USD")).fetch(day, day, price -> {});
+        session.prices(Listing.listed("KRX", "000660", "SK하이닉스", "KRW")).fetch(day, day, price -> {});
+        session.prices(Listing.listed("AMS", "SPY", "SPY", "USD")).fetch(day, day, price -> {});
 
 
         assertThat(requests.remove()).contains("POST /oauth2/tokenP");

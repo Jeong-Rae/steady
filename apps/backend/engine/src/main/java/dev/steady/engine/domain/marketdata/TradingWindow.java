@@ -11,22 +11,25 @@ import dev.steady.engine.domain.strategy.TradingStrategy;
 import java.time.LocalDate;
 import java.util.List;
 
-public final class TradingWindow {
-    private final List<Candle> historyThroughEnd;
-    private final int startIndex;
+public record TradingWindow(List<Candle> historyThroughEnd, int firstTradingDayIndex) {
+    public TradingWindow {
+        historyThroughEnd = List.copyOf(historyThroughEnd);
+        if (firstTradingDayIndex < 0 || firstTradingDayIndex >= historyThroughEnd.size()) {
+            throw new IllegalArgumentException("거래 구간에 첫 거래일이 필요합니다.");
+        }
+    }
 
-    TradingWindow(List<Candle> historyThroughEnd, int startIndex) {
-        this.historyThroughEnd = List.copyOf(historyThroughEnd);
-        this.startIndex = startIndex;
+    public LocalDate lastTradingDate() {
+        return historyThroughEnd.getLast().date();
     }
 
     public TradingWindow convertPrices(PriceConversion conversion) {
-        var days = historyThroughEnd.subList(startIndex, historyThroughEnd.size());
+        var days = historyThroughEnd.subList(firstTradingDayIndex, historyThroughEnd.size());
         return new TradingWindow(days.stream().map(conversion::convert).toList(), 0);
     }
 
     public void replay(TradingStrategy strategy, Portfolio portfolio, InvestmentConditions conditions) {
-        var days = historyThroughEnd.subList(startIndex, historyThroughEnd.size());
+        var days = historyThroughEnd.subList(firstTradingDayIndex, historyThroughEnd.size());
         var plan = conditions.recurringContribution();
         var from = conditions.start();
         for (int index = 0; index < days.size(); index++) {
@@ -35,14 +38,6 @@ public final class TradingWindow {
             portfolio.tradeDay(day, strategy.signalAtOpen(index), contribution, strategy.buyOnContribution());
             from = day.date().plusDays(1);
         }
-    }
-
-    public int firstTradingDayIndex() {
-        return startIndex;
-    }
-
-    public List<Candle> historyThroughEnd() {
-        return historyThroughEnd;
     }
 
     /**
@@ -54,12 +49,12 @@ public final class TradingWindow {
      */
     public void requireWarmup(MovingAveragePeriods periods) {
         int requiredDays = periods.longPeriod();
-        if (startIndex < requiredDays) {
+        if (firstTradingDayIndex < requiredDays) {
             LocalDate earliestStart = requiredDays < historyThroughEnd.size()
                     ? historyThroughEnd.get(requiredDays - 1).date().plusDays(1)
                     : null;
             throw new UnavailableTradingPeriodException(Reason.INSUFFICIENT_WARMUP,
-                    new Warmup(startIndex, earliestStart));
+                    new Warmup(firstTradingDayIndex, earliestStart));
         }
     }
 }

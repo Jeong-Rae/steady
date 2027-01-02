@@ -1,14 +1,13 @@
 package dev.steady.engine.application.simulation;
 
 import dev.steady.engine.application.port.in.CalculateInvestmentResultUsecase;
-import dev.steady.engine.application.port.out.DailyPrices;
-import dev.steady.engine.application.port.out.ExchangeRates;
-import dev.steady.engine.domain.backtest.PriceConversion;
+import dev.steady.engine.application.port.out.ExchangeRateRepository;
 import dev.steady.engine.application.port.out.InstrumentRepository;
+import dev.steady.engine.application.port.out.PriceHistoryRepository;
 import dev.steady.engine.domain.backtest.InvestmentConditions;
+import dev.steady.engine.domain.backtest.PriceConversion;
 import dev.steady.engine.domain.portfolio.InvestmentResult;
 import dev.steady.engine.domain.portfolio.Portfolio;
-import dev.steady.engine.domain.shared.Instrument;
 import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException.Reason;
 import dev.steady.engine.domain.shared.InvalidInvestmentConditionsException;
 import java.util.ArrayList;
@@ -18,11 +17,12 @@ import org.springframework.stereotype.Service;
 @Service
 class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
     private final InstrumentRepository instruments;
-    private final DailyPrices prices;
-    private final ExchangeRates rates;
+    private final PriceHistoryRepository prices;
+    private final ExchangeRateRepository rates;
     private final TradingStrategies strategies;
 
-    InvestmentResultCalculator(InstrumentRepository instruments, DailyPrices prices, TradingStrategies strategies, ExchangeRates rates) {
+    InvestmentResultCalculator(InstrumentRepository instruments, PriceHistoryRepository prices,
+                               TradingStrategies strategies, ExchangeRateRepository rates) {
         this.instruments = instruments;
         this.prices = prices;
         this.rates = rates;
@@ -35,7 +35,7 @@ class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
         for (var instrument : instruments.findAll()) {
             var history = prices.load(instrument);
             available.add(new AvailableInstrument(instrument.symbol(), instrument.displayName(), instrument.currency(),
-                    history.firstTradingDay().date(), history.lastTradingDate()));
+                    history.firstTradingDate(), history.lastTradingDate()));
         }
         return available;
     }
@@ -47,13 +47,14 @@ class InvestmentResultCalculator implements CalculateInvestmentResultUsecase {
         var history = prices.load(instrument);
         var window = history.windowFor(conditions);
         var strategy = strategies.prepare(conditions.strategy(), window);
-        var rate = rates.closeOnOrBefore(window.historyThroughEnd().getLast().date());
-        if (conditions.currency() != null && conditions.currency() != instrument.currency()) {
-            var conversion = new PriceConversion(conditions.currency(), rate.wonPerDollar());
+        var exchangeRates = rates.load();
+        var rate = exchangeRates.closeOnOrBefore(window.lastTradingDate());
+        var currency = conditions.currency() == null ? instrument.currency() : conditions.currency();
+        if (currency != instrument.currency()) {
+            var conversion = new PriceConversion(currency, rate.wonPerDollar());
             window = window.convertPrices(conversion);
-            instrument = new Instrument(instrument.symbol(), instrument.displayName(), conversion.currency());
         }
-        var portfolio = Portfolio.open(instrument, conditions.initialCash());
+        var portfolio = Portfolio.open(instrument, conditions.initialCash(), currency);
 
         window.replay(strategy, portfolio, conditions);
 

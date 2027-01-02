@@ -18,7 +18,7 @@ class DailyPriceHistoryTest {
     void 조회_시작일의_일봉을_교체하고_그_이전_이력을_보존한다() {
         var older = new DailyPrice(start.minusDays(1), 9, 10, 8, 9, 100);
         var previous = new DailyPrice(start, 10, 12, 9, 10, 400);
-        var history = new DailyPriceHistory(start, start);
+        var history = DailyPriceHistory.collectBetween(start, start);
         history.add(first);
 
 
@@ -30,7 +30,7 @@ class DailyPriceHistoryTest {
 
     @Test
     void 같은_거래일을_다시_추가하면_거부하고_먼저_수집한_일봉을_보존한다() {
-        var history = new DailyPriceHistory(start, start);
+        var history = DailyPriceHistory.collectBetween(start, start);
         history.add(first);
         var duplicate = new DailyPrice(start, 10, 12, 9, 12, 600);
 

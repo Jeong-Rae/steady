@@ -11,7 +11,11 @@ public final class Listing {
     private final String name;
     private final String currency;
 
-    public Listing(String exchange, String symbol, String name, String currency) {
+    public static Listing listed(String exchange, String symbol, String name, String currency) {
+        return new Listing(exchange, symbol, name, currency);
+    }
+
+    private Listing(String exchange, String symbol, String name, String currency) {
         this.exchange = exchange;
         this.symbol = symbol;
         this.name = name;

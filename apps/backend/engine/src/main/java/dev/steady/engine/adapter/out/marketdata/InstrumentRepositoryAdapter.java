@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class EnumInstrumentRepository implements InstrumentRepository {
+class InstrumentRepositoryAdapter implements InstrumentRepository {
     private enum Product {
         SAMSUNG("005930", "삼성전자", Currency.KRW),
         APPLE("AAPL", "Apple", Currency.USD),
@@ -19,7 +19,7 @@ class EnumInstrumentRepository implements InstrumentRepository {
         private final Instrument instrument;
 
         Product(String symbol, String name, Currency currency) {
-            instrument = new Instrument(symbol, name, currency);
+            instrument = Instrument.listed(symbol, name, currency);
         }
     }
 
