@@ -97,7 +97,6 @@ export function configure(page: Page, api: BacktestApi) {
 
     async canAdjustPeriodsAtWidth(width: number) {
       await page.setViewportSize({ width, height: defaultHeight })
-      await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       await short.fill('2')
       const group = page.getByRole('group', { name: '단기 이동평균 기간 조절' })
       const decrease = group.getByRole('button', { name: '단기 이동평균 하루 줄이기' })
@@ -317,7 +316,6 @@ export function configure(page: Page, api: BacktestApi) {
 
     async canPickStartAtWidth(width: number, year: number, month: number, day: number, expected: string) {
       await page.setViewportSize({ width, height: defaultHeight })
-      await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       await page.getByRole('button', { name: '시작일 달력 열기' }).click()
       const calendar = page.getByRole('dialog', { name: '시작일 선택' })
       await expect(calendar).toBeInViewport({ ratio: 0.99 })
@@ -362,7 +360,6 @@ export function configure(page: Page, api: BacktestApi) {
 
     async hasWarmupFailure({ from, to, earliestStart, dateLabel }: { from: string; to: string; earliestStart: string; dateLabel: string }) {
       await page.setViewportSize(mobile)
-      await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       await page.getByRole('button', { name: '최대', exact: true }).click()
       replyWarmup(0, earliestStart)
       await calculate.click()
@@ -388,7 +385,6 @@ export function configure(page: Page, api: BacktestApi) {
     },
 
     async canKeepEditedPeriod(days: number) {
-      await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       const long = page.getByLabel('장기 이동평균', { exact: true })
       await long.fill(String(days))
       await error.getByRole('button', { name: '장기 이동평균 수정' }).click()

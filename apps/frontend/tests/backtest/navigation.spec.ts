@@ -58,9 +58,9 @@ for (const width of datePopoverWidths) {
 }
 
 for (const viewport of settingsViewports) {
-  test(`${viewport.width}×${viewport.height}에서 투자 기간을 변경하고 실행해도 가로로 넘치지 않는다`, async ({ investor }) => {
+  test(`${viewport.width}×${viewport.height}에서 투자 기간을 변경하고 실행해도 가로로 넘치지 않는다`, async ({ investor, page }) => {
+    await page.setViewportSize(viewport)
     await investor.hasResult()
-    await investor.hasOpenSettings(viewport)
 
     await investor.canChangeConditions()
   })

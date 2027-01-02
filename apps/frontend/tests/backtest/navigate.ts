@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { defaultHeight, type Viewport, widths } from '@tests/viewports'
+import { defaultHeight } from '@tests/viewports'
 import type { BacktestApi } from '@tests/backtest/api'
 import { expectFitsScreen } from '@tests/backtest/layout'
 
@@ -11,7 +11,6 @@ export function navigate(page: Page, api: BacktestApi) {
   return {
     async canSeeCenteredCurrencySymbols(width: number) {
       await page.setViewportSize({ width, height: defaultHeight })
-      if (width <= widths.tabletMax) await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       const options = page.getByRole('radiogroup', { name: '투자 통화' }).getByRole('radio')
       await expect(options).toHaveText(['₩', '$'])
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
@@ -70,7 +69,6 @@ export function navigate(page: Page, api: BacktestApi) {
 
     async canOpenDateSheet(width: number) {
       await page.setViewportSize({ width, height: defaultHeight })
-      await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       await page.getByRole('button', { name: '시작일 달력 열기' }).click()
 
       await expect(dialog).toBeInViewport({ ratio: 0.99 })
@@ -83,7 +81,6 @@ export function navigate(page: Page, api: BacktestApi) {
     },
 
     async canDismissDateSheet(original: string) {
-      await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       const trigger = page.getByRole('button', { name: '시작일 달력 열기' })
       await trigger.click()
       await dialog.getByRole('button', { name: /1월 31일/ }).click()
@@ -103,7 +100,6 @@ export function navigate(page: Page, api: BacktestApi) {
 
     async canOpenDatePopover(width: number) {
       await page.setViewportSize({ width, height: datePopoverHeight })
-      if (width <= widths.tabletMax) await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
       const start = page.getByRole('button', { name: '시작일 달력 열기' })
       await start.click()
 
@@ -124,11 +120,6 @@ export function navigate(page: Page, api: BacktestApi) {
       await end.click({ position: { x: 20, y: 16 } })
       await expect(dialog).toBeHidden()
       await expect(end).toBeFocused()
-    },
-
-    async hasOpenSettings(viewport: Viewport) {
-      await page.setViewportSize(viewport)
-      if (viewport.width <= widths.tabletMax) await page.getByRole('button', { name: '투자 조건 펼치기' }).click()
     },
 
     async canChangeConditions() {

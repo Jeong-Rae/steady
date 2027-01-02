@@ -32,7 +32,7 @@ export function Settings({ pending, instruments, submitted, onCalculate, ref }: 
   const store = useDraftStore()
   const symbol = useStore(store, draft => draft.symbol)
   const instrument = instruments.find(item => item.symbol === symbol)
-  const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState()
+  const [expanded, { toggle, setFalse: collapse, setTrue: expand }] = useBooleanState(true)
 
   useImperativeHandle(ref, () => command => {
     flushSync(() => {
@@ -60,7 +60,7 @@ export function Settings({ pending, instruments, submitted, onCalculate, ref }: 
     if (!request) return
     onCalculate(request)
     collapse()
-    if (expanded) window.scrollTo(0, 0)
+    if (expanded && window.matchMedia('(max-width: 960px)').matches) window.scrollTo(0, 0)
   }
 
   return (

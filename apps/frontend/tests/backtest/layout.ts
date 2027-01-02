@@ -55,10 +55,11 @@ export function layout(page: Page) {
       await expectFitsScreen(page)
     },
 
-    async canExpandAllSettingsAndCollapse() {
+    async canUseOpenSettingsAndCollapse() {
       const panel = page.getByRole('complementary', { name: '투자 조건' })
       const fields = panel.getByRole('region', { name: '투자 조건 입력' })
       const calculate = panel.getByRole('button', { name: '투자 결과 계산하기' })
+      await expect(fields).toBeVisible()
       await panel.getByRole('radio', { name: '매월' }).click()
       await panel.getByLabel('한 번에 넣을 금액').fill('500000')
 

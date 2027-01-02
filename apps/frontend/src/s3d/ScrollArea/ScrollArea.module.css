@@ -8,10 +8,10 @@
   outline-offset: -3px;
 
   &[data-fog-top] {
-    --fog-top: 16px;
+    --fog-top: 32px;
   }
   &[data-fog-bottom] {
-    --fog-bottom: 16px;
+    --fog-bottom: 32px;
   }
   &[data-fog-top], &[data-fog-bottom] {
     mask-image: linear-gradient(transparent, black var(--fog-top, 0px),
