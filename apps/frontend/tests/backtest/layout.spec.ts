@@ -76,3 +76,13 @@ for (const viewport of [narrowMobile, desktop]) {
     await investor.canSeeCurrencyNextToEquity()
   })
 }
+
+test('화면을 조절하면 거래 요약과 캔들 가격이 패널 너비에 맞춰 열을 나눈다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasFirstDayInCandle()
+
+  await investor.canSeeResultColumns(narrowMobile, 1, 2)
+  await investor.canSeeResultColumns({ width: 1440, height: 950 }, 2, 4)
+  await investor.canSeeResultColumns(widescreen, 3, 4)
+  await investor.canSeeResultColumns(portrait, 2, 4)
+})

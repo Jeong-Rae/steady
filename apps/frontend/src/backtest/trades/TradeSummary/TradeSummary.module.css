@@ -3,6 +3,7 @@
 }
 
 .trade-summary {
+  grid-area: statistics;
   container-type: inline-size;
 }
 .body {
@@ -12,18 +13,16 @@
   @container (max-width: 570px) { height: 22lh; }
 }
 .experience {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
   gap: var(--space-s) var(--space-xl);
-  @container (max-width: 850px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    > div:first-child { grid-row: span 2; }
-    > div:last-child { border-top: 1px solid var(--s3d-comp-panel-stroke); }
+  @container (570px < width <= 850px) {
+    --grid-list-columns: 2;
+    .daily { grid-row: span 2; }
+    .prices { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   @container (max-width: 570px) {
-    grid-template-columns: minmax(0, 1fr);
-    > div + div { border-top: 1px solid var(--s3d-comp-panel-stroke); }
+    --grid-list-columns: 1;
+    > li + li { border-top: 1px solid var(--s3d-comp-panel-stroke); }
   }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -35,14 +34,12 @@
     cursor: pointer;
     margin-top: 4px;
   }
-  h3, .row {
+  h3 {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     column-gap: 6px;
-  }
-  h3 {
     font-size: 13px;
     padding: 10px 0 5px;
     small { font-size: 12px; }

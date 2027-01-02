@@ -97,6 +97,17 @@
     "priority": "medium"
   },
   {
+    "name": "GridList",
+    "layer": "Composition",
+    "path": "s3d/GridList",
+    "keywords": [
+      "그리드",
+      "목록",
+      "열"
+    ],
+    "priority": "medium"
+  },
+  {
     "name": "HelpBubble",
     "layer": "Primitive",
     "path": "s3d/HelpBubble",
@@ -218,6 +229,17 @@
     "keywords": [
       "목록",
       "선택"
+    ],
+    "priority": "medium"
+  },
+  {
+    "name": "TableRow",
+    "layer": "Composition",
+    "path": "s3d/TableRow",
+    "keywords": [
+      "항목명",
+      "값",
+      "열 정렬"
     ],
     "priority": "medium"
   },

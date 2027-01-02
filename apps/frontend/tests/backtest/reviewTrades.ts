@@ -11,7 +11,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
 
   async function expectTrade(side: string, details: readonly string[]) {
     await expect(items).toHaveCount(1)
-    await expect(items.getByTitle(side)).toHaveText(details[1])
+    await expect(items.getByText(side, { exact: true })).toBeVisible()
     for (const text of details) await expect(items.getByText(text, { exact: true })).toBeVisible()
     await expect(items).toContainText('거래금액')
   }
@@ -165,7 +165,7 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await select(side)
       await expect(trades.getByRole('list')).toBeVisible()
       await expect(trades.getByRole('region', { name: '거래 요약' })).toHaveCount(0)
-      await expect(items.getByTitle(side)).toBeInViewport()
+      await expect(items.getByText(side, { exact: true })).toBeInViewport()
       await expect(page.getByRole('radio', { name: side })).toBeChecked()
       for (const text of expected) await expect(summary).toContainText(text)
     },

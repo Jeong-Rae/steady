@@ -2,15 +2,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
-  color: var(--s3d-comp-page-description-fg);
-}
-
-.side {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
 }
 
 .buy {
@@ -19,8 +10,4 @@
 
 .sell {
   color: var(--s3d-comp-badge-sell-fg);
-}
-
-.caption {
-  color: var(--s3d-comp-page-caption-fg);
 }

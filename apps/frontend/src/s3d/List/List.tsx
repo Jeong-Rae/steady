@@ -1,5 +1,6 @@
 import { createContext, use, type ComponentProps, type ReactNode } from 'react'
 import { Separated } from 'react-simplikit'
+import { Text } from '@/s3d/Text'
 import { Divider } from '@/s3d/Divider'
 import { LabeledDivider } from '@/s3d/LabeledDivider'
 import { ScrollArea } from '@/s3d/ScrollArea'
@@ -17,13 +18,13 @@ export function List({ divider = false, children, ...scroll }: ListProps) {
   )
 }
 
-type GroupProps = { label?: string; divider?: boolean; compact?: boolean; children: ReactNode }
+type GroupProps = { label?: string; divider?: boolean; children: ReactNode }
 
-List.Group = function Group({ label, divider, compact = false, children }: GroupProps) {
+List.Group = function Group({ label, divider, children }: GroupProps) {
   const showDivider = divider ?? use(ShowDivider)
 
   return (
-    <div className={styles.group} data-compact={compact || undefined}>
+    <div className={styles.group}>
       {label && <LabeledDivider label={label} />}
       <ul aria-label={label}>
         {showDivider
@@ -34,13 +35,37 @@ List.Group = function Group({ label, divider, compact = false, children }: Group
   )
 }
 
-type RowProps = { title: ReactNode; description?: ReactNode; right?: ReactNode }
+type RowProps = { left?: ReactNode; contents: ReactNode; right?: ReactNode }
 
-List.Row = function Row({ title, description, right }: RowProps) {
+function Row({ left, contents, right }: RowProps) {
   return (
     <li className={styles.row}>
-      <div className={styles.contents}>{title}{description}</div>
+      {left != null && <div className={styles.left}>{left}</div>}
+      <div className={styles.contents}>{contents}</div>
       {right != null && <div className={styles.right}>{right}</div>}
     </li>
   )
 }
+
+type TextsProps = { top: ReactNode; bottom?: ReactNode; emphasis?: 'top' | 'bottom' }
+
+function Texts({ top, bottom, emphasis = 'top' }: TextsProps) {
+  const emphasizeBottom = emphasis === 'bottom' && bottom != null
+  return (
+    <div className={styles.texts}>
+      {emphasizeBottom ? (
+        <>
+          <Text size="xs" className={styles.caption}>{top}</Text>
+          <Text size="s" weight="semibold">{bottom}</Text>
+        </>
+      ) : (
+        <>
+          <Text size="s" weight="medium">{top}</Text>
+          {bottom != null && <Text size="xs" className={styles.description}>{bottom}</Text>}
+        </>
+      )}
+    </div>
+  )
+}
+
+List.Row = Object.assign(Row, { Texts })

@@ -1,3 +1,4 @@
+import { TableRow } from '@/s3d/TableRow'
 import { overlay } from 'overlay-kit'
 import { useOutsideClickRef } from 'react-simplikit'
 import { HelpBubble } from '@/s3d/HelpBubble'
@@ -18,13 +19,13 @@ import type { Currency, InvestmentResult } from '@/backtest/result'
 import { investmentBreakdown } from './investmentBreakdown'
 import styles from './InvestmentSummary.module.css'
 
-type Props = { className?: string; request: InvestmentConditions; pending: boolean }
+type Props = { request: InvestmentConditions; pending: boolean }
 
-export function InvestmentSummary({ className = '', request, pending }: Props) {
+export function InvestmentSummary({ request, pending }: Props) {
   const currency = useStore(useDraftStore(), draft => draft.currency)
   const summary = { request, pending, currency }
   return (
-    <Panel className={styles.summary + ' ' + className} title="투자 결과 요약">
+    <Panel className={styles.summary} title="투자 결과 요약">
       <ScrollArea label="투자 성과 지표" scrollFog>
         <InvestmentResultBoundary
           key={currency}
@@ -132,11 +133,12 @@ type MetricProps = { label: string; children: ReactNode; note?: string; period?:
 
 function Metric({ label, children, note, period }: MetricProps) {
   return (
-    <div className={styles.metric}>
-      <dt>{label}{note && <MetricHelp label={label} description={note} />}</dt>
-      <dd>{children}</dd>
-      {period && <dd className={styles.period}>{period}</dd>}
-    </div>
+    <TableRow
+      align="space-between"
+      left={<>{label}{note && <MetricHelp label={label} description={note} />}</>}
+      right={children}
+      below={period && <span className={styles.period}>{period}</span>}
+    />
   )
 }
 

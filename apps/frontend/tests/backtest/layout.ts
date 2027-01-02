@@ -23,6 +23,23 @@ async function expectOneRow(items: Locator[]) {
 
 export function layout(page: Page) {
   return {
+    async canSeeResultColumns(viewport: Viewport, tradeColumns: number, candleColumns: number) {
+      await page.setViewportSize(viewport)
+      await page.evaluate(() => document.fonts.ready)
+
+      async function checkColumns(panel: string, columns: number, count: number) {
+        const list = page.getByRole('region', { name: panel, exact: true }).getByRole('list')
+        const items = list.getByRole('listitem')
+        await expect(items).toHaveCount(count)
+        const positions = await items.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
+        expect(new Set(positions).size).toBe(columns)
+        expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      }
+
+      await checkColumns('거래 요약', tradeColumns, 3)
+      await checkColumns('차트', candleColumns, 4)
+    },
+
     async canSeeCurrencyNextToEquity() {
       await page.evaluate(() => document.fonts.ready)
       const panel = page.getByRole('region', { name: '투자 결과 요약' })

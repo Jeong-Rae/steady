@@ -3,7 +3,7 @@ import Decimal from 'decimal.js'
 import { groupBy } from 'es-toolkit'
 import { List } from '@/s3d/List'
 import { Numeral } from '@/s3d/Numeral'
-import { Text } from '@/s3d/Text'
+import { Badge } from '@/s3d/Badge'
 import { amount } from '@/backtest/format'
 import { Money } from '@/backtest/Money'
 import type { InvestmentResult, Fill } from '@/backtest/result'
@@ -38,26 +38,25 @@ function TradeItem({ fill, money }: { fill: Fill; money: ReturnType<typeof useMo
 
   return (
     <List.Row
-      title={
-        <Text size="s" weight="medium">
-          <time dateTime={date}>{Number(month)}월 {Number(day)}일</time>
-        </Text>
-      }
-      description={
-        <Text className={styles.details} size="xs">
-          <span className={styles.side}>{sideLabel} </span>
-          <span className={isBuy ? styles.buy : styles.sell} title={sideLabel}>
-            <Numeral>{amount(quantity)}</Numeral>주
-          </span>
-          <span aria-hidden="true">·</span>
-          <span><Money value={money.stockPrice(Number(price))} /></span>
-        </Text>
+      left={<Badge>{sideLabel}</Badge>}
+      contents={
+        <List.Row.Texts
+          top={<time dateTime={date}>{Number(month)}월 {Number(day)}일</time>}
+          bottom={
+            <span className={styles.details}>
+              <span className={isBuy ? styles.buy : styles.sell}><Numeral>{amount(quantity)}</Numeral>주</span>
+              <span aria-hidden="true">·</span>
+              <span><Money value={money.stockPrice(Number(price))} /></span>
+            </span>
+          }
+        />
       }
       right={
-        <>
-          <Text size="xs" className={styles.caption}>거래금액</Text>
-          <Text size="s" weight="semibold"><Money value={money.tradeTotal(total)} /></Text>
-        </>
+        <List.Row.Texts
+          top="거래금액"
+          bottom={<Money value={money.tradeTotal(total)} />}
+          emphasis="bottom"
+        />
       }
     />
   )
