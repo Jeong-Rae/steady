@@ -27,7 +27,9 @@ import dev.steady.app.backtest.application.port.out.BacktestEngineUnavailableExc
 import dev.steady.app.backtest.domain.backtest.AvailableInstrument;
 import dev.steady.app.backtest.domain.backtest.RecurringContribution;
 import dev.steady.app.backtest.domain.backtest.UnavailableTradingPeriodException;
+import dev.steady.app.backtest.domain.result.Fill;
 import dev.steady.app.backtest.domain.strategy.Strategy;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -158,6 +160,22 @@ class BacktestControllerTest {
                 .andExpect(jsonPath("$.series[1].equity").value("110"))
                 .andExpect(jsonPath("$.fills[0].quantity").value(1))
                 .andDo(document("buy-and-hold", requestFieldsForStrategy(), resultFields()));
+    }
+
+    @Test
+    void 백테스트_체결을_최신_거래일부터_반환한다() throws Exception {
+        var start = LocalDate.of(2024, 4, 22);
+        var end = LocalDate.of(2024, 4, 23);
+        var buy = new Fill(start, Fill.Side.BUY, BigDecimal.valueOf(100), 1);
+        var sell = new Fill(end, Fill.Side.SELL, BigDecimal.valueOf(110), 1);
+        when(calculations.calculate(any())).thenReturn(BacktestFixtures.twoTradingDays(buy, sell));
+        var request = new BacktestRequest("005930", Strategy.SMA_CROSSOVER, start, end, 100, 5, 20);
+
+
+        mvc.perform(postJson("/api/backtests", request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fills[0].date").value(end.toString()))
+                .andExpect(jsonPath("$.fills[1].date").value(start.toString()));
     }
 
     @Test

@@ -25,30 +25,30 @@ test('거래 구분을 바꾸면 체결이 있는 달만 표시한다', async ({
 
   const buy = { month: '2024년 12월', dates: ['12월 30일'] }
   const sell = { month: '2025년 1월', dates: ['1월 6일'] }
-  await investor.canReviewTradeMonths('전체', [buy, sell])
+  await investor.canReviewTradeMonths('전체', [sell, buy])
   await investor.canReviewTradeMonths('매수', [buy])
   await investor.canReviewTradeMonths('매도', [sell])
 })
 
-test('같은 해에도 월이 바뀌면 새 라벨로 거래를 구분한다', async ({ investor }) => {
+test('같은 해의 월별 거래를 최신 월부터 표시한다', async ({ investor }) => {
   await investor.hasTradesAcrossMonths('2025-01-02', '2025-02-03')
 
   await investor.canReviewTradeMonths('전체', [
-    { month: '2025년 1월', dates: ['1월 2일'] },
     { month: '2025년 2월', dates: ['2월 3일'] },
+    { month: '2025년 1월', dates: ['1월 2일'] },
   ])
 })
 
-test('같은 달에 체결된 거래는 월별 라벨 하나로 묶는다', async ({ investor }) => {
+test('같은 달의 거래를 월별 라벨 하나 아래 최신순으로 표시한다', async ({ investor }) => {
   await investor.hasResult()
 
-  await investor.canReviewTradeMonths('전체', [{ month: '2025년 1월', dates: ['1월 2일', '1월 6일'] }])
+  await investor.canReviewTradeMonths('전체', [{ month: '2025년 1월', dates: ['1월 6일', '1월 2일'] }])
 })
 
 test('좁은 화면에서 가로 스크롤 없이 마지막 거래와 금액을 확인한다', async ({ investor }) => {
   await investor.hasBuyTrades(15)
 
-  await investor.canScrollTradesAtWidth(widths.narrowMobile, '1월 24일', '10,000,000원')
+  await investor.canScrollTradesAtWidth(widths.narrowMobile, '1월 10일', '10,000,000원')
 })
 
 test('매수만 체결된 경우 매도를 선택하면 안내를 표시한다', async ({ investor }) => {

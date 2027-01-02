@@ -6,6 +6,7 @@ import dev.steady.app.backtest.domain.result.InvestmentResult;
 import dev.steady.app.backtest.domain.result.EquityPoint;
 import dev.steady.app.backtest.domain.result.Fill;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 public record BacktestResponse(String symbol, String currency, ClosingRate closingRate, String finalEquity, double cumulativeReturn,
@@ -13,7 +14,11 @@ public record BacktestResponse(String symbol, String currency, ClosingRate closi
     public static BacktestResponse from(InvestmentResult result) {
         return new BacktestResponse(result.symbol(), result.currency(),
                 result.closingRate(), result.finalEquity().toPlainString(), result.cumulativeReturn(), result.maxDrawdown(),
-                result.series().stream().map(Point::from).toList(), result.fills().stream().map(Trade::from).toList());
+                result.series().stream().map(Point::from).toList(), newestTrades(result.fills()));
+    }
+
+    private static List<Trade> newestTrades(List<Fill> fills) {
+        return fills.stream().sorted(Comparator.comparing(Fill::date).reversed()).map(Trade::from).toList();
     }
 
     public record Point(DailyPrice candle, String equity, String cash, String totalContributed, double maxDrawdown) {
@@ -39,7 +44,7 @@ public record BacktestResponse(String symbol, String currency, ClosingRate closi
                              String finalEquity, double cumulativeReturn, double maxDrawdown) {
         public static ReplayStep from(InvestmentResult result, InvestmentResultReplay.Step step) {
             return new ReplayStep(step.start(), step.complete(), result.currency(), result.closingRate(),
-                    step.series().stream().map(Point::from).toList(), step.fills().stream().map(Trade::from).toList(),
+                    step.series().stream().map(Point::from).toList(), newestTrades(step.fills()),
                     step.finalEquity().toPlainString(), step.cumulativeReturn(), step.maxDrawdown());
         }
     }
