@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { chartData, chartRanges, tradingDayForKey } from '@/backtest/performance/equity'
 import { initial, result } from '@tests/backtestFixture'
 
-test('하루 변화는 시작 투자금과 직전 마감액을 기준으로 상승·하락·보합을 표시한다', () => {
+test('하루 손익는 시작 투자금과 직전 마감액을 기준으로 상승·하락·보합을 표시한다', () => {
   const bars = chartData(result, initial, 'range')
   expect(bars.map(({ open, high, low, close, profit }) => [open, high, low, close, profit])).toEqual([
     [10000000, 10500000, 10000000, 10500000, 500000],
@@ -12,7 +12,7 @@ test('하루 변화는 시작 투자금과 직전 마감액을 기준으로 상�
   ])
 })
 
-test('캔들은 시가 체결 후 보유 수량으로 평가하고 영역과 투자금 기준은 마감 자산을 그대로 쓴다', () => {
+test('캔들은 시가 체결 후 보유 수량으로 평가하고 영역과 기준선은 마감 자산을 그대로 쓴다', () => {
   const bars = chartData(result, initial, 'candle')
   expect(bars.map(({ open, high, low, close }) => [open, high, low, close])).toEqual([
     [10000000, 10750000, 9875000, 10500000],
