@@ -1,17 +1,17 @@
 package dev.steady.prices.adapter.out.snapshot;
 
-import dev.steady.prices.application.port.out.MarketStorage;
+import dev.steady.prices.application.port.out.InstrumentRepository;
 import dev.steady.prices.domain.Listing;
 import java.util.List;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-public final class InstrumentRepository implements MarketStorage.Instruments {
+public final class InstrumentRepositoryAdapter implements InstrumentRepository {
     private static final String PATH = "prices/instruments.json";
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private final List<Listing> registered;
 
-    public InstrumentRepository(List<Listing> registered) {
+    public InstrumentRepositoryAdapter(List<Listing> registered) {
         boolean hasListings = !registered.isEmpty();
         boolean hasUniqueSymbols = registered.stream().map(Listing::symbol).distinct().count() == registered.size();
         boolean canPublishCatalog = hasListings && hasUniqueSymbols;
@@ -21,10 +21,10 @@ public final class InstrumentRepository implements MarketStorage.Instruments {
         this.registered = List.copyOf(registered);
     }
 
-    public static InstrumentRepository bundled() {
-        List<InstrumentData> data = JSON.readValue(InstrumentRepository.class.getResourceAsStream("/instruments.json"),
+    public static InstrumentRepositoryAdapter bundled() {
+        List<InstrumentData> data = JSON.readValue(InstrumentRepositoryAdapter.class.getResourceAsStream("/instruments.json"),
                 new TypeReference<>() {});
-        return new InstrumentRepository(data.stream().map(InstrumentData::listing).toList());
+        return new InstrumentRepositoryAdapter(data.stream().map(InstrumentData::listing).toList());
     }
 
     @Override
@@ -44,7 +44,7 @@ public final class InstrumentRepository implements MarketStorage.Instruments {
         }
 
         Listing listing() {
-            return new Listing(exchange, symbol, name, currency);
+            return Listing.listed(exchange, symbol, name, currency);
         }
     }
 }

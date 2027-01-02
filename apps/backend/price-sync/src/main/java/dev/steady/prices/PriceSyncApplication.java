@@ -5,20 +5,20 @@ import dev.steady.prices.adapter.in.job.PriceSyncJob;
 import dev.steady.prices.adapter.out.provider.EcosClient;
 import dev.steady.prices.adapter.out.provider.JsonClient;
 import dev.steady.prices.adapter.out.provider.KisClient;
-import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
 import dev.steady.prices.adapter.out.snapshot.GcsObjectStore;
-import dev.steady.prices.adapter.out.snapshot.InstrumentRepository;
+import dev.steady.prices.adapter.out.snapshot.InstrumentRepositoryAdapter;
+import dev.steady.prices.adapter.out.snapshot.SnapshotRepositoryAdapter;
 import dev.steady.prices.adapter.out.snapshot.StoragePublication;
-import dev.steady.prices.application.sync.PriceSync;
 import dev.steady.prices.application.port.out.PriceSource;
 import dev.steady.prices.application.sync.MarketSync;
+import dev.steady.prices.application.sync.PriceSync;
 import java.nio.file.Path;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
@@ -63,7 +63,7 @@ public class PriceSyncApplication {
         var kis = kisClient(context);
         try (var storage = StorageOptions.getDefaultInstance().getService()) {
             var store = new GcsObjectStore(storage, env.getProperty("STEADY_BUCKET", "dusst-steady-prices"));
-            var publication = new StoragePublication(store, InstrumentRepository.bundled());
+            var publication = new StoragePublication(store, InstrumentRepositoryAdapter.bundled());
             new MarketSync(publication, kis.session(), rates).run(ZonedDateTime.now());
         }
     }
@@ -71,9 +71,9 @@ public class PriceSyncApplication {
     private static void collect(KisClient kis, Path directory) throws Exception {
         var market = kis.session();
         var now = ZonedDateTime.now();
-        for (var listing : InstrumentRepository.bundled().registered()) {
+        for (var listing : InstrumentRepositoryAdapter.bundled().registered()) {
             var file = directory.resolve(listing.symbol() + ".csv");
-            new PriceSync(market.prices(listing), new CsvSnapshotStore(file)).snapshot(listing.closedDay(now));
+            new PriceSync(market.prices(listing), new SnapshotRepositoryAdapter(file)).snapshot(listing.closedDay(now));
         }
     }
 

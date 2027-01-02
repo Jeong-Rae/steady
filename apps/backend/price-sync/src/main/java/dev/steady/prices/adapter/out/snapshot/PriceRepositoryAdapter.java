@@ -1,51 +1,50 @@
 package dev.steady.prices.adapter.out.snapshot;
 
-import dev.steady.prices.application.port.out.MarketStorage;
+import dev.steady.prices.application.port.out.PriceRepository;
 import dev.steady.prices.domain.Listing;
+import dev.steady.prices.domain.history.RawPriceHistory;
 import dev.steady.prices.domain.price.DailyPrice;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.NavigableMap;
 import java.util.TreeMap;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-final class PriceRepository implements MarketStorage.Prices {
+final class PriceRepositoryAdapter implements PriceRepository {
     private final PublicationFiles files;
 
-    PriceRepository(PublicationFiles files) {
+    PriceRepositoryAdapter(PublicationFiles files) {
         this.files = files;
     }
-
-    private static final String HEADER = "date,open,high,low,close,volume";
 
     record Split(LocalDate firstTradingDay, long sharesPerOldShare, LocalDate suspendedFrom, String source) {}
 
     private static final Map<String, List<Split>> splits = JsonMapper.builder().build().readValue(
-            PriceRepository.class.getResourceAsStream("/splits.json"), new TypeReference<>() {});
+            PriceRepositoryAdapter.class.getResourceAsStream("/splits.json"), new TypeReference<>() {});
 
     private static String base(Listing listing) {
         return "prices/" + listing.exchange() + "/" + listing.symbol() + "/";
     }
 
     @Override
-    public NavigableMap<LocalDate, DailyPrice> load(Listing listing) {
+    public RawPriceHistory load(Listing listing) {
         var prefix = base(listing) + "raw/";
-        var history = new TreeMap<LocalDate, DailyPrice>();
+        var history = new ArrayList<DailyPrice>();
         files.list(base(listing)).forEach((path, file) -> {
             boolean isYearlyPriceFile = path.startsWith(prefix) && path.substring(prefix.length()).matches("[0-9]{4}[.]csv");
             if (isYearlyPriceFile) {
-                file.content().lines().skip(1).map(CsvSnapshotStore::parse)
-                        .forEach(price -> history.put(price.date(), price));
+                file.content().lines().skip(1).map(DailyPriceCsv::parse)
+                        .forEach(history::add);
             }
         });
-        return history;
+        return RawPriceHistory.restore(history);
     }
 
     @Override
-    public void save(Listing listing, NavigableMap<LocalDate, DailyPrice> history) {
+    public void save(Listing listing, RawPriceHistory history) {
         var base = base(listing);
         var events = splits.get(listing.symbol());
         boolean hasUniqueSplitDates = events != null
@@ -53,12 +52,12 @@ final class PriceRepository implements MarketStorage.Prices {
         if (!hasUniqueSplitDates) {
             throw new IllegalArgumentException("분할 이력 확인 " + listing.symbol());
         }
-        var adjusted = new StringBuilder(HEADER + ",sharesPerOldShare\n");
+        var adjusted = new StringBuilder(DailyPriceCsv.HEADER + ",sharesPerOldShare\n");
         var years = new TreeMap<Integer, StringBuilder>();
-        for (var price : history.values()) {
-            years.computeIfAbsent(price.date().getYear(), year -> new StringBuilder(HEADER + "\n"))
-                    .append(CsvSnapshotStore.format(price)).append('\n');
-            appendAdjusted(adjusted, price, history.lastKey(), events);
+        for (var price : history.dailyPrices()) {
+            years.computeIfAbsent(price.date().getYear(), year -> new StringBuilder(DailyPriceCsv.HEADER + "\n"))
+                    .append(DailyPriceCsv.format(price)).append('\n');
+            appendAdjusted(adjusted, price, history.lastDate(), events);
         }
         years.forEach((year, rows) -> files.stage(base + "raw/" + year + ".csv", Manifest.Document.csv(rows.toString())));
         files.stage(base + "adjusted.csv", Manifest.Document.csv(adjusted.toString()));

@@ -6,7 +6,7 @@ import dev.steady.prices.domain.price.DailyPrice;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
-import java.util.TreeMap;
+import java.util.ArrayList;
 
 public final class MarketSync {
     private final MarketStorage storage;
@@ -21,38 +21,39 @@ public final class MarketSync {
 
     public void run(ZonedDateTime now) throws IOException, InterruptedException {
         var publication = storage.begin();
+        var instruments = publication.instruments();
+        var prices = publication.prices();
+        var exchangeRates = publication.rates();
         LocalDate earliest = LocalDate.MAX;
         LocalDate latest = LocalDate.MIN;
-        for (var listing : publication.instruments().registered()) {
+        for (var listing : instruments.registered()) {
             var end = listing.closedDay(now);
-            var history = publication.prices().load(listing);
+            var history = prices.load(listing);
             boolean hasStoredPrices = !history.isEmpty();
             if (!hasStoredPrices) throw new IOException("기존 원주가 필요 " + listing.symbol());
             // 장중 수동 실행 시 이미 저장된 확정 일봉을 되돌리지 않는다.
-            boolean wouldRollBackPrices = history.lastKey().isAfter(end);
+            boolean wouldRollBackPrices = history.lastDate().isAfter(end);
             if (wouldRollBackPrices) throw new IOException("조회 기준일 확인 " + listing.symbol());
-            var start = history.lastKey().minusDays(14);
-            var recent = new TreeMap<LocalDate, DailyPrice>();
-            market.prices(listing).fetch(start, end, price -> recent.put(price.date(), price));
+            var start = history.refreshFrom();
+            var recent = new ArrayList<DailyPrice>();
+            var source = market.prices(listing);
+            source.fetch(start, end, recent::add);
             boolean hasFetchedPrices = !recent.isEmpty();
             if (!hasFetchedPrices) throw new IOException("시세 응답 없음 " + listing.symbol());
-            history.subMap(start, true, end, true).clear();
-            history.putAll(recent);
-            history.headMap(end.minusYears(10)).clear();
-            earliest = earliest.isBefore(history.firstKey()) ? earliest : history.firstKey();
-            latest = latest.isAfter(history.lastKey()) ? latest : history.lastKey();
+            history.replaceRecent(end, recent);
+            earliest = earliest.isBefore(history.firstDate()) ? earliest : history.firstDate();
+            latest = latest.isAfter(history.lastDate()) ? latest : history.lastDate();
 
-            publication.prices().save(listing, history);
-            System.out.println(listing.symbol() + " " + start + " ~ " + history.lastKey());
+            prices.save(listing, history);
+            System.out.println(listing.symbol() + " " + start + " ~ " + history.lastDate());
         }
 
-        var fx = publication.rates().load();
-        var first = earliest.minusDays(14);
-        fx.headMap(first).clear();
-        fx.putAll(rates.fetch(fx.isEmpty() ? first : fx.lastKey().minusDays(14), latest));
+        var fx = exchangeRates.load();
+        var first = fx.prepareRefresh(earliest);
+        fx.merge(rates.fetch(first, latest));
         boolean hasRates = !fx.isEmpty();
         if (!hasRates) throw new IOException("환율 응답 없음");
-        publication.rates().save(fx);
+        exchangeRates.save(fx);
         publication.publish();
     }
 }

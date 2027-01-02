@@ -1,6 +1,6 @@
 package dev.steady.prices.application.sync;
 
-import dev.steady.prices.adapter.out.snapshot.InstrumentRepository;
+import dev.steady.prices.adapter.out.snapshot.InstrumentRepositoryAdapter;
 import dev.steady.prices.adapter.out.snapshot.ObjectStore;
 import dev.steady.prices.adapter.out.snapshot.StoragePublication;
 import dev.steady.prices.domain.price.DailyPrice;
@@ -99,9 +99,9 @@ class MarketSyncTest {
     }
 
     private StoragePublication appleStorage() {
-        var listings = InstrumentRepository.bundled().registered().stream()
+        var listings = InstrumentRepositoryAdapter.bundled().registered().stream()
                 .filter(item -> item.symbol().equals("AAPL")).toList();
-        return new StoragePublication(bucket, new InstrumentRepository(listings));
+        return new StoragePublication(bucket, new InstrumentRepositoryAdapter(listings));
     }
 
     private MarketSync syncWithClose(int close) {

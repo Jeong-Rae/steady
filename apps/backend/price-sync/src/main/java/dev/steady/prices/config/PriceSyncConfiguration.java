@@ -3,7 +3,7 @@ package dev.steady.prices.config;
 import dev.steady.prices.adapter.out.provider.JsonClient;
 import dev.steady.prices.adapter.out.provider.KisClient;
 import dev.steady.prices.adapter.out.provider.OpenDataPrices;
-import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
+import dev.steady.prices.adapter.out.snapshot.SnapshotRepositoryAdapter;
 import dev.steady.prices.application.port.in.SyncDailyPricesUsecase;
 import dev.steady.prices.application.port.out.PriceSource;
 import dev.steady.prices.application.sync.PriceSync;
@@ -31,7 +31,7 @@ class PriceSyncConfiguration {
 
     @Bean
     SyncDailyPricesUsecase syncDailyPrices(PriceSource source, @Value("${prices.file}") Path file) {
-        return new PriceSync(source, new CsvSnapshotStore(file));
+        return new PriceSync(source, new SnapshotRepositoryAdapter(file));
     }
 
     private static String required(String value, String name) {

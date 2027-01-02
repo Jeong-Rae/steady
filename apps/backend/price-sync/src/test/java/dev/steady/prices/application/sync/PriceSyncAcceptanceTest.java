@@ -2,7 +2,7 @@ package dev.steady.prices.application.sync;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
+import dev.steady.prices.adapter.out.snapshot.SnapshotRepositoryAdapter;
 import dev.steady.prices.domain.price.DailyPrice;
 import java.nio.file.Files;
 import java.io.IOException;
@@ -57,7 +57,7 @@ class PriceSyncAcceptanceTest {
         var sync = new PriceSync((start, end, accept) -> {
             accept.accept(new DailyPrice(end, 10, 12, 9, 11, 500));
             accept.accept(new DailyPrice(start, 10, 12, 9, 11, 400));
-        }, new CsvSnapshotStore(file));
+        }, new SnapshotRepositoryAdapter(file));
 
 
         sync.snapshot(LocalDate.of(2026, 12, 28));

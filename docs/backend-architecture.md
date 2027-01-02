@@ -4,18 +4,19 @@
 
 ## 로컬 일봉으로 4개 종목의 투자 결과 계산
 
-엔진은 기동할 때 로컬의 분할 반영 CSV를 읽어 종목별 불변 가격 이력을 구성합니다. 서비스 앱은 한 요청에 한 종목을 지정합니다. 계산할 때마다 가격 이력만 공유하고 전략과 포트폴리오를 새로 만듭니다.
+엔진은 기동할 때 로컬의 분할 반영 CSV를 읽어 종목별 불변 가격 이력을 구성합니다. 서비스 앱은 한 요청에 한 종목을 지정합니다. 계산마다 가격과 환율 이력을 공유하고 전략과 포트폴리오를 새로 만듭니다.
 
 | 도메인 | 책임 |
 | --- | --- |
-| 종목 | 삼성전자(`005930`)는 KRW, `AAPL`, `SPY`, `QQQ`는 USD를 사용합니다. 초기 투자금은 해당 통화의 정수 금액입니다. |
+| 종목 | 삼성전자(`005930`)는 KRW, `AAPL`, `SPY`, `QQQ`는 USD를 사용합니다. 투자 통화를 지정하지 않으면 종목의 통화를 사용합니다. |
 | 가격 이력 | 종목별 거래일 순서와 범위를 검사합니다. 시작일 전 이력은 이동평균 계산에 사용합니다. |
-| 포트폴리오 | `Portfolio.open`에서 종목에 따라 `Won` 또는 `Dollar`를 선택합니다. `Money<T>`는 같은 통화끼리만 십진수로 연산합니다. 매수 가능 수량을 정수로 내리고 당시 1주에 해당하는 환산 수량의 배수로 주문합니다. |
+| 포트폴리오 | `Portfolio.open`에서 투자 통화에 따라 `Won` 또는 `Dollar`를 선택합니다. `Money<T>`는 같은 통화끼리만 십진수로 연산합니다. 매수 가능 수량을 정수로 내리고 당시 1주에 해당하는 환산 수량의 배수로 주문합니다. |
 
-1. 엔진의 CSV 어댑터가 `.prices/adjusted/{symbol}.csv`를 읽습니다. 설정한 디렉터리의 파일이 누락되거나 잘못된 경우 초기화를 중단합니다.
+1. `FilesystemCsvRepository`가 `.prices/adjusted/`에서 종목별 일봉과 `USDKRW.csv`를 읽습니다. 설정한 디렉터리의 파일이 누락되거나 잘못된 경우 초기화를 중단합니다.
 2. 앱의 `CalculateInvestmentResultUsecase`가 종목과 조건을 검증하고 HTTP로 엔진을 호출합니다. 엔진은 요청을 독립적으로 검증합니다.
-3. `CalculateInvestmentResultUsecase`는 `DailyPrices` 포트에서 종목의 이력을 얻습니다. `PriceHistory.windowFor`가 요청 구간을 정하고 `TradingStrategies`가 전략을 준비합니다.
-4. `TradingWindow`가 거래일마다 포트폴리오에 신호를 전달합니다. 앱은 체결과 평가 결과를 JSON 또는 NDJSON으로 전달합니다.
+3. `CalculateInvestmentResultUsecase`는 `PriceHistoryRepository` 포트에서 종목의 이력을 얻습니다. `PriceHistory.windowFor`가 요청 구간을 정하고 `TradingStrategies`가 전략을 준비합니다.
+4. `ExchangeRateRepository`에서 가져온 환율 이력은 마지막 거래일과 그 이전 14일 동안의 가장 최근 종가를 반환합니다. 투자 통화가 종목 통화와 다르면 이 환율로 가격을 환산합니다.
+5. `TradingWindow`가 거래일마다 포트폴리오에 신호를 전달합니다. 앱은 체결과 평가 결과를 JSON 또는 NDJSON으로 전달합니다.
 
 10년 전체를 매수 후 보유로 계산할 때는 종목별 첫 거래일과 마지막 거래일을 지정합니다. 이동평균 교차는 장기 기간만큼 선행 일봉을 확보한 시점부터 계산합니다. CSV 교체는 엔진 재시작 시 반영합니다. 수집과 원격 저장소 접근은 이 실행 흐름에서 제외합니다.
 
@@ -28,6 +29,10 @@
 | 서비스 앱 `dev.steady.app.backtest` | `CalculateInvestmentResultUsecase` → `application.execution.RemoteInvestmentCalculator` | `backtest` 투자 조건, `strategy` 전략 선택, `result` 조회 결과, `shared` 공통 입력 오류와 일봉 |
 | 엔진 `dev.steady.engine` | `CalculateInvestmentResultUsecase` → `application.simulation.InvestmentResultCalculator` | `backtest` 시뮬레이션 조건, `marketdata` 가격 이력과 거래 구간, `strategy` 신호와 전략, `portfolio` 체결과 평가, `shared` 금액·일봉·입력 오류 |
 | 동기화 `dev.steady.prices` | `SyncDailyPricesUsecase` → `application.sync.PriceSync` | `price` 일봉 값 검증, `history` 수집 범위와 이력 병합 |
+
+엔진의 `PriceHistoryRepositoryAdapter`와 `ExchangeRateRepositoryAdapter`는 `CsvRepository`로 읽은 행을 도메인 이력으로 복원합니다. DB로 전환할 때도 저장소 포트와 이력 객체의 기간 판정 규칙을 유지합니다.
+
+동기화 앱은 `MarketStorage.begin()`으로 한 번에 게시할 종목, 원주가, 환율 저장소를 엽니다. `RawPriceHistory`와 `ExchangeRateHistory`가 갱신 범위를 정하고 새 자료를 병합합니다. 로컬 일봉 파일은 `SnapshotRepositoryAdapter`가 교체합니다.
 
 각 앱의 `domain.shared`는 해당 앱 안에서 여러 기능이 함께 쓰는 타입에 한정합니다. 같은 말단 패키지에서 협력하는 `Position`이나 `Recovery`는 패키지 접근으로 둡니다.
 
@@ -81,7 +86,7 @@ void 같은_거래일을_다시_처리하면_첫_평가를_보존한다() {
 | 앱 | 유스케이스와 소유 데이터 | 담당 코드와 후속 변경 |
 | --- | --- | --- |
 | Service App | 투자 조건 검증, 엔진 호출, 결과 응답과 스트림 재생, 오류 안내 | `:backtest`의 `RemoteInvestmentCalculator`, `BacktestController`, `HttpTradingEngine`. 사용자 API와 엔진 호출의 DTO를 각 어댑터에서 관리 |
-| Trading Engine | 거래일 범위와 선행 일봉 판단, 전략과 체결, 포트폴리오와 성과 계산 | `InvestmentResultCalculator`와 `DailyPrices` 포트 유지. 웹 응답에서 도메인 레코드를 경계 타입으로 매핑하고, `CsvDailyPrices`의 입력을 발행 스냅샷으로 전환 |
+| Trading Engine | 거래일 범위와 선행 일봉 판단, 전략과 체결, 포트폴리오와 성과 계산 | `InvestmentResultCalculator`와 `PriceHistoryRepository` 포트 유지. 웹 응답에서 도메인 레코드를 경계 타입으로 매핑하고, `PriceHistoryRepositoryAdapter`의 입력을 발행 스냅샷으로 전환 |
 | Market Data Sync | KIS·공공데이터 Open API 호출, 일봉 검증과 병합, 스냅샷 쓰기 | `PriceSync`에서 공급처 조회, 날짜 병합과 CSV 파일 교체를 분리. `PriceSyncConfiguration`에서 공급처 선택, `PriceSyncJob`에서 실행 |
 
 ```mermaid

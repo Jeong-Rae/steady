@@ -3,7 +3,7 @@ package dev.steady.prices.application.sync;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.steady.prices.adapter.out.snapshot.CsvSnapshotStore;
+import dev.steady.prices.adapter.out.snapshot.SnapshotRepositoryAdapter;
 import dev.steady.prices.application.port.in.SyncDailyPricesUsecase;
 import dev.steady.prices.application.port.out.PriceSource;
 import java.io.IOException;
@@ -18,7 +18,7 @@ final class SyncOperator {
 
     SyncOperator(Path directory, PriceSource source) {
         snapshot = directory.resolve("005930.csv");
-        sync = new PriceSync(source, new CsvSnapshotStore(snapshot));
+        sync = new PriceSync(source, new SnapshotRepositoryAdapter(snapshot));
     }
 
     void hasPrices(String row) throws IOException {
