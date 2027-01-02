@@ -38,7 +38,7 @@ function TradeStats({ result, request }: TradeStatsProps) {
   const stats = result && {
     ...summarizeTrades(result, request.initialCash),
     money,
-    formatTradingDate: (index: number) => dateText(index < 0 ? request.start : result.series[index].candle.date),
+    formatTradingDate: (index: number) => dateText(result.series[index].candle.date),
   }
   return (
     <div className={styles.experience}>
@@ -52,8 +52,6 @@ function TradeStats({ result, request }: TradeStatsProps) {
       <div>
         <h3>{request.recurringContribution ? '누적 원금과 비교' : '시작 투자금과 비교'}</h3>
         {stats && <PrincipalComparison below={stats.below} above={stats.above} days={stats.days} />}
-        <h3>최대 하락과 회복</h3>
-        {stats && <Drawdown drop={stats.drop} days={stats.days} formatTradingDate={stats.formatTradingDate} />}
       </div>
       <div>
         <h3>거래 가격 범위와 평균</h3>
@@ -132,25 +130,6 @@ function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'abov
         <span>많은 날 {amount(above)}일 ({dayShare(above, days)})</span>
       </div>
       <div className={styles.row}><span>같은 날</span>{amount(days - above - below)}일</div>
-    </>
-  )
-}
-
-function Drawdown({ drop, days, formatTradingDate }: Pick<Stats, 'drop' | 'days'> & TradingDate) {
-  const recovery = !drop ? '-' : drop.end < 0
-    ? '미회복 · ' + amount(drop.days) + '일 경과'
-    : amount(drop.days) + '일'
-  return (
-    <>
-      <div className={styles.row}>
-        <span>고점에서 저점까지</span>{drop ? amount(drop.low - drop.start) + '일' : '-'}
-      </div>
-      {drop && <small>{formatTradingDate(drop.start)} ~ {formatTradingDate(drop.low)}</small>}
-      <div className={styles.row}>
-        <span>저점에서 회복까지</span>
-        {recovery}
-      </div>
-      {drop && <small>{formatTradingDate(drop.low)} ~ {formatTradingDate(drop.end < 0 ? days - 1 : drop.end)}</small>}
     </>
   )
 }

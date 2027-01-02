@@ -1,4 +1,3 @@
-import { drawdown } from '@/backtest/drawdown'
 import Decimal from 'decimal.js'
 import { dailyProfit } from '@/backtest/daily'
 import { countBy, partition, sumBy } from 'es-toolkit'
@@ -60,7 +59,6 @@ export function summarizeTrades(result: InvestmentResult, initial: number) {
     loss,
     above,
     below,
-    drop: drawdown(series, initial),
     buy: { count: buys.length, range: prices(buys) },
     sell: { count: sells.length, range: prices(sells) },
   }

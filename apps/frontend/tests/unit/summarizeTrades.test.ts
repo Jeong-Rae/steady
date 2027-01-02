@@ -1,3 +1,4 @@
+import { drawdown } from '@/backtest/drawdown'
 import { expect, test } from 'vitest'
 import { result } from '@tests/backtestFixture'
 import { summarizeTrades } from '@/backtest/trades/summarizeTrades'
@@ -18,14 +19,13 @@ test('첫날은 원금과 비교하고 보합에서 연속 손실이 끝난다',
   expect(stats.gain.extreme).toBe(15)
   expect(stats.below).toBe(5)
   expect(stats.above).toBe(0)
-  expect(stats.drop).toEqual({ peak: 100, start: -1, low: 3, end: 5, days: 2 })
+  expect(drawdown(days, 100)).toEqual({ peak: 100, start: -1, low: 3, end: 5, days: 2 })
 })
 
 test('가장 큰 하락률을 기준으로 저점 이후 회복하지 못한 거래일을 센다', () => {
   const days = series(200, 160, 200, 120, 180, 190)
-  const stats = summarizeTrades({ ...result, series: days, fills: [] }, 100)
 
-  expect(stats.drop).toEqual({ peak: 200, start: 2, low: 3, end: -1, days: 2 })
+  expect(drawdown(days, 100)).toEqual({ peak: 200, start: 2, low: 3, end: -1, days: 2 })
 })
 
 test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없다', () => {
@@ -40,7 +40,7 @@ test('체결이 없고 매일 보합이면 평균 손익과 회복 기간이 없
   expect(stats.gain.extreme).toBeUndefined()
   expect(stats.gain.average).toBeUndefined()
   expect(stats.loss.average).toBeUndefined()
-  expect(stats.drop).toBeUndefined()
+  expect(drawdown(series(100, 100), 100)).toBeUndefined()
   expect(stats.buy.range).toBeUndefined()
 })
 
@@ -84,7 +84,7 @@ test('추가 납입으로 평가액이 고점을 넘어도 낙폭이 회복되�
   const stats = summarizeTrades({ ...result, series: days, fills: [] }, 0)
 
 
-  expect(stats.drop).toMatchObject({ start: 1, low: 2, end: -1 })
+  expect(drawdown(days, 0)).toMatchObject({ start: 1, low: 2, end: -1 })
   expect(stats.loss.extreme).toBe(-20)
   expect(stats.below).toBe(2)
   expect(stats.flat).toBe(3)

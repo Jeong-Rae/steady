@@ -9,8 +9,7 @@
   font-size: 12px;
   line-height: 21px;
   height: 13lh;
-  @container (max-width: 850px) { height: 20lh; }
-  @container (max-width: 570px) { height: 28lh; }
+  @container (max-width: 570px) { height: 22lh; }
 }
 .experience {
   display: grid;
@@ -46,10 +45,6 @@
   h3 {
     font-size: 13px;
     padding: 10px 0 5px;
-    &:not(:first-child) {
-      margin-top: 10px;
-      border-top: 1px solid var(--s3d-comp-panel-stroke);
-    }
     small { font-size: 12px; }
   }
   .value-ranges { margin-bottom: 4px; }

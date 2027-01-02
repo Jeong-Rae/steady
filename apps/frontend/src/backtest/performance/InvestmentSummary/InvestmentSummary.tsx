@@ -1,4 +1,8 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { overlay } from 'overlay-kit'
+import { useOutsideClickRef } from 'react-simplikit'
+import { HelpBubble } from '@/s3d/HelpBubble'
+import { IconButton } from '@/s3d/IconButton'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { useDraftStore } from '@/backtest/run/draft'
 import { ScrollArea } from '@/s3d/ScrollArea'
@@ -63,20 +67,26 @@ function Summary({ result, request, pending, currency }: Props & { result?: Inve
           {result && <> (<Percentage ratio={result.cumulativeReturn} format={format.returnRate} />)</>}
         </div>
       </div>
-      <dl className={styles.rows}>
+      <dl className={styles.principal}>
         <Metric label={request.recurringContribution ? '누적 원금' : '투자 원금'}>
           <Money value={money.equity(data?.principal)} />
         </Metric>
-        {request.recurringContribution && <>
+      </dl>
+      {request.recurringContribution && (
+        <dl className={styles.contributions} aria-label="누적 원금 구성">
           <Metric label="시작 투자금"><Money value={money.equity(result && initial)} /></Metric>
           <Metric label="추가 납입금"><Money value={money.equity(data && data.principal - initial)} /></Metric>
-        </>}
-      </dl>
+        </dl>
+      )}
       <section>
         <h3>투자 손익 상세</h3>
         <dl className={styles.rows}>
-          <Metric label="실현 손익"><span className={direction(data?.realized)}><Money value={money.profit(data?.realized)} /></span></Metric>
-          <Metric label="평가 손익"><span className={direction(data?.unrealized)}><Money value={money.profit(data?.unrealized)} /></span></Metric>
+          <Metric label="실현 손익" note="매도한 주식의 손익이에요. 평균 매입 단가를 기준으로 계산해요.">
+            <span className={direction(data?.realized)}><Money value={money.profit(data?.realized)} /></span>
+          </Metric>
+          <Metric label="평가 손익" note="보유 중인 주식의 손익이에요. 마지막 거래일의 평가액에서 매입 원금을 빼요.">
+            <span className={direction(data?.unrealized)}><Money value={money.profit(data?.unrealized)} /></span>
+          </Metric>
         </dl>
       </section>
       <section>
@@ -130,12 +140,50 @@ type MetricProps = { label: string; children: ReactNode; note?: string; period?:
 function Metric({ label, children, note, period }: MetricProps) {
   return (
     <div className={styles.metric}>
-      <dt>{label}</dt>
+      <dt>{label}{note && <MetricHelp label={label} description={note} />}</dt>
       <dd>{children}</dd>
-      {note && <dd className={styles.note}>
-        {period && <span>{period}</span>}
-        {note}
-      </dd>}
+      {period && <dd className={styles.period}>{period}</dd>}
     </div>
+  )
+}
+
+function MetricHelp({ label, description }: { label: string; description: string }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+  const close = () => setAnchor(null)
+  const ref = useOutsideClickRef({ enabled: !!anchor, onOutsideClick: close })
+
+  useEffect(() => {
+    if (!anchor) return
+    const id = overlay.open(() => <HelpBubble anchor={anchor} side="top" description={description} />)
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === 'Escape') setAnchor(null)
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => {
+      document.removeEventListener('keydown', dismiss)
+      overlay.unmount(id)
+    }
+  }, [anchor, description])
+
+  return (
+    <IconButton
+      ref={ref}
+      className={styles.help}
+      icon="help"
+      iconSize={16}
+      aria-label={label + ' 도움말'}
+      aria-description={description}
+      onPointerEnter={event => {
+        if (event.pointerType === 'mouse') setAnchor(event.currentTarget)
+      }}
+      onPointerLeave={event => {
+        if (event.pointerType === 'mouse') close()
+      }}
+      onClick={event => {
+        const mouse = 'pointerType' in event.nativeEvent && event.nativeEvent.pointerType === 'mouse'
+        setAnchor(anchor && !mouse ? null : event.currentTarget)
+      }}
+      onBlur={close}
+    />
   )
 }

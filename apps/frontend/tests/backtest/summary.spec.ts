@@ -6,8 +6,20 @@ test('요약만 달러로 바꾸면 투자 조건과 거래 내역을 유지한�
   await investor.canConvertSummaryOnly('6,916.667달러')
 })
 
+test('마우스와 키보드로 최대 하락률의 계산 기준을 확인한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.canReadRiskHelp()
+})
+
 test.describe('모바일 투자 결과 요약', () => {
-  test.use({ viewport: narrowMobile })
+  test.use({ viewport: narrowMobile, hasTouch: true })
+
+  test('손익 용어 옆의 도움말을 눌러 설명을 읽는다', async ({ investor }) => {
+    await investor.hasResult()
+
+    await investor.canReadMetricHelp('실현 손익', '평균 매입 단가')
+    await investor.canReadMetricHelp('평가 손익', '마지막 거래일의 평가액')
+  })
 
   test('첫 거래일부터 하락하면 투자 시작일과 고점을 회복한 날짜를 표시한다', async ({ investor }) => {
     await investor.hasRecoveredFromFirstDayLoss()

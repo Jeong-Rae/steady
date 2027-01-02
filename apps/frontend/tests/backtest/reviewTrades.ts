@@ -31,11 +31,39 @@ export function reviewTrades(page: Page, api: BacktestApi) {
       await page.goto('/')
     },
 
+    async canReadMetricHelp(label: string, explanation: string) {
+      const button = page.getByRole('button', { name: label + ' 도움말' })
+      const bubble = page.getByRole('tooltip')
+      await button.tap()
+      await expect(bubble).toContainText(explanation)
+      await expect(bubble).toBeInViewport({ ratio: 0.99 })
+      await button.tap()
+      await expect(bubble).toHaveCount(0)
+      await button.tap()
+      await expect(bubble).toBeVisible()
+      await page.getByRole('heading', { name: '투자 손익 상세' }).tap()
+      await expect(bubble).toHaveCount(0)
+      expect(api.requests).toEqual([defaults])
+    },
+
+    async canReadRiskHelp() {
+      const button = page.getByRole('button', { name: '최대 하락률(MDD) 도움말' })
+      const bubble = page.getByRole('tooltip')
+      await button.hover()
+      await expect(bubble).toContainText('추가 납입의 영향은 제외해요.')
+      await page.keyboard.press('Escape')
+      await expect(bubble).toHaveCount(0)
+      await button.press('Enter')
+      await expect(bubble).toContainText('이전 고점')
+      await button.press('Tab')
+      await expect(bubble).toHaveCount(0)
+    },
+
     async canReadSummary(expected: string[]) {
       const panel = page.getByRole('region', { name: '투자 결과 요약' })
       for (const item of expected) await expect(panel).toContainText(item)
       await expect(panel.getByText('자산 구성')).toHaveCount(0)
-      await expect(panel.getByRole('button')).toHaveCount(0)
+      await expect(summary.getByText('최대 하락과 회복')).toHaveCount(0)
       await expect(summary.getByText('주식 보유')).toHaveCount(0)
       expect(await panel.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true)
     },
