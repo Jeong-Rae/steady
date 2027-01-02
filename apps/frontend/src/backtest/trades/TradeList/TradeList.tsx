@@ -1,6 +1,6 @@
 import { useMoneyFormats } from '@/backtest/displayCurrency'
 import Decimal from 'decimal.js'
-import { groupBy } from 'es-toolkit'
+import { groupBy, orderBy } from 'es-toolkit'
 import { List } from '@/s3d/List'
 import { Numeral } from '@/s3d/Numeral'
 import { Badge } from '@/s3d/Badge'
@@ -10,7 +10,8 @@ import type { InvestmentResult, Fill } from '@/backtest/result'
 import styles from '@/backtest/trades/TradeList/TradeList.module.css'
 
 export function TradeList({ fills, result }: { fills: Fill[]; result: InvestmentResult }) {
-  const byMonth = groupBy(fills, fill => fill.date.slice(0, 7))
+  const newestFills = orderBy(fills, ['date'], ['desc'])
+  const byMonth = groupBy(newestFills, fill => fill.date.slice(0, 7))
 
   const money = useMoneyFormats(result)
 
