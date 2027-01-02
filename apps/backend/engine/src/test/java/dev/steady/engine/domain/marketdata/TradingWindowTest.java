@@ -28,14 +28,14 @@ import org.junit.jupiter.params.provider.EnumSource;
 @DisplayName("거래 구간 재생")
 class TradingWindowTest {
     private static final ClosingRate RATE = new ClosingRate(LocalDate.of(2024, 4, 25), BigDecimal.valueOf(1375));
-    private static final Instrument SAMSUNG = new Instrument("005930", "삼성전자", Currency.KRW);
+    private static final Instrument SAMSUNG = Instrument.listed("005930", "삼성전자", Currency.KRW);
 
     @ParameterizedTest
     @EnumSource(value = Frequency.class, names = {"WEEKLY", "MONTHLY"})
     void 월요일인_1일이_휴장일이면_화요일_종가에_한_번만_매수한다(Frequency frequency) {
         var monday = LocalDate.of(2024, 1, 1);
         var tuesday = monday.plusDays(1);
-        var prices = new PriceHistory(List.of(
+        var prices = PriceHistory.of(List.of(
                 new Candle(monday.minusDays(3), 10, 10, 10, 10, 100),
                 new Candle(tuesday, 10, 12, 10, 12, 100),
                 new Candle(tuesday.plusDays(1), 12, 12, 12, 12, 100)));
@@ -57,7 +57,7 @@ class TradingWindowTest {
     void 매일_납입할_때_휴장일은_건너뛰고_잔액을_합쳐_추가_매수한다() {
         var friday = LocalDate.of(2024, 4, 26);
         var monday = friday.plusDays(3);
-        var prices = new PriceHistory(List.of(
+        var prices = PriceHistory.of(List.of(
                 new Candle(friday, 10, 12, 10, 12, 100),
                 new Candle(monday, 12, 12, 9, 9, 100)));
         var request = new InvestmentConditions("005930", friday, monday, 0, StrategySelection.buyAndHold(),

@@ -6,7 +6,11 @@ final class Position {
     private final Instrument instrument;
     private long shares;
 
-    Position(Instrument instrument) {
+    static Position empty(Instrument instrument) {
+        return new Position(instrument);
+    }
+
+    private Position(Instrument instrument) {
         this.instrument = instrument;
     }
 

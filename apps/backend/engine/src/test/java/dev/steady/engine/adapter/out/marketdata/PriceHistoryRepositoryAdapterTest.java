@@ -9,8 +9,8 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class CsvDailyPricesTest {
-    private final EnumInstrumentRepository instruments = new EnumInstrumentRepository();
+class PriceHistoryRepositoryAdapterTest {
+    private final InstrumentRepositoryAdapter instruments = new InstrumentRepositoryAdapter();
 
     @Test
     void 파일을_삭제해도_기동할_때_읽은_이력과_분할_배율을_사용한다(@TempDir Path directory) throws IOException {
@@ -20,7 +20,7 @@ class CsvDailyPricesTest {
                     2018-04-27,53380,53640,52440,53000,30310800,50
                     """);
         }
-        var prices = new CsvDailyPrices(directory, instruments);
+        var prices = new PriceHistoryRepositoryAdapter(new FilesystemCsvRepository(directory), instruments);
         Files.delete(directory.resolve("005930.csv"));
 
 
@@ -33,7 +33,7 @@ class CsvDailyPricesTest {
 
     @Test
     void 종목_파일이_없으면_초기화에_실패한다(@TempDir Path directory) {
-        assertThatIllegalStateException().isThrownBy(() -> new CsvDailyPrices(directory, instruments))
+        assertThatIllegalStateException().isThrownBy(() -> new PriceHistoryRepositoryAdapter(new FilesystemCsvRepository(directory), instruments))
                 .withMessageContaining("005930.csv");
     }
 }
