@@ -2,23 +2,28 @@ import { InstrumentName } from '@/backtest/run/InstrumentSelect/InstrumentName'
 import { useStore } from 'zustand'
 import { SearchSelect } from '@/s3d/SearchSelect'
 import { Text } from '@/s3d/Text'
+import type { InvestmentConditions } from '@/backtest/conditions'
 import type { Instrument } from '@/backtest/instruments'
-import { draftForInstrument, useDraftStore } from '@/backtest/run/draft'
+import { draftForInstrument, requestConditions, useDraftStore } from '@/backtest/run/draft'
 
 type InstrumentSelectProps = {
   instruments: Instrument[]
   submitted: string
   resultName: string
+  onCalculate: (value: InvestmentConditions) => void
 }
 
-export function InstrumentSelect({ instruments, submitted, resultName }: InstrumentSelectProps) {
+export function InstrumentSelect({ instruments, submitted, resultName, onCalculate }: InstrumentSelectProps) {
   const store = useDraftStore()
   const symbol = useStore(store, draft => draft.symbol)
 
   function changeSymbol(nextSymbol: string) {
     const current = instruments.find(item => item.symbol === symbol)
     const next = instruments.find(item => item.symbol === nextSymbol)
-    if (next) store.setState(draft => draftForInstrument(draft, current, next))
+    if (!next) return
+    store.setState(draft => draftForInstrument(draft, current, next))
+    const request = requestConditions(store.getState(), next)
+    if (request) onCalculate(request)
   }
 
   return (

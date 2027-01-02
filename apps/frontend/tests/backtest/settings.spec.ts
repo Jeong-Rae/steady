@@ -171,10 +171,17 @@ test('시작일을 숫자로 입력하면 종료일 달력에서 같은 날부�
   await investor.canPickSameDay('20251230', '2025-12-30')
 })
 
-test('좁은 화면에서 기업명으로 종목을 바꿔도 다시 계산하기 전까지 기존 결과를 유지한다', async ({ investor }) => {
+test('좁은 화면에서 기업명으로 종목을 바꾸면 새 종목의 투자 결과를 바로 계산한다', async ({ investor }) => {
   await investor.hasResult()
 
   await investor.canSearchInstrumentAtWidth(widths.narrowMobile, 'app', 'Apple AAPL')
+})
+
+test('이동평균 기간이 잘못되면 종목을 바꿔도 계산을 보류하고 기존 결과의 종목을 안내한다', async ({ investor }) => {
+  await investor.hasResult()
+  await investor.hasInvalidPeriods(20)
+
+  await investor.cannotCalculateSelectedInstrument('Apple')
 })
 
 test('시작 투자금 없이 매주 납입하면 누적 원금과 손익을 구분한다', async ({ investor }) => {

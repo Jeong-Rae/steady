@@ -68,7 +68,8 @@ function InvestmentResults({ instruments, initial }: { instruments: Instrument[]
       <DraftContext value={store}>
         <Settings ref={editSettings} pending={isFetching} instruments={instruments} submitted={request} onCalculate={calculate} />
         <Results
-          key={requestKey}
+          requestKey={requestKey}
+          onCalculate={calculate}
           request={request}
           instruments={instruments}
           pending={isFetching}
