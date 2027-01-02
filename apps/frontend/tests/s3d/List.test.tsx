@@ -15,7 +15,7 @@ testTransitions(meta, () => {
         <List label="목록" divider={enabled} scrollFog={enabled} hideScrollbar={enabled}>
           {['오늘', '어제'].map(label => (
             <List.Group key={label} label={label}>
-              {Array.from({ length: count }, (_, i) => <List.Row key={i} title={i} />)}
+              {Array.from({ length: count }, (_, i) => <List.Row key={i} contents={i} />)}
             </List.Group>
           ))}
         </List>
@@ -59,25 +59,35 @@ testTransitions(meta, () => {
       '목록 처음': () => expectFog(false, true),
       '목록 중간': () => expectFog(true, true),
       '목록 끝': () => expectFog(true, false),
-      '요약 목록'() {
+      '좁은 목록'() {
         const list = view.getByRole('list').element()
-        const title = view.getByText('상품 금액').element()
-        const price = view.getByText('11,000원').element()
+        const badge = view.getByText('배송').element().getBoundingClientRect()
+        const title = view.getByText('원두').element().getBoundingClientRect()
+        const details = view.getByText('2봉').element().getBoundingClientRect()
+        const price = view.getByText('120,000,000원').element().getBoundingClientRect()
 
         expect(view.getByRole('region').elements()).toHaveLength(0)
         expect(list.querySelectorAll('hr')).toHaveLength(1)
-        expect(list.scrollWidth).toBe(list.clientWidth)
-        expect(price.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom)
+        const row = view.getByRole('listitem').first().element()
+        expect(row.scrollWidth).toBe(row.clientWidth)
+        expect(badge.right).toBeLessThanOrEqual(title.left)
+        expect(details.top).toBeGreaterThanOrEqual(title.bottom)
+        expect(price.top).toBeGreaterThanOrEqual(details.bottom)
+        expect(price.right).toBeCloseTo(row.getBoundingClientRect().right)
       },
       '짧은 목록': () => expectFog(false, false),
     },
     events: {
       async '좁은 영역에 그룹만 표시'() {
         await view.rerender(
-          <div style={{ width: 96 }}>
-            <List.Group compact divider>
-              <List.Row title="상품 금액" right="11,000원" />
-              <List.Row title="배송비" right="무료" />
+          <div style={{ width: 196 }}>
+            <List.Group divider>
+              <List.Row
+                left="배송"
+                contents={<List.Row.Texts top="원두" bottom="2봉" />}
+                right={<List.Row.Texts top="결제 금액" bottom="120,000,000원" emphasis="bottom" />}
+              />
+              <List.Row contents="배송 안내" />
             </List.Group>
           </div>,
         )
