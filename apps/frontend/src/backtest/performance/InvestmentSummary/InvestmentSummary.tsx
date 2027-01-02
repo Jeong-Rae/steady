@@ -1,3 +1,4 @@
+import { TableRow } from '@/s3d/TableRow'
 import { overlay } from 'overlay-kit'
 import { useOutsideClickRef } from 'react-simplikit'
 import { HelpBubble } from '@/s3d/HelpBubble'
@@ -132,11 +133,12 @@ type MetricProps = { label: string; children: ReactNode; note?: string; period?:
 
 function Metric({ label, children, note, period }: MetricProps) {
   return (
-    <div className={styles.metric}>
-      <dt>{label}{note && <MetricHelp label={label} description={note} />}</dt>
-      <dd>{children}</dd>
-      {period && <dd className={styles.period}>{period}</dd>}
-    </div>
+    <TableRow
+      align="space-between"
+      left={<>{label}{note && <MetricHelp label={label} description={note} />}</>}
+      right={children}
+      below={period && <span className={styles.period}>{period}</span>}
+    />
   )
 }
 

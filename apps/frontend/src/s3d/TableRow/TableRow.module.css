@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--space-xs);
+  overflow-wrap: anywhere;
+
+  > dt {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding-right: var(--space-s);
+  }
+
+  > dd { margin: 0; }
+
+  &[data-align='left'] > dd:first-of-type {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &[data-align='space-between'] > dd:first-of-type {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .below { width: 100%; }
+}

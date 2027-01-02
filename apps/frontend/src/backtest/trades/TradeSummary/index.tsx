@@ -1,7 +1,7 @@
 import { useMoneyFormats } from '@/backtest/displayCurrency'
 import { InvestmentResultBoundary } from '@/backtest/run'
 import type { InvestmentConditions } from '@/backtest/conditions'
-import { List } from '@/s3d/List'
+import { TableRow } from '@/s3d/TableRow'
 import { ScrollArea } from '@/s3d/ScrollArea'
 import { Panel } from '@/backtest/Panel'
 import { amount, dateText, format, percentageText, type MoneyFormatter } from '@/backtest/format'
@@ -86,15 +86,16 @@ function DailyProfit({ loss, gain, days, formatTradingDate, formatProfit }: Pick
       </div>
       <details open>
         <summary>연속 손익 구간</summary>
-        <List.Group compact>
+        <dl>
           {streaks.map(({ label, longest }) => (
-            <List.Row
+            <TableRow
+              align="space-between"
               key={label}
-              title={longest.days ? `${label} ${formatTradingDate(longest.start)} ~ ${formatTradingDate(longest.end)}` : label}
+              left={longest.days ? `${label} ${formatTradingDate(longest.start)} ~ ${formatTradingDate(longest.end)}` : label}
               right={longest.days ? profitText(longest.total) : '-'}
             />
           ))}
-        </List.Group>
+        </dl>
       </details>
     </>
   )
@@ -124,13 +125,11 @@ function Comparison({ label, left, right, formatValue = tradingDaysText }: {
 
 function PrincipalComparison({ below, above, days }: Pick<Stats, 'below' | 'above' | 'days'>) {
   return (
-    <>
-      <div className={styles.row}>
-        <span>적은 날 {amount(below)}일 ({dayShare(below, days)})</span>
-        <span>많은 날 {amount(above)}일 ({dayShare(above, days)})</span>
-      </div>
-      <div className={styles.row}><span>같은 날</span>{amount(days - above - below)}일</div>
-    </>
+    <dl>
+      <TableRow align="space-between" left="적은 날" right={`${amount(below)}일 (${dayShare(below, days)})`} />
+      <TableRow align="space-between" left="많은 날" right={`${amount(above)}일 (${dayShare(above, days)})`} />
+      <TableRow align="space-between" left="같은 날" right={amount(days - above - below) + '일'} />
+    </dl>
   )
 }
 
@@ -141,10 +140,10 @@ function ExecutionPrices({ buy, sell, formatPrice }: Pick<Stats, 'buy' | 'sell'>
         <ValueRange label={'매수 ' + amount(buy.count) + '회'} formatValue={formatPrice} range={buy.range} />
         <ValueRange label={'매도 ' + amount(sell.count) + '회'} formatValue={formatPrice} range={sell.range} />
       </div>
-      <div className={styles.row}>
-        <span>평균 매수가 {formatPrice(buy.range?.value).text}</span>
-        <span>평균 매도가 {formatPrice(sell.range?.value).text}</span>
-      </div>
+      <dl>
+        <TableRow align="space-between" left="평균 매수가" right={formatPrice(buy.range?.value).text} />
+        <TableRow align="space-between" left="평균 매도가" right={formatPrice(sell.range?.value).text} />
+      </dl>
     </>
   )
 }

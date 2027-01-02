@@ -35,14 +35,12 @@
     cursor: pointer;
     margin-top: 4px;
   }
-  h3, .row {
+  h3 {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     column-gap: 6px;
-  }
-  h3 {
     font-size: 13px;
     padding: 10px 0 5px;
     small { font-size: 12px; }
