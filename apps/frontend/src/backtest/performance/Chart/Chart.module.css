@@ -24,23 +24,14 @@
   border-top: 2px dashed currentColor;
 }
 
-.daily time,
-.ohlc {
+.daily time {
   color: var(--s3d-comp-page-caption-fg);
   font-weight: 500;
 }
-.ohlc {
-  gap: var(--space-xs);
-  width: 100%;
-  line-height: 1.6;
-}
 
-@container (max-width: 560px) {
+@container (max-width: 740px) {
   .daily {
     font-size: var(--font-xs);
+    gap: 4px 10px;
   }
-}
-
-@container (width < 580px) {
-  .ohlc { --grid-list-columns: 2; }
 }

@@ -3,7 +3,7 @@ import { clamp } from 'es-toolkit'
 import { closingShares, dailyProfit, depositOn } from '@/backtest/daily'
 import type { Point, InvestmentResult } from '@/backtest/result'
 
-export const modes = { baseline: '기준선', area: '영역', candle: '캔들', range: '하루 손익' } as const
+export const modes = { baseline: '누적 손익', area: '영역', candle: '캔들', range: '하루 손익' } as const
 export type Mode = keyof typeof modes | 'price'
 
 export function tradingDayForKey(key: string, index: number, last: number) {
@@ -42,7 +42,9 @@ export function chartData(result: InvestmentResult, initial: number, mode: Mode,
     const time = candle.date
     const profit = dailyProfit(series, i, initial).toNumber()
     const close = Number(equity)
-    const value = mode === 'price' ? Number(candle.close) : close
+    let value = close
+    if (mode === 'price') value = Number(candle.close)
+    if (mode === 'baseline') value = new Decimal(equity).minus(totalContributed ?? initial).toNumber()
     if (shares) {
       // 종가에 산 주식은 장중 손익에 포함하지 않습니다.
       const held = buyOnContribution ? (shares[i - 1] ?? initialShares) : shares[i]

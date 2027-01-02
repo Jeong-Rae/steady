@@ -2,7 +2,7 @@ import type { useMoneyFormats } from '@/backtest/displayCurrency'
 import viewport from '@/backtest/performance/chart-viewport.module.css'
 import { useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
-import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle, LineType } from 'lightweight-charts'
+import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle, LineType, type AutoscaleInfoProvider, type LogicalRange } from 'lightweight-charts'
 import { amount, marketPriceDecimals } from '@/backtest/format'
 import type { Currency } from '@/backtest/result'
 import { type chartData, tradingDayForKey, type Mode } from '@/backtest/performance/equity'
@@ -20,10 +20,19 @@ function parseColor(color: string): [number, number, number, number] {
 
 function axisWon(value: number) {
   const won = Math.round(value)
-  if (won >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
-  if (won >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
-  if (won >= 10000 && won % 1000 === 0) return amount(won / 10000) + '만원'
+  if (Math.abs(won) >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
+  if (Math.abs(won) >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
+  if (Math.abs(won) >= 10000 && won % 1000 === 0) return amount(won / 10000) + '만원'
   return amount(won) + '원'
+}
+
+const includeZero: AutoscaleInfoProvider = original => {
+  const info = original()
+  if (info?.priceRange) {
+    info.priceRange.minValue = Math.min(0, info.priceRange.minValue)
+    info.priceRange.maxValue = Math.max(0, info.priceRange.maxValue)
+  }
+  return info
 }
 
 type TradingDaySliderProps = {
@@ -41,6 +50,7 @@ export function TradingDaySlider({
   data, mode, initialCash, currency, money, index, valueText, onCursorChange,
 }: TradingDaySliderProps) {
   const inspect = useRef<(index: number) => void>(undefined)
+  const ranges = useRef<{ equity?: LogicalRange; price?: LogicalRange }>({})
   const exploring = useRef(false)
   const last = data.length - 1
   const stock = mode === 'price'
@@ -53,8 +63,8 @@ export function TradingDaySlider({
     const chart = createChart(node, {
       autoSize: true,
       layout: { colorParsers: [parseColor], textColor: color('label-fg'), fontFamily: style.fontFamily },
-      grid: { vertLines: { visible: false }, horzLines: { color: color('grid-stroke') } },
-      rightPriceScale: { borderVisible: false },
+      grid: { vertLines: { color: color('grid-stroke') }, horzLines: { color: color('grid-stroke') } },
+      rightPriceScale: { borderVisible: false, minimumWidth: 96, entireTextOnly: true },
       timeScale: { borderVisible: false, minBarSpacing: 0.1 },
       localization: { locale: 'ko-KR', priceFormatter: currency === 'KRW' && money.currency === 'KRW' ? axisWon : (value: number) => formatAxisValue(value).text },
     })
@@ -88,7 +98,8 @@ export function TradingDaySlider({
           const baseline = chart.addSeries(BaselineSeries, {
             ...lineOptions,
             ...colors(),
-            baseValue: { type: 'price', price: initialCash },
+            baseValue: { type: 'price', price: 0 },
+            autoscaleInfoProvider: includeZero,
             topFillColor2: 'transparent',
             bottomFillColor1: 'transparent',
           })
@@ -124,11 +135,14 @@ export function TradingDaySlider({
       principal.setData(data.map(({ time, principal }) => ({ time, value: principal })))
     } else if (!stock) {
       series.createPriceLine({
-        price: initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
-        lineWidth: 1, axisLabelVisible: false, title: '시작 투자금',
+        price: mode === 'baseline' ? 0 : initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
+        lineWidth: 1, axisLabelVisible: false, title: mode === 'baseline' ? '' : '시작 투자금',
       })
     }
-    chart.timeScale().fitContent()
+    const metric = stock ? 'price' : 'equity'
+    const range = ranges.current[metric]
+    if (range) chart.timeScale().setVisibleLogicalRange(range)
+    else chart.timeScale().fitContent()
     chart.subscribeCrosshairMove(({ logical, sourceEvent }) => {
       // 메뉴가 닫히면서 포인터 아래에 차트가 나타날 때는 선택한 거래일을 유지합니다.
       if (sourceEvent && exploring.current && logical != null && data[logical]) onCursorChange(logical)
@@ -139,6 +153,7 @@ export function TradingDaySlider({
       chart.setCrosshairPosition(day.value, day.time, series)
     }
     return () => {
+      ranges.current[metric] = chart.timeScale().getVisibleLogicalRange() ?? undefined
       observer.disconnect()
       chart.remove()
     }

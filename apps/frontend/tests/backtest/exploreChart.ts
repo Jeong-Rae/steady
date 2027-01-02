@@ -145,7 +145,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
 
       await page.keyboard.press('Escape')
       await expect(expand).toBeFocused()
-      await expect(shape).toHaveAccessibleName('차트 모양: 기준선')
+      await expect(shape).toHaveAccessibleName('차트 모양: 누적 손익')
     },
 
     async canInspectStrategyOnPriceChart(asset: string, profit: string) {
@@ -181,10 +181,45 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     async canChangeModeWithoutLosingDay(mode: string, date: string, profit: string) {
       await selectMode(mode)
       await expect(page.getByRole('region', { name: '차트', exact: true }).getByText(date, { exact: true })).toBeVisible()
-      await expect(page.getByText('매일 손익 ' + profit)).toBeVisible()
-      if (mode === '캔들') await expect(opening).toBeVisible()
-      else await expect(opening).toBeHidden()
+      await expect(page.getByText(profit, { exact: true })).toBeVisible()
+      await expect(opening).toBeHidden()
       expect(requests).toEqual([defaults])
+    },
+
+    async canInspectCumulativeProfit(loss: string, gain: string) {
+      await selectMode('누적 손익')
+      const panel = page.getByRole('region', { name: '차트', exact: true })
+      await expect(panel.getByText(loss)).toBeVisible()
+      await expect(panel.getByText('누적 원금 15,000,000원')).toBeVisible()
+      await expect(panel.getByText('마감 자산 14,000,000원')).toBeVisible()
+      await equity.press('ArrowLeft')
+      await expect(panel.getByText(gain + ' (+6.67%)')).toBeVisible()
+      await equity.press('ArrowLeft')
+      await expect(panel.getByText(gain + ' (+10.00%)')).toBeVisible()
+    },
+
+    async hasZoomedEquity() {
+      await equity.hover()
+      for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -120)
+      await equity.hover({ position: { x: 20, y: 40 } })
+      await expect(equity).toHaveAttribute('aria-valuenow', '1')
+    },
+
+    async canKeepZoomAfterModeChange(mode: string) {
+      await selectMode(mode)
+      await equity.press('Home')
+      await equity.hover({ position: { x: 20, y: 40 } })
+      await expect(equity).toHaveAttribute('aria-valuenow', '1')
+    },
+
+    async canReturnToZoomedEquity() {
+      await page.getByRole('radio', { name: '주가' }).click()
+      const price = page.getByRole('slider', { name: '종가 추이' })
+      await price.hover({ position: { x: 20, y: 40 } })
+      await expect(price).toHaveAttribute('aria-valuenow', '0')
+      await page.getByRole('radio', { name: '자산 변화' }).click()
+      await equity.hover({ position: { x: 20, y: 40 } })
+      await expect(equity).toHaveAttribute('aria-valuenow', '1')
     },
 
     async hasFirstDayInCandle() {
@@ -202,7 +237,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
       await expect(expand).toBeFocused()
       await expect(page.getByRole('slider', { name: '종가 추이' })).toBeVisible()
       await page.getByRole('radio', { name: '자산 변화' }).click()
-      await expect(page.getByText('시작 10,000,000원')).toBeVisible()
+      await expect(shape).toHaveAccessibleName('차트 모양: 캔들')
       await expect(page.getByText('매일 손익 +500,000원')).toBeVisible()
       expect(requests).toEqual([defaults])
     },
@@ -211,7 +246,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
       await selectMode('캔들')
       await page.getByRole('button', { name: '투자 결과 계산하기' }).click()
       await expect(page.getByRole('region', { name: '투자 결과 요약' }).getByLabel('자산 금액').getByText(finalEquity)).toBeVisible()
-      await expect(page.getByText(/^시작 [\d,]+원$/)).toBeVisible()
+      await expect(shape).toHaveAccessibleName('차트 모양: 캔들')
       expect(requests).toEqual([defaults, defaults])
     },
   }

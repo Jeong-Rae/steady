@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { chartData, chartRanges, tradingDayForKey } from '@/backtest/performance/equity'
-import { initial, result } from '@tests/backtestFixture'
+import { additionalDeposit, initial, result } from '@tests/backtestFixture'
 
 test('하루 손익는 시작 투자금과 직전 마감액을 기준으로 상승·하락·보합을 표시한다', () => {
   const bars = chartData(result, initial, 'range')
@@ -12,7 +12,7 @@ test('하루 손익는 시작 투자금과 직전 마감액을 기준으로 상�
   ])
 })
 
-test('캔들은 시가 체결 후 보유 수량으로 평가하고 영역과 기준선은 마감 자산을 그대로 쓴다', () => {
+test('캔들은 시가 체결 후 보유 수량으로 평가하고 영역은 마감 자산을 그대로 쓴다', () => {
   const bars = chartData(result, initial, 'candle')
   expect(bars.map(({ open, high, low, close }) => [open, high, low, close])).toEqual([
     [10000000, 10750000, 9875000, 10500000],
@@ -20,9 +20,12 @@ test('캔들은 시가 체결 후 보유 수량으로 평가하고 영역과 기
     [10375000, 10375000, 10375000, 10375000],
     [10375000, 10375000, 10375000, 10375000],
   ])
-  for (const mode of ['area', 'baseline'] as const) {
-    expect(chartData(result, initial, mode).map(day => day.value)).toEqual(result.series.map(p => Number(p.equity)))
-  }
+  expect(chartData(result, initial, 'area').map(day => day.value)).toEqual(result.series.map(p => Number(p.equity)))
+})
+
+test('추가 납입은 누적 손익을 바꾸지 않고 원금보다 자산이 줄면 음수가 된다', () => {
+  const days = chartData(additionalDeposit, initial, 'baseline')
+  expect(days.map(day => day.value)).toEqual([0, 1_000_000, 1_000_000, -1_000_000])
 })
 
 test('자산 범위는 거래일 평가액만 포함하고 첫날 손익은 시작 투자금과 비교한다', () => {

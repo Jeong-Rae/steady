@@ -77,12 +77,20 @@ for (const viewport of [narrowMobile, desktop]) {
   })
 }
 
-test('화면을 조절하면 거래 요약과 캔들 가격이 패널 너비에 맞춰 열을 나눈다', async ({ investor }) => {
-  await investor.hasResult()
-  await investor.hasFirstDayInCandle()
+for (const viewport of [narrowMobile, desktop]) {
+  test(`${viewport.width}px에서 캔들, 주가, 누적 손익으로 전환해도 그래프 위치와 크기를 유지한다`, async ({ investor }) => {
+    await investor.hasAdditionalDeposit()
+    await investor.hasFirstDayInCandle()
 
-  await investor.canSeeResultColumns(narrowMobile, 1, 2)
-  await investor.canSeeResultColumns({ width: 1440, height: 950 }, 2, 4)
-  await investor.canSeeResultColumns(widescreen, 3, 4)
-  await investor.canSeeResultColumns(portrait, 2, 4)
+    await investor.canKeepChartBounds(viewport)
+  })
+}
+
+test('화면을 조절하면 거래 요약이 패널 너비에 맞춰 열을 나눈다', async ({ investor }) => {
+  await investor.hasResult()
+
+  await investor.canSeeResultColumns(narrowMobile, 1)
+  await investor.canSeeResultColumns({ width: 1440, height: 950 }, 2)
+  await investor.canSeeResultColumns(widescreen, 3)
+  await investor.canSeeResultColumns(portrait, 2)
 })
