@@ -1,7 +1,7 @@
 import { narrowMobile, representativeViewports, widths } from '@tests/viewports'
 import { test } from '@tests/backtest/investor'
 
-const chartModes = ['기준선', '영역', '캔들', '하루 손익'] as const
+const chartModes = ['누적 손익', '영역', '캔들', '하루 손익'] as const
 const streamHeight = 850
 const streamViewports = [
   ...representativeViewports,
@@ -16,7 +16,8 @@ test('평가 방식을 바꿔도 재요청 없이 선택한 거래일과 손익�
 
 
   for (const mode of chartModes) {
-    await investor.canChangeModeWithoutLosingDay(mode, '2025.01.03', '-250,000원')
+    const profit = mode === '누적 손익' ? '누적 손익 +250,000원 (+2.50%)' : '매일 손익 -250,000원'
+    await investor.canChangeModeWithoutLosingDay(mode, '2025.01.03', profit)
   }
 })
 
@@ -56,7 +57,7 @@ test('완료 표시 없이 응답이 끝나면 오류를 안내한다', async ({
   await investor.canSeeInterruptedStreamError()
 })
 
-test('확대 화면에서 키보드로 영역을 기준선으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
+test('확대 화면에서 키보드로 영역을 누적 손익으로 바꾸고 축소해도 선택을 유지한다', async ({ investor }) => {
   await investor.hasResult()
   await investor.canChooseBaselineInExpandedChart(chartModes)
 })
@@ -78,7 +79,7 @@ test('차트 모양을 고르기 전에 각 항목의 설명을 비교하고 선
   await investor.hasResult()
 
   await investor.canCompareChartModes({
-    기준선: '시작 투자금',
+    '누적 손익': '누적 원금',
     영역: '마감 자산',
     캔들: '최고·최저',
     '하루 손익': '매일 손익',
@@ -113,4 +114,10 @@ test('주가를 확인하고 돌아오면 확대했던 자산 구간을 본다',
   await investor.hasZoomedEquity()
 
   await investor.canReturnToZoomedEquity()
+})
+
+test('추가 납입 전후에 누적 손익이 같아도 손익률은 그날까지의 원금으로 계산한다', async ({ investor }) => {
+  await investor.hasAdditionalDeposit()
+
+  await investor.canInspectCumulativeProfit('누적 손익 -1,000,000원 (-6.67%)', '누적 손익 +1,000,000원')
 })

@@ -1,6 +1,6 @@
 import type { Instrument } from '@/backtest/instruments'
 import { expect, test as base, type Page } from '@playwright/test'
-import { result } from '@tests/backtestFixture'
+import { additionalDeposit, result } from '@tests/backtestFixture'
 import { mockBacktests } from '@tests/backtest/api'
 import { configure } from '@tests/backtest/configure'
 import { exploreChart } from '@tests/backtest/exploreChart'
@@ -18,6 +18,10 @@ async function createInvestor(page: Page) {
       api.replyNext({ ...result, finalEquity: String(finalEquity) })
       await page.goto('/')
       await expect(page.getByRole('region', { name: '투자 결과 요약' })).toContainText(finalEquity.toLocaleString('ko-KR') + '원')
+    },
+    async hasAdditionalDeposit() {
+      api.replyNext(additionalDeposit)
+      await page.goto('/')
     },
     async hasSplitPrices() {
       api.replyNext({

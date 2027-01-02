@@ -2,7 +2,7 @@ import type { useMoneyFormats } from '@/backtest/displayCurrency'
 import viewport from '@/backtest/performance/chart-viewport.module.css'
 import { useRef, type KeyboardEvent } from 'react'
 import { useRefEffect } from 'react-simplikit'
-import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle, LineType, type LogicalRange } from 'lightweight-charts'
+import { AreaSeries, BaselineSeries, CandlestickSeries, createChart, LineSeries, LineStyle, LineType, type AutoscaleInfoProvider, type LogicalRange } from 'lightweight-charts'
 import { amount, marketPriceDecimals } from '@/backtest/format'
 import type { Currency } from '@/backtest/result'
 import { type chartData, tradingDayForKey, type Mode } from '@/backtest/performance/equity'
@@ -20,10 +20,19 @@ function parseColor(color: string): [number, number, number, number] {
 
 function axisWon(value: number) {
   const won = Math.round(value)
-  if (won >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
-  if (won >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
-  if (won >= 10000 && won % 1000 === 0) return amount(won / 10000) + '만원'
+  if (Math.abs(won) >= 1e12 && won % 1e9 === 0) return amount(won / 1e12) + '조원'
+  if (Math.abs(won) >= 1e8 && won % 1e5 === 0) return amount(won / 1e8) + '억원'
+  if (Math.abs(won) >= 10000 && won % 1000 === 0) return amount(won / 10000) + '만원'
   return amount(won) + '원'
+}
+
+const includeZero: AutoscaleInfoProvider = original => {
+  const info = original()
+  if (info?.priceRange) {
+    info.priceRange.minValue = Math.min(0, info.priceRange.minValue)
+    info.priceRange.maxValue = Math.max(0, info.priceRange.maxValue)
+  }
+  return info
 }
 
 type TradingDaySliderProps = {
@@ -89,7 +98,8 @@ export function TradingDaySlider({
           const baseline = chart.addSeries(BaselineSeries, {
             ...lineOptions,
             ...colors(),
-            baseValue: { type: 'price', price: initialCash },
+            baseValue: { type: 'price', price: 0 },
+            autoscaleInfoProvider: includeZero,
             topFillColor2: 'transparent',
             bottomFillColor1: 'transparent',
           })
@@ -125,8 +135,8 @@ export function TradingDaySlider({
       principal.setData(data.map(({ time, principal }) => ({ time, value: principal })))
     } else if (!stock) {
       series.createPriceLine({
-        price: initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
-        lineWidth: 1, axisLabelVisible: false, title: '시작 투자금',
+        price: mode === 'baseline' ? 0 : initialCash, color: color('label-fg'), lineStyle: LineStyle.Dashed,
+        lineWidth: 1, axisLabelVisible: false, title: mode === 'baseline' ? '' : '시작 투자금',
       })
     }
     const metric = stock ? 'price' : 'equity'

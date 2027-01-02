@@ -29,8 +29,9 @@
   font-weight: 500;
 }
 
-@container (max-width: 560px) {
+@container (max-width: 740px) {
   .daily {
     font-size: var(--font-xs);
+    gap: 4px 10px;
   }
 }

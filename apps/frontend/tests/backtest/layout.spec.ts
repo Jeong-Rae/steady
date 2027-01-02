@@ -78,8 +78,8 @@ for (const viewport of [narrowMobile, desktop]) {
 }
 
 for (const viewport of [narrowMobile, desktop]) {
-  test(`${viewport.width}px에서 캔들과 주가를 오가도 그래프 위치와 크기를 유지한다`, async ({ investor }) => {
-    await investor.hasResult()
+  test(`${viewport.width}px에서 캔들, 주가, 누적 손익으로 전환해도 그래프 위치와 크기를 유지한다`, async ({ investor }) => {
+    await investor.hasAdditionalDeposit()
     await investor.hasFirstDayInCandle()
 
     await investor.canKeepChartBounds(viewport)

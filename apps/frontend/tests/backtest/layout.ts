@@ -33,11 +33,19 @@ export function layout(page: Page) {
       const canvas = plot.locator('canvas').first()
       await expect(canvas).toBeVisible()
       const canvasBounds = await canvas.boundingBox()
-      for (const name of ['주가', '자산 변화']) {
-        await panel.getByRole('radio', { name }).click()
+      async function expectSameBounds() {
         expect(await plot.boundingBox()).toEqual(bounds)
         await expect.poll(() => canvas.boundingBox()).toEqual(canvasBounds)
       }
+      for (const name of ['주가', '자산 변화']) {
+        await panel.getByRole('radio', { name }).click()
+        await expectSameBounds()
+      }
+      await panel.getByRole('combobox', { name: '차트 모양' }).click()
+      await page.getByRole('option', { name: '누적 손익' }).click()
+      await expectSameBounds()
+      const summary = panel.locator('time').locator('..')
+      expect(await summary.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true)
     },
 
     async canSeeResultColumns(viewport: Viewport, tradeColumns: number) {

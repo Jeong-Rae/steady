@@ -29,6 +29,18 @@ export const result: InvestmentResult = {
   ],
 }
 
+export const additionalDeposit: InvestmentResult = {
+  ...result,
+  finalEquity: '14000000',
+  cumulativeReturn: -1 / 15,
+  series: [
+    { ...result.series[0], equity: '10000000' },
+    { ...result.series[1], equity: '11000000' },
+    { ...result.series[2], equity: '16000000', totalContributed: '15000000' },
+    { ...result.series[3], equity: '14000000', totalContributed: '15000000' },
+  ],
+}
+
 export function stream(data = result) {
   return {
     contentType: 'application/x-ndjson',

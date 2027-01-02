@@ -64,13 +64,11 @@
   }
   .plot {
     --daily-height: 20px;
-    @container (max-width: 560px) {
+    @container (max-width: 740px) {
       --daily-height: 38px;
     }
-    @container (max-width: 380px) {
-      &[data-recurring='true'] {
-        --daily-height: 60px;
-      }
+    @container (max-width: 400px) {
+      --daily-height: 60px;
     }
   }
   .chart[aria-busy] {

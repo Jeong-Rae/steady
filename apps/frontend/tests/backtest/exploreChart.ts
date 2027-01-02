@@ -145,7 +145,7 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
 
       await page.keyboard.press('Escape')
       await expect(expand).toBeFocused()
-      await expect(shape).toHaveAccessibleName('차트 모양: 기준선')
+      await expect(shape).toHaveAccessibleName('차트 모양: 누적 손익')
     },
 
     async canInspectStrategyOnPriceChart(asset: string, profit: string) {
@@ -181,9 +181,21 @@ export function exploreChart(page: Page, requests: InvestmentConditions[]) {
     async canChangeModeWithoutLosingDay(mode: string, date: string, profit: string) {
       await selectMode(mode)
       await expect(page.getByRole('region', { name: '차트', exact: true }).getByText(date, { exact: true })).toBeVisible()
-      await expect(page.getByText('매일 손익 ' + profit)).toBeVisible()
+      await expect(page.getByText(profit, { exact: true })).toBeVisible()
       await expect(opening).toBeHidden()
       expect(requests).toEqual([defaults])
+    },
+
+    async canInspectCumulativeProfit(loss: string, gain: string) {
+      await selectMode('누적 손익')
+      const panel = page.getByRole('region', { name: '차트', exact: true })
+      await expect(panel.getByText(loss)).toBeVisible()
+      await expect(panel.getByText('누적 원금 15,000,000원')).toBeVisible()
+      await expect(panel.getByText('마감 자산 14,000,000원')).toBeVisible()
+      await equity.press('ArrowLeft')
+      await expect(panel.getByText(gain + ' (+6.67%)')).toBeVisible()
+      await equity.press('ArrowLeft')
+      await expect(panel.getByText(gain + ' (+10.00%)')).toBeVisible()
     },
 
     async hasZoomedEquity() {
