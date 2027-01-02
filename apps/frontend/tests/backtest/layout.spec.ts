@@ -20,9 +20,9 @@ test('모바일에서 설정 아래에 투자 결과 요약과 차트가 거래 
 })
 
 for (const viewport of settingsViewports) {
-  test(`${viewport.width}×${viewport.height}에서 설정 헤더와 투자 기간 버튼이 각각 한 줄에 놓이고 날짜 라벨이 화면 너비에 맞게 배치된다`, async ({ investor }) => {
+  test(`${viewport.width}×${viewport.height}에서 설정 헤더와 투자 기간 버튼이 각각 한 줄에 놓이고 날짜 라벨이 화면 너비에 맞게 배치된다`, async ({ investor, page }) => {
+    await page.setViewportSize(viewport)
     await investor.hasResult()
-    await investor.hasOpenSettings(viewport)
 
     await investor.canSeeSettingsLayout(viewport.width)
   })
@@ -43,19 +43,19 @@ test('낮은 창에서 거래 요약까지 스크롤해도 상단 메뉴가 보�
 })
 
 for (const viewport of [narrowMobile, shortMobile, { width: widths.tabletMax, height: 720 }]) {
-  test(`${viewport.width}px에서 설정을 펼치면 내부 스크롤 없이 모든 입력란이 나오고 다시 접을 수 있다`, async ({ investor }) => {
+  test(`${viewport.width}px에서 투자 조건이 처음부터 펼쳐져 있고 내부 스크롤 없이 모든 입력란을 쓸 수 있다`, async ({ investor, page }) => {
+    await page.setViewportSize(viewport)
     await investor.hasResult()
-    await investor.hasOpenSettings(viewport)
 
 
-    await investor.canExpandAllSettingsAndCollapse()
+    await investor.canUseOpenSettingsAndCollapse()
   })
 }
 
 for (const viewport of [desktop, shortDesktop, { width: widths.desktopMin, height: 720 }]) {
-  test(`${viewport.width}×${viewport.height}에서 입력란 끝까지 스크롤해도 실행 버튼 전체가 보인다`, async ({ investor }) => {
+  test(`${viewport.width}×${viewport.height}에서 입력란 끝까지 스크롤해도 실행 버튼 전체가 보인다`, async ({ investor, page }) => {
+    await page.setViewportSize(viewport)
     await investor.hasResult()
-    await investor.hasOpenSettings(viewport)
 
 
     await investor.canScrollToContribution()
