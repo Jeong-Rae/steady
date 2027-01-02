@@ -74,9 +74,10 @@ export function navigate(page: Page, api: BacktestApi) {
       await page.getByRole('button', { name: '시작일 달력 열기' }).click()
 
       await expect(dialog).toBeInViewport({ ratio: 0.99 })
-      const sheet = await dialog.boundingBox()
-      expect(sheet?.width).toBe(width)
-      expect(sheet!.y + sheet!.height).toBe(defaultHeight)
+      await expect.poll(() => dialog.evaluate(el => {
+        const { width, bottom } = el.getBoundingClientRect()
+        return { width, bottom }
+      })).toEqual({ width, bottom: defaultHeight })
       await page.keyboard.press('Escape')
       await expect(page.getByRole('button', { name: '시작일 달력 열기' })).toBeFocused()
     },
