@@ -1,96 +1,182 @@
-import { useMoneyFormats } from '@/backtest/displayCurrency'
-import { InvestmentResultBoundary } from '@/backtest/run'
-import type { InvestmentConditions } from '@/backtest/conditions'
-import Decimal from 'decimal.js'
-import type { ReactNode } from 'react'
+import { overlay } from 'overlay-kit'
+import { useOutsideClickRef } from 'react-simplikit'
+import { HelpBubble } from '@/s3d/HelpBubble'
+import { IconButton } from '@/s3d/IconButton'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useStore } from 'zustand'
+import { useDraftStore } from '@/backtest/run/draft'
 import { ScrollArea } from '@/s3d/ScrollArea'
+import { CurrencySelector } from '@/backtest/CurrencySelector'
 import { Panel } from '@/backtest/Panel'
 import { Money } from '@/backtest/Money'
 import { Percentage } from '@/backtest/Percentage'
-import { Text } from '@/s3d/Text'
-import styles from '@/backtest/performance/InvestmentSummary/InvestmentSummary.module.css'
+import { useMoneyFormats } from '@/backtest/displayCurrency'
+import { InvestmentResultBoundary } from '@/backtest/run'
 import { dateText, format } from '@/backtest/format'
-import type { InvestmentResult } from '@/backtest/result'
+import type { InvestmentConditions } from '@/backtest/conditions'
+import type { Currency, InvestmentResult } from '@/backtest/result'
+import { investmentBreakdown } from './investmentBreakdown'
+import styles from './InvestmentSummary.module.css'
 
-type InvestmentSummaryProps = { className?: string; request: InvestmentConditions; pending: boolean }
+type Props = { className?: string; request: InvestmentConditions; pending: boolean }
 
-export function InvestmentSummary({ className = '', request, pending }: InvestmentSummaryProps) {
+export function InvestmentSummary({ className = '', request, pending }: Props) {
+  const currency = useStore(useDraftStore(), draft => draft.currency)
+  const summary = { request, pending, currency }
   return (
-    <Panel className={`${styles.summary} ${className}`} title="투자 결과 요약">
-      <ScrollArea label="투자 성과 지표" hideScrollbar scrollFog>
+    <Panel className={styles.summary + ' ' + className} title="투자 결과 요약">
+      <ScrollArea label="투자 성과 지표" scrollFog>
         <InvestmentResultBoundary
+          key={currency}
           request={request}
           pending={pending}
-          placeholder={<InvestmentSummaryItems request={request} pending={pending} />}
+          placeholder={<Summary {...summary} />}
         >
-          {result => <InvestmentSummaryItems result={result} request={request} pending={pending} />}
+          {result => <Summary result={result} {...summary} />}
         </InvestmentResultBoundary>
       </ScrollArea>
     </Panel>
   )
 }
 
-type InvestmentSummaryItemsProps = { result?: InvestmentResult; request: InvestmentConditions; pending: boolean }
-
-function InvestmentSummaryItems({ result, pending, request }: InvestmentSummaryItemsProps) {
-  const last = result?.series.at(-1)
-  const principal = Number(last?.totalContributed ?? request.initialCash)
-  const profit = result && new Decimal(result.finalEquity).minus(principal).toNumber()
-  const money = useMoneyFormats(result)
-  const assetLabel = pending ? '마감 자산' : '최종 자산'
-  const direction = !profit ? 'flat' : profit > 0 ? 'up' : 'down'
-  return (
-    <dl className={request.recurringContribution && styles.recurring} aria-live="polite" aria-atomic="true">
-      <InvestmentSummaryItem label="투자 손익" direction={direction}>
-        <Money value={money.profit(profit)} unitClassName={styles.unit} />
-      </InvestmentSummaryItem>
-      <PeriodReturn ratio={result?.cumulativeReturn} direction={direction} />
-      <InvestmentSummaryItem label={pending && last ? dateText(last.candle.date) + ' 기준 자산' : assetLabel}>
-        <Money value={money.equity(result && Number(result.finalEquity))} unitClassName={styles.unit} />
-      </InvestmentSummaryItem>
-      <MaxDrawdown depth={result?.maxDrawdown} />
-      {request.recurringContribution && (
-        <>
-          <InvestmentSummaryItem label="누적 원금">
-            <Money value={money.equity(last && principal)} unitClassName={styles.unit} />
-          </InvestmentSummaryItem>
-          <InvestmentSummaryItem label="보유 현금">
-            <Money value={money.equity(last && Number(last.cash))} unitClassName={styles.unit} />
-          </InvestmentSummaryItem>
-        </>
-      )}
-    </dl>
-  )
+function direction(value?: number) {
+  return !value ? 'flat' : value > 0 ? 'up' : 'down'
 }
 
-type InvestmentSummaryItemProps = { label: string; direction?: Direction; children: ReactNode }
+function Summary({ result, request, pending, currency }: Props & { result?: InvestmentResult; currency: Currency }) {
+  const [unit, setUnit] = useState(currency)
+  const money = useMoneyFormats(result, unit)
+  const initial = request.initialCash
+  const data = useMemo(() => result && investmentBreakdown(result, initial), [result, initial])
+  const last = result?.series.at(-1)
+  const label = pending && last ? dateText(last.candle.date) + ' 기준 자산' : pending ? '마감 자산' : '최종 자산'
 
-function InvestmentSummaryItem({ label, direction, children }: InvestmentSummaryItemProps) {
   return (
-    <div>
-      <Text as="dt" size="s" weight="medium">{label}</Text>
-      <Text as="dd" size="xl" weight="bold" className={direction}>{children}</Text>
+    <div className={styles.content}>
+      <div className={styles.hero}>
+        <div>{dateText(request.start)} ~ {dateText(request.end)}</div>
+        <div className={styles.balance}>
+          <dl aria-label="자산 금액" aria-live="polite" aria-atomic="true">
+            <dt>{label}</dt>
+            <dd><Money value={money.equity(data?.equity)} unitClassName={styles.unit} /></dd>
+          </dl>
+          <CurrencySelector label="요약 표시 통화" value={unit} onChange={setUnit} />
+        </div>
+        <div className={direction(data?.profit)}>
+          <Money value={money.profit(data?.profit)} />
+          {result && <> (<Percentage ratio={result.cumulativeReturn} format={format.returnRate} />)</>}
+        </div>
+      </div>
+      <dl className={styles.principal}>
+        <Metric label={request.recurringContribution ? '누적 원금' : '투자 원금'}>
+          <Money value={money.equity(data?.principal)} />
+        </Metric>
+      </dl>
+      {request.recurringContribution && (
+        <dl className={styles.contributions} aria-label="누적 원금 구성">
+          <Metric label="시작 투자금"><Money value={money.equity(result && initial)} /></Metric>
+          <Metric label="추가 납입금"><Money value={money.equity(data && data.principal - initial)} /></Metric>
+        </dl>
+      )}
+      <section>
+        <h3>투자 손익 상세</h3>
+        <dl className={styles.rows}>
+          <Metric label="실현 손익" note="매도한 주식의 손익이에요. 평균 매입 단가를 기준으로 계산해요.">
+            <span className={direction(data?.realized)}><Money value={money.profit(data?.realized)} /></span>
+          </Metric>
+          <Metric label="평가 손익" note="보유 중인 주식의 손익이에요. 마지막 거래일의 평가액에서 매입 원금을 빼요.">
+            <span className={direction(data?.unrealized)}><Money value={money.profit(data?.unrealized)} /></span>
+          </Metric>
+        </dl>
+      </section>
+      <section>
+        <h3>수익률과 위험</h3>
+        <dl className={styles.rows}>
+          <Metric label="기간 수익률">
+            <span className={direction(result?.cumulativeReturn)}><Percentage ratio={result?.cumulativeReturn} format={format.returnRate} /></span>
+          </Metric>
+          <Metric label="고점 대비 최대 하락률" note="이전 고점에서 가장 크게 하락한 비율이에요. 추가 납입의 영향은 제외해요.">
+            <span className={result?.maxDrawdown ? 'down' : 'flat'}>
+              <Percentage ratio={result && -result.maxDrawdown} format={format.drawdown} />
+            </span>
+          </Metric>
+          <Streak label="가장 길었던 하락" note="추가 납입을 제외하고 자산이 연속으로 줄어든 최장 기간이에요." result={result} streak={data?.decline} />
+          <Streak label="가장 길었던 상승" note="추가 납입을 제외하고 자산이 연속으로 늘어난 최장 기간이에요." result={result} streak={data?.rise} />
+        </dl>
+      </section>
     </div>
   )
 }
 
-type Direction = 'up' | 'down' | 'flat'
-type ReturnProps = { ratio: number | undefined; direction: Direction }
-type DrawdownProps = { depth: number | undefined }
+type StreakProps = {
+  label: string
+  note: string
+  result?: InvestmentResult
+  streak?: ReturnType<typeof investmentBreakdown>['rise']
+}
 
-function PeriodReturn({ ratio, direction }: ReturnProps) {
+function Streak({ label, note, result, streak }: StreakProps) {
+  let period = '-'
+  if (result && streak?.days) {
+    period = dateText(result.series[streak.start].candle.date)
+    if (streak.days > 1) period += ' ~ ' + dateText(result.series[streak.end].candle.date)
+  }
   return (
-    <InvestmentSummaryItem label="기간 수익률" direction={direction}>
-      <Percentage ratio={ratio} format={format.returnRate} />
-    </InvestmentSummaryItem>
+    <Metric label={label} note={note} period={period}>
+      {streak ? streak.days + '거래일' : '-'}
+    </Metric>
   )
 }
 
-function MaxDrawdown({ depth }: DrawdownProps) {
-  const ratio = depth == null ? undefined : -depth
+type MetricProps = { label: string; children: ReactNode; note?: string; period?: string }
+
+function Metric({ label, children, note, period }: MetricProps) {
   return (
-    <InvestmentSummaryItem label="최고점 대비 최대 하락률" direction={depth ? 'down' : 'flat'}>
-      <Percentage ratio={ratio} format={format.drawdown} />
-    </InvestmentSummaryItem>
+    <div className={styles.metric}>
+      <dt>{label}{note && <MetricHelp label={label} description={note} />}</dt>
+      <dd>{children}</dd>
+      {period && <dd className={styles.period}>{period}</dd>}
+    </div>
+  )
+}
+
+function MetricHelp({ label, description }: { label: string; description: string }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+  const close = () => setAnchor(null)
+  const ref = useOutsideClickRef({ enabled: !!anchor, onOutsideClick: close })
+
+  useEffect(() => {
+    if (!anchor) return
+    const id = overlay.open(() => <HelpBubble anchor={anchor} side="top" description={description} />)
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === 'Escape') setAnchor(null)
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => {
+      document.removeEventListener('keydown', dismiss)
+      overlay.unmount(id)
+    }
+  }, [anchor, description])
+
+  return (
+    <IconButton
+      ref={ref}
+      className={styles.help}
+      icon="help"
+      iconSize={16}
+      aria-label={label + ' 도움말'}
+      aria-description={description}
+      onPointerEnter={event => {
+        if (event.pointerType === 'mouse') setAnchor(event.currentTarget)
+      }}
+      onPointerLeave={event => {
+        if (event.pointerType === 'mouse') close()
+      }}
+      onClick={event => {
+        const mouse = 'pointerType' in event.nativeEvent && event.nativeEvent.pointerType === 'mouse'
+        setAnchor(anchor && !mouse ? null : event.currentTarget)
+      }}
+      onBlur={close}
+    />
   )
 }
