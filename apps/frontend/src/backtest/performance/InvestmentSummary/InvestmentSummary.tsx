@@ -19,13 +19,13 @@ import type { Currency, InvestmentResult } from '@/backtest/result'
 import { investmentBreakdown } from './investmentBreakdown'
 import styles from './InvestmentSummary.module.css'
 
-type Props = { className?: string; request: InvestmentConditions; pending: boolean }
+type Props = { request: InvestmentConditions; pending: boolean }
 
-export function InvestmentSummary({ className = '', request, pending }: Props) {
+export function InvestmentSummary({ request, pending }: Props) {
   const currency = useStore(useDraftStore(), draft => draft.currency)
   const summary = { request, pending, currency }
   return (
-    <Panel className={styles.summary + ' ' + className} title="투자 결과 요약">
+    <Panel className={styles.summary} title="투자 결과 요약">
       <ScrollArea label="투자 성과 지표" scrollFog>
         <InvestmentResultBoundary
           key={currency}

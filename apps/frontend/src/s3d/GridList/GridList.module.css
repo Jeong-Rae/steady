@@ -1,0 +1,14 @@
+:where(.grid) {
+  --grid-list-columns: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-list-columns), minmax(0, 1fr));
+  gap: var(--space-m);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+:where(.grid[data-column='1']) { --grid-list-columns: 1; }
+:where(.grid[data-column='2']) { --grid-list-columns: 2; }
+:where(.grid[data-column='4']) { --grid-list-columns: 4; }

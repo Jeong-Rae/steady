@@ -1,4 +1,5 @@
 .settings {
+  grid-area: settings;
   --font-s: 13px;
   --field-label-width: 76px;
   display: flex;

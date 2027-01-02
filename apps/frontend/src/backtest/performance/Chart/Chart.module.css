@@ -30,9 +30,7 @@
   font-weight: 500;
 }
 .ohlc {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
-  gap: 4px;
+  gap: var(--space-xs);
   width: 100%;
   line-height: 1.6;
 }
@@ -41,8 +39,8 @@
   .daily {
     font-size: var(--font-xs);
   }
-  .ohlc {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow-wrap: anywhere;
-  }
+}
+
+@container (width < 580px) {
+  .ohlc { --grid-list-columns: 2; }
 }

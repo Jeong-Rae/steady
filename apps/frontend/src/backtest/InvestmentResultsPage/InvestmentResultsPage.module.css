@@ -7,6 +7,13 @@
 .backtest {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "instrument"
+    "settings"
+    "valuation"
+    "chart"
+    "statistics"
+    "trades";
   gap: var(--space-m);
   padding: var(--space-m) 0 32px;
 }
@@ -18,6 +25,10 @@
     height: 100dvh;
   }
   .backtest {
+    grid-template-areas:
+      "instrument instrument instrument"
+      "settings   chart      valuation"
+      "trades     statistics valuation";
     --extra-gutters: calc(2 * (var(--page-gutter) - var(--space-m)));
     grid-template-columns:
       clamp(300px, 25vw, 400px)
@@ -32,7 +43,11 @@
 
 @media (min-width: 961px) and (orientation: portrait) and (min-height: 1200px) {
   .backtest {
-    --chart-area: 2 / 1 / 3 / -1;
+    grid-template-areas:
+      "instrument instrument"
+      "chart      chart"
+      "settings   valuation"
+      "trades     statistics";
     grid-template-columns: clamp(320px, 32vw, 440px) minmax(0, 1fr);
     grid-template-rows: auto minmax(380px, 1fr) clamp(420px, 33dvh, 660px) clamp(250px, 24dvh, 460px);
   }

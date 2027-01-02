@@ -1,4 +1,5 @@
 .trades {
+  grid-area: trades;
   --font-s: 13px;
   display: flex;
   flex-direction: column;
@@ -25,7 +26,6 @@
 
 @media (min-width: 961px) {
   .trades {
-    grid-area: -2 / 1;
     min-height: 0;
     .results { min-height: 0; }
   }
