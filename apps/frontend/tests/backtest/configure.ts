@@ -30,7 +30,7 @@ export function configure(page: Page, api: BacktestApi) {
     for (const name of ['차트', '거래 내역', '거래 요약', '투자 결과 요약']) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
-    await expect(summary.locator('dd')).toHaveText(['-', '-', '-', '-'])
+    await expect(summary.getByLabel('자산 금액').getByRole('definition')).toHaveText('-')
     await expect(page.getByRole('radiogroup', { name: '거래 구분' })).toBeVisible()
   }
 
@@ -63,7 +63,19 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(summary).toContainText(profit)
       await expect(summary).toContainText('누적 원금200,000원')
       await expect(page.getByRole('heading', { name: '누적 원금과 비교' })).toBeVisible()
-      await expect(summary).toContainText('보유 현금100,000원')
+      const breakdown = summary.getByLabel('누적 원금 구성')
+      await expect(breakdown).toContainText('시작 투자금0원')
+      await expect(breakdown).toContainText('추가 납입금200,000원')
+      const total = (await summary.getByText('누적 원금', { exact: true }).boundingBox())!
+      const amountBox = (await summary.getByText('누적 원금', { exact: true }).locator('..').getByRole('definition').boundingBox())!
+      for (const label of ['시작 투자금', '추가 납입금']) {
+        const part = breakdown.getByText(label, { exact: true })
+        const box = (await part.boundingBox())!
+        expect(box.x).toBeGreaterThan(total.x)
+        expect(box.y).toBeGreaterThanOrEqual(total.y + total.height)
+        const value = (await part.locator('..').getByRole('definition').boundingBox())!
+        expect(value.x + value.width).toBeCloseTo(amountBox.x + amountBox.width, 0)
+      }
       await expect(page.getByRole('slider', { name: '자산 변화' })).toHaveAttribute('aria-valuetext', /매일 손익 .*5,000원/)
     },
 
@@ -134,7 +146,7 @@ export function configure(page: Page, api: BacktestApi) {
       await expect(header).toContainText('다시 계산하기 전까지 삼성전자 결과를 보여 드려요.')
       await page.getByRole('combobox', { name: '투자 전략' }).click()
       await page.getByRole('option', { name: '매수 후 보유' }).click()
-      await page.getByRole('button', { name: '최대' }).click()
+      await page.getByRole('button', { name: '최대', exact: true }).click()
       await expect(start).toHaveValue(from)
       await expect(end).toHaveValue(to)
 

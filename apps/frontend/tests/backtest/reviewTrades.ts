@@ -19,6 +19,64 @@ export function reviewTrades(page: Page, api: BacktestApi) {
   const select = (name: string) => page.getByRole('radio', { name, exact: true }).click()
 
   return {
+    async hasRecoveredFromFirstDayLoss() {
+      api.replyNext({
+        ...result, maxDrawdown: 0.1, cumulativeReturn: 0, finalEquity: '10000000',
+        fills: [result.fills[0]],
+        series: [
+          { candle: { ...result.series[0].candle, low: '72000', close: '72000' }, equity: '9000000' },
+          { candle: { ...result.series[1].candle, close: '80000' }, equity: '10000000' },
+        ],
+      })
+      await page.goto('/')
+    },
+
+    async canReadMetricHelp(label: string, explanation: string) {
+      const button = page.getByRole('button', { name: label + ' 도움말' })
+      const bubble = page.getByRole('tooltip')
+      await button.tap()
+      await expect(bubble).toContainText(explanation)
+      await expect(bubble).toBeInViewport({ ratio: 0.99 })
+      await button.tap()
+      await expect(bubble).toHaveCount(0)
+      await button.tap()
+      await expect(bubble).toBeVisible()
+      await page.getByRole('heading', { name: '투자 손익 상세' }).tap()
+      await expect(bubble).toHaveCount(0)
+      expect(api.requests).toEqual([defaults])
+    },
+
+    async canReadRiskHelp() {
+      const button = page.getByRole('button', { name: '고점 대비 최대 하락률 도움말' })
+      const bubble = page.getByRole('tooltip')
+      await button.hover()
+      await expect(bubble).toContainText('추가 납입의 영향은 제외해요.')
+      await page.keyboard.press('Escape')
+      await expect(bubble).toHaveCount(0)
+      await button.press('Enter')
+      await expect(bubble).toContainText('이전 고점')
+      await button.press('Tab')
+      await expect(bubble).toHaveCount(0)
+    },
+
+    async canReadSummary(expected: string[]) {
+      const panel = page.getByRole('region', { name: '투자 결과 요약' })
+      for (const item of expected) await expect(panel).toContainText(item)
+      await expect(panel.getByText('자산 구성')).toHaveCount(0)
+      await expect(summary.getByText('최대 하락과 회복')).toHaveCount(0)
+      await expect(summary.getByText('주식 보유')).toHaveCount(0)
+      expect(await panel.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true)
+    },
+
+    async canConvertSummaryOnly(expected: string) {
+      const panel = page.getByRole('region', { name: '투자 결과 요약' })
+      await panel.getByRole('radio', { name: '달러' }).click()
+      await expect(panel).toContainText(expected)
+      await expect(page.getByLabel('시작 투자금')).toHaveValue('10,000,000')
+      await expect(trades).toContainText('80,000원')
+      expect(api.requests).toEqual([defaults])
+    },
+
     async canDisplayDollars(expected: string) {
       const currency = page.getByRole('radiogroup', { name: '투자 통화' })
       const valuation = page.getByRole('region', { name: '투자 결과 요약' })

@@ -67,3 +67,12 @@ test('낮은 데스크톱 화면에서 긴 금액과 거래 통계를 요약 패
 
   await investor.canScrollSummaries(desktop)
 })
+
+for (const viewport of [narrowMobile, desktop]) {
+  test(`${viewport.width}px에서 요약 통화 선택이 최종 자산 오른쪽에 놓인다`, async ({ investor, page }) => {
+    await page.setViewportSize(viewport)
+    await investor.hasResult()
+
+    await investor.canSeeCurrencyNextToEquity()
+  })
+}

@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sun.net.httpserver.HttpServer;
+import dev.steady.prices.domain.Listing;
 import dev.steady.prices.domain.price.DailyPrice;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -50,12 +51,31 @@ class PriceSourceTest {
     }
 
     @Test
+    void 한투_세션은_하나의_토큰으로_등록된_국내외_종목을_조회한다() throws Exception {
+        responses.add("{\"access_token\":\"token\"}");
+        responses.add(kisResponse("20250106").replace("005930", "000660"));
+        responses.add(usResponse("DAMSSPY", "20250106"));
+        var day = LocalDate.parse("2025-01-06");
+        var session = new KisClient(client, "key", "secret").session();
+
+
+        session.prices(new Listing("KRX", "000660", "SK하이닉스", "KRW")).fetch(day, day, price -> {});
+        session.prices(new Listing("AMS", "SPY", "SPY", "USD")).fetch(day, day, price -> {});
+
+
+        assertThat(requests.remove()).contains("POST /oauth2/tokenP");
+        assertThat(requests.remove()).contains("FID_INPUT_ISCD=000660", "Bearer token FHKST03010100");
+        assertThat(requests.remove()).contains("EXCD=AMS&SYMB=SPY", "Bearer token HHDFS76240000");
+        assertThat(requests).isEmpty();
+    }
+
+    @Test
     void 한투_토큰_하나로_백일씩_나눠_원주가를_조회한다() throws Exception {
         responses.add("{\"access_token\":\"token\"}");
         responses.add(kisResponse("20250102"));
         responses.add(kisResponse("20250411"));
         var prices = new ArrayList<DailyPrice>();
-        var source = new KisPrices(client, "key", "secret");
+        var source = new KisClient(client, "key", "secret");
 
 
         source.fetch(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 4, 11), prices::add);
@@ -92,7 +112,7 @@ class PriceSourceTest {
         responses.add("{\"access_token\":\"token\"}");
         responses.add(kisResponse("20200103"));
         responses.add("{\"rt_cd\":\"1\"}");
-        var source = new KisPrices(client, "key", "secret");
+        var source = new KisClient(client, "key", "secret");
         var prices = new ArrayList<DailyPrice>();
 
 
@@ -139,5 +159,20 @@ class PriceSourceTest {
                 {"rt_cd":"0","output1":{"rsym":"%s"},"output2":[
                 {"xymd":"%s","open":"10.0123","high":"12.0000","low":"9.0120","clos":"11.0001","tvol":"500"}]}
                 """.formatted(symbol, date);
+    }
+
+    @Test
+    void 한국은행에서_원달러_종가를_조회한다() throws Exception {
+        responses.add("""
+                {"StatisticSearch":{"list_total_count":1,"row":[{"TIME":"20251230","DATA_VALUE":"1439.50"}]}}
+                """);
+        var rates = new EcosClient(client, "test-key");
+
+
+        var result = rates.fetch(LocalDate.parse("2025-12-20"), LocalDate.parse("2025-12-31"));
+
+
+        assertThat(requests.remove()).contains("/731Y003/D/20251220/20251231/0000003");
+        assertThat(result.get(LocalDate.parse("2025-12-30"))).isEqualByComparingTo("1439.50");
     }
 }

@@ -1,0 +1,6 @@
+[
+  { "exchange": "KRX", "symbol": "005930", "name": "삼성전자", "currency": "KRW" },
+  { "exchange": "NAS", "symbol": "AAPL", "name": "Apple", "currency": "USD" },
+  { "exchange": "NAS", "symbol": "QQQ", "name": "QQQ", "currency": "USD" },
+  { "exchange": "AMS", "symbol": "SPY", "name": "SPY", "currency": "USD" }
+]

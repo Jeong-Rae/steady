@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+if [[ "$*" != "storage sync" || $# != 2 ]]; then
+    echo "Usage: ./market storage sync" >&2
+    exit 2
+fi
+gradle -q :price-sync:bootJar
+exec java -jar apps/backend/price-sync/build/libs/price-sync.jar "$@"

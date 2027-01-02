@@ -22,3 +22,11 @@
   color: var(--s3d-comp-page-description-fg);
   --font-l: var(--font-m);
 }
+
+@media (min-width: 961px) {
+  .trades {
+    grid-area: -2 / 1;
+    min-height: 0;
+    .results { min-height: 0; }
+  }
+}

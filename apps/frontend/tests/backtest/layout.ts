@@ -23,6 +23,21 @@ async function expectOneRow(items: Locator[]) {
 
 export function layout(page: Page) {
   return {
+    async canSeeCurrencyNextToEquity() {
+      await page.evaluate(() => document.fonts.ready)
+      const panel = page.getByRole('region', { name: '투자 결과 요약' })
+      const equity = panel.getByLabel('자산 금액').getByRole('definition')
+      const currency = panel.getByRole('radiogroup', { name: '요약 표시 통화' })
+      await expectOneRow([equity, currency])
+      await expect(currency.getByRole('radio')).toHaveText(['₩', '$'])
+      const header = (await panel.getByRole('heading', { name: '투자 결과 요약' }).boundingBox())!
+      const control = (await currency.boundingBox())!
+      expect(control.y).toBeGreaterThan(header.y + header.height)
+      const frame = (await panel.boundingBox())!
+      expect(control.x + control.width).toBeLessThanOrEqual(frame.x + frame.width)
+      await expectFitsScreen(page)
+    },
+
     async canExpandAllSettingsAndCollapse() {
       const panel = page.getByRole('complementary', { name: '투자 조건' })
       const fields = panel.getByRole('region', { name: '투자 조건 입력' })
@@ -122,6 +137,10 @@ export function layout(page: Page) {
         const bounds = (await panel.boundingBox())!
         expect(bounds.y, name).toBeGreaterThanOrEqual(bottom)
         bottom = bounds.y + bounds.height
+        if (name === '투자 결과 요약') {
+          const metrics = (await panel.getByRole('region', { name: '투자 성과 지표' }).boundingBox())!
+          expect(metrics.y + metrics.height).toBeLessThanOrEqual(bottom)
+        }
       }
     },
 
@@ -145,6 +164,11 @@ export function layout(page: Page) {
         expect(bounds.width).toBe(frame.width)
         expect(bounds.y + bounds.height).toBeLessThan(controls.y)
       } else {
+        const summary = page.getByRole('region', { name: '투자 결과 요약' })
+        const panel = (await summary.boundingBox())!
+        expect(panel.x).toBeGreaterThanOrEqual(bounds.x + bounds.width)
+        expect(panel.y).toBe(bounds.y)
+        expect(panel.height).toBeGreaterThan(bounds.height)
         expect(bounds.y).toBe(controls.y)
         expect(bounds.height).toBe(controls.height)
         expect(bounds.width).toBeGreaterThan(width * 0.4)

@@ -4,7 +4,7 @@ import splits from '../splits.json' with { type: 'json' }
 
 type Split = { firstTradingDay: string, sharesPerOldShare: number, suspendedFrom?: string }
 
-export function preparePrices(directory: string, symbol: keyof typeof splits) {
+export function preparePrices(directory: string, symbol: string) {
   const source = readFileSync(resolve(directory, symbol + '.csv'), 'utf8')
   const [header, ...rows] = source.trimEnd().split(/\r?\n/)
   if (header !== 'date,open,high,low,close,volume' || !rows.length) {
@@ -21,7 +21,8 @@ export function preparePrices(directory: string, symbol: keyof typeof splits) {
   if (keys.length < 10 || Number(keys.at(-1)) - Number(keys[0]) !== keys.length - 1) {
     throw new Error(symbol + ' 10년 원주가에 누락된 연도가 있습니다.')
   }
-  const output = adjustRows(rows, splits[symbol])
+  if (!Object.hasOwn(splits, symbol)) throw new Error(symbol + ' 분할 이력을 등록하세요.')
+  const output = adjustRows(rows, splits[symbol as keyof typeof splits])
   const adjusted = resolve(directory, 'adjusted', symbol + '.csv')
   mkdirSync(resolve(directory, 'adjusted'), { recursive: true })
   writeFileSync(adjusted, [header + ',sharesPerOldShare', ...output].join('\n') + '\n')
